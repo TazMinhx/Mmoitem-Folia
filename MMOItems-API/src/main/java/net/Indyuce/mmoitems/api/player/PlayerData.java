@@ -15,12 +15,13 @@ import net.Indyuce.mmoitems.api.ConfigFile;
 import net.Indyuce.mmoitems.api.ItemSet;
 import net.Indyuce.mmoitems.api.ItemSet.SetBonuses;
 import net.Indyuce.mmoitems.api.crafting.CraftingStatus;
-import net.Indyuce.mmoitems.api.event.RefreshInventoryEvent;
+import net.Indyuce.mmoitems.api.event.inventory.MMOInventoryRefreshEvent;
 import net.Indyuce.mmoitems.api.interaction.Tool;
 import net.Indyuce.mmoitems.api.item.ItemReference;
 import net.Indyuce.mmoitems.api.item.mmoitem.VolatileMMOItem;
 import net.Indyuce.mmoitems.api.player.inventory.EquippedItem;
-import net.Indyuce.mmoitems.api.player.inventory.InventoryUpdateHandler;
+import net.Indyuce.mmoitems.comp.inventory.PlayerInventoryHandler;
+import net.Indyuce.mmoitems.comp.inventory.model.PlayerMMOInventory;
 import net.Indyuce.mmoitems.particle.api.ParticleRunnable;
 import net.Indyuce.mmoitems.stat.data.*;
 import net.milkbowl.vault.permission.Permission;
@@ -34,6 +35,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
+import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -46,14 +48,13 @@ public class PlayerData {
     // Reloaded everytime the player reconnects in case of major change.
     private RPGPlayer rpgPlayer;
 
-    private final InventoryUpdateHandler inventory = new InventoryUpdateHandler(this);
+    private final PlayerMMOInventory inventory;
     private final CraftingStatus craftingStatus = new CraftingStatus();
 
     // Specific stat calculation TODO compress it in Map<ItemStat, DynamicStatData>
     private final Map<PotionEffectType, PotionEffect> permanentEffects = new HashMap<>();
     private final Set<ParticleRunnable> itemParticles = new HashSet<>();
     private ParticleRunnable overridingItemParticles = null;
-    private boolean encumbered = false;
     @Nullable
     private SetBonuses setBonuses = null;
     private final PlayerStats stats;
@@ -63,8 +64,9 @@ public class PlayerData {
 
     private PlayerData(@NotNull MMOPlayerData mmoData) {
         this.mmoData = mmoData;
-        rpgPlayer = MMOItems.plugin.getRPG().getInfo(this);
-        stats = new PlayerStats(this);
+        this.rpgPlayer = MMOItems.plugin.getRPG().getInfo(this);
+        this.stats = new PlayerStats(this);
+        this.inventory = new PlayerMMOInventory(this);
 
         load(new ConfigFile("/userdata", getUniqueId().toString()).getConfig());
     }
@@ -73,13 +75,14 @@ public class PlayerData {
         if (config.contains("crafting-queue"))
             craftingStatus.load(this, config.getConfigurationSection("crafting-queue"));
 
-        if (MMOItems.plugin.hasPermissions() && config.contains("permissions-from-items")) {
-            final Permission perms = MMOItems.plugin.getVault().getPermissions();
-            config.getStringList("permissions-from-items").forEach(perm -> {
-                if (perms.has(getPlayer(), perm))
-                    perms.playerRemove(getPlayer(), perm);
-            });
-        }
+        if (!MMOItems.plugin.hasPermissions() || !config.contains("permissions-from-items"))
+            return;
+        final Permission perms = MMOItems.plugin.getVault().getPermissions();
+        config.getStringList("permissions-from-items")
+                .stream()
+                .filter(s -> perms.has(getPlayer(), s))
+                .forEach(perm -> perms.playerRemove(getPlayer(), perm));
+
     }
 
     public void save(boolean clearForMap) {
@@ -161,7 +164,11 @@ public class PlayerData {
         this.rpgPlayer = rpgPlayer;
     }
 
-    @SuppressWarnings("deprecation")
+    @Deprecated
+    @ApiStatus.ScheduledForRemoval
+    /**
+     * @deprecated Use {@link PlayerInventoryHandler#start()} instead
+     */
     public void updateInventory() {
         if (!mmoData.isOnline())
             return;
@@ -170,7 +177,7 @@ public class PlayerData {
          * Very important, clear particle data AFTER canceling the runnable
          * otherwise it cannot cancel and the runnable keeps going (severe)
          */
-        inventory.getEquipped().clear();
+        //inventory.content().clear();
         permanentEffects.clear();
         cancelRunnables();
         mmoData.getPassiveSkillMap().removeModifiers("MMOItemsItem");
@@ -190,10 +197,10 @@ public class PlayerData {
          * Updates the encumbered boolean, this way it can be
          * cached and used in the updateEffects() method
          */
-        encumbered = isEncumbered();
+        // encumbered = isEncumbered();
 
         // Find all the items the player can actually use
-        for (EquippedItem item : MMOItems.plugin.getInventory().getInventory(getPlayer())) {
+        for (EquippedItem item : MMOItems.plugin.getInventory().inventory(getPlayer())) {
             NBTItem nbtItem = item.getNBT();
             if (nbtItem.getItem() == null || nbtItem.getItem().getType() == Material.AIR)
                 continue;
@@ -206,13 +213,13 @@ public class PlayerData {
                 continue;
 
             item.cacheItem();
-            inventory.getEquipped().add(item);
+            inventory.addItem(item);
         }
 
         // Call Bukkit event
-        Bukkit.getPluginManager().callEvent(new RefreshInventoryEvent(inventory.getEquipped(), getPlayer(), this));
+        Bukkit.getPluginManager().callEvent(new MMOInventoryRefreshEvent(inventory.equipped(), getPlayer(), this));
 
-        for (EquippedItem equipped : inventory.getEquipped()) {
+        for (EquippedItem equipped : inventory.equipped()) {
             final VolatileMMOItem item = equipped.getCached();
 
             // Abilities
@@ -259,8 +266,8 @@ public class PlayerData {
 
         // Calculate the player's item set
         final Map<ItemSet, Integer> itemSetCount = new HashMap<>();
-        for (EquippedItem equipped : inventory.getEquipped()) {
-            final String tag =  equipped.getCached().getNBT().getString("MMOITEMS_ITEM_SET");
+        for (EquippedItem equipped : inventory.equipped()) {
+            final String tag = equipped.getCached().getNBT().getString("MMOITEMS_ITEM_SET");
             final @Nullable ItemSet itemSet = MMOItems.plugin.getSets().get(tag);
             if (itemSet == null)
                 continue;
@@ -308,30 +315,31 @@ public class PlayerData {
         MMOItems.plugin.getRPG().refreshStats(this);
 
         // Actually update cached player inventory so the task doesn't infinitely loop
-        inventory.helmet = getPlayer().getInventory().getHelmet();
-        inventory.chestplate = getPlayer().getInventory().getChestplate();
-        inventory.leggings = getPlayer().getInventory().getLeggings();
-        inventory.boots = getPlayer().getInventory().getBoots();
-        inventory.hand = getPlayer().getInventory().getItemInMainHand();
-        inventory.offhand = getPlayer().getInventory().getItemInOffHand();
+//        inventory.helmet = getPlayer().getInventory().getHelmet();
+//        inventory.chestplate = getPlayer().getInventory().getChestplate();
+//        inventory.leggings = getPlayer().getInventory().getLeggings();
+//        inventory.boots = getPlayer().getInventory().getBoots();
+//        inventory.hand = getPlayer().getInventory().getItemInMainHand();
+//        inventory.offhand = getPlayer().getInventory().getItemInOffHand();
     }
 
-    public void updateStats() {
 
-        // Permanent effects
-        permanentEffects.values().forEach(effect -> getPlayer().addPotionEffect(effect));
-
-        // Two handed slowness
-        if (encumbered)
-            getPlayer().addPotionEffect(new PotionEffect(PotionEffectType.SLOW, 40, 1, true, false));
-    }
-
-    public InventoryUpdateHandler getInventory() {
+    public PlayerMMOInventory getInventory() {
         return inventory;
     }
 
     public SetBonuses getSetBonuses() {
         return setBonuses;
+    }
+
+    @ApiStatus.Internal
+    public void resetSetBonuses() {
+        setBonuses = null;
+    }
+
+    @ApiStatus.Internal
+    public void setSetBonuses(@NotNull SetBonuses setBonuses) {
+        this.setBonuses = setBonuses;
     }
 
     public boolean hasSetBonuses() {
@@ -348,6 +356,11 @@ public class PlayerData {
 
     public Collection<PotionEffect> getPermanentPotionEffects() {
         return permanentEffects.values();
+    }
+
+    @ApiStatus.Internal
+    public Map<PotionEffectType, PotionEffect> getPermanentPotionEffectsMap() {
+        return permanentEffects;
     }
 
     public PlayerStats getStats() {
@@ -399,6 +412,33 @@ public class PlayerData {
     @Deprecated
     public double getItemCooldown(ItemReference ref) {
         return mmoData.getCooldownMap().getInfo(ref).getRemaining() / 1000d;
+    }
+
+    @ApiStatus.Internal
+    public @NotNull Set<ParticleRunnable> getItemParticles() {
+        return itemParticles;
+    }
+
+    @ApiStatus.Internal
+    public @Nullable ParticleRunnable getOverridingItemParticles() {
+        return overridingItemParticles;
+    }
+
+    @ApiStatus.Internal
+    public void resetOverridingItemParticles() {
+        if (overridingItemParticles != null)
+            overridingItemParticles.cancel();
+        overridingItemParticles = null;
+    }
+
+    @ApiStatus.Internal
+    public void setOverridingItemParticles(@NotNull ParticleRunnable overridingItemParticles) {
+        this.overridingItemParticles = overridingItemParticles;
+    }
+
+    @ApiStatus.Internal
+    public @NotNull Set<String> permissions() {
+        return permissions;
     }
 
     @NotNull

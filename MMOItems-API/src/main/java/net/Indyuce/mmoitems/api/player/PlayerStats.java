@@ -9,8 +9,10 @@ import io.lumine.mythic.lib.player.modifier.ModifierSource;
 import io.lumine.mythic.lib.player.modifier.ModifierType;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.player.inventory.EquippedItem;
+import net.Indyuce.mmoitems.comp.inventory.PlayerInventoryHandler;
 import net.Indyuce.mmoitems.stat.type.AttackWeaponStat;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
+import org.jetbrains.annotations.ApiStatus;
 
 public class PlayerStats {
     private final PlayerData playerData;
@@ -48,6 +50,11 @@ public class PlayerStats {
         return playerData.getMMOPlayerData().getStatMap().cache(castSlot);
     }
 
+    @Deprecated
+    @ApiStatus.ScheduledForRemoval
+    /**
+     * @deprecated Use {@link PlayerInventoryHandler#start()} instead
+     */
     public void updateStats() {
         for (ItemStat<?, ?> stat : MMOItems.plugin.getStats().getNumericStats()) {
 
@@ -64,7 +71,7 @@ public class PlayerStats {
             // The index of the mmoitem stat modifier being added
             int index = 0;
 
-            for (EquippedItem item : playerData.getInventory().getEquipped()) {
+            for (EquippedItem item : playerData.getInventory().equipped()) {
                 double value = item.getNBT().getStat(stat.getId());
 
                 if (value != 0) {
@@ -77,6 +84,7 @@ public class PlayerStats {
                     packet.addModifier(new StatModifier("MMOItem-" + index++, stat.getId(), value, ModifierType.FLAT, item.getSlot(), source));
                 }
             }
+
 
             // Finally run a stat update after all modifiers have been gathered in the packet
             packet.runUpdate();

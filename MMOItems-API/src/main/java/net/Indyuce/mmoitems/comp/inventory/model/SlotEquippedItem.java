@@ -1,4 +1,4 @@
-package net.Indyuce.mmoitems.comp.inventory;
+package net.Indyuce.mmoitems.comp.inventory.model;
 
 import io.lumine.mythic.lib.api.item.NBTItem;
 import io.lumine.mythic.lib.api.player.EquipmentSlot;
@@ -62,5 +62,32 @@ public class SlotEquippedItem extends EquippedItem {
                 getPlayer().getInventory().setItem(getSlotNumber(), item);
                 break;
         }
+    }
+
+    public ItemStack getItem() {
+        switch (getSlotNumber()) {
+            case -106:
+                return getPlayer().getInventory().getItemInOffHand();
+            case -7:
+                return getPlayer().getInventory().getItemInMainHand();
+            case 103:
+                return getPlayer().getInventory().getHelmet();
+            case 102:
+                return getPlayer().getInventory().getChestplate();
+            case 101:
+                return getPlayer().getInventory().getLeggings();
+            case 100:
+                return getPlayer().getInventory().getBoots();
+            default:
+                return getPlayer().getInventory().getItem(getSlotNumber());
+        }
+    }
+
+    @Override
+    public int hashCode() {
+        int accumulator = 0;
+        accumulator ^= getSlot().hashCode();
+        accumulator ^= getItem().hashCode();
+        return accumulator;
     }
 }
