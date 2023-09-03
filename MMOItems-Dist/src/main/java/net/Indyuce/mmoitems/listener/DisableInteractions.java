@@ -8,7 +8,6 @@ import org.bukkit.Keyed;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
-import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -66,12 +65,14 @@ public class DisableInteractions implements Listener {
             event.setCancelled(true);
     }
 
+
     @EventHandler
     public void smithingTableInteractions(InventoryClickEvent event) {
         if (MythicLib.plugin.getVersion().isBelowOrEqual(1, 15))
             return;
 
         Inventory inv = event.getClickedInventory();
+
         if (inv == null || inv.getType() != InventoryType.SMITHING || event.getSlotType() != SlotType.RESULT)
             return;
 
