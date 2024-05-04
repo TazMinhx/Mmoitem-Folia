@@ -368,7 +368,7 @@ public class MMOItems extends MMOPlugin {
 
         // Unregister old events
         if (getMainRPG() instanceof Listener && isEnabled())
-            HandlerList.unregisterAll((Plugin) getMainRPG());
+            HandlerList.unregisterAll((Listener) getMainRPG());
 
         rpgPlugins.add(0, handler);
         getLogger().log(Level.INFO, "Now using " + handler.getClass().getSimpleName() + " as RPG provider");
