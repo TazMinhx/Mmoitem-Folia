@@ -33,7 +33,7 @@ public class SkullTextureStat extends ItemStat<SkullTextureData, SkullTextureDat
                 "The skull texture &nvalue&7 which can be found on",
                 "head databases. 1.20+ users can also provide the",
                 "texture URL directly (starting with https://...)."
-        }, new String[]{"all"}, VersionMaterial.PLAYER_HEAD.toMaterial());
+        }, new String[0], VersionMaterial.PLAYER_HEAD.toMaterial());
     }
 
     @Override
@@ -100,7 +100,7 @@ public class SkullTextureStat extends ItemStat<SkullTextureData, SkullTextureDat
         try {
             // TODO better exception handling
             final ItemMeta meta = mmoitem.getNBT().getItem().getItemMeta();
-            Validate.isTrue(meta instanceof SkullMeta);
+            Validate.isTrue(meta instanceof SkullMeta, "Item is not a skull");
             final Object profile = MythicLib.plugin.getVersion().getWrapper().getProfile((SkullMeta) meta);
             mmoitem.setData(ItemStats.SKULL_TEXTURE, new SkullTextureData(profile));
         } catch (RuntimeException ignored) {
