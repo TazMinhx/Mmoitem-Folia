@@ -1,55 +1,55 @@
 CONFIRM:
-  name: '&aConfirm'
+  name: '&aПодтвердить'
   lore: [ ]
 FILL:
   name: '&8'
   lore: [ ]
 PREVIOUS_PAGE:
-  name: '&aPrevious Page'
+  name: '&aПредыдущая Страница'
   lore: [ ]
 NEXT_PAGE:
-  name: '&aNext Page'
+  name: '&aСледующая Страница'
   lore: [ ]
 PREVIOUS_IN_QUEUE:
-  name: '&aPrevious'
+  name: '&aПредыдущий'
   lore: [ ]
 NEXT_IN_QUEUE:
-  name: '&aNext'
+  name: '&aСледующий'
   lore: [ ]
 BACK:
-  name: '&aBack'
+  name: '&aНазад'
   lore: [ ]
 CRAFTING_RECIPE_DISPLAY:
-  name: '&a&lCraft&f #name#'
+  name: '&a&lСоздать&f #name#'
   lore:
     - '{conditions}'
-    - '{conditions}&8Conditions:'
+    - '{conditions}&8Условия:'
     - '{crafting_time}'
-    - '{crafting_time}&7Crafting Time: &c#crafting-time#&7s'
+    - '{crafting_time}&7Время создания: &c#crafting-time#&7s'
     - ''
-    - '&8Ingredients:'
+    - '&8Материалы:'
     - '#ingredients#'
     - ''
-    - '&eLeft-Click to craft!'
-    - '&eRight-Click to preview!'
+    - '&eНажмите ЛКМ, чтобы создать!'
+    - '&eНажмите ПКМ для просмотра!'
 UPGRADING_RECIPE_DISPLAY:
-  name: '&e&lUpgrade&f #name#'
+  name: '&e&lУлучшить&f #name#'
   lore:
     - '{conditions}'
-    - '{conditions}&8Conditions:'
+    - '{conditions}&8Условия:'
     - ''
-    - '&8Ingredients:'
+    - '&8Материалы:'
     - '#ingredients#'
     - ''
-    - '&eLeft-Click to craft!'
-    - '&eRight-Click to preview!'
+    - '&eНажмите ЛКМ, чтобы создать!'
+    - '&eНажмите ПКМ для просмотра!'
 QUEUE_ITEM_DISPLAY:
-  name: '&6&lQueue&f #name#'
+  name: '&6&lОчередь&f #name#'
   lore:
-    - '{ready}&7&oThis item was successfully crafted.'
-    - '{queue}&7&oThis item is in the crafting queue.'
+    - '{ready}&7&oЭтот предмет был успешно создан.'
+    - '{queue}&7&oЭтот предмет в очереди на создание.'
     - '{queue}'
-    - '{queue}&7Time Left: &c#left#'
+    - '{queue}&7Осталось времени: &c#left#'
     - ''
-    - '{ready}&eClick to claim!'
-    - '{queue}&eClick to cancel.'
+    - '{ready}&eКликните чтобы взять!'
+    - '{queue}&eКликните для отмены.'
