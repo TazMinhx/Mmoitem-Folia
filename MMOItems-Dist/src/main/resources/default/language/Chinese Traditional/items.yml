@@ -20,7 +20,7 @@ BACK:
   name: '返回'
   lore: [ ]
 CRAFTING_RECIPE_DISPLAY:
-  name: '&a&lCraft&f #name#'
+  name: '&a&l合成&f #name#'
   lore:
     - '{conditions}'
     - '{conditions}&8合成條件:'
