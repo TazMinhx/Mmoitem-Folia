@@ -3,14 +3,14 @@ slow: Lentitud
 fast-digging: Excavación veloz
 slow-digging: Excavación lenta
 increase-damage: Incremento de daño
-heal: Curación
-harm: Daño
+heal: Curación instantánea
+harm: Daño instantáneo
 jump: Salto
 confusion: Confusión
 regeneration: Regeneración
-damage-resistance: Resistencia al daño
-fire-resistance: Resistencia al fuego
-water-breathing: Respiración acuática
+damage-resistance: Resistencia
+fire-resistance: Cuerpo ignífugo
+water-breathing: Apnea
 invisibility: Invisibilidad
 blindness: Ceguera
 night-vision: Visión nocturna
@@ -18,16 +18,17 @@ hunger: Hambre
 weakness: Debilidad
 poison: Veneno
 wither: Wither
-health-boost: Mejora de vida
+health-boost: Salud mejorada
 absorption: Absorción
 saturation: Saturación
-glowing: Brillo
+glowing: Luminiscencia
 levitation: Levitación
 luck: Suerte
 unluck: Mala suerte
-slow-falling: Caída de pluma
-conduit-power: Conducto de energía
-dolphins-grace: Gracia de los delfines
+slow-falling: Caída lenta
+conduit-power: Canalización
+dolphins-grace: Gracia de delfín
 bad-omen: Mal presagio
-hero-of-the-village: Heroe de la villa
+hero-of-the-village: Héroe de la aldea
 darkness: Oscuridad
+wind-charged:
