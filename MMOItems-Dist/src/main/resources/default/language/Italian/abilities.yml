@@ -1,23 +1,23 @@
 cast-mode:
-  cast: Cast
-  shoot-bow: Shoot Bow
-  shoot-trident: Shoot Trident
-  sneak: Sneak
-  shift-left-click: Shift Left Click
-  arrow-tick: Arrow Tick
+  cast: Attiva
+  shoot-bow: Spara con l'arco
+  shoot-trident: Lancia il tridente
+  sneak: Cammina Lentamente
+  shift-left-click: Maiusc-Clic sinistro
+  arrow-tick: Tick Freccia
   timer: Timer
-  death: Death
-  trident-land: Trident Land
-  arrow-land: Arrow Land
-  trident-tick: Trident Tick
-  kill-entity: Kill Entity
-  right-click: Right Click
-  attack: Attack
-  arrow-hit: Arrow Hit
-  login: Login
-  api: Api
-  damaged: Damaged
-  left-click: Left Click
-  trident-hit: Trident Hit
-  damaged-by-entity: Damaged By Entity
-  shift-right-click: Shift Right Click
+  death: Morte
+  trident-land: Tridente che atterra
+  arrow-land: Freccia che atterra
+  trident-tick: Tick Tridente
+  kill-entity: Uccidi Entità
+  right-click: Click Destro
+  attack: Attacca
+  arrow-hit: Colpo di Freccia
+  login: Accedi
+  api: API
+  damaged: Danneggiato
+  left-click: Clic Sinistro
+  trident-hit: Colpo da Tridente
+  damaged-by-entity: Danneggiato Dall'Entità
+  shift-right-click: Shift+Tasto destro
