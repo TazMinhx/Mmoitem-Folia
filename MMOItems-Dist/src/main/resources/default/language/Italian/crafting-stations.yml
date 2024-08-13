@@ -1,22 +1,22 @@
 condition:
   profession:
-    positive: '&a✔ Requires #level# in #profession#'
-    negative: '&c✖ Requires #level# in #profession#'
+    positive: '&a✔ Serve #level# in #profession#'
+    negative: '&c✖ Serve #level# in #profession#'
   mana:
-    positive: '&a✔ Requires #mana# Mana'
-    negative: '&c✖ Requires #mana# Mana'
+    positive: '&a✔ Serve #mana# Mana'
+    negative: '&c✖ Serve #mana# Mana'
   money:
-    positive: '&a✔ Requires $#money#'
-    negative: '&c✖ Requires $#money#'
+    positive: '&a✔ Servono $#money# Soldi'
+    negative: '&c✖ Servono $#money# Soldi'
   level:
-    positive: '&a✔ Requires Level #level#'
-    negative: '&c✖ Requires Level #level#'
+    positive: '&a✔ Serve il livello #level#'
+    negative: '&c✖ Serve il livello #level#'
   stellium:
-    positive: '&a✔ Requires #stellium# Stellium'
-    negative: '&c✖ Requires #stellium# Stellium'
+    positive: '&a✔ Serve #stellium# Stellium'
+    negative: '&c✖ Serve #stellium# Stellium'
   stamina:
-    positive: '&a✔ Requires #stamina# Stamina'
-    negative: '&c✖ Requires #stamina# Stamina'
+    positive: '&a✔ Serve #stamina# Stamina'
+    negative: '&c✖ Serve #stamina# Stamina'
   permission:
     positive: '&a✔ #display#'
     negative: '&c✖ #display#'
@@ -24,14 +24,14 @@ condition:
     positive: '&a✔ #display#'
     negative: '&c✖ #display#'
   attribute:
-    positive: '&a✔ Requires #points# #attribute#'
-    negative: '&c✖ Requires #points# #attribute#'
+    positive: '&a✔ Servono #punti# #attribute#'
+    negative: '&c✖ Servono #points# #attribute#'
   class:
-    positive: '&a✔ Required Class: #class#'
-    negative: '&c✖ Required Class: #class#'
+    positive: '&a✔ Serve Classe: #class#'
+    negative: '&c✖ Serve Classe: #class#'
   food:
-    positive: '&a✔ Requires #food# Food'
-    negative: '&c✖ Requires #food# Food'
+    positive: '&a✔ Serve #food# Cibo'
+    negative: '&c✖ Serve #food# Cibo'
 ingredient:
   mmoitem:
     positive: '&8✔ &7#amount# #level##item#'
