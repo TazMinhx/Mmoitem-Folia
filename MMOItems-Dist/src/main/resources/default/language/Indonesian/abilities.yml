@@ -6,18 +6,18 @@ cast-mode:
   shift-left-click: Shift Left Click
   arrow-tick: Arrow Tick
   timer: Timer
-  death: Death
-  trident-land: Trident Land
-  arrow-land: Arrow Land
+  death: Mati
+  trident-land: Trisula Mendarat
+  arrow-land: Anak Panah Mendarat
   trident-tick: Trident Tick
   kill-entity: Kill Entity
-  right-click: Right Click
-  attack: Attack
+  right-click: Klik Kanan
+  attack: Menyerang
   arrow-hit: Arrow Hit
   login: Login
   api: Api
   damaged: Damaged
-  left-click: Left Click
+  left-click: Klik Kiri
   trident-hit: Trident Hit
   damaged-by-entity: Damaged By Entity
   shift-right-click: Shift Right Click
