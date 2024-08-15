@@ -1,23 +1,23 @@
 CONFIRM:
-  name: '&aConfirm'
+  name: '&aKonfirmasi'
   lore: [ ]
 FILL:
   name: '&8'
   lore: [ ]
 PREVIOUS_PAGE:
-  name: '&aPrevious Page'
+  name: '&aHalaman Sebelumnya'
   lore: [ ]
 NEXT_PAGE:
-  name: '&aNext Page'
+  name: '&aHalaman Selanjutnya'
   lore: [ ]
 PREVIOUS_IN_QUEUE:
-  name: '&aPrevious'
+  name: '&aSebelumnya'
   lore: [ ]
 NEXT_IN_QUEUE:
-  name: '&aNext'
+  name: '&aSelajutnya'
   lore: [ ]
 BACK:
-  name: '&aBack'
+  name: '&aKembali'
   lore: [ ]
 CRAFTING_RECIPE_DISPLAY:
   name: '&a&lCraft&f #name#'
@@ -33,7 +33,7 @@ CRAFTING_RECIPE_DISPLAY:
     - '&eLeft-Click to craft!'
     - '&eRight-Click to preview!'
 UPGRADING_RECIPE_DISPLAY:
-  name: '&e&lUpgrade&f #name#'
+  name: '&e&lTingkatkan&f #name#'
   lore:
     - '{conditions}'
     - '{conditions}&8Conditions:'
@@ -49,7 +49,7 @@ QUEUE_ITEM_DISPLAY:
     - '{ready}&7&oThis item was successfully crafted.'
     - '{queue}&7&oThis item is in the crafting queue.'
     - '{queue}'
-    - '{queue}&7Time Left: &c#left#'
+    - '{queue}&7Waktu tersisa: &c#left#'
     - ''
     - '{ready}&eClick to claim!'
-    - '{queue}&eClick to cancel.'
+    - '{queue}&eKlik untuk membatalkan.'
