@@ -30,7 +30,7 @@ CRAFTING_RECIPE_DISPLAY:
     - '&8Ingredients:'
     - '#ingredients#'
     - ''
-    - '&eLeft-Click to craft!'
+    - '&eKlik kiri untuk membuat!'
     - '&eRight-Click to preview!'
 UPGRADING_RECIPE_DISPLAY:
   name: '&e&lTingkatkan&f #name#'
@@ -41,7 +41,7 @@ UPGRADING_RECIPE_DISPLAY:
     - '&8Ingredients:'
     - '#ingredients#'
     - ''
-    - '&eLeft-Click to craft!'
+    - '&eKlik kiri untuk membuat!'
     - '&eRight-Click to preview!'
 QUEUE_ITEM_DISPLAY:
   name: '&6&lQueue&f #name#'
@@ -51,5 +51,5 @@ QUEUE_ITEM_DISPLAY:
     - '{queue}'
     - '{queue}&7Waktu tersisa: &c#left#'
     - ''
-    - '{ready}&eClick to claim!'
+    - '{ready}&eKlik untuk mengklaim!'
     - '{queue}&eKlik untuk membatalkan.'
