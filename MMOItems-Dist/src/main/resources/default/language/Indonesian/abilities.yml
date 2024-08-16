@@ -3,7 +3,7 @@ cast-mode:
   shoot-bow: Shoot Bow
   shoot-trident: Shoot Trident
   sneak: Sneak
-  shift-left-click: Shift Left Click
+  shift-left-click: Shift Klik Kiri
   arrow-tick: Arrow Tick
   timer: Timer
   death: Mati
@@ -20,4 +20,4 @@ cast-mode:
   left-click: Klik Kiri
   trident-hit: Trident Hit
   damaged-by-entity: Damaged By Entity
-  shift-right-click: Shift Right Click
+  shift-right-click: Shift Klik Kanan
