@@ -1,7 +1,7 @@
 cast-mode:
   cast: Cast
-  shoot-bow: Shoot Bow
-  shoot-trident: Shoot Trident
+  shoot-bow: Menembakkan Busur
+  shoot-trident: Menembakkan Trisula
   sneak: Sneak
   shift-left-click: Shift Klik Kiri
   arrow-tick: Arrow Tick
