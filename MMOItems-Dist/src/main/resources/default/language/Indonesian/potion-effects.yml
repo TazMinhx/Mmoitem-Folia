@@ -9,10 +9,10 @@ jump: Jump Boost
 confusion: Nausea
 regeneration: Regeneration
 damage-resistance: Damage Resistance
-fire-resistance: Fire Resistance
+fire-resistance: Ketahanan Api
 water-breathing: Water Breathing
 invisibility: Invisibility
-blindness: Blindness
+blindness: Kebutaan
 night-vision: Night Vision
 hunger: Hunger
 weakness: Weakness
@@ -21,7 +21,7 @@ wither: Wither
 health-boost: Health Boost
 absorption: Absorption
 saturation: Saturation
-glowing: Glowing
+glowing: Bersinar
 levitation: Levitation
 luck: Luck
 unluck: Bad Luck
@@ -30,5 +30,5 @@ conduit-power: Conduit Power
 dolphins-grace: Dolphins Grace
 bad-omen: Bad Omen
 hero-of-the-village: Hero Of The Village
-darkness: Darkness
+darkness: Kegelapan
 wind-charged:
