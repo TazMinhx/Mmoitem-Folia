@@ -1,34 +1,34 @@
-speed: Speed
-slow: Slow
-fast-digging: Haste
-slow-digging: Mining Fatigue
-increase-damage: Strength
-heal: Heal
+speed: Kecepatan
+slow: Kelambatan
+fast-digging: Bergegas
+slow-digging: Kelelahan Menambang
+increase-damage: Kekuatan
+heal: Sembuh
 harm: Harm
-jump: Jump Boost
-confusion: Nausea
-regeneration: Regeneration
-damage-resistance: Damage Resistance
+jump: Pendorong Lompat
+confusion: Mual
+regeneration: Regenerasi
+damage-resistance: Ketahanan Kerusakan
 fire-resistance: Ketahanan Api
-water-breathing: Water Breathing
-invisibility: Invisibility
+water-breathing: Bernapas Dalam Air
+invisibility: Tidak Tampak
 blindness: Kebutaan
-night-vision: Night Vision
-hunger: Hunger
-weakness: Weakness
-poison: Poison
+night-vision: Penglihatan Malam
+hunger: Kelaparan
+weakness: Kelemahan
+poison: Racun
 wither: Wither
-health-boost: Health Boost
-absorption: Absorption
+health-boost: Pendorong Kesehatan
+absorption: Penyerapan
 saturation: Saturation
 glowing: Bersinar
-levitation: Levitation
-luck: Luck
-unluck: Bad Luck
-slow-falling: Slow Falling
-conduit-power: Conduit Power
+levitation: Melayang
+luck: Keberuntungan
+unluck: Kesialan
+slow-falling: Jatuh Lambat
+conduit-power: Kekuatan Penyalur
 dolphins-grace: Dolphins Grace
-bad-omen: Bad Omen
-hero-of-the-village: Hero Of The Village
+bad-omen: Pertanda Buruk
+hero-of-the-village: Pahlawan Desa
 darkness: Kegelapan
 wind-charged:
