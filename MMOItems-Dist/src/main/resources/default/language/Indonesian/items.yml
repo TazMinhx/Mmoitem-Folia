@@ -20,12 +20,12 @@ BACK:
   name: '&aKembali'
   lore: [ ]
 CRAFTING_RECIPE_DISPLAY:
-  name: '&a&lCraft&f #name#'
+  name: '&a&lBuat&f #name#'
   lore:
     - '{conditions}'
-    - '{conditions}&8Conditions:'
+    - '{conditions}&8Kondisi:'
     - '{crafting_time}'
-    - '{crafting_time}&7Crafting Time: &c#crafting-time#&7s'
+    - '{crafting_time}&7Waktu Pembuatan: &c#crafting-time#&7s'
     - ''
     - '&8Ingredients:'
     - '#ingredients#'
@@ -36,7 +36,7 @@ UPGRADING_RECIPE_DISPLAY:
   name: '&e&lTingkatkan&f #name#'
   lore:
     - '{conditions}'
-    - '{conditions}&8Conditions:'
+    - '{conditions}&8Kondisi:'
     - ''
     - '&8Ingredients:'
     - '#ingredients#'
@@ -46,8 +46,8 @@ UPGRADING_RECIPE_DISPLAY:
 QUEUE_ITEM_DISPLAY:
   name: '&6&lQueue&f #name#'
   lore:
-    - '{ready}&7&oThis item was successfully crafted.'
-    - '{queue}&7&oThis item is in the crafting queue.'
+    - '{ready}&7&oBarang ini berhasil dibuat.'
+    - '{queue}&7&oBarang ini ada di antrean pembuatan.'
     - '{queue}'
     - '{queue}&7Waktu tersisa: &c#left#'
     - ''
