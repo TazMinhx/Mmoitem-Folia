@@ -31,7 +31,7 @@ CRAFTING_RECIPE_DISPLAY:
     - '#ingredients#'
     - ''
     - '&eKlik kiri untuk membuat!'
-    - '&eRight-Click to preview!'
+    - '&eKlik Kanan untuk pratinjau!'
 UPGRADING_RECIPE_DISPLAY:
   name: '&e&lTingkatkan&f #name#'
   lore:
@@ -42,7 +42,7 @@ UPGRADING_RECIPE_DISPLAY:
     - '#ingredients#'
     - ''
     - '&eKlik kiri untuk membuat!'
-    - '&eRight-Click to preview!'
+    - '&eKlik Kanan untuk pratinjau!'
 QUEUE_ITEM_DISPLAY:
   name: '&6&lQueue&f #name#'
   lore:
