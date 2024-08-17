@@ -120,7 +120,7 @@ soulbound-level: '&3 &7■ Level &e{value} &7Soulbound'
 autosmelt: '&3 &7■ &fPeleburan Otomatis'
 bouncing-crack: '&3 &7■ &fRetak Memantul'
 pickaxe-power: '&3 &7■ &fPickaxe Power: &a{value}'
-durability: '&7Durability: {current} / {max}'
+durability: '&7Daya Tahan: {current} / {max}'
 #General
 item-type: '&c{type}'
 tier: '&3 &7Tingkat: {value}'
