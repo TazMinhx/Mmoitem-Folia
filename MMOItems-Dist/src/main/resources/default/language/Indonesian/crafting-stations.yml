@@ -30,8 +30,8 @@ condition:
     positive: '&a✔ Membutuhkan Kelas: #class#'
     negative: '&c✖ Membutuhkan Kelas: #class#'
   food:
-    positive: '&a✔ Requires #food# Food'
-    negative: '&c✖ Requires #food# Food'
+    positive: '&a✔ Membutuhkan #food# Makanan'
+    negative: '&c✖ Membutuhkan #food# Makanan'
 ingredient:
   mmoitem:
     positive: '&8✔ &7#amount# #level##item#'
