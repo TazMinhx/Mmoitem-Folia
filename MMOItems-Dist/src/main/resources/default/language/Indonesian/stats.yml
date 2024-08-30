@@ -115,7 +115,7 @@ gem-sockets:
 #Soulbound
 soulbinding-chance: '&3 &7■ Memiliki peluan &a{value}% &7untuk mengikat barangmu.'
 soulbound-break-chance: '&3 &7■ Has a &a{value}% &7chance to break soulbounds.'
-soulbound-level: '&3 &7■ Level &e{value} &7Soulbound'
+soulbound-level: '&3 &7■ Soulbound Level &e{value}'
 #Tools
 autosmelt: '&3 &7■ &fPeleburan Otomatis'
 bouncing-crack: '&3 &7■ &fRetak Memantul'
