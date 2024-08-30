@@ -1,6 +1,6 @@
 received-item: 'Kamu menerima &6#item#&e#amount#.'
 hands-too-charged: 'Kamu tidak bisa melakukan apa pun, tanganmu terlalu penuh.'
-spell-on-cooldown: '#progress# &eYou must wait #left# second#s# before casting this spell.'
+spell-on-cooldown: '#progress# &eKamu harus menunggu #left# detik sebelum merapal mantra ini.'
 item-on-cooldown: 'This item is on cooldown! Please wait #left# second#s#.'
 not-enough-perms-command: 'Kamu tidak memiliki izin yang cukup.'
 not-enough-levels: 'Kamu tidak memiliki level yang cukup untuk menggunakan barang ini!'
