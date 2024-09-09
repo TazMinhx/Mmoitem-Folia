@@ -78,7 +78,7 @@ additional-experience-smelting: '&7■ Experiencia adicional en Fundición: &f<p
 additional-experience-smithing: '&7■ Experiencia adicional en Herrería: &f<plus>{value}%'
 additional-experience-woodcutting: '&7■ Experiencia adicional en Leñador: &f<plus>{value}%'
 #1.20.2+ Attributes
-block-break-speed: '&3 &7■ Mining Speed: &f<plus>{value}'
+block-break-speed: '&3 &7► Velocidad de Minería: <plus>{value}'
 block-interaction-range: '&3 &7■ Range: &f<plus>{value}' #Range for interacting with blocks & mining.
 entity-interaction-range: '&3 &7■ Combat Range: &f<plus>{value}'
 fall-damage-multiplier: '&3 &7■ Fall Damage: &f<plus>{value}%'
