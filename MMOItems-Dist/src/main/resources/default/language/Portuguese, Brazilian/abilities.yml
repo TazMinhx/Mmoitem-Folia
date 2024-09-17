@@ -1,9 +1,9 @@
 cast-mode:
-  cast: Cast
-  shoot-bow: Shoot Bow
-  shoot-trident: Shoot Trident
-  sneak: Sneak
-  shift-left-click: Shift Left Click
+  cast: Projetar
+  shoot-bow: Arco Atirador
+  shoot-trident: Tridente
+  sneak: Furtividade
+  shift-left-click: Shift - Clique Esquerdo
   arrow-tick: Arrow Tick
   timer: Timer
   death: Death
