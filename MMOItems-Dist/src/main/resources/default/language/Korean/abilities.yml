@@ -1,6 +1,6 @@
 cast-mode:
   cast: Cast
-  shoot-bow: Shoot Bow
+  shoot-bow:
   shoot-trident: Shoot Trident
   sneak: Sneak
   shift-left-click: Shift Left Click
