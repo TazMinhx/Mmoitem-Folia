@@ -1,8 +1,8 @@
 package net.Indyuce.mmoitems.api.util.message;
 
 import io.lumine.mythic.lib.MythicLib;
-import net.Indyuce.mmocore.api.player.PlayerActivity;
 import net.Indyuce.mmocore.api.player.PlayerData;
+import net.Indyuce.mmocore.player.CooldownType;
 import net.Indyuce.mmoitems.MMOItems;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
@@ -59,7 +59,7 @@ public class FormattedMessage {
 
         if (actionBar) {
             if (Bukkit.getPluginManager().isPluginEnabled("MMOCore"))
-                PlayerData.get(player).setLastActivity(PlayerActivity.ACTION_BAR_MESSAGE);
+                PlayerData.get(player).getCooldownMap().applyCooldown(CooldownType.ACTION_BAR_MESSAGE);
 
             MythicLib.plugin.getVersion().getWrapper().sendActionBar(player, message);
         } else

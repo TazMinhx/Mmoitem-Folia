@@ -1,10 +1,10 @@
 package net.Indyuce.mmoitems.api.item.mmoitem;
 
 import io.lumine.mythic.lib.api.item.NBTItem;
-import io.lumine.mythic.lib.player.cooldown.CooldownObject;
 import net.Indyuce.mmoitems.ItemStats;
+import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.Type;
-import net.Indyuce.mmoitems.util.MMOUtils;
+import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.Damageable;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -63,7 +63,9 @@ public abstract class ReadMMOItem extends MMOItem {
     }
 
     @Override
-    public String getCooldownPath() {
-        return MMOUtils.requireNonEmptyElse(item.getString("MMOITEMS_COOLDOWN_REFERENCE"), super.getCooldownPath());
+    public NamespacedKey getCooldownKey() {
+        String s = item.getString("MMOITEMS_COOLDOWN_REFERENCE");
+        if (s != null && !s.isEmpty()) return new NamespacedKey(MMOItems.plugin, s);
+        return super.getCooldownKey();
     }
 }

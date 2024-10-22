@@ -3,7 +3,7 @@ package net.Indyuce.mmoitems.api;
 import io.lumine.mythic.lib.MythicLib;
 import io.lumine.mythic.lib.UtilityMethods;
 import io.lumine.mythic.lib.api.item.NBTItem;
-import io.lumine.mythic.lib.player.cooldown.CooldownObject;
+import io.lumine.mythic.lib.player.cooldown.CooldownReference;
 import io.lumine.mythic.lib.player.modifier.ModifierSource;
 import io.lumine.mythic.lib.skill.handler.SkillHandler;
 import io.lumine.mythic.lib.util.PostLoadAction;
@@ -20,6 +20,7 @@ import net.Indyuce.mmoitems.stat.type.ItemStat;
 import net.Indyuce.mmoitems.util.MMOUtils;
 import org.apache.commons.lang.Validate;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -32,7 +33,7 @@ import java.util.Objects;
 import java.util.function.BiFunction;
 
 @SuppressWarnings("unused")
-public class Type implements CooldownObject, PreloadedObject {
+public class Type implements CooldownReference, PreloadedObject {
 
     // Slashing
     public static final Type SWORD = new Type("SWORD", ModifierSource.MELEE_WEAPON);
@@ -98,6 +99,7 @@ public class Type implements CooldownObject, PreloadedObject {
      * - the lore format
      */
     private final Type parent;
+    private NamespacedKey cooldownNsk;
 
     private UnidentifiedItem unidentifiedTemplate;
 
@@ -150,7 +152,7 @@ public class Type implements CooldownObject, PreloadedObject {
         item = MMOUtils.readIcon(config.getString("display", item == null ? Material.STONE.toString() : item.getType().toString()));
         (unidentifiedTemplate = new UnidentifiedItem(this)).update(config.getConfigurationSection("unident-item"));
         loreFormat = config.getString("LoreFormat", (parent != null ? parent.loreFormat : null));
-        attackCooldownKey = config.getString("attack-cooldown-key", "default");
+        this.cooldownNsk = new NamespacedKey(MMOItems.plugin, config.getString("attack-cooldown-key", "type_default"));
         meleeAttacks = !config.getBoolean("disable-melee-attacks");
         hideInGame = config.getBoolean("hide-in-game");
     }
@@ -211,8 +213,8 @@ public class Type implements CooldownObject, PreloadedObject {
     }
 
     @Override
-    public String getCooldownPath() {
-        return "mmoitems_weapons:" + attackCooldownKey;
+    public NamespacedKey getCooldownKey() {
+        return cooldownNsk;
     }
 
     @Nullable

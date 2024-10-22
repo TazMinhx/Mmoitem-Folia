@@ -13,10 +13,7 @@ import net.Indyuce.mmoitems.api.event.BouncingCrackBlockBreakEvent;
 import net.Indyuce.mmoitems.api.interaction.weapon.Weapon;
 import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.Indyuce.mmoitems.util.MMOUtils;
-import org.bukkit.Bukkit;
-import org.bukkit.Material;
-import org.bukkit.Particle;
-import org.bukkit.Sound;
+import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Player;
@@ -42,6 +39,8 @@ public class Tool extends Weapon {
 
     private static final BlockFace[] NEIGHBORS = {BlockFace.NORTH, BlockFace.DOWN, BlockFace.EAST, BlockFace.UP, BlockFace.WEST, BlockFace.SOUTH};
 
+    private static final NamespacedKey BOUNCING_CRACK_CD = new NamespacedKey(MMOItems.plugin, "bouncing_crack");
+
     /**
      * @param block Block being broken
      * @return If the mining event should be canceled
@@ -60,8 +59,8 @@ public class Tool extends Weapon {
             }
         }
 
-        if (getNBTItem().getBoolean("MMOITEMS_BOUNCING_CRACK") && !getPlayerData().isOnCooldown(PlayerData.CooldownType.BOUNCING_CRACK)) {
-            getPlayerData().applyCooldown(PlayerData.CooldownType.BOUNCING_CRACK, 1);
+        if (getNBTItem().getBoolean("MMOITEMS_BOUNCING_CRACK") && !getPlayerData().getCooldownMap().isOnCooldown(BOUNCING_CRACK_CD)) {
+            getPlayerData().getCooldownMap().applyCooldown(BOUNCING_CRACK_CD, 1);
             new BukkitRunnable() {
                 final Vector globalDirection = player.getEyeLocation().getDirection();
                 final Vector3D sourcePoint = toJava(block.getLocation().add(.5, .5, .5).toVector());

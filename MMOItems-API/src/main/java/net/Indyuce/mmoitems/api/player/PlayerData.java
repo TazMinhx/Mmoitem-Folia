@@ -7,6 +7,8 @@ import io.lumine.mythic.lib.api.player.MMOPlayerData;
 import io.lumine.mythic.lib.damage.AttackMetadata;
 import io.lumine.mythic.lib.data.SynchronizedDataHolder;
 import io.lumine.mythic.lib.player.PlayerMetadata;
+import io.lumine.mythic.lib.player.cooldown.CooldownMap;
+import io.lumine.mythic.lib.player.cooldown.CooldownReference;
 import io.lumine.mythic.lib.player.modifier.ModifierSource;
 import io.lumine.mythic.lib.player.skill.PassiveSkill;
 import io.lumine.mythic.lib.skill.trigger.TriggerMetadata;
@@ -18,7 +20,6 @@ import net.Indyuce.mmoitems.api.ItemSet;
 import net.Indyuce.mmoitems.api.ItemSet.SetBonuses;
 import net.Indyuce.mmoitems.api.crafting.CraftingStatus;
 import net.Indyuce.mmoitems.api.event.RefreshInventoryEvent;
-import net.Indyuce.mmoitems.api.interaction.Tool;
 import net.Indyuce.mmoitems.api.item.ItemReference;
 import net.Indyuce.mmoitems.api.item.mmoitem.VolatileMMOItem;
 import net.Indyuce.mmoitems.api.player.inventory.EquippedItem;
@@ -28,8 +29,8 @@ import net.Indyuce.mmoitems.stat.data.*;
 import net.milkbowl.vault.permission.Permission;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.OfflinePlayer;
-import org.bukkit.block.Block;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffect;
@@ -117,6 +118,11 @@ public class PlayerData extends SynchronizedDataHolder implements Closeable {
      */
     public void setRPGPlayer(RPGPlayer rpgPlayer) {
         this.rpgPlayer = rpgPlayer;
+    }
+
+    @NotNull
+    public CooldownMap getCooldownMap() {
+        return getMMOPlayerData().getCooldownMap();
     }
 
     public void updateInventory() {
@@ -328,16 +334,27 @@ public class PlayerData extends SynchronizedDataHolder implements Closeable {
         ability.cast(new TriggerMetadata(caster, target, attack));
     }
 
+    /**
+     * @see MMOPlayerData#getCooldownMap()
+     * @deprecated
+     */
+    @Deprecated
     public boolean isOnCooldown(CooldownType type) {
         return getMMOPlayerData().getCooldownMap().isOnCooldown(type.name());
     }
 
+    /**
+     * @see MMOPlayerData#getCooldownMap()
+     * @deprecated
+     */
+    @Deprecated
     public void applyCooldown(CooldownType type, double value) {
         getMMOPlayerData().getCooldownMap().applyCooldown(type.name(), value);
     }
 
     /**
-     * @deprecated Deprecated due to cooldown references
+     * @see MMOPlayerData#getCooldownMap()
+     * @deprecated
      */
     @Deprecated
     public boolean isOnCooldown(ItemReference ref) {
@@ -345,7 +362,8 @@ public class PlayerData extends SynchronizedDataHolder implements Closeable {
     }
 
     /**
-     * @deprecated Deprecated due to cooldown references
+     * @see MMOPlayerData#getCooldownMap()
+     * @deprecated
      */
     @Deprecated
     public void applyItemCooldown(ItemReference ref, double value) {
@@ -400,26 +418,28 @@ public class PlayerData extends SynchronizedDataHolder implements Closeable {
         return MMOItems.plugin.getPlayerDataManager().getLoaded();
     }
 
-    public enum CooldownType {
+    @Deprecated
+    public enum CooldownType implements CooldownReference {
 
-        /**
-         * Elemental attacks cooldown
-         */
+        @Deprecated
         ELEMENTAL_ATTACK,
 
-        /**
-         * Special attacks like staffs or gauntlets right clicks
-         */
+        @Deprecated
         SPECIAL_ATTACK,
 
-        /**
-         * Bouncing Crack calls block breaking events which can
-         * trigger Bouncing Crack again and crash the game. A
-         * cooldown is therefore required. Bouncing Crack max
-         * duration is 10 ticks so a 1s cooldown is perfect
-         *
-         * @see {@link Tool#miningEffects(Block)}
-         */
+        @Deprecated
         BOUNCING_CRACK;
+
+        private final NamespacedKey nsk;
+
+        CooldownType() {
+            this.nsk = new NamespacedKey(MMOItems.plugin, name());
+        }
+
+        @Override
+        @Deprecated
+        public NamespacedKey getCooldownKey() {
+            return nsk;
+        }
     }
 }
