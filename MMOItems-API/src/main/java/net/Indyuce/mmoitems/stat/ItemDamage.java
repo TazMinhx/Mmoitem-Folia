@@ -5,6 +5,7 @@ import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.api.util.NumericStatFormula;
+import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.data.DoubleData;
 import net.Indyuce.mmoitems.stat.type.DoubleStat;
 import net.Indyuce.mmoitems.stat.type.GemStoneStat;
@@ -24,6 +25,7 @@ import java.util.ArrayList;
  * @implNote Due to 1.20.5+ modifying the location of many vanilla tags,
  * all version-friendly implementations must use ItemMeta methods.
  */
+@HasCategory(cat = "durability")
 public class ItemDamage extends DoubleStat implements GemStoneStat {
     public ItemDamage() {
         super("ITEM_DAMAGE", Material.FISHING_ROD, "Base Item Damage",
@@ -73,6 +75,7 @@ public class ItemDamage extends DoubleStat implements GemStoneStat {
 
     @Override
     public String getLegacyTranslationPath() {
+        // Should be useless
         return "durability";
     }
 }

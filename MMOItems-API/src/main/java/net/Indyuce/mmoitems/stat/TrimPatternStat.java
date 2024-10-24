@@ -2,6 +2,7 @@ package net.Indyuce.mmoitems.stat;
 
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
+import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.data.StringData;
 import net.Indyuce.mmoitems.stat.type.ChooseStat;
 import net.Indyuce.mmoitems.stat.type.GemStoneStat;
@@ -20,6 +21,7 @@ import org.jetbrains.annotations.Nullable;
 /**
  * @author Jules
  */
+@HasCategory(cat = "item")
 @VersionDependant(version = {1, 20})
 public class TrimPatternStat extends ChooseStat implements GemStoneStat {
     public TrimPatternStat() {

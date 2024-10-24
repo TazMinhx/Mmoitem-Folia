@@ -20,6 +20,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 
 @VersionDependant(version = {1, 20, 5})
+@HasCategory(cat = "durability")
 public class MaxItemDamage extends DoubleStat implements GemStoneStat {
     public MaxItemDamage() {
         super("MAX_ITEM_DAMAGE", Material.DAMAGED_ANVIL, "Maximum Vanilla Durability", new String[]{"Only available in 1.20.5+", "Maximum amount of durability on your item.", "This works using vanilla durability and is", "much more stable than Custom Durability."}, new String[]{"all"});

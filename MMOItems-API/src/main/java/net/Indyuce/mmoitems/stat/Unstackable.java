@@ -2,6 +2,7 @@ package net.Indyuce.mmoitems.stat;
 
 import java.util.UUID;
 
+import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import org.bukkit.Material;
 
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
@@ -11,6 +12,7 @@ import net.Indyuce.mmoitems.stat.type.BooleanStat;
 import io.lumine.mythic.lib.api.item.ItemTag;
 import org.jetbrains.annotations.NotNull;
 
+@HasCategory(cat = "item")
 public class Unstackable extends BooleanStat {
 	public Unstackable() {
 		super("UNSTACKABLE", Material.CHEST_MINECART, "Unstackable",

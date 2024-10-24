@@ -4,6 +4,7 @@ import io.lumine.mythic.lib.MythicLib;
 import io.lumine.mythic.lib.api.util.ui.SilentNumbers;
 import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.api.item.mmoitem.VolatileMMOItem;
+import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.data.DoubleData;
 import net.Indyuce.mmoitems.stat.type.DoubleStat;
 import net.Indyuce.mmoitems.stat.type.PlayerConsumable;
@@ -18,9 +19,14 @@ import org.jetbrains.annotations.NotNull;
  *
  * @author Gunging
  */
+@HasCategory(cat = "consumables")
 public class RestoreFood extends DoubleStat implements PlayerConsumable {
     public RestoreFood() {
-        super("RESTORE_FOOD", Material.PORKCHOP, "Food Restoration", new String[]{"Food units given when consumed."}, new String[]{"consumable"});
+        super("RESTORE_FOOD",
+                Material.PORKCHOP,
+                "Food Restoration",
+                new String[]{"Food units given when consumed."},
+                new String[]{"consumable"});
     }
 
     @Override

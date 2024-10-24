@@ -12,6 +12,7 @@ import net.Indyuce.mmoitems.api.edition.StatEdition;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
+import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.data.ProjectileParticlesData;
 import net.Indyuce.mmoitems.stat.data.type.StatData;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
@@ -34,7 +35,7 @@ import java.util.Optional;
  *
  * @author Kasprr
  */
-
+@HasCategory(cat = "misc")
 public class ProjectileParticles extends ItemStat<ProjectileParticlesData, ProjectileParticlesData> {
     public ProjectileParticles() {
         super("PROJECTILE_PARTICLES", Material.LIME_STAINED_GLASS, "Projectile Particles",

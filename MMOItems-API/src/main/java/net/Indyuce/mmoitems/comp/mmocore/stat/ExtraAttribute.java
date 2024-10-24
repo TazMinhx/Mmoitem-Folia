@@ -2,11 +2,13 @@ package net.Indyuce.mmoitems.comp.mmocore.stat;
 
 import net.Indyuce.mmocore.api.player.attribute.PlayerAttribute;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
+import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.data.DoubleData;
 import net.Indyuce.mmoitems.stat.type.DoubleStat;
 import org.bukkit.Material;
 import org.jetbrains.annotations.NotNull;
 
+@HasCategory(cat = "mmocore_attributes")
 public class ExtraAttribute extends DoubleStat {
     public ExtraAttribute(PlayerAttribute attribute) {
         super("ADDITIONAL_" + attribute.getId().toUpperCase().replace("-", "_"), Material.LIME_DYE,

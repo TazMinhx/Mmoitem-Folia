@@ -14,6 +14,7 @@ import net.Indyuce.mmoitems.api.item.mmoitem.MMOItem;
 import net.Indyuce.mmoitems.api.item.template.MMOItemTemplate;
 import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.Indyuce.mmoitems.api.util.message.Message;
+import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.data.ParticleData;
 import net.Indyuce.mmoitems.stat.data.SkullTextureData;
 import net.Indyuce.mmoitems.stat.type.BooleanStat;
@@ -32,6 +33,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Objects;
 import java.util.logging.Level;
 
+@HasCategory(cat = "consumables")
 public class CanDeskin extends BooleanStat implements ConsumableItemInteraction {
     public CanDeskin() {
         super("CAN_DESKIN", Material.LEATHER, "Can Deskin?",

@@ -4,6 +4,7 @@ import io.lumine.mythic.lib.api.item.ItemTag;
 import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
+import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.data.BooleanData;
 import net.Indyuce.mmoitems.stat.type.BooleanStat;
 import net.Indyuce.mmoitems.stat.annotation.VersionDependant;
@@ -19,6 +20,7 @@ import java.util.ArrayList;
  */
 @Deprecated
 @VersionDependant(version = {1, 16, 3})
+@HasCategory(cat = "tooltip")
 public class HideDye extends BooleanStat {
 	public HideDye() {
 		super("HIDE_DYE", Material.CYAN_DYE, "Hide Dyed", new String[] { "Enable to hide the 'Dyed' tag from the item." }, new String[0],

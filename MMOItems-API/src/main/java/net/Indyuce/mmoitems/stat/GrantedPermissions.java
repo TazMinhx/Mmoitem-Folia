@@ -6,6 +6,7 @@ import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.edition.StatEdition;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
+import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.data.StringListData;
 import net.Indyuce.mmoitems.stat.type.GemStoneStat;
 import net.Indyuce.mmoitems.stat.type.StringListStat;
@@ -20,10 +21,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+@HasCategory(cat = "misc")
 public class GrantedPermissions extends StringListStat implements GemStoneStat {
 	public GrantedPermissions() {
-		super("GRANTED_PERMISSIONS", Material.NAME_TAG, "Granted Permissions",
-				new String[] { "A list of permissions that will,", "be granted by the item." }, new String[0]);
+		super("GRANTED_PERMISSIONS",
+				Material.NAME_TAG,
+				"Granted Permissions",
+				new String[]{"A list of permissions that will,", "be granted by the item."},
+				new String[0]);
 	}
 
 	@Override

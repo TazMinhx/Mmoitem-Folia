@@ -6,7 +6,6 @@ import net.Indyuce.mmocore.api.event.PlayerChangeClassEvent;
 import net.Indyuce.mmocore.api.event.PlayerLevelUpEvent;
 import net.Indyuce.mmocore.api.event.PlayerResourceUpdateEvent;
 import net.Indyuce.mmocore.api.player.attribute.PlayerAttribute;
-import net.Indyuce.mmocore.api.player.stats.StatType;
 import net.Indyuce.mmocore.experience.EXPSource;
 import net.Indyuce.mmocore.experience.Profession;
 import net.Indyuce.mmocore.experience.source.RepairItemExperienceSource;
@@ -16,20 +15,17 @@ import net.Indyuce.mmoitems.api.event.item.ItemCustomRepairEvent;
 import net.Indyuce.mmoitems.api.event.item.RepairItemEvent;
 import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.Indyuce.mmoitems.api.player.RPGPlayer;
+import net.Indyuce.mmoitems.comp.mmocore.stat.AdditionalProfessionExp;
 import net.Indyuce.mmoitems.comp.mmocore.stat.ExtraAttribute;
 import net.Indyuce.mmoitems.comp.mmocore.stat.RequiredAttribute;
 import net.Indyuce.mmoitems.comp.mmocore.stat.RequiredProfession;
 import net.Indyuce.mmoitems.comp.rpg.RPGHandler;
-import net.Indyuce.mmoitems.stat.type.DoubleStat;
-import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.Damageable;
-
-import java.util.Locale;
 
 public class MMOCoreHook implements RPGHandler, Listener {
 
@@ -48,10 +44,7 @@ public class MMOCoreHook implements RPGHandler, Listener {
         for (Profession profession : MMOCore.plugin.professionManager.getAll()) {
 
             // Adds profession specific Additional Experience stats.
-            MMOItems.plugin.getStats().register(new DoubleStat((StatType.ADDITIONAL_EXPERIENCE.name() + '_' + profession.getId())
-                    .replace('-', '_').replace(' ', '_').toUpperCase(Locale.ROOT),
-                    Material.EXPERIENCE_BOTTLE, profession.getName() + ' ' + "Additional Experience (MMOCore)"
-                    , new String[]{"Additional MMOCore profession " + profession.getName() + " experience in %."}, new String[]{"!block", "all"}));
+            MMOItems.plugin.getStats().register(new AdditionalProfessionExp(profession));
             MMOItems.plugin.getStats().register(new RequiredProfession(profession));
         }
     }

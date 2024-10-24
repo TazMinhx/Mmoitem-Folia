@@ -1,5 +1,6 @@
 package net.Indyuce.mmoitems.stat;
 
+import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.data.StringData;
 import net.Indyuce.mmoitems.stat.type.ChooseStat;
 import net.Indyuce.mmoitems.stat.type.GemStoneStat;
@@ -10,6 +11,7 @@ import org.jetbrains.annotations.NotNull;
 /**
  * Defines how gem stats will scale when the item they are put on upgrades.
  */
+@HasCategory(cat = "gem_stones")
 public class GemUpgradeScaling extends ChooseStat implements GemStoneStat {
     public static final StatChoice
             NEVER = new StatChoice("NEVER", "Gem stats are never scaled by upgrading the item."),

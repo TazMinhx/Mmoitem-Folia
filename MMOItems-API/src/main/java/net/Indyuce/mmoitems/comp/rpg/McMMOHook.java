@@ -1,21 +1,22 @@
 package net.Indyuce.mmoitems.comp.rpg;
 
-import net.Indyuce.mmoitems.MMOItems;
-import org.bukkit.Material;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.Listener;
-
 import com.gmail.nossr50.api.ExperienceAPI;
 import com.gmail.nossr50.api.exceptions.McMMOPlayerNotFoundException;
 import com.gmail.nossr50.events.experience.McMMOPlayerLevelDownEvent;
 import com.gmail.nossr50.events.experience.McMMOPlayerLevelUpEvent;
-
+import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.Indyuce.mmoitems.api.player.RPGPlayer;
+import net.Indyuce.mmoitems.stat.category.StatCategory;
 import net.Indyuce.mmoitems.stat.type.DisableStat;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
+import org.bukkit.Material;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
 
 public class McMMOHook implements RPGHandler, Listener {
+
+	public static final StatCategory STAT_CATEGORY = new StatCategory("MCMMO", "mcMMO", "mcMMO");
 
 	/**
 	 * McMMO is a special plugin, it can be used along with other RPG plugins
@@ -24,7 +25,11 @@ public class McMMOHook implements RPGHandler, Listener {
 	 * not in the constructor of that class
 	 */
 	public static final ItemStat disableMcMMORepair = new DisableStat("MCMMO_REPAIR", Material.IRON_BLOCK, "Disable McMMO Repair",
-			"Players can't repair this with McMMO.");
+			"Players can't repair this with McMMO.").setCategory(STAT_CATEGORY);
+
+	public McMMOHook() {
+		MMOItems.plugin.getStats().registerCategory(STAT_CATEGORY);
+	}
 
 	@EventHandler(ignoreCancelled = true)
 	public void a(McMMOPlayerLevelUpEvent event) {

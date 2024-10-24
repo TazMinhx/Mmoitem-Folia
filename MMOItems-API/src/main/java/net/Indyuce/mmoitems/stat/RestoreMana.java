@@ -3,6 +3,7 @@ package net.Indyuce.mmoitems.stat;
 import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.api.item.mmoitem.VolatileMMOItem;
 import net.Indyuce.mmoitems.api.player.PlayerData;
+import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.data.DoubleData;
 import net.Indyuce.mmoitems.stat.type.DoubleStat;
 import net.Indyuce.mmoitems.stat.type.PlayerConsumable;
@@ -15,6 +16,7 @@ import org.jetbrains.annotations.NotNull;
  *
  * @author Gunging
  */
+@HasCategory(cat = "consumables")
 public class RestoreMana extends DoubleStat implements PlayerConsumable {
     public RestoreMana() {
         super("RESTORE_MANA", Material.LAPIS_LAZULI, "Restore Mana", new String[]{"The amount of mana", "your consumable restores."}, new String[]{"consumable"});

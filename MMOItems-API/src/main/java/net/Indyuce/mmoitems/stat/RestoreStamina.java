@@ -3,6 +3,7 @@ package net.Indyuce.mmoitems.stat;
 import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.api.item.mmoitem.VolatileMMOItem;
 import net.Indyuce.mmoitems.api.player.PlayerData;
+import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.data.DoubleData;
 import net.Indyuce.mmoitems.stat.type.DoubleStat;
 import net.Indyuce.mmoitems.stat.type.PlayerConsumable;
@@ -15,6 +16,7 @@ import org.jetbrains.annotations.NotNull;
  *
  * @author Gunging
  */
+@HasCategory(cat = "consumables")
 public class RestoreStamina extends DoubleStat implements PlayerConsumable {
     public RestoreStamina() {
         super("RESTORE_STAMINA", Material.LIGHT_GRAY_DYE, "Restore Stamina", new String[]{"The amount of stamina/power", "your consumable restores."}, new String[]{"consumable"});

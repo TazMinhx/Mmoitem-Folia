@@ -55,6 +55,7 @@ DAGGER:
 SPEAR:
     display: TRIDENT
     name: 'Spear'
+    parent: DAGGER
     unident-item:
         name: '&f#prefix#Unidentified Spear'
         lore:

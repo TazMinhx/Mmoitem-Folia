@@ -60,9 +60,10 @@ public class TypeManager {
             }
 
             /*
-             * caches all the stats which the type can have to reduce future
-             * both item generation (and GUI) calculations. probably the thing
-             * which takes the most time when loading item types.
+             * Caches all the stats which the type can have to reduce future
+             * both item generation (and GUI) calculations. This is a great
+             * optimisation when loading items, it is less important when
+             * displaying the item editor UI
              */
             type.getAvailableStats().clear();
             MMOItems.plugin.getStats().getAll().stream().filter(stat -> stat.isCompatible(type)).forEach(stat -> type.getAvailableStats().add(stat));

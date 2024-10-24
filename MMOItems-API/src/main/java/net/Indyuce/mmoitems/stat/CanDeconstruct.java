@@ -2,6 +2,7 @@ package net.Indyuce.mmoitems.stat;
 
 import java.util.List;
 
+import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -23,6 +24,7 @@ import net.Indyuce.mmoitems.stat.type.ConsumableItemInteraction;
 import io.lumine.mythic.lib.api.item.NBTItem;
 import org.jetbrains.annotations.NotNull;
 
+@HasCategory(cat = "consumables")
 public class CanDeconstruct extends BooleanStat implements ConsumableItemInteraction {
 	public CanDeconstruct() {
 		super("CAN_DECONSTRUCT", Material.PAPER, "Can Deconstruct?",

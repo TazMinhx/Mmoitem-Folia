@@ -16,6 +16,7 @@ import net.Indyuce.mmoitems.api.util.NumericStatFormula.FormulaSaveOption;
 import net.Indyuce.mmoitems.gui.edition.AbilityListEdition;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
 import net.Indyuce.mmoitems.skill.RegisteredSkill;
+import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.data.AbilityData;
 import net.Indyuce.mmoitems.stat.data.AbilityListData;
 import net.Indyuce.mmoitems.stat.data.random.RandomAbilityData;
@@ -33,6 +34,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+@HasCategory(cat = "abilities")
 public class Abilities extends ItemStat<RandomAbilityListData, AbilityListData> {
     public Abilities() {
         super("ABILITY", Material.BLAZE_POWDER, "Item Abilities",
@@ -57,30 +59,33 @@ public class Abilities extends ItemStat<RandomAbilityListData, AbilityListData> 
 
     @BackwardsCompatibility(version = "6.10")
     @Override
-    public void loadConfiguration(@NotNull ConfigurationSection legacyLanguageFile, @NotNull Object configObject) {
+    public void readTranslationFile(@NotNull ConfigurationSection translationFile) {
+        Object configObject = translationFile.get("ability");
 
-        // COMPATIBILITY CODE FOR MI <6.10
-        if (!(configObject instanceof ConfigurationSection)) {
-            generalFormat = legacyLanguageFile.getString("ability-format");
-            modifierIfAny = "\n";
-            modifierNewLine = "\n";
-            modifierForEach = legacyLanguageFile.getString("ability-modifier");
-            modifierSplitter = "";
-            abilitySplitter = legacyLanguageFile.getString("ability-splitter");
-            useAbilitySplitter = abilitySplitter != null && !abilitySplitter.isEmpty();
-            modifiersPerLine = 1;
-            return;
+        // Up to date code
+        if (configObject instanceof ConfigurationSection) {
+            final ConfigurationSection config = (ConfigurationSection) configObject;
+            generalFormat = config.getString("general-format");
+            modifierIfAny = config.getString("modifier-if-any", ""); // Backwards compatibility
+            modifierNewLine = "\n" + config.getString("modifier-new-line", ""); // Backwards compatibility
+            modifierForEach = config.getString("modifier-foreach");
+            modifierSplitter = config.getString("modifier-splitter");
+            abilitySplitter = config.getString("ability-splitter.format");
+            useAbilitySplitter = config.getBoolean("ability-splitter.enabled");
+            modifiersPerLine = config.getInt("modifiers-per-line");
         }
 
-        final ConfigurationSection config = (ConfigurationSection) configObject;
-        generalFormat = config.getString("general-format");
-        modifierIfAny = config.getString("modifier-if-any", ""); // Backwards compatibility
-        modifierNewLine = "\n" + config.getString("modifier-new-line", ""); // Backwards compatibility
-        modifierForEach = config.getString("modifier-foreach");
-        modifierSplitter = config.getString("modifier-splitter");
-        abilitySplitter = config.getString("ability-splitter.format");
-        useAbilitySplitter = config.getBoolean("ability-splitter.enabled");
-        modifiersPerLine = config.getInt("modifiers-per-line");
+        // COMPATIBILITY CODE FOR MI <6.10
+        else {
+            generalFormat = translationFile.getString("ability-format");
+            modifierIfAny = "\n";
+            modifierNewLine = "\n";
+            modifierForEach = translationFile.getString("ability-modifier");
+            modifierSplitter = "";
+            abilitySplitter = translationFile.getString("ability-splitter");
+            useAbilitySplitter = abilitySplitter != null && !abilitySplitter.isEmpty();
+            modifiersPerLine = 1;
+        }
     }
 
     @Override
@@ -124,11 +129,6 @@ public class Abilities extends ItemStat<RandomAbilityListData, AbilityListData> 
         // Modify tags
         item.getLore().insert("abilities", abilityLore);
         item.addItemTag(getAppliedNBT(data));
-    }
-
-    @Override
-    public String getLegacyTranslationPath() {
-        return "ability-format";
     }
 
     @NotNull

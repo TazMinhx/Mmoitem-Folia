@@ -2,6 +2,7 @@ package net.Indyuce.mmoitems.stat;
 
 import io.lumine.mythic.lib.api.item.NBTItem;
 import net.Indyuce.mmoitems.ItemStats;
+import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.util.MMOUtils;
 import net.Indyuce.mmoitems.api.Type;
 import net.Indyuce.mmoitems.api.interaction.Consumable;
@@ -29,6 +30,7 @@ import java.util.List;
  *
  * @author Gunging
  */
+@HasCategory(cat = "consumables")
 public class CanUnsocket extends BooleanStat implements ConsumableItemInteraction {
     public CanUnsocket() {
         super("CAN_UNSOCKET", Material.PAPER, "Can Unsocket?",

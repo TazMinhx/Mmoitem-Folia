@@ -30,7 +30,7 @@ physical-damage: '&3 &7■ Physical Damage: &f<plus>{value}%'
 projectile-damage: '&3 &7■ Projectile Damage: &f<plus>{value}%'
 faction-damage-undead: '&3 &7■ Undead Faction Damage: &f<plus>{value}%'
 
-# Abilities (changed in MI 6.9.5)
+# Abilities (changed in MI 6.10)
 ability:
   general-format: "&8| &7{trigger} &8|&e|&8| &7&l{ability}"
   modifier-if-any: "\n" # Appended to general-format if the skill has at least one modifier

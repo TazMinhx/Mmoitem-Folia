@@ -4,15 +4,14 @@ import io.lumine.mythic.lib.UtilityMethods;
 import io.lumine.mythic.lib.api.item.ItemTag;
 import io.lumine.mythic.lib.api.item.SupportedNBTTagValues;
 import io.lumine.mythic.lib.api.util.AltChar;
-import io.lumine.mythic.lib.api.util.ui.SilentNumbers;
 import io.lumine.mythic.lib.element.Element;
 import net.Indyuce.mmoitems.MMOItems;
-import net.Indyuce.mmoitems.util.MMOUtils;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.api.util.NumericStatFormula;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
 import net.Indyuce.mmoitems.gui.edition.ElementsEdition;
+import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.data.ElementListData;
 import net.Indyuce.mmoitems.stat.data.random.RandomElementListData;
 import net.Indyuce.mmoitems.stat.data.type.StatData;
@@ -22,7 +21,6 @@ import net.Indyuce.mmoitems.stat.type.Previewable;
 import net.Indyuce.mmoitems.util.ElementStatType;
 import net.Indyuce.mmoitems.util.Pair;
 import org.apache.commons.lang.Validate;
-import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
@@ -33,6 +31,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 
+@HasCategory(cat = "elements")
 public class Elements extends ItemStat<RandomElementListData, ElementListData> implements Previewable<RandomElementListData, ElementListData> {
     public Elements() {
         super("ELEMENT", Material.SLIME_BALL, "Elements", new String[]{"The elements of your item."},
@@ -105,27 +104,21 @@ public class Elements extends ItemStat<RandomElementListData, ElementListData> i
     private Map<ElementStatType, String> statFormat = new HashMap<>();
 
     @Override
-    public void loadConfiguration(@NotNull ConfigurationSection legacyLanguageFile, @NotNull Object configObject) {
-
-        // LEGACY CODE
-        if (configObject instanceof String) {
-            for (ElementStatType statType : ElementStatType.values())
-                statFormat.put(statType, legacyLanguageFile.getString("elemental-" + statType.lowerCaseName(), "<TranslationNotFound:" + statType.name().toLowerCase() + ">"));
-        }
+    public void readTranslationFile(@NotNull ConfigurationSection translationFile) {
 
         // Up-to-date code
-        else {
-            Validate.isTrue(configObject instanceof ConfigurationSection, "Must be a config section");
+        Object configObject = translationFile.get("element");
+        if (configObject instanceof ConfigurationSection) {
             final ConfigurationSection config = (ConfigurationSection) configObject;
             for (ElementStatType statType : ElementStatType.values())
                 statFormat.put(statType, config.getString(statType.lowerCaseName(), "<TranslationNotFound:" + statType.lowerCaseName() + ">"));
         }
-    }
 
-    @Override
-    public String getLegacyTranslationPath() {
-        // Arbitrary
-        return "elemental-damage";
+        // LEGACY CODE
+        else {
+            for (ElementStatType statType : ElementStatType.values())
+                statFormat.put(statType, translationFile.getString("elemental-" + statType.lowerCaseName(), "<TranslationNotFound:" + statType.name().toLowerCase() + ">"));
+        }
     }
 
     @NotNull

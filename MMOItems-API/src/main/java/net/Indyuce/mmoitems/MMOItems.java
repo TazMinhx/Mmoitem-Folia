@@ -165,11 +165,12 @@ public class MMOItems extends MMOPlugin {
         // This needs to be before modifier registration (MMOCore)
         findRpgPlugins();
 
+        statManager.reload(false); // Elemental stats must be loaded before sets
+
         /*
          * After tiers, sets and upgrade templates are loaded, MI template data
          * can be fully loaded
          */
-        statManager.loadElements(); // Why is this call made there?
         loreManager.reload();
         tierManager = new TierManager();
         setManager = new SetManager();
@@ -179,7 +180,6 @@ public class MMOItems extends MMOPlugin {
         dropTableManager = new DropTableManager();
         worldGenManager = new WorldGenManager();
         blockManager = new BlockManager();
-        statManager.reload(false);
 
         PluginUtils.hookDependencyIfPresent("Vault", true, u -> vaultSupport = new VaultSupport());
 

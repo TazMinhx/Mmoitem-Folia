@@ -8,6 +8,7 @@ import net.Indyuce.mmoitems.api.item.mmoitem.MMOItem;
 import net.Indyuce.mmoitems.api.player.RPGPlayer;
 import net.Indyuce.mmoitems.api.util.NumericStatFormula;
 import net.Indyuce.mmoitems.api.util.message.Message;
+import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.data.DoubleData;
 import net.Indyuce.mmoitems.stat.data.MaterialData;
 import net.Indyuce.mmoitems.stat.type.DoubleStat;
@@ -25,6 +26,7 @@ import org.jetbrains.annotations.NotNull;
  *
  * @author indyuce
  */
+@HasCategory(cat = "durability")
 public class MaximumDurability extends DoubleStat implements ItemRestriction, GemStoneStat, Upgradable {
     public MaximumDurability() {
         super("MAX_DURABILITY", Material.SHEARS, "Maximum Custom Durability", new String[]{"The amount of uses before your", "item becomes unusable/breaks."}, new String[]{"!block", "all"});
@@ -36,9 +38,8 @@ public class MaximumDurability extends DoubleStat implements ItemRestriction, Ge
     }
 
     @Override
-    public void loadConfiguration(@NotNull ConfigurationSection legacyLanguageFile, @NotNull Object configObject) {
-        generalStatFormat = legacyLanguageFile.getString("item-damage");
-        if (generalStatFormat == null) generalStatFormat = legacyLanguageFile.getString("durability");
+    public void readTranslationFile(@NotNull ConfigurationSection legacyLanguageFile) {
+        generalStatFormat = legacyLanguageFile.getString("durability");
     }
 
     @Override

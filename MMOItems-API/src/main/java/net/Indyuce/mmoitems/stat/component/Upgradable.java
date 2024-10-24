@@ -1,8 +1,8 @@
 package net.Indyuce.mmoitems.stat.component;
 
-/**
- * @deprecated Not used yet
- */
+import io.lumine.mythic.lib.util.annotation.NotUsed;
+
 @Deprecated
+@NotUsed
 public interface Upgradable {
 }

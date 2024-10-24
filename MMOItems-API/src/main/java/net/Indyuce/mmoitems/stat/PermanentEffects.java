@@ -15,6 +15,7 @@ import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.api.util.NumericStatFormula;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
+import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.data.PotionEffectData;
 import net.Indyuce.mmoitems.stat.data.PotionEffectListData;
 import net.Indyuce.mmoitems.stat.data.random.RandomPotionEffectData;
@@ -37,10 +38,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
-/**
- * This class has not been updated for the item generation update!!! The potion
- * amplifier and duration are not numeric formulas but flat values.... TODO
- */
+@HasCategory(cat = "misc")
 public class PermanentEffects extends ItemStat<RandomPotionEffectListData, PotionEffectListData> {
     public PermanentEffects() {
         super("PERM_EFFECTS", Material.POTION, "Permanent Effects", new String[]{"The potion effects your", "item grants to the holder."},
