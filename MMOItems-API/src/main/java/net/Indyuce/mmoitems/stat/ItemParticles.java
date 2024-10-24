@@ -13,6 +13,7 @@ import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
 import net.Indyuce.mmoitems.gui.edition.ParticlesEdition;
 import net.Indyuce.mmoitems.particle.api.ParticleType;
+import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.data.ParticleData;
 import net.Indyuce.mmoitems.stat.data.type.StatData;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
@@ -31,10 +32,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+@HasCategory(cat = "misc")
 public class ItemParticles extends ItemStat<ParticleData, ParticleData> {
 	public ItemParticles() {
 		super("ITEM_PARTICLES", Material.PINK_STAINED_GLASS, "Item Particles", new String[] { "The particles displayed when",
-				"holding/wearing your item.", "", ChatColor.BLUE + "A tutorial is available on the wiki." }, new String[] { "all", "!block" });
+				"holding/wearing your item.", "Please refer to the wiki for further info." }, new String[] { "all", "!block" });
 	}
 
 	@Override

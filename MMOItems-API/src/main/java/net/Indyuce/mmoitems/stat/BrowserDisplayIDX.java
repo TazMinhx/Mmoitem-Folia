@@ -8,6 +8,7 @@ import net.Indyuce.mmoitems.api.util.NumericStatFormula;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.data.DoubleData;
 import net.Indyuce.mmoitems.stat.type.DoubleStat;
+import net.Indyuce.mmoitems.stat.type.TemplateOption;
 import org.bukkit.Material;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -18,18 +19,14 @@ import java.util.HashMap;
 import java.util.Map;
 
 @HasCategory(cat = "template_option")
-public class BrowserDisplayIDX extends DoubleStat {
+public class BrowserDisplayIDX extends DoubleStat implements TemplateOption {
     public BrowserDisplayIDX() {
-        super("BROWSER_IDX", Material.GHAST_TEAR, "Browser Index", new String[] {"Used to display similar items together,", "neatly in the GUI \u00a7a/mmoitems browse", "", "Items with the same index are grouped."}, new String[0]);
+        super("BROWSER_IDX",
+                Material.GHAST_TEAR,
+                "Browser Index",
+                new String[]{"Used to display similar items together,", "neatly in the GUI \u00a7a/mmoitems browse", "", "Items with the same index are grouped."},
+                null);
     }
-
-    @Override
-    public void whenApplied(@NotNull ItemStackBuilder item, @NotNull DoubleData data) {
-        // Does not participate in actual items
-    }
-
-    @Override
-    public void whenLoaded(@NotNull ReadMMOItem mmoitem) { }
 
     /**
      * They will be ordered.

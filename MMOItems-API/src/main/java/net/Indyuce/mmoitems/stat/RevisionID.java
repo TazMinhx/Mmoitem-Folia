@@ -9,6 +9,7 @@ import net.Indyuce.mmoitems.api.util.MMOItemReforger;
 import net.Indyuce.mmoitems.api.util.NumericStatFormula;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
 import net.Indyuce.mmoitems.gui.edition.RevisionInventory;
+import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.data.DoubleData;
 import net.Indyuce.mmoitems.stat.type.GemStoneStat;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
@@ -24,15 +25,19 @@ import java.util.Optional;
 
 /**
  * Regarding the auto updating of items
+ *
  * @see RevisionInventory
  * @see MMOItemReforger
  */
+@HasCategory(cat = "general")
 public class RevisionID extends ItemStat<NumericStatFormula, DoubleData> implements GemStoneStat {
-	public RevisionID() {
-		super("REVISION_ID", Material.ITEM_FRAME, "Revision ID", new String[] { "The Revision ID is used to determine",
-		"if an item is outdated or not. You", "should increase this whenever", "you make changes to your item!", "", "\u00a76The updater is smart and will apply", "\u00a76changes to the base stats of the item,", "\u00a76keeping gemstones intact (for example)."},
-				new String[0]);
-	}
+    public RevisionID() {
+        super("REVISION_ID",
+                Material.ITEM_FRAME,
+                "Revision ID",
+                new String[]{"The Revision ID is used to determine", "if an item is outdated or not. You", "should increase this whenever", "you make changes to your item!", "", "\u00a76The updater is smart and will apply", "\u00a76changes to the base stats of the item,", "\u00a76keeping gemstones intact (for example)."},
+                new String[0]);
+    }
 
 	@Override
 	public NumericStatFormula whenInitialized(Object object) {

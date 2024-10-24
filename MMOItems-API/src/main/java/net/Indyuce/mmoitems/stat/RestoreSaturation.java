@@ -2,6 +2,7 @@ package net.Indyuce.mmoitems.stat;
 
 import io.lumine.mythic.lib.MythicLib;
 import net.Indyuce.mmoitems.ItemStats;
+import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.util.MMOUtils;
 import net.Indyuce.mmoitems.api.item.mmoitem.VolatileMMOItem;
 import net.Indyuce.mmoitems.stat.data.DoubleData;
@@ -17,6 +18,7 @@ import org.jetbrains.annotations.NotNull;
  *
  * @author Gunging
  */
+@HasCategory(cat = "consumables")
 public class RestoreSaturation extends DoubleStat implements PlayerConsumable {
     public RestoreSaturation() {
         super("RESTORE_SATURATION", Material.GOLDEN_CARROT, "Saturation Restoration", new String[]{"Saturation given when consumed."}, new String[]{"consumable"});

@@ -13,6 +13,7 @@ import net.Indyuce.mmoitems.api.edition.StatEdition;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
+import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.data.GemSocketsData;
 import net.Indyuce.mmoitems.stat.data.GemstoneData;
 import net.Indyuce.mmoitems.stat.data.type.StatData;
@@ -30,6 +31,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+@HasCategory(cat = "gem_stones")
 public class GemSockets extends ItemStat<GemSocketsData, GemSocketsData> {
     public GemSockets() {
         super("GEM_SOCKETS", Material.EMERALD, "Gem Sockets", new String[]{"The amount of gem", "sockets your weapon has."},
@@ -46,26 +48,21 @@ public class GemSockets extends ItemStat<GemSocketsData, GemSocketsData> {
     private String emptyGemSocketFormat, filledGemSocketFormat;
 
     @Override
-    public void loadConfiguration(@NotNull ConfigurationSection legacyLanguageFile, @NotNull Object configObject) {
-
-        // LEGACY CODE
-        if (configObject instanceof String) {
-            emptyGemSocketFormat = legacyLanguageFile.getString("empty-gem-socket");
-            filledGemSocketFormat = legacyLanguageFile.getString("filled-gem-socket");
-        }
+    public void readTranslationFile(@NotNull ConfigurationSection translationFile) {
 
         // Up-to-date code
-        else {
-            Validate.isTrue(configObject instanceof ConfigurationSection, "Must be a config section");
+        Object configObject = translationFile.get("gem-sockets");
+        if (configObject instanceof ConfigurationSection) {
             final ConfigurationSection config = (ConfigurationSection) configObject;
             emptyGemSocketFormat = config.getString("empty");
             filledGemSocketFormat = config.getString("filled");
         }
-    }
 
-    @Override
-    public String getLegacyTranslationPath() {
-        return "empty-gem-socket";
+        // LEGACY CODE
+        else {
+            emptyGemSocketFormat = translationFile.getString("empty-gem-socket");
+            filledGemSocketFormat = translationFile.getString("filled-gem-socket");
+        }
     }
 
     @Override

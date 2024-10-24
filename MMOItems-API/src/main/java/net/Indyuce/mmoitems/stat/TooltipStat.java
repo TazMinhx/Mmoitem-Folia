@@ -4,6 +4,7 @@ import io.lumine.mythic.lib.UtilityMethods;
 import io.lumine.mythic.lib.api.item.ItemTag;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
+import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.tooltip.TooltipTexture;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
 import net.Indyuce.mmoitems.stat.data.StringData;
@@ -13,10 +14,14 @@ import org.apache.commons.lang.Validate;
 import org.bukkit.Material;
 import org.jetbrains.annotations.NotNull;
 
+@HasCategory(cat = "tooltip")
 public class TooltipStat extends StringStat implements GemStoneStat {
     public TooltipStat() {
-        super("TOOLTIP", Material.BIRCH_SIGN, "Tooltip", new String[]{"The identifier of the custom tooltip texture", "you'd like to use. Check the wiki for usage!",
-                "&9Tooltips are setup in the tooltips.yml file"}, new String[0]);
+        super("TOOLTIP",
+                Material.BIRCH_SIGN,
+                "Tooltip",
+                new String[]{"The identifier of the custom tooltip texture", "you'd like to use. Check the wiki for usage!", "Tooltips are setup in the tooltips.yml file"},
+                new String[0]);
     }
 
     @Override
@@ -24,7 +29,7 @@ public class TooltipStat extends StringStat implements GemStoneStat {
         final String format = UtilityMethods.enumName(data.toString());
         final TooltipTexture texture = MMOItems.plugin.getLore().getTooltip(format);
         Validate.notNull(texture, "Could not find tooltip with ID '" + format + "'");
-        item.addItemTag(new ItemTag("MMOITEMS_TOOLTIP", texture.getId()));
+        item.addItemTag(new ItemTag(getNBTPath(), texture.getId()));
     }
 
     @Override

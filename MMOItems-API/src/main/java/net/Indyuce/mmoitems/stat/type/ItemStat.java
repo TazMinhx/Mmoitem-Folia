@@ -8,10 +8,11 @@ import net.Indyuce.mmoitems.api.Type;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
+import net.Indyuce.mmoitems.stat.annotation.VersionDependant;
 import net.Indyuce.mmoitems.stat.category.StatCategory;
 import net.Indyuce.mmoitems.stat.data.random.RandomStatData;
 import net.Indyuce.mmoitems.stat.data.type.StatData;
-import net.Indyuce.mmoitems.stat.annotation.VersionDependant;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -55,13 +56,13 @@ public abstract class ItemStat<R extends RandomStatData<S>, S extends StatData> 
      * @param types     Compatible types. See {@link #isCompatible(Type)}
      * @param materials Materials compatible with the item stat (e.g Shield Pattern), any if empty
      */
-    public ItemStat(@NotNull String id, @NotNull Material material, @NotNull String name, @Nullable String[] lore, @Nullable String[] types, Material... materials) {
+    public ItemStat(@NotNull String id, @NotNull Material material, @NotNull String name, @Nullable String[] lore, @Nullable String[] types, @Nullable Material... materials) {
         this.id = id;
         this.material = material;
         this.lore = lore == null ? new String[0] : lore;
         this.compatibleTypes = types == null ? new ArrayList<>() : Arrays.asList(types);
         this.name = name;
-        this.compatibleMaterials = Arrays.asList(materials);
+        this.compatibleMaterials = materials == null ? new ArrayList<>() : Arrays.asList(materials);
 
         this.configPath = id.toLowerCase().replace("_", "-");
         this.nbtPath = "MMOITEMS_" + id;
@@ -168,15 +169,17 @@ public abstract class ItemStat<R extends RandomStatData<S>, S extends StatData> 
      */
     public abstract void whenDisplayed(List<String> lore, Optional<R> statData);
 
+    /**
+     * Not used in every stat TODO remove it from useless classes
+     */
     protected String generalStatFormat;
 
-    @BackwardsCompatibility(version = "6.10")
-    public void loadConfiguration(@NotNull ConfigurationSection legacyLanguageFile, @NotNull Object configObject) {
-        loadConfiguration(configObject);
-    }
-
-    public void loadConfiguration(@NotNull Object configObject) {
-        generalStatFormat = configObject.toString();
+    public void readTranslationFile(@NotNull ConfigurationSection translationFile) {
+        Bukkit.broadcastMessage("reading translation for " + getPath());
+        String path = getPath();
+        Object obj = translationFile.get(path);
+        if (obj == null) obj = translationFile.get(getLegacyTranslationPath());
+        generalStatFormat = obj == null ? "<TranslationNotFound:" + path + ">" : String.valueOf(obj);
     }
 
     @BackwardsCompatibility(version = "6.10")
@@ -193,8 +196,10 @@ public abstract class ItemStat<R extends RandomStatData<S>, S extends StatData> 
         return category;
     }
 
-    public void setCategory(@Nullable StatCategory category) {
+    @NotNull
+    public ItemStat<?, ?> setCategory(@Nullable StatCategory category) {
         this.category = category;
+        return this;
     }
 
     @NotNull
@@ -321,7 +326,6 @@ public abstract class ItemStat<R extends RandomStatData<S>, S extends StatData> 
         ItemStat<?, ?> itemStat = (ItemStat<?, ?>) o;
         return id.equals(itemStat.id);
     }
-
 
 
     @Override

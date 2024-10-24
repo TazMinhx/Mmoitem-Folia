@@ -7,6 +7,7 @@ import java.util.Optional;
 import io.lumine.mythic.lib.api.item.SupportedNBTTagValues;
 import io.lumine.mythic.lib.api.util.ui.SilentNumbers;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
+import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.data.StringData;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
 import org.apache.commons.lang.Validate;
@@ -30,6 +31,7 @@ import io.lumine.mythic.lib.api.util.AltChar;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+@HasCategory(cat = "gem_stones")
 public class ItemTypeRestriction extends ItemStat<StringListData, StringListData> {
 	public ItemTypeRestriction() {
 		super("ITEM_TYPE_RESTRICTION", Material.EMERALD, "Item Type Restriction",

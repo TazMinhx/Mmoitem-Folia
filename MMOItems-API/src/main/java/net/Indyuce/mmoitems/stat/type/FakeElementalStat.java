@@ -27,7 +27,7 @@ import java.util.Optional;
  *
  * @deprecated Definitely not a perfect implementation
  */
-@HasCategory(cat = "elemental")
+@HasCategory(cat = "elements")
 @Deprecated
 public class FakeElementalStat extends DoubleStat implements InternalStat {
     public FakeElementalStat(Element el, ElementStatType type) {

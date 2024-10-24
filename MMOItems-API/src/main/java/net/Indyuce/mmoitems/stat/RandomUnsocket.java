@@ -12,6 +12,7 @@ import net.Indyuce.mmoitems.api.item.mmoitem.MMOItem;
 import net.Indyuce.mmoitems.api.item.mmoitem.VolatileMMOItem;
 import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.Indyuce.mmoitems.api.util.message.Message;
+import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.data.DoubleData;
 import net.Indyuce.mmoitems.stat.data.GemSocketsData;
 import net.Indyuce.mmoitems.stat.data.GemstoneData;
@@ -39,6 +40,7 @@ import java.util.logging.Level;
  *
  * @author Gunging
  */
+@HasCategory(cat = "consumables")
 public class RandomUnsocket extends DoubleStat implements ConsumableItemInteraction {
     public RandomUnsocket() {
         super("RANDOM_UNSOCKET", Material.BOWL, "Random Unsocket",

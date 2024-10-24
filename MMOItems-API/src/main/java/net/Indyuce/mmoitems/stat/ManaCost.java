@@ -6,6 +6,7 @@ import net.Indyuce.mmoitems.api.item.mmoitem.VolatileMMOItem;
 import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.Indyuce.mmoitems.api.player.RPGPlayer;
 import net.Indyuce.mmoitems.api.util.message.Message;
+import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.data.DoubleData;
 import net.Indyuce.mmoitems.stat.type.DoubleStat;
 import net.Indyuce.mmoitems.stat.type.ItemRestriction;
@@ -21,12 +22,12 @@ import org.jetbrains.annotations.NotNull;
  * @author Roch Blondiaux
  * @date 24/10/2022
  */
+@HasCategory(cat = "use_cost")
 public class ManaCost extends DoubleStat implements ItemRestriction, PlayerConsumable {
 
     public ManaCost() {
         super("MANA_COST", Material.LAPIS_LAZULI, "Mana Cost", new String[]{"Mana spent by your weapon to be used."}, new String[]{"weapon"});
     }
-
 
     @Override
     public boolean canUse(RPGPlayer player, NBTItem item, boolean message) {

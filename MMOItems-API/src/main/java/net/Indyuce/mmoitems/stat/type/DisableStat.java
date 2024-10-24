@@ -1,5 +1,6 @@
 package net.Indyuce.mmoitems.stat.type;
 
+import net.Indyuce.mmoitems.StatCategories;
 import org.bukkit.Material;
 
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
@@ -9,15 +10,21 @@ import io.lumine.mythic.lib.api.item.ItemTag;
 import org.jetbrains.annotations.NotNull;
 
 public class DisableStat extends BooleanStat {
-	public DisableStat(String id, Material material, String name, String... lore) {
-		super("DISABLE_" + id, material, name, lore, new String[0]);
-	}
+    public DisableStat(String id, Material material, String name, String... lore) {
+        super("DISABLE_" + id, material, name, lore, null);
 
-	public DisableStat(String id, Material material, String name, Material[] materials, String... lore) {
-		super("DISABLE_" + id, material, name, lore, new String[0], materials);
-	}
+        setCategory(StatCategories.TOGGLES);
+    }
 
-	public DisableStat(String id, Material material, String name, String[] types, String... lore) {
-		super("DISABLE_" + id, material, name, lore, types);
-	}
+    public DisableStat(String id, Material material, String name, Material[] materials, String... lore) {
+        super("DISABLE_" + id, material, name, lore, null, materials);
+
+        setCategory(StatCategories.TOGGLES);
+    }
+
+    public DisableStat(String id, Material material, String name, String[] types, String... lore) {
+        super("DISABLE_" + id, material, name, lore, types);
+
+        setCategory(StatCategories.TOGGLES);
+    }
 }

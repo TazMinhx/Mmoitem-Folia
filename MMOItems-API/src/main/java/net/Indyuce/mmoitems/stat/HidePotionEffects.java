@@ -6,6 +6,7 @@ import io.lumine.mythic.lib.util.annotation.BackwardsCompatibility;
 import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
+import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.data.BooleanData;
 import net.Indyuce.mmoitems.stat.type.BooleanStat;
 import org.bukkit.Material;
@@ -19,6 +20,7 @@ import java.util.Arrays;
 /**
  * @deprecated Merge with other Hide- stats
  */
+@HasCategory(cat = "tooltip")
 @Deprecated
 public class HidePotionEffects extends BooleanStat {
     public HidePotionEffects() {

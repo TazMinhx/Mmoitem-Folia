@@ -75,7 +75,8 @@ public class DoubleStat extends ItemStat<NumericStatFormula, DoubleData> impleme
 
     /**
      * Usually, a greater magnitude of stat benefits the player (more health, more attack damage).
-     * <p>However, its not impossible for a stat to be evil instead, who knows?
+     * <p>
+     * However, it's not impossible for a stat to be evil instead, who knows?
      */
     public boolean moreIsBetter() {
         return moreIsBetter;
@@ -142,16 +143,6 @@ public class DoubleStat extends ItemStat<NumericStatFormula, DoubleData> impleme
         }
     }
 
-    @Deprecated
-    public static String formatPath(@NotNull String format, boolean moreIsBetter, double value) {
-        return formatPath("ATTACK_DAMAGE", format, moreIsBetter, value);
-    }
-
-    @Deprecated
-    public static String formatPath(@NotNull String format, boolean moreIsBetter, double min, double max) {
-        return formatPath("ATTACK_DAMAGE", format, moreIsBetter, min, max);
-    }
-
     @NotNull
     public static String formatPath(@NotNull String stat, @NotNull String format, boolean moreIsBetter, double value) {
         return formatPath(stat, format, moreIsBetter, true, value);
@@ -159,6 +150,7 @@ public class DoubleStat extends ItemStat<NumericStatFormula, DoubleData> impleme
 
     @NotNull
     public static String formatPath(@NotNull String stat, @NotNull String format, boolean moreIsBetter, boolean displayPlus, double value) {
+        Validate.notNull(format, "Double format is null for " + stat);
         final String valueFormatted = StatManager.format(stat, value);
         final String colorPrefix = getColorPrefix(value < 0 && moreIsBetter);
         return format
@@ -459,5 +451,15 @@ public class DoubleStat extends ItemStat<NumericStatFormula, DoubleData> impleme
         public PlusMinusPercent getPMP() {
             return pmp;
         }
+    }
+
+    @Deprecated
+    public static String formatPath(@NotNull String format, boolean moreIsBetter, double value) {
+        return formatPath("ATTACK_DAMAGE", format, moreIsBetter, value);
+    }
+
+    @Deprecated
+    public static String formatPath(@NotNull String format, boolean moreIsBetter, double min, double max) {
+        return formatPath("ATTACK_DAMAGE", format, moreIsBetter, min, max);
     }
 }

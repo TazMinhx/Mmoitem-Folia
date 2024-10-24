@@ -75,11 +75,15 @@ public class MMOItemTemplate implements ItemReference, PreloadedObject {
         for (String key : config.getConfigurationSection("base").getKeys(false))
             try {
                 final String id = UtilityMethods.enumName(key);
-                final ItemStat stat = MMOItems.plugin.getStats().get(id);
+                final ItemStat<?, ?> stat = MMOItems.plugin.getStats().get(id);
+
+                // Adapt legacy configs
+                if (stat == null && MMOItems.plugin.getStats().adaptLegacyConfig(base, key, k -> config.get("base." + k)))
+                    continue;
+
                 Validate.notNull(stat, FriendlyFeedbackProvider.quickForConsole(FFPMMOItems.get(), "Could not find stat with ID '$i{0}$b'", id));
-                RandomStatData data = stat.whenInitialized(config.get("base." + key));
-                if (data != null)
-                    base.put(stat, data);
+                RandomStatData<?> data = stat.whenInitialized(config.get("base." + key));
+                if (data != null) base.put(stat, data);
 
             } catch (IllegalArgumentException exception) {
 

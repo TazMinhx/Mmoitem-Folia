@@ -8,6 +8,7 @@ import io.lumine.mythic.lib.player.modifier.ModifierSource;
 import io.lumine.mythic.lib.skill.handler.SkillHandler;
 import io.lumine.mythic.lib.util.PostLoadAction;
 import io.lumine.mythic.lib.util.PreloadedObject;
+import io.lumine.mythic.lib.util.annotation.BackwardsCompatibility;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.interaction.*;
 import net.Indyuce.mmoitems.api.interaction.weapon.Weapon;
@@ -26,12 +27,10 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 import java.util.function.BiFunction;
 
-@SuppressWarnings("unused")
+// TODO remove most of premade types. Add type categories for applicable stats.
 public class Type implements CooldownObject, PreloadedObject {
 
     // Slashing
@@ -108,7 +107,7 @@ public class Type implements CooldownObject, PreloadedObject {
     /**
      * Cached list of stats which can be applied onto an item with this type
      */
-    private final List<ItemStat> available = new ArrayList<>();
+    private final List<ItemStat<?, ?>> statCache = new ArrayList<>();
 
     private final PostLoadAction postLoadAction = new PostLoadAction(true, config -> {
         onLeftClick = config.contains("on-left-click") ? MythicLib.plugin.getSkills().loadSkillHandler(config.get("on-left-click")) : null;
@@ -269,8 +268,8 @@ public class Type implements CooldownObject, PreloadedObject {
      * specific item type. This list is cached when types are being
      * loaded and is a PRETTY GOOD performance improvement.
      */
-    public List<ItemStat> getAvailableStats() {
-        return available;
+    public List<ItemStat<?, ?>> getAvailableStats() {
+        return statCache;
     }
 
     /**
@@ -395,6 +394,13 @@ public class Type implements CooldownObject, PreloadedObject {
     public String name() {
         return getId();
     }
+
+    @BackwardsCompatibility(version = "6.10.1")
+    public Collection<Type> LEGACY_TYPES = Arrays.asList(
+
+
+
+    );
 
     //endregion
 }

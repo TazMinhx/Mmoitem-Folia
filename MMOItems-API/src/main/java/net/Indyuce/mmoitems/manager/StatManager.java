@@ -6,11 +6,14 @@ import io.lumine.mythic.lib.element.Element;
 import io.lumine.mythic.lib.util.annotation.BackwardsCompatibility;
 import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.MMOItems;
+import net.Indyuce.mmoitems.StatCategories;
 import net.Indyuce.mmoitems.api.ConfigFile;
 import net.Indyuce.mmoitems.api.Type;
-import net.Indyuce.mmoitems.stat.annotation.DeprecatedStat;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.category.StatCategory;
+import net.Indyuce.mmoitems.stat.data.random.RandomStatData;
+import net.Indyuce.mmoitems.stat.legacy.LegacyConfigAdapter;
+import net.Indyuce.mmoitems.stat.legacy.LegacyConfigAdapters;
 import net.Indyuce.mmoitems.stat.type.*;
 import net.Indyuce.mmoitems.util.ElementStatType;
 import org.apache.commons.lang.Validate;
@@ -23,6 +26,8 @@ import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Modifier;
 import java.util.*;
+import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.logging.Level;
 
 public class StatManager {
@@ -36,6 +41,9 @@ public class StatManager {
      */
     @BackwardsCompatibility(version = "not_specified")
     private final Map<String, ItemStat<?, ?>> legacyAliases = new HashMap<>();
+
+    @BackwardsCompatibility(version = "6.10.1")
+    private final Map<String, LegacyConfigAdapter> legacyConfigAdapters = new HashMap<>();
 
     /*
      * These lists are sets of stats collected when the stats are registered for
@@ -54,33 +62,38 @@ public class StatManager {
     public void loadBuiltins() {
 
         // Builtin categories
-        for (Field field : StatCategory.class.getFields())
-            try {
-                if (Modifier.isStatic(field.getModifiers())
-                        && Modifier.isFinal(field.getModifiers())
-                        && field.get(null) instanceof StatCategory)
-                    registerCategory((StatCategory) field.get(null));
-            } catch (IllegalArgumentException | IllegalAccessException exception) {
-                MMOItems.plugin.getLogger().log(Level.SEVERE, String.format("Couldn't register category called '%s': %s", field.getName(), exception.getMessage()));
-            }
+        forEachField(StatCategories.class, StatCategory.class, this::registerCategory, "Couldn't register category called '%s': %s");
+
+        // Load builtin config adapters
+        forEachField(LegacyConfigAdapters.class, LegacyConfigAdapter.class, this::registerLegacyConfigAdapter, "Internal error '%s': %s");
 
         // Load builtin stats
-        for (Field field : ItemStats.class.getFields())
-            try {
-                if (Modifier.isStatic(field.getModifiers())
-                        && Modifier.isFinal(field.getModifiers())
-                        && field.get(null) instanceof ItemStat
-                        && field.getAnnotation(DeprecatedStat.class) == null)
-                    register((ItemStat<?, ?>) field.get(null));
-            } catch (IllegalArgumentException | IllegalAccessException exception) {
-                MMOItems.plugin.getLogger().log(Level.SEVERE, String.format("Couldn't register stat called '%s': %s", field.getName(), exception.getMessage()));
-            }
+        forEachField(ItemStats.class, ItemStat.class, this::register, "Couldn't register stat called '%s': %s");
 
         // Custom stats
         loadCustomStats();
     }
 
-    // TODO refactor with stat categories
+    private <T> void forEachField(@NotNull Class<?> builtinRegistry,
+                                  @NotNull Class<T> objectClass,
+                                  @NotNull Consumer<T> action,
+                                  @NotNull String errorMessage) {
+        for (Field field : builtinRegistry.getFields())
+            try {
+                Object fieldValue;
+                if (Modifier.isStatic(field.getModifiers())
+                        // Modifier is static final
+                        && Modifier.isFinal(field.getModifiers())
+                        // Is instance of object class
+                        && objectClass.isInstance(fieldValue = field.get(null))
+                        // Not deprecated
+                        && field.getAnnotation(Deprecated.class) == null)
+                    action.accept((T) fieldValue);
+            } catch (Exception exception) {
+                MMOItems.plugin.getLogger().log(Level.SEVERE, String.format(errorMessage, field.getName(), exception.getMessage()));
+            }
+    }
+
     public void reload(boolean cleanFirst) {
 
         // Clean fictive numeric stats before
@@ -88,18 +101,22 @@ public class StatManager {
             numericStats.removeIf(stat -> stat instanceof FakeElementalStat); // temporary fix, this is for elements TODO improve
 
         // Register elemental stats
-        loadElements();
+        registerElementStats();
 
         // Load stat translation objects (nothing to do with stats)
         final ConfigurationSection statOptions = new ConfigFile("/language", "stats").getConfig();
         for (ItemStat<?, ?> stat : getAll())
             try {
-                @Nullable Object object = statOptions.get(stat.getPath());
-                if (object == null) object = statOptions.get(stat.getLegacyTranslationPath());
-                stat.loadConfiguration(statOptions, object != null ? object : "<TranslationNotFound:" + stat.getPath() + ">");
+                stat.readTranslationFile(statOptions);
             } catch (RuntimeException exception) {
                 MMOItems.plugin.getLogger().log(Level.SEVERE, "Could not load translation info for stat '" + stat.getId() + "': " + exception.getMessage());
             }
+    }
+
+    private void registerElementStats() {
+        for (ElementStatType type : ElementStatType.values())
+            for (Element element : MythicLib.plugin.getElements().getAll())
+                numericStats.add(new FakeElementalStat(element, type));
     }
 
     /**
@@ -110,22 +127,30 @@ public class StatManager {
         ConfigFile config = new ConfigFile("custom-stats");
         ConfigurationSection section = config.getConfig().getConfigurationSection("custom-stats");
         Validate.notNull(section, "Custom stats section is null");
-        section.getKeys(true).stream().filter(section::isConfigurationSection).map(section::getConfigurationSection).filter(Objects::nonNull).forEach(this::registerCustomStat);
-    }
-
-    /**
-     * Register all MythicLib elements as stats
-     * <p>
-     * TODO refactor with stat categories
-     */
-    public void loadElements() {
-        for (ElementStatType type : ElementStatType.values())
-            for (Element element : MythicLib.plugin.getElements().getAll())
-                numericStats.add(new FakeElementalStat(element, type));
+        section.getKeys(true).stream()
+                .filter(section::isConfigurationSection)
+                .map(section::getConfigurationSection)
+                .filter(Objects::nonNull)
+                .forEach(this::registerCustomStat);
     }
 
     public void registerCategory(@NotNull StatCategory category) {
+        Validate.isTrue(!categories.containsKey(category.getId()), "A category with ID '" + category.getId() + "' already exists");
         categories.put(category.getId(), category);
+    }
+
+    public void registerLegacyConfigAdapter(@NotNull LegacyConfigAdapter adapter) {
+        legacyConfigAdapters.put(adapter.getKey(), adapter);
+    }
+
+    @BackwardsCompatibility(version = "6.10.1")
+    public boolean adaptLegacyConfig(@NotNull Map<ItemStat, RandomStatData> data,
+                                     @NotNull String configKey,
+                                     @NotNull Function<String, Object> supplier) {
+        final LegacyConfigAdapter adapter = legacyConfigAdapters.get(UtilityMethods.enumName(configKey).toLowerCase()); // Snake case
+        final boolean result = adapter != null;
+        if (result) adapter.adapt(data, supplier.apply(configKey));
+        return result;
     }
 
     @NotNull
@@ -187,7 +212,7 @@ public class StatManager {
         ItemStat<?, ?> stat = stats.get(id);
         if (stat != null) return stat;
 
-        // Numeric registry (see to-do)
+        // Numeric registry TODO remove this useless registry once elements are properly implemented
         stat = numericStats.stream().filter(doubleStat -> doubleStat.getId().equals(id)).findFirst().orElse(null);
         if (stat != null) return stat;
 
@@ -231,6 +256,9 @@ public class StatManager {
         HasCategory statCatAnnot = stat.getClass().getAnnotation(HasCategory.class);
         if (statCatAnnot != null) stat.setCategory(getCategory(UtilityMethods.enumName(statCatAnnot.cat())));
 
+        if (stat.getCategory() == null)
+            MMOItems.plugin.getLogger().log(Level.WARNING, "Registered stat " + stat.getName() + " with no category");
+
         /*
          * Cache stat for every type which may have this stat. Really important
          * otherwise the stat will NOT be used anywhere in the plugin. This
@@ -238,8 +266,32 @@ public class StatManager {
          * but since stats can be registered after types are loaded, we must
          * take it into account
          */
-        if (MMOItems.plugin.getTypes() != null)
-            MMOItems.plugin.getTypes().getAll().stream().filter(stat::isCompatible).forEach(type -> type.getAvailableStats().add(stat));
+        if (MMOItems.plugin.getTypes() != null) for (Type itemType : MMOItems.plugin.getTypes().getAll())
+            if (stat.isCompatible(itemType)) itemType.getAvailableStats().add(stat);
+    }
+
+    /**
+     * This method does NOT
+     *
+     * @param stat
+     */
+    private void unregister(@NotNull ItemStat<?, ?> stat) {
+
+        // Unregister from main stat registry
+        stats.remove(stat.getId());
+
+        // Unregister aliases
+        for (String alias : stat.getAliases()) legacyAliases.remove(alias);
+
+        // Unregister other registries
+        numericStats.remove(stat);
+        itemRestrictions.remove(stat);
+        consumableActions.remove(stat);
+        playerConsumables.remove(stat);
+
+        // Remove stat from all type stat caches
+        for (Type itemType : MMOItems.plugin.getTypes().getAll())
+            itemType.getAvailableStats().remove(stat);
     }
 
     private void registerCustomStat(@NotNull ConfigurationSection section) {
@@ -278,6 +330,7 @@ public class StatManager {
         // Create a new stat instance
         try {
             ItemStat<?, ?> stat = statClass.getConstructor(String.class, Material.class, String.class, String[].class, String[].class, Material[].class).newInstance(statId, Material.PAPER, name, lore, new String[]{"!miscellaneous", "!block", "all"}, new Material[0]);
+            stat.setCategory(StatCategories.CUSTOM);
             register(stat);
         } catch (InstantiationException | IllegalAccessException | InvocationTargetException |
                  NoSuchMethodException e) {
@@ -301,5 +354,10 @@ public class StatManager {
     @Deprecated
     public void loadInternalStats() {
         loadBuiltins();
+    }
+
+    @Deprecated
+    public void loadElements() {
+        registerElementStats();
     }
 }

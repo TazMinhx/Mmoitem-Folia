@@ -5,6 +5,7 @@ import io.lumine.mythic.lib.api.item.NBTItem;
 import io.lumine.mythic.lib.api.item.SupportedNBTTagValues;
 import io.lumine.mythic.lib.api.util.ui.SilentNumbers;
 import net.Indyuce.mmoitems.api.player.RPGPlayer;
+import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.data.StringData;
 import net.Indyuce.mmoitems.stat.type.ChooseStat;
 import net.Indyuce.mmoitems.stat.type.GemStoneStat;
@@ -21,6 +22,7 @@ import java.util.ArrayList;
 /**
  * @author Gunging
  */
+@HasCategory(cat = "requirement")
 public class Amphibian extends ChooseStat implements ItemRestriction, GemStoneStat {
     public static final StatChoice
             NORMAL = new StatChoice("NORMAL", "No liquids dependency"),

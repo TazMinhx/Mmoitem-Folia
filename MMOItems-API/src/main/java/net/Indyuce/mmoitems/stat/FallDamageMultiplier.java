@@ -1,10 +1,12 @@
 package net.Indyuce.mmoitems.stat;
 
+import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.annotation.VersionDependant;
 import net.Indyuce.mmoitems.stat.type.DoubleStat;
 import org.bukkit.Material;
 
 @VersionDependant(version = {1, 20, 5})
+@HasCategory(cat = "vanilla_attribute")
 public class FallDamageMultiplier extends DoubleStat {
     public FallDamageMultiplier() {
         super("FALL_DAMAGE_MULTIPLIER",

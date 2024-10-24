@@ -2,11 +2,13 @@ package net.Indyuce.mmoitems.stat.block;
 
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.util.NumericStatFormula;
+import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.data.DoubleData;
 import net.Indyuce.mmoitems.stat.type.DoubleStat;
 import org.bukkit.Material;
 import org.jetbrains.annotations.NotNull;
 
+@HasCategory(cat = "blocks")
 public class BlockID extends DoubleStat {
 
     public BlockID() {

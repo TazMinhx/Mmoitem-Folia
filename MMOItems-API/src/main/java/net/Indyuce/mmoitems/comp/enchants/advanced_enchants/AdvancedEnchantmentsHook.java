@@ -2,8 +2,10 @@ package net.Indyuce.mmoitems.comp.enchants.advanced_enchants;
 
 import io.lumine.mythic.lib.MythicLib;
 import io.lumine.mythic.lib.api.item.NBTItem;
+import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.event.MMOItemReforgeEvent;
 import net.Indyuce.mmoitems.comp.enchants.DisableAdvancedEnchantments;
+import net.Indyuce.mmoitems.stat.category.StatCategory;
 import net.Indyuce.mmoitems.stat.data.type.StatData;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
 import net.advancedplugins.ae.api.EnchantApplyEvent;
@@ -11,8 +13,14 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 
 public class AdvancedEnchantmentsHook implements Listener {
-    public static final ItemStat ADVANCED_ENCHANTMENTS = new AdvancedEnchantsStat();
-    public static final ItemStat DISABLE_ADVANCED_ENCHANTMENTS = new DisableAdvancedEnchantments();
+    public static final StatCategory STAT_CATEGORY = new StatCategory("AE", "Advanced Enchants", "Advanced Enchants");
+
+    public static final ItemStat ADVANCED_ENCHANTMENTS = new AdvancedEnchantsStat().setCategory(STAT_CATEGORY);
+    public static final ItemStat DISABLE_ADVANCED_ENCHANTMENTS = new DisableAdvancedEnchantments().setCategory(STAT_CATEGORY);
+
+    public AdvancedEnchantmentsHook() {
+        MMOItems.plugin.getStats().registerCategory(STAT_CATEGORY);
+    }
 
     @EventHandler
     public void onEnchantApply(EnchantApplyEvent event) {
