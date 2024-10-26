@@ -3,7 +3,7 @@ package net.Indyuce.mmoitems.stat;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.data.StringData;
 import net.Indyuce.mmoitems.stat.type.ChooseStat;
-import net.Indyuce.mmoitems.stat.type.GemStoneStat;
+import net.Indyuce.mmoitems.stat.behaviour.GemStoneStat;
 import net.Indyuce.mmoitems.util.StatChoice;
 import org.bukkit.Material;
 import org.jetbrains.annotations.NotNull;

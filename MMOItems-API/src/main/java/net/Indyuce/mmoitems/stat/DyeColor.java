@@ -9,6 +9,7 @@ import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
+import net.Indyuce.mmoitems.stat.component.type.builtin.ObjectComponentType;
 import net.Indyuce.mmoitems.stat.data.ColorData;
 import net.Indyuce.mmoitems.stat.data.type.StatData;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
@@ -29,128 +30,135 @@ import java.util.Optional;
 
 @HasCategory(cat = "item")
 public class DyeColor extends ItemStat<ColorData, ColorData> {
-	public DyeColor() {
-		super("DYE_COLOR", Material.RED_DYE, "Dye Color",
-				new String[] { "The color of your item", "(for dyeable items).", "In RGB." }, new String[0], Material.LEATHER_HELMET,
-				Material.LEATHER_CHESTPLATE, Material.LEATHER_LEGGINGS, Material.LEATHER_BOOTS, Material.LEATHER_HORSE_ARMOR);
-	}
+    public DyeColor() {
+        super("DYE_COLOR",
+                null, Material.LEATHER_HELMET, Material.LEATHER_CHESTPLATE, Material.LEATHER_LEGGINGS, Material.LEATHER_BOOTS, Material.LEATHER_HORSE_ARMOR);
 
-	@Override
-	public ColorData whenInitialized(Object object) {
-		Validate.isTrue(object instanceof String, "Must specify a string");
-		return new ColorData((String) object);
-	}
+        setComponentType(ObjectComponentType.color()
+                .setIcon(Material.RED_DYE)
+                .setName("Dye Color")
+                .trimLore("Sets the dye color of leather player armor and leather horse armor, in RGB (red, green, blue) format.")
+                .build());
+    }
 
-	@Override
-	public void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent event) {
-		if (event.getAction() == InventoryAction.PICKUP_ALL)
-			new StatEdition(inv, ItemStats.DYE_COLOR).enable("Write in the chat the RGB color you want.",
-					ChatColor.AQUA + "Format: {Red} {Green} {Blue}");
+    @Override
+    public ColorData whenInitialized(Object object) {
+        Validate.isTrue(object instanceof String, "Must specify a string");
+        return new ColorData((String) object);
+    }
 
-		if (event.getAction() == InventoryAction.PICKUP_HALF) {
-			inv.getEditedSection().set("dye-color", null);
-			inv.registerTemplateEdition();
-			inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + "Successfully removed Dye Color.");
-		}
-	}
+    @Override
+    public void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent event) {
+        if (event.getAction() == InventoryAction.PICKUP_ALL)
+            new StatEdition(inv, ItemStats.DYE_COLOR).enable("Write in the chat the RGB color you want.",
+                    ChatColor.AQUA + "Format: {Red} {Green} {Blue}");
 
-	@Override
-	public void whenInput(@NotNull EditionInventory inv, @NotNull String message, Object... info) {
-		String[] split = message.split(" ");
-		Validate.isTrue(split.length == 3, "Use this format: {Red} {Green} {Blue}.");
-		for (String str : split) {
-			int k = Integer.parseInt(str);
-			Validate.isTrue(k >= 0 && k < 256, "Color must be between 0 and 255");
-		}
+        if (event.getAction() == InventoryAction.PICKUP_HALF) {
+            inv.getEditedSection().set("dye-color", null);
+            inv.registerTemplateEdition();
+            inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + "Successfully removed Dye Color.");
+        }
+    }
 
-		inv.getEditedSection().set("dye-color", message);
-		inv.registerTemplateEdition();
-		inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + "Dye Color successfully changed to " + message + ".");
-	}
+    @Override
+    public void whenInput(@NotNull EditionInventory inv, @NotNull String message, Object... info) {
+        String[] split = message.split(" ");
+        Validate.isTrue(split.length == 3, "Use this format: {Red} {Green} {Blue}.");
+        for (String str : split) {
+            int k = Integer.parseInt(str);
+            Validate.isTrue(k >= 0 && k < 256, "Color must be between 0 and 255");
+        }
 
-	@Override
-	public void whenDisplayed(List<String> lore, Optional<ColorData> statData) {
-		lore.add(ChatColor.GRAY + "Current Value: " + (statData.isPresent() ? ChatColor.GREEN + statData.get().toString() : ChatColor.RED + "None"));
-		lore.add("");
-		lore.add(ChatColor.YELLOW + AltChar.listDash + " Click to change this value.");
-		lore.add(ChatColor.YELLOW + AltChar.listDash + " Right click to remove the dye color.");
-	}
+        inv.getEditedSection().set("dye-color", message);
+        inv.registerTemplateEdition();
+        inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + "Dye Color successfully changed to " + message + ".");
+    }
 
-	@NotNull
-	@Override
-	public ColorData getClearStatData() {
-		return new ColorData(0, 0, 0);
-	}
+    @Override
+    public void whenDisplayed(List<String> lore, Optional<ColorData> statData) {
+        lore.add(ChatColor.GRAY + "Current Value: " + (statData.isPresent() ? ChatColor.GREEN + statData.get().toString() : ChatColor.RED + "None"));
+        lore.add("");
+        lore.add(ChatColor.YELLOW + AltChar.listDash + " Click to change this value.");
+        lore.add(ChatColor.YELLOW + AltChar.listDash + " Right click to remove the dye color.");
+    }
 
-	@Override
-	public void whenLoaded(@NotNull ReadMMOItem mmoitem) {
+    @NotNull
+    @Override
+    public ColorData getClearStatData() {
+        return new ColorData(0, 0, 0);
+    }
 
-		// Actually ignore the NBT item altogether, we're looking at its colour this time
-		ItemMeta iMeta = mmoitem.getNBT().getItem().getItemMeta();
+    @Override
+    public void whenLoaded(@NotNull ReadMMOItem mmoitem) {
 
-		if (iMeta instanceof LeatherArmorMeta) {
+        // Actually ignore the NBT item altogether, we're looking at its colour this time
+        ItemMeta iMeta = mmoitem.getNBT().getItem().getItemMeta();
 
-			// Make a tag with thay colour property
-			ArrayList<ItemTag> relevantTags = new ArrayList<>();
+        if (iMeta instanceof LeatherArmorMeta) {
 
-			// Kreate and Add
-			relevantTags.add(new ItemTag(getNBTPath(), ((LeatherArmorMeta) iMeta).getColor()));
+            // Make a tag with thay colour property
+            ArrayList<ItemTag> relevantTags = new ArrayList<>();
 
-			// Cook
-			StatData data = getLoadedNBT(relevantTags);
+            // Kreate and Add
+            relevantTags.add(new ItemTag(getNBTPath(), ((LeatherArmorMeta) iMeta).getColor()));
 
-			// Put if nonull
-			if (data != null) { mmoitem.setData(this, data); }
-		}
-	}
+            // Cook
+            StatData data = getLoadedNBT(relevantTags);
 
-	/**
-	 * For this specific stat, the NBT is not saved as a custom item, but as the color itself of the dyed item.
-	 * <p></p>
-	 * Just pass into here a unique ItemTag of path {@link #getNBTPath()} and of value {@link org.bukkit.Color},
-	 * which is unique because
-	 */
-	@Nullable
-	@Override
-	public ColorData getLoadedNBT(@NotNull ArrayList<ItemTag> storedTags) {
+            // Put if nonull
+            if (data != null) {
+                mmoitem.setData(this, data);
+            }
+        }
+    }
 
-		// Find tag
-		ItemTag dyedColour = ItemTag.getTagAtPath(getNBTPath(), storedTags);
+    /**
+     * For this specific stat, the NBT is not saved as a custom item, but as the color itself of the dyed item.
+     * <p></p>
+     * Just pass into here a unique ItemTag of path {@link #getNBTPath()} and of value {@link org.bukkit.Color},
+     * which is unique because
+     */
+    @Nullable
+    @Override
+    public ColorData getLoadedNBT(@NotNull ArrayList<ItemTag> storedTags) {
 
-		// Found?
-		if (dyedColour != null) {
+        // Find tag
+        ItemTag dyedColour = ItemTag.getTagAtPath(getNBTPath(), storedTags);
 
-			// Get that colour
-			Color c = (Color) dyedColour.getValue();
+        // Found?
+        if (dyedColour != null) {
 
-			// Make and return thay colour data
-			return new ColorData(c);
-		}
+            // Get that colour
+            Color c = (Color) dyedColour.getValue();
 
-		return null;
-	}
+            // Make and return thay colour data
+            return new ColorData(c);
+        }
 
-	@Override
-	public void whenApplied(@NotNull ItemStackBuilder item, @NotNull ColorData data) {
+        return null;
+    }
 
-		// Only does anything if it is a colourable meta
-		if (item.getMeta() instanceof LeatherArmorMeta) {
+    @Override
+    public void whenApplied(@NotNull ItemStackBuilder item, @NotNull ColorData data) {
 
-			// Just set the colour
-			((LeatherArmorMeta) item.getMeta()).setColor(((ColorData) data).getColor());
-		}
-	}
+        // Only does anything if it is a colourable meta
+        if (item.getMeta() instanceof LeatherArmorMeta) {
 
-	/**
-	 * For this specific stat, the StatData is not saved as a custom NBT tag, but as the color itself of the dyed item.
-	 * <p></p>
-	 * Alas, this array <u>will</u> be empty. Check the colour of the item as a {@link LeatherArmorMeta} to read the value.
-	 */
-	@NotNull
-	@Override
-	public ArrayList<ItemTag> getAppliedNBT(@NotNull ColorData data) {
+            // Just set the colour
+            ((LeatherArmorMeta) item.getMeta()).setColor(((ColorData) data).getColor());
+        }
+    }
 
-		// No tags are added
-		return new ArrayList<>();
-	}
+    /**
+     * For this specific stat, the StatData is not saved as a custom NBT tag, but as the color itself of the dyed item.
+     * <p></p>
+     * Alas, this array <u>will</u> be empty. Check the colour of the item as a {@link LeatherArmorMeta} to read the value.
+     */
+    @NotNull
+    @Override
+    public ArrayList<ItemTag> getAppliedNBT(@NotNull ColorData data) {
+
+        // No tags are added
+        return new ArrayList<>();
+    }
 }

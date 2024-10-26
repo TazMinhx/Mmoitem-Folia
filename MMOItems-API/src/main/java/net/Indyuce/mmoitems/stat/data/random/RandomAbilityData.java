@@ -15,6 +15,10 @@ import net.Indyuce.mmoitems.api.item.build.MMOItemBuilder;
 import net.Indyuce.mmoitems.api.util.NumericStatFormula;
 import net.Indyuce.mmoitems.stat.data.AbilityData;
 
+/**
+ * @deprecated TODO replace using RandomComponent's
+ */
+@Deprecated
 public class RandomAbilityData {
 	private final RegisteredSkill ability;
 	private final TriggerType triggerType;

@@ -17,6 +17,9 @@ import net.Indyuce.mmoitems.gui.edition.AbilityListEdition;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
 import net.Indyuce.mmoitems.skill.RegisteredSkill;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
+import net.Indyuce.mmoitems.stat.component.builtin.AbilityComponent;
+import net.Indyuce.mmoitems.stat.component.type.builtin.ArrayComponentType;
+import net.Indyuce.mmoitems.stat.component.type.builtin.ObjectComponentType;
 import net.Indyuce.mmoitems.stat.data.AbilityData;
 import net.Indyuce.mmoitems.stat.data.AbilityListData;
 import net.Indyuce.mmoitems.stat.data.random.RandomAbilityData;
@@ -37,10 +40,22 @@ import java.util.Optional;
 @HasCategory(cat = "abilities")
 public class Abilities extends ItemStat<RandomAbilityListData, AbilityListData> {
     public Abilities() {
-        super("ABILITY", Material.BLAZE_POWDER, "Item Abilities",
-                new String[]{"Make your item cast amazing abilities", "to kill monsters or buff yourself."}, new String[]{"!block", "all"});
-    }
+        super("ABILITY", new String[]{"!block", "all"});
+/*
+        ObjectComponentType abilityType = ObjectComponentType.object()
+                .addField("ability", AbilityComponent.type().build())
+                .addField("modifiers", ObjectComponentType.object().build())
+                .setFlattened(true)
+                .build();
 
+        setComponentType(ArrayComponentType.arrayOf(abilityType)
+                .setActionLoreTags("Left click to edit abilities.", "Right click to remove all abilities.")
+                .setIcon(Material.FIRE_CHARGE)
+                .setName("Abilities")
+                .setLoreTrimmed("Make your item cast amazing abilities to kill monsters or buff yourself. Abilities can be actively cast, set on a timer or triggered by specific world events. Custom abilities can be created using MythicLib, MythicMobs, Fabled...")
+                .build());
+                */
+    }
     @Override
     public RandomAbilityListData whenInitialized(Object object) {
         Validate.isTrue(object instanceof ConfigurationSection, "Must specify a valid config section");

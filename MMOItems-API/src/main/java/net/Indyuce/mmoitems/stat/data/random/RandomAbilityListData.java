@@ -8,6 +8,10 @@ import net.Indyuce.mmoitems.api.item.build.MMOItemBuilder;
 import net.Indyuce.mmoitems.stat.data.AbilityListData;
 import net.Indyuce.mmoitems.stat.data.type.StatData;
 
+/**
+ * @deprecated TODO replace using RandomComponent's
+ */
+@Deprecated
 public class RandomAbilityListData implements RandomStatData<AbilityListData> {
 	private final Set<RandomAbilityData> abilities = new LinkedHashSet<>();
 

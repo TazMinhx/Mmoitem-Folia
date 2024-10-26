@@ -6,7 +6,7 @@ import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
 import net.Indyuce.mmoitems.stat.data.random.RandomStatData;
-import net.Indyuce.mmoitems.stat.type.InternalStat;
+import net.Indyuce.mmoitems.stat.behaviour.InternalStat;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
 import net.advancedplugins.ae.api.AEAPI;
 import org.apache.commons.lang.Validate;

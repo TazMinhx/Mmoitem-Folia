@@ -10,9 +10,9 @@ import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
 import net.Indyuce.mmoitems.stat.annotation.VersionDependant;
 import net.Indyuce.mmoitems.stat.category.StatCategory;
+import net.Indyuce.mmoitems.stat.component.type.ComponentType;
 import net.Indyuce.mmoitems.stat.data.random.RandomStatData;
 import net.Indyuce.mmoitems.stat.data.type.StatData;
-import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -23,6 +23,10 @@ import org.jetbrains.annotations.Nullable;
 import java.util.*;
 
 public abstract class ItemStat<R extends RandomStatData<S>, S extends StatData> {
+
+    private ComponentType<?, ?> componentType;
+
+
     @NotNull
     private final String id, name, configPath, nbtPath;
     @NotNull
@@ -56,7 +60,13 @@ public abstract class ItemStat<R extends RandomStatData<S>, S extends StatData> 
      * @param types     Compatible types. See {@link #isCompatible(Type)}
      * @param materials Materials compatible with the item stat (e.g Shield Pattern), any if empty
      */
-    public ItemStat(@NotNull String id, @NotNull Material material, @NotNull String name, @Nullable String[] lore, @Nullable String[] types, @Nullable Material... materials) {
+    @Deprecated
+    public ItemStat(@NotNull String id,
+                    @NotNull Material material,
+                    @NotNull String name,
+                    @Nullable String[] lore,
+                    @Nullable String[] types,
+                    @Nullable Material... materials) {
         this.id = id;
         this.material = material;
         this.lore = lore == null ? new String[0] : lore;
@@ -72,12 +82,34 @@ public abstract class ItemStat<R extends RandomStatData<S>, S extends StatData> 
             final VersionDependant implVersion = getClass().getAnnotation(VersionDependant.class);
             if (MythicLib.plugin.getVersion().isUnder(implVersion.version())) disable();
         }
+    }
 
-        // Backwards compatibility
-        if (getClass().isAnnotationPresent(net.Indyuce.mmoitems.util.VersionDependant.class)) {
-            final net.Indyuce.mmoitems.util.VersionDependant implVersion = getClass().getAnnotation(net.Indyuce.mmoitems.util.VersionDependant.class);
+    public ItemStat(@NotNull String id, @Nullable String[] types, @Nullable Material... materials) {
+        this.id = id;
+        this.compatibleTypes = types == null ? new ArrayList<>() : Arrays.asList(types);
+        this.compatibleMaterials = materials == null ? new ArrayList<>() : Arrays.asList(materials);
+
+        this.configPath = id.toLowerCase().replace("_", "-");
+        this.nbtPath = "MMOITEMS_" + id;
+
+        // Version dependency
+        if (getClass().isAnnotationPresent(VersionDependant.class)) {
+            final VersionDependant implVersion = getClass().getAnnotation(VersionDependant.class);
             if (MythicLib.plugin.getVersion().isUnder(implVersion.version())) disable();
         }
+
+        // Backwards comp
+        this.lore = new String[]{"Lorem ipsum dolor sit amet", "this lore is no longer used"};
+        this.material = Material.BARRIER;
+        this.name = "Awesome Stat";
+    }
+
+    public void setComponentType(ComponentType<?, ?> componentType) {
+        this.componentType = componentType;
+    }
+
+    public ComponentType<?, ?> getComponentType() {
+        return componentType;
     }
 
     /**
@@ -175,7 +207,6 @@ public abstract class ItemStat<R extends RandomStatData<S>, S extends StatData> 
     protected String generalStatFormat;
 
     public void readTranslationFile(@NotNull ConfigurationSection translationFile) {
-        Bukkit.broadcastMessage("reading translation for " + getPath());
         String path = getPath();
         Object obj = translationFile.get(path);
         if (obj == null) obj = translationFile.get(getLegacyTranslationPath());

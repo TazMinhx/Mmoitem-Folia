@@ -17,6 +17,7 @@ import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.api.util.NumericStatFormula;
 import net.Indyuce.mmoitems.api.util.message.FFPMMOItems;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
+import net.Indyuce.mmoitems.stat.component.type.builtin.DoubleComponentType;
 import net.Indyuce.mmoitems.stat.data.DoubleData;
 import net.Indyuce.mmoitems.stat.data.type.StatData;
 import net.Indyuce.mmoitems.stat.data.type.UpgradeInfo;
@@ -37,26 +38,36 @@ import java.util.Optional;
 
 
 public class DoubleStat extends ItemStat<NumericStatFormula, DoubleData> implements Upgradable, Previewable<NumericStatFormula, DoubleData> {
-    private final boolean moreIsBetter;
-
     private static final DecimalFormat DECIMAL_FORMAT = new DecimalFormat("0.####");
 
+    public DoubleStat(String id, Material mat, String name, String lore) {
+        this(id, mat, name, lore, new String[]{"!miscellaneous", "!block", "all"}, true);
+    }
+
+    public DoubleStat(String id, Material mat, String name, String lore, String[] types, boolean moreIsBetter, Material... materials) {
+        super(id, types, materials);
+
+        setComponentType(DoubleComponentType.numeric()
+                .moreIsBetter(moreIsBetter)
+                .setName(name)
+                .setIcon(mat)
+                .trimLore(lore)
+                .build());
+    }
+
+    @Deprecated
     public DoubleStat(String id, Material mat, String name, String[] lore) {
         this(id, mat, name, lore, new String[]{"!miscellaneous", "!block", "all"}, true);
     }
 
-    public DoubleStat(String id, Material mat, String name, String lore) {
-        this(id, mat, name, MMOUtils.trimString(LORE_LINE_WIDTH, lore), new String[]{"!miscellaneous", "!block", "all"}, true);
-    }
-
+    @Deprecated
     public DoubleStat(String id, Material mat, String name, String[] lore, String[] types, Material... materials) {
         this(id, mat, name, lore, types, true, materials);
     }
 
+    @Deprecated
     public DoubleStat(String id, Material mat, String name, String[] lore, String[] types, boolean moreIsBetter, Material... materials) {
-        super(id, mat, name, lore, types, materials);
-
-        this.moreIsBetter = moreIsBetter;
+        this(id, mat, name, MMOUtils.append(lore), types, moreIsBetter, materials);
     }
 
     /**
@@ -78,8 +89,9 @@ public class DoubleStat extends ItemStat<NumericStatFormula, DoubleData> impleme
      * <p>
      * However, it's not impossible for a stat to be evil instead, who knows?
      */
+    @Deprecated
     public boolean moreIsBetter() {
-        return moreIsBetter;
+        return ((DoubleComponentType) getComponentType()).moreIsBetter;
     }
 
     @Override
@@ -126,7 +138,7 @@ public class DoubleStat extends ItemStat<NumericStatFormula, DoubleData> impleme
 
         // Display in lore
         if (value != 0 || upgradeShift != 0) {
-            String loreInsert = formatPath(getId(), getGeneralStatFormat(), moreIsBetter, value * multiplyWhenDisplaying());
+            String loreInsert = formatPath(getId(), getGeneralStatFormat(), moreIsBetter(), value * multiplyWhenDisplaying());
             if (upgradeShift != 0)
                 loreInsert += UpgradeTemplate.getUpgradeChangeSuffix(plus(true, upgradeShift * multiplyWhenDisplaying()) + (MythicLib.plugin.getMMOConfig().decimals.format(upgradeShift * multiplyWhenDisplaying())), !isGood(upgradeShift * multiplyWhenDisplaying()));
             item.getLore().insert(getPath(), loreInsert);

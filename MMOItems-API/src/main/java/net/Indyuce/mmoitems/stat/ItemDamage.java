@@ -8,7 +8,7 @@ import net.Indyuce.mmoitems.api.util.NumericStatFormula;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.data.DoubleData;
 import net.Indyuce.mmoitems.stat.type.DoubleStat;
-import net.Indyuce.mmoitems.stat.type.GemStoneStat;
+import net.Indyuce.mmoitems.stat.behaviour.GemStoneStat;
 import org.bukkit.Material;
 import org.bukkit.inventory.meta.Damageable;
 import org.jetbrains.annotations.NotNull;

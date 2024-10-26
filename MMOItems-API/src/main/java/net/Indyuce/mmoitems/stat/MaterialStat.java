@@ -12,6 +12,7 @@ import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
+import net.Indyuce.mmoitems.stat.component.builtin.MaterialComponent;
 import net.Indyuce.mmoitems.stat.data.MaterialData;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
 import net.md_5.bungee.api.ChatColor;
@@ -32,6 +33,12 @@ import java.util.Optional;
 public class MaterialStat extends ItemStat<MaterialData, MaterialData> {
 	public MaterialStat() {
 		super("MATERIAL", VMaterial.GRASS_BLOCK.get(), "Material", new String[] { "Your item material." }, new String[0]);
+
+		setComponentType(MaterialComponent.Type.init()
+				.setIcon(org.bukkit.Material.GRASS_BLOCK)
+				.setName("Item Material")
+				.trimLore("The material of your item. This option determines quite a lot of properties of your item, like durability, interactions with blocks etc. Therefore, you should use a material that makes sense with your item use case.")
+				.build());
 	}
 
 	@Override

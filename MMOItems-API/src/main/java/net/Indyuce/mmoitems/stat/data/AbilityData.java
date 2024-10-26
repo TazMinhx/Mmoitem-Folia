@@ -31,6 +31,7 @@ import java.util.Set;
  * used utility class which defines the castable implementation
  * of the {@link Skill} interface for MMOItems.
  */
+@Deprecated
 public class AbilityData extends Skill {
     private final RegisteredSkill ability;
     @NotNull

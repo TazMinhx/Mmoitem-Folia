@@ -9,7 +9,12 @@ import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.StatCategories;
 import net.Indyuce.mmoitems.api.ConfigFile;
 import net.Indyuce.mmoitems.api.Type;
+import net.Indyuce.mmoitems.stat.Elements;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
+import net.Indyuce.mmoitems.stat.behaviour.ConsumableItemInteraction;
+import net.Indyuce.mmoitems.stat.behaviour.GemStoneStat;
+import net.Indyuce.mmoitems.stat.behaviour.ItemRestriction;
+import net.Indyuce.mmoitems.stat.behaviour.PlayerConsumable;
 import net.Indyuce.mmoitems.stat.category.StatCategory;
 import net.Indyuce.mmoitems.stat.data.random.RandomStatData;
 import net.Indyuce.mmoitems.stat.legacy.LegacyConfigAdapter;
@@ -102,6 +107,8 @@ public class StatManager {
 
         // Register elemental stats
         registerElementStats();
+
+        Elements.updateComponentType();
 
         // Load stat translation objects (nothing to do with stats)
         final ConfigurationSection statOptions = new ConfigFile("/language", "stats").getConfig();

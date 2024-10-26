@@ -9,6 +9,7 @@ import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
+import net.Indyuce.mmoitems.stat.component.type.builtin.ObjectComponentType;
 import net.Indyuce.mmoitems.stat.data.ColorData;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
 import org.apache.commons.lang.NotImplementedException;
@@ -28,87 +29,93 @@ import java.util.Optional;
 
 @HasCategory(cat = "item")
 public class PotionColor extends ItemStat<ColorData, ColorData> {
-	public PotionColor() {
-		super("POTION_COLOR", Material.POTION, "Potion Color",
-				new String[] { "The color of your potion.", "(Doesn't impact the effects)." }, new String[0], Material.POTION,
-				Material.SPLASH_POTION, Material.LINGERING_POTION, Material.TIPPED_ARROW);
-	}
+    public PotionColor() {
+        super("POTION_COLOR",
+                new String[0],
+                Material.POTION, Material.SPLASH_POTION, Material.LINGERING_POTION, Material.TIPPED_ARROW);
 
-	@Override
-	public ColorData whenInitialized(Object object) {
-		Validate.isTrue(object instanceof String, "Must specify a string");
-		return new ColorData((String) object);
-	}
+        setComponentType(ObjectComponentType.color()
+                .setName("Potion Color")
+                .setIcon(Material.POTION)
+                .trimLore("The potion of your color. It is purely a cosmetic option and has no effect whatsoever on the potion effects.")
+                .build());
+    }
 
-	@Override
-	public void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent event) {
-		if (event.getAction() == InventoryAction.PICKUP_ALL)
-			new StatEdition(inv, ItemStats.POTION_COLOR).enable("Write in the chat the RGB color you want.",
-					ChatColor.AQUA + "Format: {Red} {Green} {Blue}");
+    @Override
+    public ColorData whenInitialized(Object object) {
+        Validate.isTrue(object instanceof String, "Must specify a string");
+        return new ColorData((String) object);
+    }
 
-		if (event.getAction() == InventoryAction.PICKUP_HALF) {
-			inv.getEditedSection().set("potion-color", null);
-			inv.registerTemplateEdition();
-			inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + "Successfully removed Potion Color.");
-		}
-	}
+    @Override
+    public void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent event) {
+        if (event.getAction() == InventoryAction.PICKUP_ALL)
+            new StatEdition(inv, ItemStats.POTION_COLOR).enable("Write in the chat the RGB color you want.",
+                    ChatColor.AQUA + "Format: {Red} {Green} {Blue}");
 
-	@Override
-	public void whenInput(@NotNull EditionInventory inv, @NotNull String message, Object... info) {
-		String[] split = message.split(" ");
-		Validate.isTrue(split.length == 3, "Use this format: {Red} {Green} {Blue}. Example: '75 0 130' stands for Purple.");
+        if (event.getAction() == InventoryAction.PICKUP_HALF) {
+            inv.getEditedSection().set("potion-color", null);
+            inv.registerTemplateEdition();
+            inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + "Successfully removed Potion Color.");
+        }
+    }
 
-		for (String str : split) {
-			int k = Integer.parseInt(str);
-			Validate.isTrue(k >= 0 && k < 256, "Color must be between 0 and 255");
-		}
+    @Override
+    public void whenInput(@NotNull EditionInventory inv, @NotNull String message, Object... info) {
+        String[] split = message.split(" ");
+        Validate.isTrue(split.length == 3, "Use this format: {Red} {Green} {Blue}. Example: '75 0 130' stands for Purple.");
 
-		inv.getEditedSection().set("potion-color", message);
-		inv.registerTemplateEdition();
-		inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + "Potion Color successfully changed to " + message + ".");
-	}
+        for (String str : split) {
+            int k = Integer.parseInt(str);
+            Validate.isTrue(k >= 0 && k < 256, "Color must be between 0 and 255");
+        }
 
-	@Override
-	public void whenLoaded(@NotNull ReadMMOItem mmoitem) {
-		if (!(mmoitem.getNBT().getItem().getItemMeta() instanceof PotionMeta))
-			return;
+        inv.getEditedSection().set("potion-color", message);
+        inv.registerTemplateEdition();
+        inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + "Potion Color successfully changed to " + message + ".");
+    }
 
-		final Color color = ((PotionMeta) mmoitem.getNBT().getItem().getItemMeta()).getColor();
-		if (color != null)
-			mmoitem.setData(this, new ColorData(color));
-	}
+    @Override
+    public void whenLoaded(@NotNull ReadMMOItem mmoitem) {
+        if (!(mmoitem.getNBT().getItem().getItemMeta() instanceof PotionMeta))
+            return;
 
-	@Nullable
-	@Override
-	public ColorData getLoadedNBT(@NotNull ArrayList<ItemTag> storedTags) {
-		throw new NotImplementedException();
-	}
+        final Color color = ((PotionMeta) mmoitem.getNBT().getItem().getItemMeta()).getColor();
+        if (color != null)
+            mmoitem.setData(this, new ColorData(color));
+    }
 
-	@Override
-	public void whenDisplayed(List<String> lore, Optional<ColorData> statData) {
+    @Nullable
+    @Override
+    public ColorData getLoadedNBT(@NotNull ArrayList<ItemTag> storedTags) {
+        throw new NotImplementedException();
+    }
 
-		lore.add(statData.isPresent() ? ChatColor.GREEN + statData.get().toString() : ChatColor.RED + "Uncolored");
+    @Override
+    public void whenDisplayed(List<String> lore, Optional<ColorData> statData) {
 
-		lore.add("");
-		lore.add(ChatColor.YELLOW + AltChar.listDash + " Click to change this value.");
-		lore.add(ChatColor.YELLOW + AltChar.listDash + " Right click to remove the potion color.");
-	}
+        lore.add(statData.isPresent() ? ChatColor.GREEN + statData.get().toString() : ChatColor.RED + "Uncolored");
 
-	@NotNull
-	@Override
-	public ColorData getClearStatData() {
-		return new ColorData(0,0,0);
-	}
+        lore.add("");
+        lore.add(ChatColor.YELLOW + AltChar.listDash + " Click to change this value.");
+        lore.add(ChatColor.YELLOW + AltChar.listDash + " Right click to remove the potion color.");
+    }
 
-	@Override
-	public void whenApplied(@NotNull ItemStackBuilder item, @NotNull ColorData data) {
-		if (item.getItemStack().getType().name().contains("POTION") || item.getItemStack().getType() == Material.TIPPED_ARROW)
-			((PotionMeta) item.getMeta()).setColor(data.getColor());
-	}
+    @NotNull
+    @Override
+    public ColorData getClearStatData() {
+        return new ColorData(0, 0, 0);
+    }
 
-	@NotNull
-	@Override
-	public ArrayList<ItemTag> getAppliedNBT(@NotNull ColorData data) {
-		throw new NotImplementedException();
-	}
+    @Override
+    public void whenApplied(@NotNull ItemStackBuilder item, @NotNull ColorData data) {
+        if (item.getItemStack().getType().name().contains("POTION") || item.getItemStack().getType() == Material.TIPPED_ARROW)
+            ((PotionMeta) item.getMeta()).setColor(data.getColor());
+    }
+
+    @NotNull
+    @Override
+    public ArrayList<ItemTag> getAppliedNBT(@NotNull ColorData data) {
+        throw new NotImplementedException();
+    }
 }

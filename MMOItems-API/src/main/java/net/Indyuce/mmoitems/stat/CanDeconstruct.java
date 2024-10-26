@@ -20,7 +20,7 @@ import net.Indyuce.mmoitems.api.interaction.Consumable;
 import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.Indyuce.mmoitems.api.util.message.Message;
 import net.Indyuce.mmoitems.stat.type.BooleanStat;
-import net.Indyuce.mmoitems.stat.type.ConsumableItemInteraction;
+import net.Indyuce.mmoitems.stat.behaviour.ConsumableItemInteraction;
 import io.lumine.mythic.lib.api.item.NBTItem;
 import org.jetbrains.annotations.NotNull;
 

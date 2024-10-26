@@ -1,6 +1,7 @@
 package net.Indyuce.mmoitems.stat;
 
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
+import net.Indyuce.mmoitems.stat.component.type.builtin.DoubleComponentType;
 import net.Indyuce.mmoitems.stat.type.AttackWeaponStat;
 import org.bukkit.Material;
 import org.bukkit.attribute.Attribute;
@@ -13,5 +14,12 @@ public class AttackDamage extends AttackWeaponStat {
                 "Attack Damage",
                 new String[]{"The amount of damage your weapon deals."},
                 Attribute.GENERIC_ATTACK_DAMAGE);
+
+        setComponentType(DoubleComponentType.numeric()
+                .moreIsBetter(true)
+                .setIcon(Material.IRON_SWORD)
+                .setName("Attack Damage")
+                .trimLore("The amount of damage dealt by melee or ranged weapon attacks.")
+                .build());
     }
 }

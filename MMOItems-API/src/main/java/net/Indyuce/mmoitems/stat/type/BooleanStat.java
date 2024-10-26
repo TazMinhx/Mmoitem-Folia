@@ -1,157 +1,166 @@
 package net.Indyuce.mmoitems.stat.type;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-
 import io.lumine.mythic.lib.MythicLib;
+import io.lumine.mythic.lib.api.item.ItemTag;
 import io.lumine.mythic.lib.api.item.SupportedNBTTagValues;
+import io.lumine.mythic.lib.api.util.AltChar;
+import net.Indyuce.mmoitems.MMOItems;
+import net.Indyuce.mmoitems.api.edition.StatEdition;
+import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
+import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
+import net.Indyuce.mmoitems.gui.edition.EditionInventory;
+import net.Indyuce.mmoitems.stat.component.type.builtin.BooleanComponentType;
+import net.Indyuce.mmoitems.stat.data.BooleanData;
+import net.Indyuce.mmoitems.stat.data.random.RandomBooleanData;
+import net.Indyuce.mmoitems.util.MMOUtils;
 import org.apache.commons.lang.Validate;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
-
-import net.Indyuce.mmoitems.MMOItems;
-import net.Indyuce.mmoitems.util.MMOUtils;
-import net.Indyuce.mmoitems.api.edition.StatEdition;
-import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
-import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
-import net.Indyuce.mmoitems.gui.edition.EditionInventory;
-import net.Indyuce.mmoitems.stat.data.BooleanData;
-import net.Indyuce.mmoitems.stat.data.random.RandomBooleanData;
-import io.lumine.mythic.lib.api.item.ItemTag;
-import io.lumine.mythic.lib.api.util.AltChar;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
 public class BooleanStat extends ItemStat<RandomBooleanData, BooleanData> {
-	public BooleanStat(String id, Material mat, String name, String[] lore, String[] types, Material... materials) {
-		super(id, mat, name, lore, types, materials);
-	}
+    @Deprecated
+    public BooleanStat(String id, Material mat, String name, String[] lore, String[] types, Material... materials) {
+        this(id, mat, name, MMOUtils.append(lore), types, materials);
+    }
 
-	@Override
-	public RandomBooleanData whenInitialized(Object object) {
+    public BooleanStat(String id, Material mat, String name, String lore, String[] types, Material... materials) {
+        super(id, types, materials);
 
-		if (object instanceof Boolean)
-			return new RandomBooleanData((boolean) object);
+        setComponentType(BooleanComponentType.toggle()
+                .setName(name)
+                .setIcon(mat)
+                .trimLore(lore)
+                .build());
+    }
 
-		if (object instanceof Number)
-			return new RandomBooleanData(Double.parseDouble(object.toString()));
+    @Override
+    public RandomBooleanData whenInitialized(Object object) {
 
-		throw new IllegalArgumentException("Must specify a number (chance) or true/false");
-	}
+        if (object instanceof Boolean)
+            return new RandomBooleanData((boolean) object);
 
-	@Override
-	public void whenApplied(@NotNull ItemStackBuilder item, @NotNull BooleanData data) {
+        if (object instanceof Number)
+            return new RandomBooleanData(Double.parseDouble(object.toString()));
 
-		// Only if enabled yo
-		if (data.isEnabled()) {
+        throw new IllegalArgumentException("Must specify a number (chance) or true/false");
+    }
 
-			// Add those
-			item.addItemTag(getAppliedNBT(data));
+    @Override
+    public void whenApplied(@NotNull ItemStackBuilder item, @NotNull BooleanData data) {
 
-			// Show in lore
-			item.getLore().insert(getPath(), getGeneralStatFormat());
-		}
-	}
+        // Only if enabled yo
+        if (data.isEnabled()) {
 
-	@NotNull
-	@Override
-	public ArrayList<ItemTag> getAppliedNBT(@NotNull BooleanData data) {
+            // Add those
+            item.addItemTag(getAppliedNBT(data));
 
-		// Create Fresh
-		ArrayList<ItemTag> ret = new ArrayList<>();
+            // Show in lore
+            item.getLore().insert(getPath(), getGeneralStatFormat());
+        }
+    }
 
-		if (data.isEnabled()) {
+    @NotNull
+    @Override
+    public ArrayList<ItemTag> getAppliedNBT(@NotNull BooleanData data) {
 
-			// Add sole tag
-			ret.add(new ItemTag(getNBTPath(), true));
-		}
+        // Create Fresh
+        ArrayList<ItemTag> ret = new ArrayList<>();
 
-		// Return thay
-		return ret;
-	}
+        if (data.isEnabled()) {
 
-	@Override
-	public void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent event) {
-		if (event.getAction() == InventoryAction.PICKUP_ALL) {
-			inv.getEditedSection().set(getPath(), inv.getEditedSection().getBoolean(getPath()) ? null : true);
-			inv.registerTemplateEdition();
-		}
+            // Add sole tag
+            ret.add(new ItemTag(getNBTPath(), true));
+        }
 
-		else if (event.getAction() == InventoryAction.PICKUP_HALF)
-			new StatEdition(inv, this).enable("Write in the chat the probability you want (a percentage)");
-	}
+        // Return thay
+        return ret;
+    }
 
-	@Override
-	public void whenInput(@NotNull EditionInventory inv, @NotNull String message, Object... info) {
+    @Override
+    public void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent event) {
+        if (event.getAction() == InventoryAction.PICKUP_ALL) {
+            inv.getEditedSection().set(getPath(), inv.getEditedSection().getBoolean(getPath()) ? null : true);
+            inv.registerTemplateEdition();
+        } else if (event.getAction() == InventoryAction.PICKUP_HALF)
+            new StatEdition(inv, this).enable("Write in the chat the probability you want (a percentage)");
+    }
 
-		double probability = MMOUtils.parseDouble(message);
-		Validate.isTrue(probability >= 0 && probability <= 100, "Chance must be between 0 and 100");
+    @Override
+    public void whenInput(@NotNull EditionInventory inv, @NotNull String message, Object... info) {
 
-		inv.getEditedSection().set(getPath(), probability / 100);
-		inv.registerTemplateEdition();
-		inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + getName() + " successfully changed to " + ChatColor.GREEN
-				+ MythicLib.plugin.getMMOConfig().decimal.format(probability) + "% Chance" + ChatColor.GRAY + ".");
-	}
+        double probability = MMOUtils.parseDouble(message);
+        Validate.isTrue(probability >= 0 && probability <= 100, "Chance must be between 0 and 100");
 
-	@Override
-	public void whenLoaded(@NotNull ReadMMOItem mmoitem) {
+        inv.getEditedSection().set(getPath(), probability / 100);
+        inv.registerTemplateEdition();
+        inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + getName() + " successfully changed to " + ChatColor.GREEN
+                + MythicLib.plugin.getMMOConfig().decimal.format(probability) + "% Chance" + ChatColor.GRAY + ".");
+    }
 
-		// Find the useful tags
-		ArrayList<ItemTag> relevantTags = new ArrayList<>();
+    @Override
+    public void whenLoaded(@NotNull ReadMMOItem mmoitem) {
 
-		// That one is useful
-		if (mmoitem.getNBT().hasTag(getNBTPath()))
-			relevantTags.add(ItemTag.getTagAtPath(getNBTPath(), mmoitem.getNBT(), SupportedNBTTagValues.BOOLEAN));
+        // Find the useful tags
+        ArrayList<ItemTag> relevantTags = new ArrayList<>();
 
-		BooleanData data = (BooleanData) getLoadedNBT(relevantTags);
+        // That one is useful
+        if (mmoitem.getNBT().hasTag(getNBTPath()))
+            relevantTags.add(ItemTag.getTagAtPath(getNBTPath(), mmoitem.getNBT(), SupportedNBTTagValues.BOOLEAN));
 
-		// Success?
-		if (data != null) {
+        BooleanData data = (BooleanData) getLoadedNBT(relevantTags);
 
-			// Set the data if it was successful
-			mmoitem.setData(this, data);
-		}
-	}
+        // Success?
+        if (data != null) {
 
-	@Nullable
-	@Override
-	public BooleanData getLoadedNBT(@NotNull ArrayList<ItemTag> storedTags) {
+            // Set the data if it was successful
+            mmoitem.setData(this, data);
+        }
+    }
 
-		// Find relevant tag
-		ItemTag encoded = ItemTag.getTagAtPath(getNBTPath(), storedTags);
+    @Nullable
+    @Override
+    public BooleanData getLoadedNBT(@NotNull ArrayList<ItemTag> storedTags) {
 
-		// Found it?
-		if (encoded != null) {
+        // Find relevant tag
+        ItemTag encoded = ItemTag.getTagAtPath(getNBTPath(), storedTags);
 
-			// Well read it!
-			return new BooleanData((Boolean) encoded.getValue());
-		}
+        // Found it?
+        if (encoded != null) {
 
-		return null;
-	}
+            // Well read it!
+            return new BooleanData((Boolean) encoded.getValue());
+        }
 
-	@Override
-	public void whenDisplayed(List<String> lore, Optional<RandomBooleanData> statData) {
+        return null;
+    }
 
-		if (statData.isPresent()) {
-			final double chance = statData.get().getChance();
-			lore.add(ChatColor.GRAY + "Current Value: " + (chance >= 1 ? ChatColor.GREEN + "True"
-					: chance <= 0 ? ChatColor.RED + "False" : ChatColor.GREEN + MythicLib.plugin.getMMOConfig().decimal.format(chance * 100) + "% Chance"));
+    @Override
+    public void whenDisplayed(List<String> lore, Optional<RandomBooleanData> statData) {
 
-		} else
-			lore.add(ChatColor.GRAY + "Current Value: " + ChatColor.RED + "False");
+        if (statData.isPresent()) {
+            final double chance = statData.get().getChance();
+            lore.add(ChatColor.GRAY + "Current Value: " + (chance >= 1 ? ChatColor.GREEN + "True"
+                    : chance <= 0 ? ChatColor.RED + "False" : ChatColor.GREEN + MythicLib.plugin.getMMOConfig().decimal.format(chance * 100) + "% Chance"));
 
-		lore.add("");
-		lore.add(ChatColor.YELLOW + AltChar.listDash + " Left click to switch this value.");
-		lore.add(ChatColor.YELLOW + AltChar.listDash + " Right click to choose a probability to have this option.");
-	}
+        } else
+            lore.add(ChatColor.GRAY + "Current Value: " + ChatColor.RED + "False");
 
-	@NotNull
-	@Override
-	public BooleanData getClearStatData() {
-		return new BooleanData(false);
-	}
+        lore.add("");
+        lore.add(ChatColor.YELLOW + AltChar.listDash + " Left click to switch this value.");
+        lore.add(ChatColor.YELLOW + AltChar.listDash + " Right click to choose a probability to have this option.");
+    }
+
+    @NotNull
+    @Override
+    public BooleanData getClearStatData() {
+        return new BooleanData(false);
+    }
 }

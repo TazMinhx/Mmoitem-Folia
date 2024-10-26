@@ -49,22 +49,41 @@ public class MMOUtils {
                 continue;
             }
 
-            StringBuilder currentLine = new StringBuilder();
+            StringBuilder currLine = new StringBuilder();
+            int currLength = 0;
 
             for (String word : input.split(" ")) {
-                if (!currentLine.isEmpty()) currentLine.append(" ");
-                currentLine.append(word);
-                if (currentLine.length() > charactersPerLine || word.endsWith("\n")) {
-                    list.add(currentLine.toString()); // Return line
-                    currentLine.setLength(0); // Empty current line
+                if (currLength > 0) currLine.append(" ");
+
+                // Append
+                currLine.append(word);
+                currLength += word.length();
+
+                if (currLength > charactersPerLine || word.endsWith("\n")) {
+                    String finalLine = currLine.toString();
+                    String lastColors = ChatColor.getLastColors(finalLine);
+
+                    list.add(finalLine); // Return line
+                    currLine.setLength(0); // Empty current line
+                    currLength = 0; // Reset counter
+                    currLine.append(lastColors); // Remember color
                 }
             }
 
             // Add last line (sometimes not necessary)
-            if (!currentLine.isEmpty()) list.add(currentLine.toString());
+            if (currLength > 0) list.add(currLine.toString());
         }
 
         return list.toArray(new String[0]);
+    }
+
+    public static String append(String... strings) {
+        StringBuilder builder = new StringBuilder();
+        for (String str : strings) {
+            if (!builder.isEmpty()) builder.append(" ");
+            builder.append(str);
+        }
+        return builder.toString();
     }
 
     @NotNull
