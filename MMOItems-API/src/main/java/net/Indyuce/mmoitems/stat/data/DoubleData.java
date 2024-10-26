@@ -3,6 +3,7 @@ package net.Indyuce.mmoitems.stat.data;
 import net.Indyuce.mmoitems.stat.data.type.Mergeable;
 import net.Indyuce.mmoitems.stat.data.type.StatData;
 
+@Deprecated
 public class DoubleData implements StatData, Mergeable<DoubleData> {
 	private double value;
 

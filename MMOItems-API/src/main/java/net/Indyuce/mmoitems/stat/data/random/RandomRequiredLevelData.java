@@ -8,7 +8,10 @@ import net.Indyuce.mmoitems.stat.data.type.StatData;
 /**
  * Used by the item level restriction as well as attribute
  * and profession item requirements for MMOCore and AureliumSkills
+ *
+ * @deprecated TODO replace using RandomComponent's
  */
+@Deprecated
 public class RandomRequiredLevelData extends NumericStatFormula {
     public RandomRequiredLevelData(Object object) {
         super(object);

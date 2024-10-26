@@ -1,8 +1,10 @@
 package net.Indyuce.mmoitems.stat.component;
 
 import io.lumine.mythic.lib.util.annotation.NotUsed;
+import net.Indyuce.mmoitems.stat.component.type.ComponentType;
 
-public interface Mergeable<T extends StatComponent> {
+@NotUsed
+public interface Mergeable<C extends ComponentType<?, T>, T extends StatComponent> {
 
-    public void merge(T t);
+    public void merge(C componentType, T t);
 }

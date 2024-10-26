@@ -1,5 +1,6 @@
 package net.Indyuce.mmoitems.stat;
 
+import io.lumine.mythic.lib.MythicLib;
 import io.lumine.mythic.lib.UtilityMethods;
 import io.lumine.mythic.lib.api.item.ItemTag;
 import io.lumine.mythic.lib.api.item.SupportedNBTTagValues;
@@ -12,6 +13,8 @@ import net.Indyuce.mmoitems.api.util.NumericStatFormula;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
 import net.Indyuce.mmoitems.gui.edition.ElementsEdition;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
+import net.Indyuce.mmoitems.stat.component.type.builtin.DoubleComponentType;
+import net.Indyuce.mmoitems.stat.component.type.builtin.ObjectComponentType;
 import net.Indyuce.mmoitems.stat.data.ElementListData;
 import net.Indyuce.mmoitems.stat.data.random.RandomElementListData;
 import net.Indyuce.mmoitems.stat.data.type.StatData;
@@ -34,8 +37,29 @@ import java.util.*;
 @HasCategory(cat = "elements")
 public class Elements extends ItemStat<RandomElementListData, ElementListData> implements Previewable<RandomElementListData, ElementListData> {
     public Elements() {
-        super("ELEMENT", Material.SLIME_BALL, "Elements", new String[]{"The elements of your item."},
+        super("ELEMENT",
                 new String[]{"equipment", "ornament", "gem_stone"});
+    }
+
+    @Deprecated
+    public static void updateComponentType() {
+
+        ItemStat<?, ?> stat = MMOItems.plugin.getStats().get("ELEMENT");
+
+
+        ObjectComponentType.Builder builder = ObjectComponentType.object();
+        for (Element element : MythicLib.plugin.getElements().getAll())
+            for (ElementStatType statType : ElementStatType.values())
+                builder.addField(statType.getConcatenatedTagPath(element).toLowerCase(), DoubleComponentType.numeric()
+                        .setIcon(element.getIcon())
+                        .setName(element.getName() + " " + statType.getName())
+                        .build());
+        stat.setComponentType(builder
+                .setIcon(Material.MAGMA_CREAM)
+                .setName("Elemental Stats")
+                .trimLore("Have the weapon deal on-hit elemental damage, reduce or increase incoming elemental damage.")
+                .setActionLoreTags("Click to edit elemental stats.", "Right click to reset elements")
+                .build());
     }
 
     @Override

@@ -8,13 +8,14 @@ import net.Indyuce.mmoitems.stat.data.type.StatData;
  * are the first instances called when loading gen templates from config files.
  *
  * @author cympe
+ * @deprecated TODO replace using RandomComponent's
  */
 public interface RandomStatData<S extends StatData> {
 
     /**
      * @param builder The builder of the random item being generated
      * @return A random stat data instance which will then be merged onto the
-     *         base item template
+     * base item template
      */
     S randomize(MMOItemBuilder builder);
 }

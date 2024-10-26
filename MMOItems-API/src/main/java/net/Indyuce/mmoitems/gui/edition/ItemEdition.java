@@ -1,10 +1,23 @@
 package net.Indyuce.mmoitems.gui.edition;
 
 import io.lumine.mythic.lib.MythicLib;
+import io.lumine.mythic.lib.api.util.AltChar;
+import io.lumine.mythic.lib.util.Lazy;
 import io.lumine.mythic.lib.version.VersionUtils;
+import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.item.template.MMOItemTemplate;
-import net.Indyuce.mmoitems.stat.type.InternalStat;
+import net.Indyuce.mmoitems.api.util.NumericStatFormula;
+import net.Indyuce.mmoitems.gui.edition.newedit.ItemFactory;
+import net.Indyuce.mmoitems.stat.behaviour.InternalStat;
+import net.Indyuce.mmoitems.stat.category.StatCategory;
+import net.Indyuce.mmoitems.stat.component.LoreWrapper;
+import net.Indyuce.mmoitems.stat.component.builtin.MaterialComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.StringComponent;
+import net.Indyuce.mmoitems.stat.component.model.Model;
+import net.Indyuce.mmoitems.stat.component.model.builtin.ArrayModel;
+import net.Indyuce.mmoitems.stat.component.model.builtin.DoubleModel;
+import net.Indyuce.mmoitems.stat.component.type.ComponentType;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
 import net.Indyuce.mmoitems.util.MMOUtils;
 import org.bukkit.ChatColor;
@@ -16,18 +29,26 @@ import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
+import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
+import java.util.*;
 import java.util.stream.Collectors;
 
 public class ItemEdition extends EditionInventory {
-    private static final int[] slots = {19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43};
-    private static final NamespacedKey STAT_ID_KEY = new NamespacedKey(MMOItems.plugin, "StatId");
+    private static final int[] SLOTS = {19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43, 46, 47, 48, 49, 50, 51, 52};
+    private static final NamespacedKey COMPONENT_KEY = new NamespacedKey(MMOItems.plugin, "component_key");
+
+    private Stack<Entry> explored = new Stack<>();
+    Map<ItemStat<?, ?>, Model<?>> sampleItem = new HashMap<>();
 
     public ItemEdition(Player player, MMOItemTemplate template) {
-        super(player, template);
+        super(player, template, false);
+
+        // TODO replace by getting info from the item
+        sampleItem.put(ItemStats.ATTACK_DAMAGE, new DoubleModel(new NumericStatFormula(10)));
+        sampleItem.put(ItemStats.MATERIAL, new MaterialComponent(Material.IRON_SWORD));
+        sampleItem.put(ItemStats.NAME, new StringComponent("Super Duper Item"));
+        sampleItem.put(ItemStats.LORE, new ArrayModel<>());
     }
 
     @Override
@@ -35,71 +56,120 @@ public class ItemEdition extends EditionInventory {
         return "Item Edition: " + getEdited().getId();
     }
 
+    private static class Entry {
+        final String key;
+        final StatCategory category;
+        final ComponentType ctype;
+        final Model<?> model;
+
+        private Entry(String key, StatCategory category, ComponentType<?, ?> ctype, Model<?> model) {
+            this.key = key;
+            this.category = category;
+            this.ctype = ctype;
+            this.model = model;
+        }
+    }
+
     @Override
+    @SuppressWarnings({"unchecked"})
     public void arrangeInventory() {
-        int min = (page - 1) * slots.length;
-        int max = page * slots.length;
-        int n = 0;
 
-        /*
-         * it has to determine what stats can be applied first because otherwise
-         * the for loop will just let some slots empty
-         */
-        List<ItemStat> appliable = new ArrayList<>(getEdited().getType().getAvailableStats()).stream()
-                .filter(stat -> stat.hasValidMaterial(getCachedItem()) && !(stat instanceof InternalStat)).collect(Collectors.toList());
+        Entry topmost = explored.isEmpty() ? null : explored.peek();
 
-        for (int j = min; j < Math.min(appliable.size(), max); j++) {
-            ItemStat stat = appliable.get(j);
-            ItemStack item = new ItemStack(stat.getDisplayMaterial());
+        // TODO define visiting object/array. and let some of these visit() impls throw RuntimeExcption
+        List<Entry> entries = topmost != null ?
+
+                // Explore current component
+                ((ComponentType<?, ?>) topmost.ctype).getSubcomponents().stream()
+                        .map(pair -> new Entry(pair.getKey(), null, pair.getValue(), topmost.model == null ? null : topmost.model.getModel(pair.getKey())))
+                        .collect(Collectors.toList()) :
+
+                // Explore stats
+                new ArrayList<>(getEdited().getType().getAvailableStats()).stream()
+                        .filter(stat -> stat.getComponentType() != null)
+                        .filter(stat -> stat.hasValidMaterial(getCachedItem()) && !(stat instanceof InternalStat))
+                        // TODO sample item
+                        .map(stat -> new Entry(stat.getId().toLowerCase(), stat.getCategory(), stat.getComponentType(), sampleItem.get(stat)))
+                        .collect(Collectors.toList());
+
+        // Bounds and counter
+        int min = (page - 1) * SLOTS.length;
+        int max = Math.min(page * SLOTS.length, entries.size());
+        int slotc = 0;
+
+        for (int j = min; j < max; j++) {
+            Entry entry = entries.get(j);
+
+            ItemStack item = entry.ctype.provideIcon(entry.model);
             ItemMeta meta = item.getItemMeta();
             meta.addItemFlags(ItemFlag.values());
             VersionUtils.addEmptyAttributeModifier(meta);
-            meta.setDisplayName(ChatColor.GREEN + stat.getName());
-            List<String> lore = MythicLib.plugin.parseColors(Arrays.stream(stat.getLore()).map(s -> ChatColor.GRAY + s).collect(Collectors.toList()));
-            lore.add("");
-            if (stat.getCategory() != null) {
+            meta.setDisplayName(ChatColor.GREEN + entry.ctype.provideName(entry.model));
+            List<String> lore = new ArrayList<>();
+
+            // Display stat category
+            if (entry.category != null) {
                 lore.add(0, "");
-                lore.add(0, ChatColor.BLUE + stat.getCategory().getLoreTag());
+                lore.add(0, ChatColor.BLUE + entry.category.getLoreTag());
             }
 
-            stat.whenDisplayed(lore, getEventualStatData(stat));
+            // Display component type lore
+            List<String> statDesc = (List<String>) entry.ctype.provideDescription(entry.model);
+            if (statDesc != null) {
+                lore.addAll(MythicLib.plugin.parseColors(statDesc.stream().map(s -> ChatColor.GRAY + s).collect(Collectors.toList())));
+                lore.add("");
+            }
 
-            meta.getPersistentDataContainer().set(STAT_ID_KEY, PersistentDataType.STRING, stat.getId());
+            // Display current value of main stat component
+            try {
+                entry.ctype.editionUiDisplay(new LoreWrapper(lore), entry.model);
+                lore.add("");
+            } catch (Exception ignored) {
+                // Pass
+            }
+
+            // Lore action tags
+            for (String loreActionTag : (List<String>) entry.ctype.getActionLoreTags())
+                lore.add(ChatColor.YELLOW + AltChar.listDash + " " + loreActionTag);
+
+            // Set NBT tag for exploration and edition
+            meta.getPersistentDataContainer().set(COMPONENT_KEY, PersistentDataType.STRING, entry.key);
+
             meta.setLore(lore);
             item.setItemMeta(meta);
-            inventory.setItem(slots[n++], item);
+            inventory.setItem(SLOTS[slotc++], item);
         }
 
-        ItemStack glass = new ItemStack(Material.GRAY_STAINED_GLASS_PANE);
-        ItemMeta glassMeta = glass.getItemMeta();
-        glassMeta.setDisplayName(ChatColor.RED + "- No Item Stat -");
-        glass.setItemMeta(glassMeta);
-
-        ItemStack next = new ItemStack(Material.ARROW);
-        ItemMeta nextMeta = next.getItemMeta();
-        nextMeta.setDisplayName(ChatColor.GREEN + "Next Page");
-        next.setItemMeta(nextMeta);
-
-        ItemStack previous = new ItemStack(Material.ARROW);
-        ItemMeta previousMeta = previous.getItemMeta();
-        previousMeta.setDisplayName(ChatColor.GREEN + "Previous Page");
-        previous.setItemMeta(previousMeta);
-
-        while (n < slots.length)
-            inventory.setItem(slots[n++], glass);
-        inventory.setItem(27, page > 1 ? previous : null);
-        inventory.setItem(35, appliable.size() > max ? next : null);
+        while (slotc < SLOTS.length) inventory.setItem(SLOTS[slotc++], NO_COMPONENT.get());
+        inventory.setItem(6, topmost != null ? BACK.get() : null);
+        inventory.setItem(27, page > 1 ? PREVIOUS_PAGE.get() : null);
+        inventory.setItem(35, entries.size() > max ? NEXT_PAGE.get() : null);
     }
+
+    private static Lazy<ItemStack>
+            PREVIOUS_PAGE = Lazy.of(() -> ItemFactory.of(Material.ARROW).name("&aPrevious Page").build()),
+            NEXT_PAGE = Lazy.of(() -> ItemFactory.of(Material.ARROW).name("&aNext Page").build()),
+            BACK = Lazy.of(() -> ItemFactory.of(Material.BARRIER).name("&aBack").build()),
+            NO_COMPONENT = Lazy.of(() -> ItemFactory.of(Material.GRAY_STAINED_GLASS_PANE).name("&c- No Item Stat").build());
+
+    /*
+    private String pathSoFar() {
+        StringBuilder s = new StringBuilder();
+        for (TypedComponent comp : this.explored) {
+            if (!s.isEmpty()) s.append(".");
+            s.append(comp.path);
+        }
+        return s.toString();
+    }
+    */
 
     @Override
     public void whenClicked(InventoryClickEvent event) {
         event.setCancelled(true);
-        if (event.getInventory() != event.getClickedInventory())
-            return;
+        if (event.getInventory() != event.getClickedInventory()) return;
 
         ItemStack item = event.getCurrentItem();
-        if (!MMOUtils.isMetaItem(item, false) || event.getInventory().getItem(4) == null)
-            return;
+        if (!MMOUtils.isMetaItem(item, false) || event.getInventory().getItem(4) == null) return;
 
         if (item.getItemMeta().getDisplayName().equals(ChatColor.GREEN + "Next Page")) {
             page++;
@@ -111,9 +181,25 @@ public class ItemEdition extends EditionInventory {
             refreshInventory();
         }
 
-        final String tag = item.getItemMeta().getPersistentDataContainer().get(STAT_ID_KEY, PersistentDataType.STRING);
-        if (tag == null || tag.isEmpty()) return;
+        if (item.getItemMeta().getDisplayName().equals(ChatColor.GREEN + "Back")) {
+            explored.pop();
+            refreshInventory();
+        }
 
+        // Check tag
+        final String tag = item.getItemMeta().getPersistentDataContainer().get(COMPONENT_KEY, PersistentDataType.STRING);
+        if (tag == null) return;
+
+        // Explore stat
+        if (explored.isEmpty()) {
+            ItemStat<?, ?> stat = Objects.requireNonNull(MMOItems.plugin.getStats().get(tag.toUpperCase()), "No stat found with ID '" + tag + "'");
+            @Nullable Model<?> model = sampleItem.get(stat);
+            //Validate.notNull(component, "Component is null"); // TODO exception handling
+            explored.push(new Entry(stat.getId().toLowerCase(), null, stat.getComponentType(), model));
+            refreshInventory();
+        }
+
+        /*
         // Check for OP stats
         final ItemStat edited = MMOItems.plugin.getStats().get(tag);
         if (MMOItems.plugin.hasPermissions() && MMOItems.plugin.getLanguage().opStatsEnabled
@@ -123,7 +209,9 @@ public class ItemEdition extends EditionInventory {
             return;
         }
 
+
         edited.whenClicked(this, event);
+        */
     }
 
     @Deprecated

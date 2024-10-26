@@ -4,7 +4,7 @@ import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import org.bukkit.Material;
 
 import net.Indyuce.mmoitems.stat.type.DoubleStat;
-import net.Indyuce.mmoitems.stat.type.GemStoneStat;
+import net.Indyuce.mmoitems.stat.behaviour.GemStoneStat;
 
 @HasCategory(cat = "gem_stones")
 public class SuccessRate extends DoubleStat implements GemStoneStat {

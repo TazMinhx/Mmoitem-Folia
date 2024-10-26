@@ -15,6 +15,10 @@ import net.Indyuce.mmoitems.api.item.build.MMOItemBuilder;
 import net.Indyuce.mmoitems.stat.data.PotionEffectListData;
 import org.bukkit.potion.PotionEffectType;
 
+/**
+ * @deprecated TODO replace using RandomComponent's
+ */
+@Deprecated
 public class RandomPotionEffectListData implements RandomStatData<PotionEffectListData> {
 	private final List<RandomPotionEffectData> effects = new ArrayList<>();
 

@@ -13,6 +13,10 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * @deprecated TODO replace using RandomComponent's
+ */
+@Deprecated
 public class RandomEnchantListData implements RandomStatData<EnchantListData> {
 	private final Map<Enchantment, NumericStatFormula> enchants = new HashMap<>();
 

@@ -9,6 +9,10 @@ import net.Indyuce.mmoitems.api.item.build.MMOItemBuilder;
 import net.Indyuce.mmoitems.api.util.NumericStatFormula;
 import net.Indyuce.mmoitems.stat.data.PotionEffectData;
 
+/**
+ * @deprecated TODO replace using RandomComponent's
+ */
+@Deprecated
 public class RandomPotionEffectData {
 	private final PotionEffectType type;
 	private final NumericStatFormula duration, amplifier;

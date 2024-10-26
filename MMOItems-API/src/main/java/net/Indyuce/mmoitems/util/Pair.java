@@ -1,6 +1,6 @@
 package net.Indyuce.mmoitems.util;
 
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
 
@@ -8,13 +8,13 @@ public class Pair<K, V> {
     private final K key;
     private final V value;
 
-    public Pair(@NotNull K var1, @NotNull V var2) {
+    public Pair(@Nullable K var1, @Nullable V var2) {
         this.key = var1;
         this.value = var2;
     }
 
-    public static <K, V> Pair<K, V> of(@NotNull K var0, @NotNull V var1) {
-        return new Pair(var0, var1);
+    public static <K, V> Pair<K, V> of(@Nullable K var0, @Nullable V var1) {
+        return new Pair<>(var0, var1);
     }
 
     public K getKey() {

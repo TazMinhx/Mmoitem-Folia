@@ -9,7 +9,9 @@ import net.Indyuce.mmoitems.api.edition.StatEdition;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
+import net.Indyuce.mmoitems.stat.component.type.builtin.StringComponentType;
 import net.Indyuce.mmoitems.stat.data.StringData;
+import net.Indyuce.mmoitems.util.MMOUtils;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.event.inventory.InventoryAction;
@@ -22,8 +24,20 @@ import java.util.List;
 import java.util.Optional;
 
 public class StringStat extends ItemStat<StringData, StringData> {
+
+    @Deprecated
     public StringStat(String id, Material mat, String name, String[] lore, String[] types, Material... materials) {
-        super(id, mat, name, lore, types, materials);
+        this(id, mat, name, MMOUtils.append(lore), types, materials);
+    }
+
+    public StringStat(String id, Material mat, String name, String lore, String[] types, Material... materials) {
+        super(id, types, materials);
+
+        setComponentType(StringComponentType.init()
+                .setIcon(mat)
+                .setName(name)
+                .trimLore(lore)
+                .build());
     }
 
     @Override

@@ -1,4 +1,4 @@
-package net.Indyuce.mmoitems.stat.type;
+package net.Indyuce.mmoitems.stat.behaviour;
 
 /**
  * Statistics which must NOT be applied onto an item when socketing the gem
@@ -7,4 +7,5 @@ package net.Indyuce.mmoitems.stat.type;
  *
  * @author indyuce
  */
-public interface GemStoneStat { }
+public interface GemStoneStat {
+}

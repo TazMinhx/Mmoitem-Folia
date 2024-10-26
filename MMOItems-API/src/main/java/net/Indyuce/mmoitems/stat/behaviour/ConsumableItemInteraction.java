@@ -1,4 +1,4 @@
-package net.Indyuce.mmoitems.stat.type;
+package net.Indyuce.mmoitems.stat.behaviour;
 
 import org.bukkit.event.inventory.InventoryClickEvent;
 
