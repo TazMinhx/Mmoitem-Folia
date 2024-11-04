@@ -67,9 +67,6 @@ public class ModifierNode implements PreloadedObject {
                 final String statId = UtilityMethods.enumName(key);
                 final ItemStat<?, ?> stat = MMOItems.plugin.getStats().get(statId);
 
-                // Adapt legacy configs
-                if (stat == null && MMOItems.plugin.getStats().adaptLegacyConfig(ModifierNode.this.data, key, statSection::get)) continue;
-
                 Validate.notNull(stat, "Could not find stat with ID '" + statId + "'");
                 ModifierNode.this.data.put(stat, stat.whenInitialized(statSection.get(key)));
             } catch (IllegalArgumentException exception) {

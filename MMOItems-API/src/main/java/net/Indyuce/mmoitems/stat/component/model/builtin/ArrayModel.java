@@ -8,7 +8,6 @@ import org.apache.commons.lang.NotImplementedException;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-// TODO merge with component?
 public class ArrayModel<C extends StatComponent> implements Model<ArrayComponent<C>> {
 
     @Override

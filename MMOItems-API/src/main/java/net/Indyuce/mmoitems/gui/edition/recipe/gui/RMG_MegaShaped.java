@@ -5,7 +5,7 @@ import net.Indyuce.mmoitems.gui.edition.recipe.interpreter.RMGRI_MegaShaped;
 import net.Indyuce.mmoitems.gui.edition.recipe.interpreter.RMG_RecipeInterpreter;
 import net.Indyuce.mmoitems.gui.edition.recipe.button.RBA_InputOutput;
 import net.Indyuce.mmoitems.gui.edition.recipe.registry.RecipeRegistry;
-import org.bukkit.entity.Player;
+import net.Indyuce.mmoitems.gui.Navigator;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -25,12 +25,11 @@ public class RMG_MegaShaped extends RecipeEditorGUI {
      * An editor for a Super Shaped Recipe. Because the recipe is loaded from the YML when this is created,
      * concurrent modifications of the same recipe are unsupported.
      *
-     * @param player Player editing the recipe ig
      * @param template Template of which a recipe is being edited
      * @param recipeName Name of this recipe
      */
-    public RMG_MegaShaped(@NotNull Player player, @NotNull MMOItemTemplate template, @NotNull String recipeName, @NotNull RecipeRegistry recipeRegistry) {
-        super(player, template, recipeName, recipeRegistry);
+    public RMG_MegaShaped(@NotNull Navigator navigator, @NotNull MMOItemTemplate template, @NotNull String recipeName, @NotNull RecipeRegistry recipeRegistry) {
+        super(navigator, template, recipeName, recipeRegistry);
         addButton(new RBA_InputOutput(this));
 
         // Get section and build interpreter

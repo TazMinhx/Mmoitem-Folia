@@ -38,8 +38,9 @@ public class RMGRR_SuperShaped implements RecipeRegistry {
     @NotNull final ItemStack displayListItem = RecipeEditorGUI.rename(new ItemStack(Material.NOTE_BLOCK), FFPMMOItems.get().getExampleFormat() + "Super Shaped Recipe");
     @NotNull @Override public ItemStack getDisplayListItem() { return displayListItem; }
 
-    @Override public void openForPlayer(@NotNull EditionInventory inv, @NotNull String recipeName, Object... otherParams) {
-        new RMG_SuperShaped(inv.getPlayer(), inv.getEdited(), recipeName, this).open(inv);
+    @Override
+    public EditionInventory openForPlayer(@NotNull EditionInventory inv, @NotNull String recipeName, Object... otherParams) {
+        return new RMG_SuperShaped(inv.getNavigator(), inv.getEdited(), recipeName, this);
     }
 
     @NotNull

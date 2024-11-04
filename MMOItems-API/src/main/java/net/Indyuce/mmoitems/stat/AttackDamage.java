@@ -2,21 +2,18 @@ package net.Indyuce.mmoitems.stat;
 
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.component.type.builtin.DoubleComponentType;
-import net.Indyuce.mmoitems.stat.type.AttackWeaponStat;
+import net.Indyuce.mmoitems.stat.type.DoubleStat;
 import org.bukkit.Material;
 import org.bukkit.attribute.Attribute;
 
 @HasCategory(cat = "vanilla_attribute")
-public class AttackDamage extends AttackWeaponStat {
+public class AttackDamage extends DoubleStat {
     public AttackDamage() {
-        super("ATTACK_DAMAGE",
-                Material.IRON_SWORD,
-                "Attack Damage",
-                new String[]{"The amount of damage your weapon deals."},
-                Attribute.GENERIC_ATTACK_DAMAGE);
+        super("ATTACK_DAMAGE");
 
         setComponentType(DoubleComponentType.numeric()
-                .moreIsBetter(true)
+                .attribute(Attribute.GENERIC_ATTACK_DAMAGE)
+                .attackWeaponStat()
                 .setIcon(Material.IRON_SWORD)
                 .setName("Attack Damage")
                 .trimLore("The amount of damage dealt by melee or ranged weapon attacks.")

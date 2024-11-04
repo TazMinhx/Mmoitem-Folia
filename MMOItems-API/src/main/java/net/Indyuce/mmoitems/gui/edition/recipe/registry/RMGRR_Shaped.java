@@ -38,8 +38,9 @@ public class RMGRR_Shaped implements RecipeRegistry {
     @NotNull final ItemStack displayListItem = RecipeEditorGUI.rename(new ItemStack(Material.CRAFTING_TABLE), FFPMMOItems.get().getExampleFormat() + "Shaped Recipe");
     @NotNull @Override public ItemStack getDisplayListItem() { return displayListItem; }
 
-    @Override public void openForPlayer(@NotNull EditionInventory inv, @NotNull String recipeName, Object... otherParams) {
-        new RMG_Shaped(inv.getPlayer(), inv.getEdited(), recipeName, this).open(inv);
+    @Override
+    public EditionInventory openForPlayer(@NotNull EditionInventory inv, @NotNull String recipeName, Object... otherParams) {
+        return new RMG_Shaped(inv.getNavigator(), inv.getEdited(), recipeName, this);
     }
 
     @NotNull

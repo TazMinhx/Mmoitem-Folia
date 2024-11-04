@@ -17,9 +17,6 @@ import net.Indyuce.mmoitems.gui.edition.AbilityListEdition;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
 import net.Indyuce.mmoitems.skill.RegisteredSkill;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
-import net.Indyuce.mmoitems.stat.component.builtin.AbilityComponent;
-import net.Indyuce.mmoitems.stat.component.type.builtin.ArrayComponentType;
-import net.Indyuce.mmoitems.stat.component.type.builtin.ObjectComponentType;
 import net.Indyuce.mmoitems.stat.data.AbilityData;
 import net.Indyuce.mmoitems.stat.data.AbilityListData;
 import net.Indyuce.mmoitems.stat.data.random.RandomAbilityData;
@@ -27,7 +24,6 @@ import net.Indyuce.mmoitems.stat.data.random.RandomAbilityListData;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
 import org.apache.commons.lang.Validate;
 import org.bukkit.ChatColor;
-import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.jetbrains.annotations.NotNull;
@@ -56,6 +52,7 @@ public class Abilities extends ItemStat<RandomAbilityListData, AbilityListData> 
                 .build());
                 */
     }
+
     @Override
     public RandomAbilityListData whenInitialized(Object object) {
         Validate.isTrue(object instanceof ConfigurationSection, "Must specify a valid config section");
@@ -167,7 +164,7 @@ public class Abilities extends ItemStat<RandomAbilityListData, AbilityListData> 
 
     @Override
     public void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent event) {
-        new AbilityListEdition(inv.getPlayer(), inv.getEdited()).open(inv);
+        new AbilityListEdition(inv.getNavigator(), inv.getEdited()).open();
     }
 
     @Override

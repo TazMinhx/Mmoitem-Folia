@@ -40,7 +40,7 @@ public class OrnamentPlayerInventory implements PlayerInventory, Listener {
 
             final NBTItem nbtItem = MythicLib.plugin.getVersion().getWrapper().getNBTItem(curr);
             final @Nullable Type itemType = Type.get(nbtItem.getType());
-            if (itemType != null && itemType.getSupertype().equals(Type.ORNAMENT))
+            if (itemType != null && itemType.corresponds("ORNAMENT"))
                 list.add(new SlotEquippedItem(player, i, nbtItem, EquipmentSlot.OTHER));
         }
 
@@ -51,7 +51,7 @@ public class OrnamentPlayerInventory implements PlayerInventory, Listener {
     public void updateOnItemPickup(EntityPickupItemEvent event) {
         if (event.getEntityType() == EntityType.PLAYER) {
             final NBTItem nbt = NBTItem.get(event.getItem().getItemStack());
-            if (nbt.hasType() && Type.get(nbt.getType()).getSupertype().equals(Type.ORNAMENT))
+            if (nbt.hasType() && Type.get(nbt.getType()).corresponds("ORNAMENT"))
                 PlayerData.get((Player) event.getEntity()).getInventory().scheduleUpdate();
         }
     }
@@ -59,7 +59,7 @@ public class OrnamentPlayerInventory implements PlayerInventory, Listener {
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void updateOnItemDrop(PlayerDropItemEvent event) {
         final NBTItem nbt = NBTItem.get(event.getItemDrop().getItemStack());
-        if (nbt.hasType() && Type.get(nbt.getType()).getSupertype().equals(Type.ORNAMENT))
+        if (nbt.hasType() && Type.get(nbt.getType()).corresponds("ORNAMENT"))
             PlayerData.get(event.getPlayer()).updateInventory();
     }
 }

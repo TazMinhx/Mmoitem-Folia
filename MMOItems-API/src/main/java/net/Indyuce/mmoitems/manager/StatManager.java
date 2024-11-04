@@ -12,11 +12,11 @@ import net.Indyuce.mmoitems.api.Type;
 import net.Indyuce.mmoitems.stat.Elements;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.behaviour.ConsumableItemInteraction;
-import net.Indyuce.mmoitems.stat.behaviour.GemStoneStat;
 import net.Indyuce.mmoitems.stat.behaviour.ItemRestriction;
 import net.Indyuce.mmoitems.stat.behaviour.PlayerConsumable;
 import net.Indyuce.mmoitems.stat.category.StatCategory;
-import net.Indyuce.mmoitems.stat.data.random.RandomStatData;
+import net.Indyuce.mmoitems.stat.component.model.Model;
+import net.Indyuce.mmoitems.stat.component.type.builtin.DoubleComponentType;
 import net.Indyuce.mmoitems.stat.legacy.LegacyConfigAdapter;
 import net.Indyuce.mmoitems.stat.legacy.LegacyConfigAdapters;
 import net.Indyuce.mmoitems.stat.type.*;
@@ -151,7 +151,7 @@ public class StatManager {
     }
 
     @BackwardsCompatibility(version = "6.10.1")
-    public boolean adaptLegacyConfig(@NotNull Map<ItemStat, RandomStatData> data,
+    public boolean adaptLegacyConfig(@NotNull Map<ItemStat<?, ?>, Model<?>> data,
                                      @NotNull String configKey,
                                      @NotNull Function<String, Object> supplier) {
         final LegacyConfigAdapter adapter = legacyConfigAdapters.get(UtilityMethods.enumName(configKey).toLowerCase()); // Snake case
@@ -172,9 +172,9 @@ public class StatManager {
 
     /**
      * @return Collection of all numeric stats like atk damage, crit strike
-     * chance, max mana... which can be applied on a gem stone. This is
-     * used when applying gem stones to quickly access all the stats
-     * which needs to be applied
+     *         chance, max mana... which can be applied on a gem stone. This is
+     *         used when applying gem stones to quickly access all the stats
+     *         which needs to be applied
      */
     @NotNull
     public List<DoubleStat> getNumericStats() {
@@ -183,7 +183,7 @@ public class StatManager {
 
     /**
      * @return Collection of all stats which constitute an item restriction:
-     * required level, required class, soulbound..
+     *         required level, required class, soulbound..
      */
     @NotNull
     public List<ItemRestriction> getItemRestrictionStats() {
@@ -192,7 +192,7 @@ public class StatManager {
 
     /**
      * @return Collection of all stats implementing a consumable action like
-     * deconstructing, identifying...
+     *         deconstructing, identifying...
      */
     @NotNull
     public List<ConsumableItemInteraction> getConsumableActions() {
@@ -201,7 +201,7 @@ public class StatManager {
 
     /**
      * @return Collection of all stats implementing self consumable like
-     * restore health, mana, hunger...
+     *         restore health, mana, hunger...
      */
     @NotNull
     public List<PlayerConsumable> getPlayerConsumables() {
@@ -253,7 +253,7 @@ public class StatManager {
         for (String alias : stat.getAliases()) legacyAliases.put(alias, stat);
 
         // Use-case specific registries
-        if (stat instanceof DoubleStat && !(stat instanceof GemStoneStat) && stat.isCompatible(Type.GEM_STONE))
+        if (stat instanceof DoubleStat && ((DoubleComponentType) stat.getComponentType()).transfersFromGemstones())
             numericStats.add((DoubleStat) stat);
         if (stat instanceof ItemRestriction) itemRestrictions.add((ItemRestriction) stat);
         if (stat instanceof ConsumableItemInteraction) consumableActions.add((ConsumableItemInteraction) stat);

@@ -9,7 +9,7 @@ import io.lumine.mythic.lib.player.modifier.ModifierSource;
 import io.lumine.mythic.lib.player.modifier.ModifierType;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.player.inventory.EquippedItem;
-import net.Indyuce.mmoitems.stat.type.AttackWeaponStat;
+import net.Indyuce.mmoitems.stat.component.type.builtin.DoubleComponentType;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
 import org.jetbrains.annotations.NotNull;
 
@@ -75,8 +75,9 @@ public class PlayerStats {
                     final ModifierSource source = item.getCached().getType().getModifierSource();
 
                     // Apply hand weapon stat offset
-                    if (source.isWeapon() && stat instanceof AttackWeaponStat)
-                        value -= ((AttackWeaponStat) stat).getOffset(playerData);
+                    DoubleComponentType dctype;
+                    if (source.isWeapon() && (dctype = (DoubleComponentType) stat.getComponentType()).isAttackWeapon())
+                        value -= dctype.getWeaponOffset(playerData.getPlayer());
 
                     packet.addModifier(new StatModifier("MMOItem-" + index++, stat.getId(), value, ModifierType.FLAT, item.getSlot(), source));
                 }

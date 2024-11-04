@@ -292,7 +292,7 @@ public class ConfigManager implements Reloadable {
      *
      * @param path The path of your folder
      */
-    private void mkdir(String path) {
+    public void mkdir(String path) {
         File folder = new File(MMOItems.plugin.getDataFolder() + "/" + path);
         if (!folder.exists())
             if (!folder.mkdir())

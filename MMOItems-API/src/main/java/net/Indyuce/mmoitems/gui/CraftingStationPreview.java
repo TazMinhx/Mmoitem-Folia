@@ -24,145 +24,144 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class CraftingStationPreview extends PluginInventory {
-	private final CraftingStationView previous;
-	private final CheckedRecipe recipe;
+    private final CheckedRecipe recipe;
 
-	private final List<ItemStack> ingredients = new ArrayList<>();
+    private final List<ItemStack> ingredients = new ArrayList<>();
 
-	private static final int[] slots = { 12, 13, 14, 21, 22, 23, 30, 31, 32 },
-			fill = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 15, 17, 18, 19, 25, 26, 27, 29, 33, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44 };
+    private static final int[] slots = {12, 13, 14, 21, 22, 23, 30, 31, 32},
+            fill = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 15, 17, 18, 19, 25, 26, 27, 29, 33, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44};
 
-	public CraftingStationPreview(CraftingStationView previous, CheckedRecipe recipe) {
-		super(previous.getPlayer());
+    public CraftingStationPreview(Navigator navigator, CheckedRecipe recipe) {
+        super(navigator);
 
-		this.previous = previous;
-		this.recipe = recipe;
-	}
+        this.recipe = recipe;
+    }
 
-	@NotNull
-	@Override
-	public Inventory getInventory() {
+    @NotNull
+    @Override
+    public Inventory getInventory() {
 
-		// Create inventory of a nice size (5x6)
-		Inventory inv = Bukkit.createInventory(this, 45, MythicLib.plugin.getPlaceholderParser().parse(getPlayer(), Message.RECIPE_PREVIEW.format(ChatColor.RESET).toString()));
-		ingredients.clear();
+        // Create inventory of a nice size (5x6)
+        Inventory inv = Bukkit.createInventory(null, 45, MythicLib.plugin.getPlaceholderParser().parse(getPlayer(), Message.RECIPE_PREVIEW.format(ChatColor.RESET).toString()));
+        ingredients.clear();
 
-		// Include each ingredient
-		for (CheckedIngredient ing : recipe.getIngredients()) {
+        // Include each ingredient
+        for (CheckedIngredient ing : recipe.getIngredients()) {
 
-			// Amount exceeds 64?
-			if (ing.getIngredient().getAmount() > 64) {
+            // Amount exceeds 64?
+            if (ing.getIngredient().getAmount() > 64) {
 
-				// Generate new item for display
-				ItemStack sample = ing.getIngredient().generateItemStack(playerData.getRPG(), true);
-				sample.setAmount(64);
+                // Generate new item for display
+                ItemStack sample = ing.getIngredient().generateItemStack(playerData.getRPG(), true);
+                sample.setAmount(64);
 
-				/*
-				 * Time to calculate the stacks and put through the crafting station space.
-				 */
-				int amount = ing.getIngredient().getAmount();
-				int stacks = SilentNumbers.floor(amount / 64D);
+                /*
+                 * Time to calculate the stacks and put through the crafting station space.
+                 */
+                int amount = ing.getIngredient().getAmount();
+                int stacks = SilentNumbers.floor(amount / 64D);
 
-				// Add what must be added
-				while (amount > 0) {
+                // Add what must be added
+                while (amount > 0) {
 
-					// Still too large?
-					if (amount > 64) {
+                    // Still too large?
+                    if (amount > 64) {
 
-						// Put a whole stack
-						ingredients.add(sample.clone());
+                        // Put a whole stack
+                        ingredients.add(sample.clone());
 
-						// Subtract a whole stack
-						amount-= 64;
+                        // Subtract a whole stack
+                        amount -= 64;
 
-					// No longer greater than 64, :sleep:
-					} else {
+                        // No longer greater than 64, :sleep:
+                    } else {
 
-						// Add remaining amount
-						sample.setAmount(amount);
-						ingredients.add(sample.clone());
+                        // Add remaining amount
+                        sample.setAmount(amount);
+                        ingredients.add(sample.clone());
 
-						// Done
-						amount-=amount;
+                        // Done
+                        amount -= amount;
 
-					} }
+                    }
+                }
 
-			// Not greater than 64, just put it like that.
-			} else {
+                // Not greater than 64, just put it like that.
+            } else {
 
-				ingredients.add(ing.getIngredient().generateItemStack(playerData.getRPG(), true));
-			}
-		}
+                ingredients.add(ing.getIngredient().generateItemStack(playerData.getRPG(), true));
+            }
+        }
 
-		int min = (page - 1) * slots.length, max = page * slots.length;
-		for (int j = min; j < max; j++) {
-			if (j >= ingredients.size())
-				break;
-			inv.setItem(slots[j - min], ingredients.get(j));
-		}
+        int min = (page - 1) * slots.length, max = page * slots.length;
+        for (int j = min; j < max; j++) {
+            if (j >= ingredients.size())
+                break;
+            inv.setItem(slots[j - min], ingredients.get(j));
+        }
 
-		for (int slot : fill)
-			inv.setItem(slot, ConfigItems.FILL.getItem());
+        for (int slot : fill)
+            inv.setItem(slot, ConfigItems.FILL.getItem());
 
-		if (recipe.getRecipe() instanceof CraftingRecipe) {
-			ItemStack item = ((CraftingRecipe) recipe.getRecipe()).getPreviewItemStack();
-			item.setAmount(((CraftingRecipe) recipe.getRecipe()).getOutputAmount());
-			inv.setItem(16, item);
-		}
+        if (recipe.getRecipe() instanceof CraftingRecipe) {
+            ItemStack item = ((CraftingRecipe) recipe.getRecipe()).getPreviewItemStack();
+            item.setAmount(((CraftingRecipe) recipe.getRecipe()).getOutputAmount());
+            inv.setItem(16, item);
+        }
 
-		if (recipe.getRecipe() instanceof UpgradingRecipe) {
-			final ItemStack item = ((UpgradingRecipe) recipe.getRecipe()).getItem().getPreview();
-			final ItemMeta itemMeta = item.getItemMeta();
-			itemMeta.setDisplayName(item.getItemMeta().getDisplayName() + ChatColor.GREEN + "+1!");
-			item.setItemMeta(itemMeta);
+        if (recipe.getRecipe() instanceof UpgradingRecipe) {
+            final ItemStack item = ((UpgradingRecipe) recipe.getRecipe()).getItem().getPreview();
+            final ItemMeta itemMeta = item.getItemMeta();
+            itemMeta.setDisplayName(item.getItemMeta().getDisplayName() + ChatColor.GREEN + "+1!");
+            item.setItemMeta(itemMeta);
 
-			inv.setItem(16, item);
-		}
+            inv.setItem(16, item);
+        }
 
-		inv.setItem(10, ConfigItems.BACK.getItem());
-		inv.setItem(34, ConfigItems.CONFIRM.getItem());
-		ItemStack bookStack = recipe.display();
+        inv.setItem(10, ConfigItems.BACK.getItem());
+        inv.setItem(34, ConfigItems.CONFIRM.getItem());
+        ItemStack bookStack = recipe.display();
 
-		bookStack.setType(Material.KNOWLEDGE_BOOK);
-		bookStack.setAmount(1);
+        bookStack.setType(Material.KNOWLEDGE_BOOK);
+        bookStack.setAmount(1);
 
-		ItemMeta meta = bookStack.getItemMeta();
-		for (Enchantment ench : meta.getEnchants().keySet())
-			meta.removeEnchant(ench);
-		meta.setLore(meta.getLore().subList(0, meta.getLore().size() - 3));
-		bookStack.setItemMeta(meta);
+        ItemMeta meta = bookStack.getItemMeta();
+        for (Enchantment ench : meta.getEnchants().keySet())
+            meta.removeEnchant(ench);
+        meta.setLore(meta.getLore().subList(0, meta.getLore().size() - 3));
+        bookStack.setItemMeta(meta);
 
-		inv.setItem(28, bookStack);
+        inv.setItem(28, bookStack);
 
-		inv.setItem(20, page > 1 ? ConfigItems.PREVIOUS_PAGE.getItem() : ConfigItems.FILL.getItem());
-		inv.setItem(24, max < ingredients.size() ? ConfigItems.NEXT_PAGE.getItem() : ConfigItems.FILL.getItem());
+        inv.setItem(20, page > 1 ? ConfigItems.PREVIOUS_PAGE.getItem() : ConfigItems.FILL.getItem());
+        inv.setItem(24, max < ingredients.size() ? ConfigItems.NEXT_PAGE.getItem() : ConfigItems.FILL.getItem());
 
-		return inv;
-	}
+        return inv;
+    }
 
-	@Override
-	public void whenClicked(InventoryClickEvent event) {
-		event.setCancelled(true);
-		if (!MMOUtils.isMetaItem(event.getCurrentItem(), false))
-			return;
+    @Override
+    public void whenClicked(InventoryClickEvent event) {
+        event.setCancelled(true);
+        if (!MMOUtils.isMetaItem(event.getCurrentItem(), false))
+            return;
 
-		NBTItem nbtItem = MythicLib.plugin.getVersion().getWrapper().getNBTItem(event.getCurrentItem());
-		switch (nbtItem.getString("ItemId")) {
-			case "CONFIRM":
-				previous.processRecipe(recipe);
-				previous.open();
-				return;
-			case "PREVIOUS_PAGE":
-				page--;
-				open();
-				return;
-			case "NEXT_PAGE":
-				page++;
-				open();
-				return;
-			case "BACK":
-				previous.open();
-				return;
-		}
-	}
+        NBTItem nbtItem = MythicLib.plugin.getVersion().getWrapper().getNBTItem(event.getCurrentItem());
+        switch (nbtItem.getString("ItemId")) {
+            case "CONFIRM":
+                getNavigator().peek(1, CraftingStationView.class).processRecipe(recipe);
+                getNavigator().popOpen();
+                return;
+            case "PREVIOUS_PAGE":
+                page--;
+                open();
+                return;
+            case "NEXT_PAGE":
+                page++;
+                open();
+                return;
+            case "BACK":
+                getNavigator().popOpen();
+                return;
+        }
+    }
 }

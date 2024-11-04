@@ -13,10 +13,10 @@ import net.Indyuce.mmoitems.api.crafting.MMOItemUIFilter;
 import net.Indyuce.mmoitems.api.item.template.MMOItemTemplate;
 import net.Indyuce.mmoitems.api.util.message.FFPMMOItems;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
-import net.Indyuce.mmoitems.gui.edition.recipe.interpreter.RMGRI_MegaShaped;
 import net.Indyuce.mmoitems.gui.edition.recipe.button.RBA_AmountOutput;
 import net.Indyuce.mmoitems.gui.edition.recipe.gui.RMG_MegaShaped;
 import net.Indyuce.mmoitems.gui.edition.recipe.gui.RecipeEditorGUI;
+import net.Indyuce.mmoitems.gui.edition.recipe.interpreter.RMGRI_MegaShaped;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.configuration.ConfigurationSection;
@@ -34,8 +34,9 @@ public class RMGRR_MegaShaped implements RecipeRegistry {
     @NotNull final ItemStack displayListItem = RecipeEditorGUI.rename(new ItemStack(Material.JUKEBOX), FFPMMOItems.get().getExampleFormat() + "Mega Shaped Recipe");
     @NotNull @Override public ItemStack getDisplayListItem() { return displayListItem; }
 
-    @Override public void openForPlayer(@NotNull EditionInventory inv, @NotNull String recipeName, Object... otherParams) {
-        new RMG_MegaShaped(inv.getPlayer(), inv.getEdited(), recipeName, this).open(inv);
+    @Override
+    public EditionInventory openForPlayer(@NotNull EditionInventory inv, @NotNull String recipeName, Object... otherParams) {
+        return new RMG_MegaShaped(inv.getNavigator(), inv.getEdited(), recipeName, this);
     }
 
     @NotNull

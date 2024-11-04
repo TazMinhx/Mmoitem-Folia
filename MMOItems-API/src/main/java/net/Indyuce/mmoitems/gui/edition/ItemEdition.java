@@ -4,19 +4,15 @@ import io.lumine.mythic.lib.MythicLib;
 import io.lumine.mythic.lib.api.util.AltChar;
 import io.lumine.mythic.lib.util.Lazy;
 import io.lumine.mythic.lib.version.VersionUtils;
-import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.item.template.MMOItemTemplate;
-import net.Indyuce.mmoitems.api.util.NumericStatFormula;
+import net.Indyuce.mmoitems.gui.ItemBrowser;
 import net.Indyuce.mmoitems.gui.edition.newedit.ItemFactory;
+import net.Indyuce.mmoitems.gui.Navigator;
 import net.Indyuce.mmoitems.stat.behaviour.InternalStat;
 import net.Indyuce.mmoitems.stat.category.StatCategory;
 import net.Indyuce.mmoitems.stat.component.LoreWrapper;
-import net.Indyuce.mmoitems.stat.component.builtin.MaterialComponent;
-import net.Indyuce.mmoitems.stat.component.builtin.StringComponent;
 import net.Indyuce.mmoitems.stat.component.model.Model;
-import net.Indyuce.mmoitems.stat.component.model.builtin.ArrayModel;
-import net.Indyuce.mmoitems.stat.component.model.builtin.DoubleModel;
 import net.Indyuce.mmoitems.stat.component.type.ComponentType;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
 import net.Indyuce.mmoitems.util.MMOUtils;
@@ -31,7 +27,10 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.Stack;
 import java.util.stream.Collectors;
 
 public class ItemEdition extends EditionInventory {
@@ -39,16 +38,14 @@ public class ItemEdition extends EditionInventory {
     private static final NamespacedKey COMPONENT_KEY = new NamespacedKey(MMOItems.plugin, "component_key");
 
     private Stack<Entry> explored = new Stack<>();
-    Map<ItemStat<?, ?>, Model<?>> sampleItem = new HashMap<>();
 
-    public ItemEdition(Player player, MMOItemTemplate template) {
-        super(player, template, false);
+    public ItemEdition(Navigator navigator, MMOItemTemplate template) {
+        super(navigator, template, false);
+    }
 
-        // TODO replace by getting info from the item
-        sampleItem.put(ItemStats.ATTACK_DAMAGE, new DoubleModel(new NumericStatFormula(10)));
-        sampleItem.put(ItemStats.MATERIAL, new MaterialComponent(Material.IRON_SWORD));
-        sampleItem.put(ItemStats.NAME, new StringComponent("Super Duper Item"));
-        sampleItem.put(ItemStats.LORE, new ArrayModel<>());
+    public static ItemEdition of(Player player, MMOItemTemplate template) {
+        ItemBrowser browser = ItemBrowser.of(player, template.getType());
+        return new ItemEdition(browser.getNavigator(), template);
     }
 
     @Override
@@ -80,7 +77,7 @@ public class ItemEdition extends EditionInventory {
         List<Entry> entries = topmost != null ?
 
                 // Explore current component
-                ((ComponentType<?, ?>) topmost.ctype).getSubcomponents().stream()
+                ((ComponentType<?, ?>) topmost.ctype).getChildrenTypes().stream()
                         .map(pair -> new Entry(pair.getKey(), null, pair.getValue(), topmost.model == null ? null : topmost.model.getModel(pair.getKey())))
                         .collect(Collectors.toList()) :
 
@@ -89,7 +86,7 @@ public class ItemEdition extends EditionInventory {
                         .filter(stat -> stat.getComponentType() != null)
                         .filter(stat -> stat.hasValidMaterial(getCachedItem()) && !(stat instanceof InternalStat))
                         // TODO sample item
-                        .map(stat -> new Entry(stat.getId().toLowerCase(), stat.getCategory(), stat.getComponentType(), sampleItem.get(stat)))
+                        .map(stat -> new Entry(stat.getId().toLowerCase(), stat.getCategory(), stat.getComponentType(), template.modernItemData.get(stat)))
                         .collect(Collectors.toList());
 
         // Bounds and counter
@@ -193,7 +190,7 @@ public class ItemEdition extends EditionInventory {
         // Explore stat
         if (explored.isEmpty()) {
             ItemStat<?, ?> stat = Objects.requireNonNull(MMOItems.plugin.getStats().get(tag.toUpperCase()), "No stat found with ID '" + tag + "'");
-            @Nullable Model<?> model = sampleItem.get(stat);
+            @Nullable Model<?> model = template.modernItemData.get(stat);
             //Validate.notNull(component, "Component is null"); // TODO exception handling
             explored.push(new Entry(stat.getId().toLowerCase(), null, stat.getComponentType(), model));
             refreshInventory();

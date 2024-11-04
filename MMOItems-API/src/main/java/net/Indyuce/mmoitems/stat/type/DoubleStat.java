@@ -40,6 +40,14 @@ import java.util.Optional;
 public class DoubleStat extends ItemStat<NumericStatFormula, DoubleData> implements Upgradable, Previewable<NumericStatFormula, DoubleData> {
     private static final DecimalFormat DECIMAL_FORMAT = new DecimalFormat("0.####");
 
+    public DoubleStat(String id) {
+        super(id);
+    }
+
+    public DoubleStat(String id, @Nullable String[] types, @Nullable Material... materials) {
+        super(id, types, materials);
+    }
+
     public DoubleStat(String id, Material mat, String name, String lore) {
         this(id, mat, name, lore, new String[]{"!miscellaneous", "!block", "all"}, true);
     }
@@ -55,17 +63,14 @@ public class DoubleStat extends ItemStat<NumericStatFormula, DoubleData> impleme
                 .build());
     }
 
-    @Deprecated
     public DoubleStat(String id, Material mat, String name, String[] lore) {
         this(id, mat, name, lore, new String[]{"!miscellaneous", "!block", "all"}, true);
     }
 
-    @Deprecated
     public DoubleStat(String id, Material mat, String name, String[] lore, String[] types, Material... materials) {
         this(id, mat, name, lore, types, true, materials);
     }
 
-    @Deprecated
     public DoubleStat(String id, Material mat, String name, String[] lore, String[] types, boolean moreIsBetter, Material... materials) {
         this(id, mat, name, MMOUtils.append(lore), types, moreIsBetter, materials);
     }

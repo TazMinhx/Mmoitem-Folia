@@ -1,17 +1,22 @@
 package net.Indyuce.mmoitems.stat;
 
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
-import net.Indyuce.mmoitems.stat.type.AttackWeaponStat;
+import net.Indyuce.mmoitems.stat.component.type.builtin.DoubleComponentType;
+import net.Indyuce.mmoitems.stat.type.DoubleStat;
 import org.bukkit.Material;
 import org.bukkit.attribute.Attribute;
 
 @HasCategory(cat = "vanilla_attribute")
-public class AttackSpeed extends AttackWeaponStat {
+public class AttackSpeed extends DoubleStat {
     public AttackSpeed() {
-        super("ATTACK_SPEED",
-                Material.LIGHT_GRAY_DYE,
-                "Attack Speed",
-                new String[]{"The speed at which your weapon strikes.", "In attacks/sec."},
-                Attribute.GENERIC_ATTACK_SPEED);
+        super("ATTACK_SPEED");
+
+        setComponentType(DoubleComponentType.numeric()
+                .attribute(Attribute.GENERIC_ATTACK_SPEED)
+                .attackWeaponStat()
+                .setIcon(Material.LIGHT_GRAY_DYE)
+                .setName("Attack Speed")
+                .trimLore("The speed at which you may attack with your weapon, in atks/sec.")
+                .build());
     }
 }

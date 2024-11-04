@@ -34,7 +34,7 @@ public class ItemSkin extends UseItem {
     }
 
     public ApplyResult applyOntoItem(NBTItem target, Type targetType) {
-        if (targetType == Type.SKIN)
+        if (targetType.corresponds("BLOCK"))
             return new ApplyResult(ResultType.NONE);
 
         if (MMOItems.plugin.getConfig().getBoolean("locked-skins") && MMOUtils.isNonEmpty(target.getString(ItemSkin.SKIN_ID_TAG))) {

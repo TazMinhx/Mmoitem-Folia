@@ -6,10 +6,10 @@ import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.item.template.MMOItemTemplate;
 import net.Indyuce.mmoitems.api.util.MMOItemReforger;
+import net.Indyuce.mmoitems.gui.Navigator;
 import net.Indyuce.mmoitems.stat.RevisionID;
 import net.Indyuce.mmoitems.util.MMOUtils;
 import org.bukkit.Material;
-import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
@@ -26,6 +26,7 @@ import java.util.Arrays;
  *
  * @author Gunging
  */
+@Deprecated
 public class RevisionInventory extends EditionInventory {
 
     static ItemStack name;
@@ -40,8 +41,8 @@ public class RevisionInventory extends EditionInventory {
 
     static final String REVISION = "\u00a76Revision ID";
 
-    public RevisionInventory(@NotNull Player player, @NotNull MMOItemTemplate template) {
-        super(player, template);
+    public RevisionInventory(@NotNull Navigator navigator, @NotNull MMOItemTemplate template) {
+        super(navigator, template);
 
         // If null
         if (revisionID == null) {

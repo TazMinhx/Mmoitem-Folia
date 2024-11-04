@@ -45,7 +45,7 @@ public class CraftingStationView extends PluginInventory {
     private int queueOffset;
 
     public CraftingStationView(Player player, CraftingStation station, int page) {
-        super(player);
+        super(new Navigator(player));
 
         this.station = station;
         this.layout = station.getLayout();
@@ -66,7 +66,7 @@ public class CraftingStationView extends PluginInventory {
     @Override
     public Inventory getInventory() {
         final String title = MythicLib.plugin.parseColors(MythicLib.plugin.getPlaceholderParser().parse(getPlayer(), station.getName().replace("#page#", "" + page).replace("#max#", "" + station.getMaxPage())));
-        Inventory inv = Bukkit.createInventory(this, layout.getSize(), title);
+        Inventory inv = Bukkit.createInventory(null, layout.getSize(), title);
         int min = (page - 1) * layout.getRecipeSlots().size(), max = page * layout.getRecipeSlots().size();
         for (int j = min; j < max; j++) {
             if (j >= recipes.size()) {
@@ -173,7 +173,7 @@ public class CraftingStationView extends PluginInventory {
             updateData();
 
             final CheckedRecipe recipe = getRecipe(tag);
-            if (event.isRightClick()) new CraftingStationPreview(this, recipe).open();
+            if (event.isRightClick()) new CraftingStationPreview(getNavigator(), recipe).open();
             else {
                 processRecipe(recipe);
                 open();

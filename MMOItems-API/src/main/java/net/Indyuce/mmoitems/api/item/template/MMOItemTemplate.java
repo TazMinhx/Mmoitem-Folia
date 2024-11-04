@@ -14,6 +14,7 @@ import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.Indyuce.mmoitems.api.player.RPGPlayer;
 import net.Indyuce.mmoitems.api.util.NumericStatFormula;
 import net.Indyuce.mmoitems.api.util.message.FFPMMOItems;
+import net.Indyuce.mmoitems.stat.component.model.Model;
 import net.Indyuce.mmoitems.stat.data.random.RandomStatData;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
 import org.apache.commons.lang.Validate;
@@ -36,6 +37,8 @@ public class MMOItemTemplate implements ItemReference, PreloadedObject {
      * Base item data
      */
     private final Map<ItemStat, RandomStatData> base = new HashMap<>();
+
+    public final Map<ItemStat<?, ?>, Model<?>> modernItemData = new HashMap<>();
 
     @Nullable
     private NumericStatFormula modifierCapacity;
@@ -77,9 +80,12 @@ public class MMOItemTemplate implements ItemReference, PreloadedObject {
                 final String id = UtilityMethods.enumName(key);
                 final ItemStat<?, ?> stat = MMOItems.plugin.getStats().get(id);
 
-                // Adapt legacy configs
-                if (stat == null && MMOItems.plugin.getStats().adaptLegacyConfig(base, key, k -> config.get("base." + k)))
-                    continue;
+                // Modern code
+                if (stat.getComponentType() != null) {
+                    Model<?> model = stat.getComponentType().initialize(config.get("base." + key));
+                    modernItemData.put(stat, model);
+                    return;
+                }
 
                 Validate.notNull(stat, FriendlyFeedbackProvider.quickForConsole(FFPMMOItems.get(), "Could not find stat with ID '$i{0}$b'", id));
                 RandomStatData<?> data = stat.whenInitialized(config.get("base." + key));
@@ -282,8 +288,8 @@ public class MMOItemTemplate implements ItemReference, PreloadedObject {
 
     /**
      * @return Attempts to get the crafted amount registered in the Stat.
-     * <p></p>
-     * Default is <b>1</b> obviously.
+     *         <p></p>
+     *         Default is <b>1</b> obviously.
      * @deprecated Don't use this method, the Crafted Amount Stat will be deleted in the near future.
      */
     @Deprecated

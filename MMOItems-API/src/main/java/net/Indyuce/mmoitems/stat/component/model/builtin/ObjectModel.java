@@ -10,7 +10,6 @@ import org.jetbrains.annotations.Nullable;
 import java.util.HashMap;
 import java.util.Map;
 
-// TODO merge with component?
 public class ObjectModel implements Model<ObjectComponent> {
     private final Map<String, Model<?>> components = new HashMap<>();
 

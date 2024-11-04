@@ -37,8 +37,9 @@ public class RMGRR_Shapeless implements RecipeRegistry {
     @NotNull final ItemStack displayListItem = RecipeEditorGUI.rename(new ItemStack(Material.OAK_LOG), FFPMMOItems.get().getExampleFormat() + "Shapeless Recipe");
     @NotNull @Override public ItemStack getDisplayListItem() { return displayListItem; }
 
-    @Override public void openForPlayer(@NotNull EditionInventory inv, @NotNull String recipeName, Object... otherParams) {
-        new RMG_Shapeless(inv.getPlayer(), inv.getEdited(), recipeName, this).open(inv);
+    @Override
+    public EditionInventory openForPlayer(@NotNull EditionInventory inv, @NotNull String recipeName, Object... otherParams) {
+        return new RMG_Shapeless(inv.getNavigator(), inv.getEdited(), recipeName, this);
     }
 
     @NotNull

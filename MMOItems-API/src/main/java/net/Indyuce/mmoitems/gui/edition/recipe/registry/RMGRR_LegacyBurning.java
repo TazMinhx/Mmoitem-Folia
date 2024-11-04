@@ -6,6 +6,7 @@ import io.lumine.mythic.lib.api.util.ui.FriendlyFeedbackProvider;
 import io.lumine.mythic.lib.api.util.ui.SilentNumbers;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.item.template.MMOItemTemplate;
+import net.Indyuce.mmoitems.gui.PluginInventory;
 import net.Indyuce.mmoitems.gui.edition.recipe.registry.burninglegacy.CraftingType;
 import net.Indyuce.mmoitems.api.recipe.workbench.ingredients.WorkbenchIngredient;
 import net.Indyuce.mmoitems.api.util.message.FFPMMOItems;
@@ -62,7 +63,10 @@ public class RMGRR_LegacyBurning implements RecipeRegistry {
         return displayListItem;
     }
 
-    @Override public void openForPlayer(@NotNull EditionInventory inv, @NotNull String recipeName, Object... otherParams) { new RMG_BurningLegacy(inv.getPlayer(), inv.getEdited(), recipeName, this).open(inv); }
+    @Override
+    public EditionInventory openForPlayer(@NotNull EditionInventory inv, @NotNull String recipeName, Object... otherParams) {
+       return new RMG_BurningLegacy(inv.getNavigator(), inv.getEdited(), recipeName, this);
+    }
 
     /**
      * Actually doesnt really send this thing to MythicLib

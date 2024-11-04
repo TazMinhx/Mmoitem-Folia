@@ -7,7 +7,7 @@ import net.Indyuce.mmoitems.gui.edition.recipe.button.RBA_CookingTime;
 import net.Indyuce.mmoitems.gui.edition.recipe.button.RBA_Experience;
 import net.Indyuce.mmoitems.gui.edition.recipe.button.RBA_HideFromBook;
 import net.Indyuce.mmoitems.gui.edition.recipe.registry.RecipeRegistry;
-import org.bukkit.entity.Player;
+import net.Indyuce.mmoitems.gui.Navigator;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -29,12 +29,12 @@ public class RMG_BurningLegacy extends RecipeEditorGUI {
      * An editor for a Shaped Recipe. Because the recipe is loaded from the YML when this is created,
      * concurrent modifications of the same recipe are unsupported.
      *
-     * @param player Player editing the recipe ig
      * @param template Template of which a recipe is being edited
      * @param recipeName Name of this recipe
      */
-    public RMG_BurningLegacy(@NotNull Player player, @NotNull MMOItemTemplate template, @NotNull String recipeName, @NotNull RecipeRegistry recipeRegistry) {
-        super(player, template, recipeName, recipeRegistry);
+    public RMG_BurningLegacy(@NotNull Navigator navigator, @NotNull MMOItemTemplate template, @NotNull String recipeName, @NotNull RecipeRegistry recipeRegistry) {
+        super(navigator, template, recipeName, recipeRegistry);
+
         addButton(new RBA_HideFromBook(this));
         addButton(new RBA_Experience(this));
         addButton(new RBA_CookingTime(this));

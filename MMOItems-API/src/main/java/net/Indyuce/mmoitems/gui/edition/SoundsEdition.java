@@ -7,9 +7,9 @@ import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.CustomSound;
 import net.Indyuce.mmoitems.api.edition.StatEdition;
 import net.Indyuce.mmoitems.api.item.template.MMOItemTemplate;
+import net.Indyuce.mmoitems.gui.Navigator;
 import net.Indyuce.mmoitems.util.MMOUtils;
 import org.bukkit.ChatColor;
-import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemFlag;
@@ -21,6 +21,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+@Deprecated
 public class SoundsEdition extends EditionInventory {
 	public static final Map<Integer, String> CORRESPONDING_SLOT = new HashMap<>();
 
@@ -29,8 +30,8 @@ public class SoundsEdition extends EditionInventory {
 			CORRESPONDING_SLOT.put(sound.getSlot(), sound.name().replace("_", "-").toLowerCase());
 	}
 
-	public SoundsEdition(Player player, MMOItemTemplate template) {
-		super(player, template);
+	public SoundsEdition(Navigator navigator, MMOItemTemplate template) {
+		super(navigator, template);
 	}
 
 	@Override

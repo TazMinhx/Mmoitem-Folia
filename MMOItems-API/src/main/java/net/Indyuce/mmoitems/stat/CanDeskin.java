@@ -105,7 +105,7 @@ public class CanDeskin extends BooleanStat implements ConsumableItemInteraction 
                  * unfixable data loss for item skins applied onto items
                  */
                 @Deprecated final String skinTypeId = target.getString(ItemSkin.SKIN_TYPE_TAG);
-                final Type type = Objects.requireNonNullElse(Type.get(skinTypeId), Type.SKIN);
+                final Type type = Objects.requireNonNullElse(Type.get(skinTypeId), MMOItems.plugin.getTypes().get("SKIN"));
                 final MMOItemTemplate template = MMOItems.plugin.getTemplates().getTemplateOrThrow(type, skinId);
                 Validate.notNull(template, "Could not find item template of applied skin, type used " + type.getName());
 

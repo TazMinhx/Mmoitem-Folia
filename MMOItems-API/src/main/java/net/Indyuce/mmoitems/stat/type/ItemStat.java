@@ -24,17 +24,18 @@ import java.util.*;
 
 public abstract class ItemStat<R extends RandomStatData<S>, S extends StatData> {
 
+    @NotNull
     private ComponentType<?, ?> componentType;
 
-
-    @NotNull
     private final String id, name, configPath, nbtPath;
-    @NotNull
     private final Material material;
-
     private final String[] lore;
-    private final List<String> compatibleTypes;
-    private final List<Material> compatibleMaterials;
+
+    @Nullable
+    private List<String> compatibleTypes = new ArrayList<>();
+
+    @Nullable
+    private List<Material> compatibleMaterials = new ArrayList<>();
 
     @NotNull
     private String[] aliases = {};
@@ -49,6 +50,18 @@ public abstract class ItemStat<R extends RandomStatData<S>, S extends StatData> 
 
     protected static final int LORE_LINE_WIDTH = 50;
 
+    public ItemStat(@NotNull String id) {
+        this.id = id;
+
+        this.configPath = id.toLowerCase().replace("_", "-");
+        this.nbtPath = "MMOITEMS_" + id;
+
+        // To be removed
+        this.name = "Whatever";
+        this.material = Material.DIAMOND_SWORD;
+        this.lore = new String[0];
+    }
+
     /**
      * Initializes an item stat
      *
@@ -61,18 +74,13 @@ public abstract class ItemStat<R extends RandomStatData<S>, S extends StatData> 
      * @param materials Materials compatible with the item stat (e.g Shield Pattern), any if empty
      */
     @Deprecated
-    public ItemStat(@NotNull String id,
-                    @NotNull Material material,
-                    @NotNull String name,
-                    @Nullable String[] lore,
-                    @Nullable String[] types,
-                    @Nullable Material... materials) {
+    public ItemStat(@NotNull String id, @NotNull Material material, @NotNull String name, @Nullable String[] lore, @Nullable String[] types, @Nullable Material... materials) {
         this.id = id;
         this.material = material;
         this.lore = lore == null ? new String[0] : lore;
-        this.compatibleTypes = types == null ? new ArrayList<>() : Arrays.asList(types);
         this.name = name;
-        this.compatibleMaterials = materials == null ? new ArrayList<>() : Arrays.asList(materials);
+        if (types != null) this.compatibleTypes = Arrays.asList(types);
+        if (materials != null) this.compatibleMaterials = Arrays.asList(materials);
 
         this.configPath = id.toLowerCase().replace("_", "-");
         this.nbtPath = "MMOITEMS_" + id;
@@ -110,6 +118,10 @@ public abstract class ItemStat<R extends RandomStatData<S>, S extends StatData> 
 
     public ComponentType<?, ?> getComponentType() {
         return componentType;
+    }
+
+    public void setCompatibleMaterials(@Nullable List<Material> compatibleMaterials) {
+        this.compatibleMaterials = compatibleMaterials;
     }
 
     /**
@@ -270,7 +282,7 @@ public abstract class ItemStat<R extends RandomStatData<S>, S extends StatData> 
     /**
      * @return The stat ID
      * @deprecated Use getId() instead. Type is no longer an util since they can
-     * now be registered from external plugins
+     *         now be registered from external plugins
      */
     @Deprecated
     @NotNull
@@ -288,8 +300,8 @@ public abstract class ItemStat<R extends RandomStatData<S>, S extends StatData> 
 
     /**
      * @return The NBT path used by the stat to save data in an item's NBTTags.
-     * The format is 'MMOITEMS_' followed by the stat name in capital
-     * letters only using _
+     *         The format is 'MMOITEMS_' followed by the stat name in capital
+     *         letters only using _
      */
     @NotNull
     public String getNBTPath() {
@@ -319,16 +331,23 @@ public abstract class ItemStat<R extends RandomStatData<S>, S extends StatData> 
      */
     public boolean isCompatible(@NotNull Type type) {
 
-        if (compatibleTypes.isEmpty()) return true;
+        // By default, compatible with anything
+        if (compatibleTypes == null || compatibleTypes.isEmpty()) return true;
 
-        // Main rules
+        // Blacklist
+        final String lower = type.getSupertype().getId().toLowerCase();
+        if (compatibleTypes.contains("!" + lower)) return false;
+
+        // Compatible with anything
+        if (compatibleTypes.contains("all")) return true;
+
+        // Hard-Coded rules
         if (type.getModifierSource().isWeapon() && compatibleTypes.contains("weapon")) return true;
         if (type.getModifierSource().isEquipment() && compatibleTypes.contains("equipment")) return true;
         if (type.getModifierSource().isHandheld() && compatibleTypes.contains("handheld")) return true;
 
         // Supertype/parent/root type
-        final String lower = type.getSupertype().getId().toLowerCase();
-        return !compatibleTypes.contains("!" + lower) && (compatibleTypes.contains("all") || compatibleTypes.contains(lower));
+        return compatibleTypes.contains(lower);
     }
 
     public boolean hasValidMaterial(ItemStack item) {

@@ -87,6 +87,20 @@ op-item-stats:
         - COMMANDS
         - CUSTOM_NBT
 
+# The default template for unidentified items. Unidentified templates actually
+# depend on the item type, but if you happen to have very similar templates
+# where only the name change, it can spare you loads of config lines to use
+# the placeholder #type_name#.
+default_unidentified_item_template:
+    name: '&f#prefix#Unidentified #type_name#'
+    lore:
+        - '&7This item is unidentified. I must'
+        - '&7find a way to identify it!'
+        - '{tier}'
+        - '{tier}&8Item Info:'
+        - '{range}&8- &7Lvl Range: &e#range#'
+        - '{tier}&8- &7Item Tier: #prefix##tier#'
+
 item-upgrading:
 
     # Display name suffix for upgraded items.

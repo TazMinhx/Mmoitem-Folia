@@ -23,9 +23,10 @@ import java.io.ByteArrayOutputStream;
 import java.util.*;
 
 public class UnidentifiedItem extends ConfigItem {
+
     public UnidentifiedItem(Type type) {
         // Default options
-        super("unidentified", type.getItem().getType());
+        super("unidentified_item", type.getItem().getType());
         setName("#prefix#Unidentified " + type.getName());
         setLore(Arrays.asList(
                 "&7This item is unidentified. I must",

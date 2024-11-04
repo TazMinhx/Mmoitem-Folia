@@ -22,7 +22,16 @@ public class DoubleComponent extends StatComponent implements Mergeable<DoubleCo
 
     @Override
     public void merge(DoubleComponentType componentType, DoubleComponent component) {
-        value += component.value;
-        // TODO merge mecanisms
+        switch (componentType.mergeMecanism) {
+            case SUM:
+                value += component.value;
+                break;
+            case HIGHEST:
+                value = Math.max(value, component.value);
+                break;
+            case LOWEST:
+                value = Math.min(value, component.value);
+                break;
+        }
     }
 }

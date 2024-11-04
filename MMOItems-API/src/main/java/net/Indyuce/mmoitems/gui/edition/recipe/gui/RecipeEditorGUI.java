@@ -21,9 +21,10 @@ import net.Indyuce.mmoitems.gui.edition.recipe.button.RBA_AmountOutput;
 import net.Indyuce.mmoitems.gui.edition.recipe.button.RecipeButtonAction;
 import net.Indyuce.mmoitems.gui.edition.recipe.interpreter.RMG_RecipeInterpreter;
 import net.Indyuce.mmoitems.gui.edition.recipe.registry.RecipeRegistry;
+import net.Indyuce.mmoitems.gui.Navigator;
+import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
-import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
@@ -61,13 +62,12 @@ public abstract class RecipeEditorGUI extends EditionInventory {
      * > Recipe Type: How to use the recipe, is it Shaped, Shapeless, Smithing, Smelting...?
      * </code>
      *
-     * @param player         Player to display the Edition Inventory to
      * @param template       MMOItem Template being edited
      * @param recipeName     Name of this particular Recipe
      * @param recipeRegistry Load/Save Information of this Recipe Type
      */
-    public RecipeEditorGUI(@NotNull Player player, @NotNull MMOItemTemplate template, @NotNull String recipeName, @NotNull RecipeRegistry recipeRegistry) {
-        super(player, template);
+    public RecipeEditorGUI(@NotNull Navigator navigator, @NotNull MMOItemTemplate template, @NotNull String recipeName, @NotNull RecipeRegistry recipeRegistry) {
+        super(navigator, template);
 
         // Store name
         this.recipeName = recipeName;
@@ -411,6 +411,15 @@ public abstract class RecipeEditorGUI extends EditionInventory {
 
         // Disallow any clicking.
         event.setCancelled(true);
+
+        {
+            ItemStack item = event.getCurrentItem();
+            if (item != null && item.hasItemMeta()
+                    && item.getItemMeta().getDisplayName().equals(ChatColor.GREEN + "Back")) {
+                getNavigator().popOpen();
+                return;
+            }
+        }
 
         // Was it an ingredient slot?
         int ingredient = getInputSlot(event.getRawSlot());

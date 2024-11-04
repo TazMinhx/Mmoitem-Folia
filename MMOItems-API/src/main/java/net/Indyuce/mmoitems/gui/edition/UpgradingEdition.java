@@ -4,13 +4,12 @@ import io.lumine.mythic.lib.api.util.AltChar;
 import io.lumine.mythic.lib.api.util.ItemFactory;
 import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.MMOItems;
-import net.Indyuce.mmoitems.api.Type;
 import net.Indyuce.mmoitems.api.edition.StatEdition;
 import net.Indyuce.mmoitems.api.item.template.MMOItemTemplate;
+import net.Indyuce.mmoitems.gui.Navigator;
 import net.Indyuce.mmoitems.util.MMOUtils;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
-import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
@@ -20,11 +19,12 @@ import org.bukkit.inventory.meta.ItemMeta;
 import java.util.ArrayList;
 import java.util.List;
 
+@Deprecated
 public class UpgradingEdition extends EditionInventory {
 	private static final ItemStack notAvailable = ItemFactory.of(Material.RED_STAINED_GLASS_PANE).name("&cNot Available").build();
 
-	public UpgradingEdition(Player player, MMOItemTemplate template) {
-		super(player, template);
+	public UpgradingEdition(Navigator navigator, MMOItemTemplate template) {
+		super(navigator, template);
 	}
 
 	@Override
@@ -35,7 +35,7 @@ public class UpgradingEdition extends EditionInventory {
 	@Override
 	public void arrangeInventory() {
 		boolean workbench = getEditedSection().getBoolean("upgrade.workbench");
-		if (!template.getType().corresponds(Type.CONSUMABLE)) {
+		if (!template.getType().corresponds("CONSUMABLE")) {
 
 			ItemStack workbenchItem = new ItemStack(Material.CRAFTING_TABLE);
 			ItemMeta workbenchItemMeta = workbenchItem.getItemMeta();
@@ -105,7 +105,7 @@ public class UpgradingEdition extends EditionInventory {
 			inventory.setItem(22, notAvailable);
 		}
 
-		if (!workbench || template.getType().corresponds(Type.CONSUMABLE)) {
+		if (!workbench || template.getType().corresponds("CONSUMABLE")) {
 
 			String reference = getEditedSection().getString("upgrade.reference");
 			ItemStack referenceItem = new ItemStack(Material.PAPER);
@@ -145,7 +145,7 @@ public class UpgradingEdition extends EditionInventory {
 		successItem.setItemMeta(successItemMeta);
 		inventory.setItem(24, successItem);
 
-		if (success > 0 && !template.getType().corresponds(Type.CONSUMABLE)) {
+		if (success > 0 && !template.getType().corresponds("CONSUMABLE")) {
 			ItemStack destroyOnFail = new ItemStack(Material.FISHING_ROD);
 			ItemMeta destroyOnFailMeta = destroyOnFail.getItemMeta();
 			((Damageable) destroyOnFailMeta).setDamage(30);

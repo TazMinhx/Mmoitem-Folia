@@ -41,12 +41,11 @@ public class Elements extends ItemStat<RandomElementListData, ElementListData> i
                 new String[]{"equipment", "ornament", "gem_stone"});
     }
 
+    // TODO fix method call
     @Deprecated
     public static void updateComponentType() {
 
         ItemStat<?, ?> stat = MMOItems.plugin.getStats().get("ELEMENT");
-
-
         ObjectComponentType.Builder builder = ObjectComponentType.object();
         for (Element element : MythicLib.plugin.getElements().getAll())
             for (ElementStatType statType : ElementStatType.values())
@@ -71,7 +70,7 @@ public class Elements extends ItemStat<RandomElementListData, ElementListData> i
     @Override
     public void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent event) {
         if (event.getAction() == InventoryAction.PICKUP_ALL)
-            new ElementsEdition(inv.getPlayer(), inv.getEdited()).open(inv);
+            new ElementsEdition(inv.getNavigator(), inv.getEdited()).open();
 
         if (event.getAction() == InventoryAction.PICKUP_HALF)
             if (inv.getEditedSection().contains("element")) {

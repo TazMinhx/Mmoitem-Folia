@@ -11,6 +11,7 @@ import net.Indyuce.mmoitems.api.item.template.ModifierNode;
 import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.Indyuce.mmoitems.api.util.message.FFPMMOItems;
 import net.Indyuce.mmoitems.gui.PluginInventory;
+import net.Indyuce.mmoitems.gui.Navigator;
 import net.Indyuce.mmoitems.stat.data.random.RandomStatData;
 import net.Indyuce.mmoitems.stat.data.type.StatData;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
@@ -57,20 +58,29 @@ public abstract class EditionInventory extends PluginInventory {
      * base item data
      *
      * @deprecated Not being used atm, the item editor only lets the user
-     * edit the base item data.
+     *         edit the base item data.
      */
     @Deprecated
     private ModifierNode editedModifier = null;
 
     private ItemStack cachedItem;
-    private int previousPage;
 
-    public EditionInventory(@NotNull Player player, @NotNull MMOItemTemplate template) {
-        this(player, template, true);
+    @Deprecated
+    public EditionInventory(Player player, MMOItemTemplate template) {
+        this(new Navigator(player), template);
     }
 
-    public EditionInventory(@NotNull Player player, @NotNull MMOItemTemplate template, boolean displaysBack) {
-        super(player);
+    @Deprecated
+    public EditionInventory(Player player, MMOItemTemplate template, boolean displaysBack) {
+        this(new Navigator(player), template, displaysBack);
+    }
+
+    public EditionInventory(Navigator navigator, MMOItemTemplate template) {
+        this(navigator, template, true);
+    }
+
+    public EditionInventory(Navigator navigator, MMOItemTemplate template, boolean displaysBack) {
+        super(navigator);
 
         this.displaysBack = displaysBack;
 
@@ -99,7 +109,7 @@ public abstract class EditionInventory extends PluginInventory {
      * create & open the inventory again.
      */
     public void refreshInventory() {
-        Validate.notNull(inventory, "Inventory has never been opened");
+        Validate.notNull(inventory, "Inventory is not cached");
         inventory.clear();
         // updateCachedItem();
         addEditionItems();
@@ -109,25 +119,14 @@ public abstract class EditionInventory extends PluginInventory {
     /**
      * Updates and open up the inventory to the player.
      */
-    public void open(@Nullable EditionInventory previousInventory) {
-        previousPage = previousInventory == null ? 0 : previousInventory.previousPage;
-        open();
-    }
-
-    @Deprecated
-    public void open(int previousPage) {
-        this.previousPage = previousPage;
-        open();
-    }
-
-    /**
-     * Updates and open up the inventory to the player.
-     */
     @Override
     public void open() {
-        if (inventory == null) inventory = Bukkit.createInventory(this, 54, getName());
+
+        // Update inventory
+        if (inventory == null) inventory = Bukkit.createInventory(null, 54, getName());
         addEditionItems();
         arrangeInventory();
+
         super.open();
     }
 
@@ -139,9 +138,9 @@ public abstract class EditionInventory extends PluginInventory {
 
     /**
      * @return The currently edited configuration section. It depends on if the
-     * player is editing the base item data or editing a modifier. This
-     * config section contains item data (either the 'base' config
-     * section or the 'stats' section for modifiers).
+     *         player is editing the base item data or editing a modifier. This
+     *         config section contains item data (either the 'base' config
+     *         section or the 'stats' section for modifiers).
      */
     public ConfigurationSection getEditedSection() {
         ConfigurationSection config = configFile.getConfig().getConfigurationSection(template.getId());
@@ -220,7 +219,7 @@ public abstract class EditionInventory extends PluginInventory {
         if (displaysBack) {
             ItemStack back = new ItemStack(Material.BARRIER);
             ItemMeta backMeta = back.getItemMeta();
-            backMeta.setDisplayName(ChatColor.GREEN + AltChar.rightArrow + " Back");
+            backMeta.setDisplayName(ChatColor.GREEN + "Back");
             back.setItemMeta(backMeta);
 
             inventory.setItem(6, back);
@@ -228,10 +227,6 @@ public abstract class EditionInventory extends PluginInventory {
 
         inventory.setItem(2, get);
         inventory.setItem(4, getCachedItem());
-    }
-
-    public int getPreviousPage() {
-        return previousPage;
     }
 
     @NotNull

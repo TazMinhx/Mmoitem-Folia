@@ -49,8 +49,9 @@ public class ObjectComponentType extends ComponentType<ObjectModel, ObjectCompon
     }
      */
 
+    @NotNull
     @Override
-    public List<Pair<String, ComponentType<?, ?>>> getSubcomponents() {
+    public List<Pair<String, ComponentType<?, ?>>> getChildrenTypes() {
         List<Pair<String, ComponentType<?, ?>>> subcomponents = new ArrayList<>();
         this.fields.forEach((key, comp) -> subcomponents.add(Pair.of(key, comp)));
         return subcomponents;
@@ -84,7 +85,10 @@ public class ObjectComponentType extends ComponentType<ObjectModel, ObjectCompon
 
     @NotNull
     public static ObjectComponentType.Builder color() {
-        return new ObjectComponentType().new Builder().addField("red", IntegerComponentType.numericInt().setIcon(Material.RED_WOOL).setName("Red").build()).addField("green", IntegerComponentType.numericInt().setIcon(Material.GREEN_WOOL).setName("Green").build()).addField("blue", IntegerComponentType.numericInt().setIcon(Material.BLUE_WOOL).setName("Blue").build());
+        return new ObjectComponentType().new Builder()
+                .addField("red", DoubleComponentType.numericInt().setIcon(Material.RED_WOOL).setName("Red").build())
+                .addField("green", DoubleComponentType.numericInt().setIcon(Material.GREEN_WOOL).setName("Green").build())
+                .addField("blue", DoubleComponentType.numericInt().setIcon(Material.BLUE_WOOL).setName("Blue").build());
     }
 
     public class Builder extends ComponentType<ObjectModel, ObjectComponent>.Builder {

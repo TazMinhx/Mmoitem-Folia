@@ -25,15 +25,6 @@ public class TypeManager {
     public void reload(boolean clearBefore) {
         if (clearBefore) map.clear();
 
-        // Load default types
-        for (Field field : Type.class.getFields())
-            try {
-                if (Modifier.isStatic(field.getModifiers()) && Modifier.isFinal(field.getModifiers()) && field.get(null) instanceof Type)
-                    register((Type) field.get(null));
-            } catch (Exception exception) {
-                MMOItems.plugin.getLogger().log(Level.SEVERE, "Couldn't register type called '" + field.getName() + "': " + exception.getMessage());
-            }
-
         // Load custom types
         DefaultFile.ITEM_TYPES.checkFile();
         FileConfiguration config = new ConfigFile("item-types").getConfig();
@@ -41,7 +32,7 @@ public class TypeManager {
             if (!map.containsKey(id))
                 try {
                     register(new Type(this, config.getConfigurationSection(id)));
-                } catch (IllegalArgumentException exception) {
+                } catch (Exception exception) {
                     MMOItems.plugin.getLogger().log(Level.SEVERE, "Could not register type '" + id + "': " + exception.getMessage());
                 }
 
@@ -51,7 +42,6 @@ public class TypeManager {
             try {
                 ConfigurationSection section = config.getConfigurationSection(type.getId());
                 Validate.notNull(section, "Could not find config section");
-                type.load(section);
                 if (clearBefore) type.getPostLoadAction().performAction();
             } catch (RuntimeException exception) {
                 MMOItems.plugin.getLogger().log(Level.SEVERE, "Could not register type '" + type.getId() + "': " + exception.getMessage());
@@ -71,12 +61,16 @@ public class TypeManager {
     }
 
     public void postload() {
-        for (Type type : map.values())
+        Iterator<Type> iter = map.values().iterator();
+        while (iter.hasNext()) {
+            Type type = iter.next();
             try {
                 type.getPostLoadAction().performAction();
             } catch (RuntimeException exception) {
-                MMOItems.plugin.getLogger().log(Level.SEVERE, "An error occured while post-loading type '" + type.getId() + "': " + exception.getMessage());
+                MMOItems.plugin.getLogger().log(Level.SEVERE, "An error occurred while loading type '" + type.getId() + "': " + exception.getMessage());
+                iter.remove();
             }
+        }
     }
 
     public void register(Type type) {

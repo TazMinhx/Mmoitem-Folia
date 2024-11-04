@@ -5,17 +5,14 @@ import net.Indyuce.mmoitems.stat.component.StatComponent;
 import net.Indyuce.mmoitems.stat.component.model.Model;
 import net.Indyuce.mmoitems.util.MMOUtils;
 import net.Indyuce.mmoitems.util.Pair;
-import org.apache.commons.lang.NotImplementedException;
 import org.apache.commons.lang.Validate;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
-import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 import java.util.function.Function;
 
@@ -35,6 +32,13 @@ public abstract class ComponentType<M extends Model<C>, C extends StatComponent>
     private Function<M, ItemStack> icon;
     private Function<M, String> name;
     private Function<M, List<String>> description;
+
+    /**
+     * A template option which saves no data inside the item but only
+     * uses components to store information about the template, like
+     * crafting recipes, browser indices...
+     */
+    private boolean templateOption;
 
     private List<String> actionLoreTags = Arrays.asList("Left click to change this value.", "Right click to reset this value.");
 
@@ -67,13 +71,10 @@ public abstract class ComponentType<M extends Model<C>, C extends StatComponent>
     }
      */
 
-    /**
-     * @deprecated TODO adapt to arrays
-     */
+    // TODO adapt to arrays
     @NotNull
-    @Deprecated
-    public List<Pair<String, ComponentType<?, ?>>> getSubcomponents() {
-        throw new NotImplementedException();
+    public List<Pair<String, ComponentType<?, ?>>> getChildrenTypes() {
+        throw new RuntimeException("Not supported");
     }
 
     public static final String NO_VALUE = ChatColor.RED + "---";
@@ -161,6 +162,12 @@ public abstract class ComponentType<M extends Model<C>, C extends StatComponent>
             return this;
         }
 
+        public Builder templateOption() {
+            ComponentType.this.templateOption = true;
+            return this;
+        }
+
+        /*
         public Builder fromConfig(@NotNull ConfigurationSection config) {
             setName(config.getString("name", "{no_stat_name}"));
 
@@ -175,6 +182,7 @@ public abstract class ComponentType<M extends Model<C>, C extends StatComponent>
 
             return this;
         }
+        */
 
         public Builder trimLore(@NotNull String lore) {
             return setLore(MMOUtils.trimString(40, lore));

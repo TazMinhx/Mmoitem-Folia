@@ -1,15 +1,8 @@
 package net.Indyuce.mmoitems.stat.legacy;
 
-import io.lumine.mythic.lib.element.Element;
-import net.Indyuce.mmoitems.MMOItems;
-import net.Indyuce.mmoitems.api.util.NumericStatFormula;
-import net.Indyuce.mmoitems.stat.type.ItemStat;
-import net.Indyuce.mmoitems.util.ElementStatType;
-import org.apache.commons.lang.Validate;
-import org.bukkit.configuration.ConfigurationSection;
-
 public class LegacyConfigAdapters {
 
+    /*
     public static final LegacyConfigAdapter ELEMENTS = new LegacyConfigAdapter("element", (baseData, obj) -> {
         Validate.isTrue(obj instanceof ConfigurationSection, "Not a configuration section");
 
@@ -26,4 +19,5 @@ public class LegacyConfigAdapters {
                 }
             }
     });
+    */
 }

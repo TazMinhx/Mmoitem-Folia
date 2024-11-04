@@ -8,9 +8,10 @@ import net.Indyuce.mmoitems.api.util.message.FFPMMOItems;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
 import net.Indyuce.mmoitems.gui.edition.recipe.gui.RecipeEditorGUI;
 import net.Indyuce.mmoitems.gui.edition.recipe.registry.RecipeRegistry;
+import net.Indyuce.mmoitems.gui.Navigator;
+import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
-import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
@@ -31,25 +32,44 @@ import java.util.UUID;
  *
  * @author Gunging
  */
+@Deprecated
 public class RecipeListGUI extends EditionInventory {
 
-    @NotNull final ItemStack nextPage = ItemFactory.of(Material.ARROW).name("\u00a77Next Page").build();
-    @NotNull final ItemStack prevPage = ItemFactory.of(Material.ARROW).name("\u00a77Previous Page").build();
-    @NotNull final ItemStack noRecipe = ItemFactory.of(Material.BLACK_STAINED_GLASS_PANE).name("\u00a77No Recipe").build();
+    @NotNull
+    final ItemStack nextPage = ItemFactory.of(Material.ARROW).name("\u00a77Next Page").build();
+    @NotNull
+    final ItemStack prevPage = ItemFactory.of(Material.ARROW).name("\u00a77Previous Page").build();
+    @NotNull
+    final ItemStack noRecipe = ItemFactory.of(Material.BLACK_STAINED_GLASS_PANE).name("\u00a77No Recipe").build();
 
-    @NotNull final RecipeRegistry recipeType;
-    @NotNull public RecipeRegistry getRecipeRegistry() { return recipeType; }
+    @NotNull
+    final RecipeRegistry recipeType;
 
-    @NotNull final ItemStack listedItem;
-    @NotNull public ItemStack getListedItem() { return listedItem; }
+    @NotNull
+    public RecipeRegistry getRecipeRegistry() {
+        return recipeType;
+    }
 
-    @NotNull final ArrayList<String> recipeNames = new ArrayList<>();
-    @NotNull public ArrayList<String> getRecipeNames() { return recipeNames; }
+    @NotNull
+    final ItemStack listedItem;
+
+    @NotNull
+    public ItemStack getListedItem() {
+        return listedItem;
+    }
+
+    @NotNull
+    final ArrayList<String> recipeNames = new ArrayList<>();
+
+    @NotNull
+    public ArrayList<String> getRecipeNames() {
+        return recipeNames;
+    }
 
     boolean invalidRecipe;
 
-    public RecipeListGUI(@NotNull Player player, @NotNull MMOItemTemplate template, @NotNull RecipeRegistry kind) {
-        super(player, template);
+    public RecipeListGUI(@NotNull Navigator navigator, @NotNull MMOItemTemplate template, @NotNull RecipeRegistry kind) {
+        super(navigator, template);
         recipeType = kind;
 
         // Which item to fill the area with?
@@ -66,7 +86,8 @@ public class RecipeListGUI extends EditionInventory {
     }
 
     int createSlot = -1;
-    @NotNull final HashMap<Integer, String> recipeMap = new HashMap<>();
+    @NotNull
+    final HashMap<Integer, String> recipeMap = new HashMap<>();
 
     @Override
     public String getName() {
@@ -84,8 +105,12 @@ public class RecipeListGUI extends EditionInventory {
         createSlot = -1;
 
         // Include page buttons
-        if (page > 0) { inventory.setItem(27, prevPage); }
-        if (recipeNames.size() >= ((page + 1) * 21)) { inventory.setItem(36, nextPage); }
+        if (page > 0) {
+            inventory.setItem(27, prevPage);
+        }
+        if (recipeNames.size() >= ((page + 1) * 21)) {
+            inventory.setItem(36, nextPage);
+        }
 
         // Fill the space I guess
         for (int p = 21 * page; p < 21 * (page + 1); p++) {
@@ -113,22 +138,22 @@ public class RecipeListGUI extends EditionInventory {
             if (p == recipeNames.size()) {
 
                 // Rename list item...
-                inventory.setItem(absolute, RecipeEditorGUI.rename(new ItemStack(Material.NETHER_STAR),   FFPMMOItems.get().getBodyFormat() + "Create new " + SilentNumbers.getItemName(getListedItem(), false)));
+                inventory.setItem(absolute, RecipeEditorGUI.rename(new ItemStack(Material.NETHER_STAR), FFPMMOItems.get().getBodyFormat() + "Create new " + SilentNumbers.getItemName(getListedItem(), false)));
 
                 // If this slot is clicked, a new recipe will be created.
                 createSlot = absolute;
 
-            // The current item is greater, fill with empty glass panes
+                // The current item is greater, fill with empty glass panes
             } else if (p > recipeNames.size()) {
 
                 // Just snooze
                 inventory.setItem(absolute, noRecipe);
 
-            // There exists a recipe for this slot
+                // There exists a recipe for this slot
             } else {
 
                 // Display name
-                inventory.setItem(absolute, RecipeEditorGUI.rename(getListedItem().clone(),  FFPMMOItems.get().getBodyFormat() + "Edit " + FFPMMOItems.get().getInputFormat() + recipeNames.get(p)));
+                inventory.setItem(absolute, RecipeEditorGUI.rename(getListedItem().clone(), FFPMMOItems.get().getBodyFormat() + "Edit " + FFPMMOItems.get().getInputFormat() + recipeNames.get(p)));
 
                 // Store
                 recipeMap.put(absolute, recipeNames.get(p));
@@ -160,16 +185,29 @@ public class RecipeListGUI extends EditionInventory {
         return rowAdditive + columnAdditive;
     }
 
-
-    @Override public void whenClicked(InventoryClickEvent event) {
+    @Override
+    public void whenClicked(InventoryClickEvent event) {
 
         // Clicked inventory was not the observed inventory? Not our business
-        if ((VersionUtils.getView(event).getTopInventory() != event.getClickedInventory())) { return; }
+        if ((VersionUtils.getView(event).getTopInventory() != event.getClickedInventory())) {
+            return;
+        }
 
         // Disallow any clicking.
         event.setCancelled(true);
 
-        if (invalidRecipe) { return; }
+        {
+            ItemStack item = event.getCurrentItem();
+            if (item != null && item.hasItemMeta()
+                    && item.getItemMeta().getDisplayName().equals(ChatColor.GREEN + "Back")) {
+                getNavigator().popOpen();
+                return;
+            }
+        }
+
+        if (invalidRecipe) {
+            return;
+        }
 
         // Selecting a recipe to edit (or creating?)
         if (event.getAction() == InventoryAction.PICKUP_ALL) {
@@ -181,24 +219,26 @@ public class RecipeListGUI extends EditionInventory {
                 page--;
                 refreshInventory();
 
-            // Next Page
+                // Next Page
             } else if (event.getSlot() == 36) {
 
                 // Advance page
                 page++;
                 refreshInventory();
 
-            // Create a new recipe
+                // Create a new recipe
             } else if (event.getSlot() == createSlot) {
 
                 // Well make sure tha name is not taken
                 String chadName = String.valueOf(recipeMap.size() + 1);
-                if (recipeMap.containsValue(chadName)) { chadName = chadName + "_" + UUID.randomUUID(); }
+                if (recipeMap.containsValue(chadName)) {
+                    chadName = chadName + "_" + UUID.randomUUID();
+                }
 
                 // Create a new one with that chad name
-                getRecipeRegistry().openForPlayer(this, chadName);
+                getRecipeRegistry().openForPlayer(this, chadName).open();
 
-            // Might be clicking a recipe to edit then
+                // Might be clicking a recipe to edit then
             } else if (event.getSlot() > 18) {
 
                 // A recipe exists of this name?
@@ -208,11 +248,11 @@ public class RecipeListGUI extends EditionInventory {
                 if (recipeName != null) {
 
                     // Open that menu for the player
-                    getRecipeRegistry().openForPlayer(this, recipeName);
+                    getRecipeRegistry().openForPlayer(this, recipeName).open();
                 }
             }
 
-        // Deleting a recipe
+            // Deleting a recipe
         } else if (event.getAction() == InventoryAction.PICKUP_HALF) {
 
             // A recipe exists of this name?

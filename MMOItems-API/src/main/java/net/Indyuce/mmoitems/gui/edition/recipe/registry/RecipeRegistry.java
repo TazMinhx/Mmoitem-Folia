@@ -53,7 +53,8 @@ public interface RecipeRegistry {
      * @param recipeName Name of the recipe
      * @param otherParams Whatever else required by the constructor of the {@link RecipeEditorGUI}
      */
-    void openForPlayer(@NotNull EditionInventory inv, @NotNull String recipeName, Object... otherParams);
+    @NotNull
+    EditionInventory openForPlayer(@NotNull EditionInventory inv, @NotNull String recipeName, Object... otherParams);
 
     /**
      * This is the part that sends the recipe to mythiclib and what not.

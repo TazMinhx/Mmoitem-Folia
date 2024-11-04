@@ -8,7 +8,6 @@ import io.lumine.mythic.lib.util.AdventureUtils;
 import io.lumine.mythic.lib.version.VersionUtils;
 import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.MMOItems;
-import net.Indyuce.mmoitems.api.Type;
 import net.Indyuce.mmoitems.api.event.GenerateLoreEvent;
 import net.Indyuce.mmoitems.api.event.ItemBuildEvent;
 import net.Indyuce.mmoitems.api.item.mmoitem.MMOItem;
@@ -90,10 +89,10 @@ public class ItemStackBuilder {
 
     /**
      * @return Does NOT return the built item stack. It returns only returns the
-     * default item stack with material applied. Built item stack is given
-     * by build(). This method should only be used to check if the item is
-     * of a specific material (like the Shield Pattern stat which checks if
-     * the item is a shield)
+     *         default item stack with material applied. Built item stack is given
+     *         by build(). This method should only be used to check if the item is
+     *         of a specific material (like the Shield Pattern stat which checks if
+     *         the item is a shield)
      */
     @NotNull
     public ItemStack getItemStack() {
@@ -214,7 +213,7 @@ public class ItemStackBuilder {
             }
 
         // Display gem stone lore tag
-        if (builtMMOItem.getType() == Type.GEM_STONE)
+        if (builtMMOItem.getType().corresponds("GEM_STONE"))
             lore.insert("gem-stone-lore", MMOItems.plugin.getLanguage().gemStoneLoreTag);
 
         // Display item type tag

@@ -30,64 +30,35 @@ import javax.annotation.Nullable;
 import java.util.*;
 import java.util.function.BiFunction;
 
-// TODO remove most of premade types. Add type categories for applicable stats.
 public class Type implements CooldownObject, PreloadedObject {
+    private static Map<String, BiFunction<PlayerData, NBTItem, UseItem>> HARDCODED_INTERACTION_PROVIDERS = new HashMap<>();
 
-    // Slashing
-    public static final Type SWORD = new Type("SWORD", ModifierSource.MELEE_WEAPON);
-
-    // Piercing
-    public static final Type DAGGER = new Type("DAGGER", ModifierSource.MELEE_WEAPON);
-    public static final Type SPEAR = new Type("SPEAR", ModifierSource.MELEE_WEAPON);
-
-    // Blunt
-    public static final Type HAMMER = new Type("HAMMER", ModifierSource.MELEE_WEAPON);
-    public static final Type GAUNTLET = new Type("GAUNTLET", ModifierSource.MELEE_WEAPON);
-
-    // Range
-    public static final Type WHIP = new Type("WHIP", ModifierSource.RANGED_WEAPON);
-    public static final Type STAFF = new Type("STAFF", ModifierSource.RANGED_WEAPON);
-    public static final Type BOW = new Type("BOW", ModifierSource.RANGED_WEAPON);
-    public static final Type CROSSBOW = new Type("CROSSBOW", ModifierSource.RANGED_WEAPON);
-    public static final Type MUSKET = new Type("MUSKET", ModifierSource.RANGED_WEAPON, Musket::new);
-    public static final Type LUTE = new Type("LUTE", ModifierSource.RANGED_WEAPON, Lute::new);
-
-    // Other weapons
-    public static final Type TOOL = new Type("TOOL", ModifierSource.MELEE_WEAPON, Tool::new);
-
-    // Hand Accessories
-    public static final Type CATALYST = new Type("CATALYST", ModifierSource.HAND_ITEM);
-    public static final Type OFF_CATALYST = new Type("OFF_CATALYST", ModifierSource.OFFHAND_ITEM);
-    public static final Type MAIN_CATALYST = new Type("MAIN_CATALYST", ModifierSource.MAINHAND_ITEM);
-
-    // Other
-    public static final Type ORNAMENT = new Type("ORNAMENT", ModifierSource.VOID);
-    public static final Type ARMOR = new Type("ARMOR", ModifierSource.ARMOR);
-    public static final Type CONSUMABLE = new Type("CONSUMABLE", ModifierSource.MAINHAND_ITEM, Consumable::new);
-    public static final Type MISCELLANEOUS = new Type("MISCELLANEOUS", ModifierSource.MAINHAND_ITEM);
-    public static final Type GEM_STONE = new Type("GEM_STONE", ModifierSource.VOID, GemStone::new);
-    public static final Type SKIN = new Type("SKIN", ModifierSource.VOID, ItemSkin::new);
-    public static final Type ACCESSORY = new Type("ACCESSORY", ModifierSource.ACCESSORY);
-    public static final Type BLOCK = new Type("BLOCK", ModifierSource.VOID);
+    static {
+        HARDCODED_INTERACTION_PROVIDERS.put("MUSKET", Musket::new);
+        HARDCODED_INTERACTION_PROVIDERS.put("LUTE", Lute::new);
+        HARDCODED_INTERACTION_PROVIDERS.put("TOOL", Tool::new);
+        HARDCODED_INTERACTION_PROVIDERS.put("CONSUMABLE", Consumable::new);
+        HARDCODED_INTERACTION_PROVIDERS.put("GEM_STONE", GemStone::new);
+        HARDCODED_INTERACTION_PROVIDERS.put("SKIN", ItemSkin::new);
+    }
 
     private final String id;
-    private final ModifierSource modifierSource;
     private final BiFunction<PlayerData, NBTItem, UseItem> interactionProvider;
-
-    private String name;
+    private final String name;
+    private final ModifierSource modifierSource;
+    private final String attackCooldownKey;
+    private final UnidentifiedItem unidentifiedTemplate;
+    private final boolean meleeAttacks, hideInGame;
 
     @Nullable
-    private String loreFormat;
-
-    @NotNull
-    private String attackCooldownKey;
+    private final String loreFormat;
 
     /**
      * Used to display the item in the item explorer and in the item recipes
      * list in the advanced workbench. can also be edited using the config
      * files.
      */
-    private ItemStack item;
+    private final ItemStack item;
 
     /**
      * The parent item type determines:
@@ -98,60 +69,57 @@ public class Type implements CooldownObject, PreloadedObject {
      */
     private final Type parent;
 
-    private UnidentifiedItem unidentifiedTemplate;
-
     private SkillHandler<?> onLeftClick, onRightClick, onAttack, onEntityInteract;
-
-    private boolean meleeAttacks, hideInGame;
 
     /**
      * Cached list of stats which can be applied onto an item with this type
      */
     private final List<ItemStat<?, ?>> statCache = new ArrayList<>();
 
-    private final PostLoadAction postLoadAction = new PostLoadAction(true, config -> {
+    private final PostLoadAction postLoadAction = new PostLoadAction(config -> {
+
+        // Load action scripts
         onLeftClick = config.contains("on-left-click") ? MythicLib.plugin.getSkills().loadSkillHandler(config.get("on-left-click")) : null;
         onRightClick = config.contains("on-right-click") ? MythicLib.plugin.getSkills().loadSkillHandler(config.get("on-right-click")) : null;
         onAttack = config.contains("on-attack") ? MythicLib.plugin.getSkills().loadSkillHandler(config.get("on-attack")) : null;
         onEntityInteract = config.contains("on-entity-interact") ? MythicLib.plugin.getSkills().loadSkillHandler(config.get("on-entity-interact")) : null;
     });
 
-    public Type(@NotNull String id, @NotNull ModifierSource modifierSource) {
-        this(id, modifierSource, modifierSource.isWeapon() ? Weapon::new : UseItem::new);
-    }
-
     /**
-     * Hard-coded type with given parameters. Can be used
-     * by other plugins to create types using MMOItems API.
-     */
-    public Type(@NotNull String id, @NotNull ModifierSource modifierSource, @NotNull BiFunction<PlayerData, NBTItem, UseItem> interactionProvider) {
-        this.id = UtilityMethods.enumName(id);
-        this.modifierSource = modifierSource;
-        this.interactionProvider = interactionProvider;
-        this.parent = null;
-    }
-
-    /**
-     * Load custom type from a configuration file
+     * Load type from a configuration file
      */
     public Type(@NotNull TypeManager manager, @NotNull ConfigurationSection config) {
         id = UtilityMethods.enumName(config.getName());
-        Validate.isTrue(config.contains("parent"), "Custom types require a parent type");
-        parent = manager.getOrThrow(UtilityMethods.enumName(config.getString("parent")));
-        modifierSource = config.contains("modifier-source") ? ModifierSource.valueOf(UtilityMethods.enumName(config.getString("modifier-source"))) : (parent != null ? parent.modifierSource : ModifierSource.OTHER);
-        interactionProvider = parent.interactionProvider;
-    }
 
-    public void load(@NotNull ConfigurationSection config) {
-        postLoadAction.cacheConfig(config);
-
-        name = config.getString("name", name);
-        item = MMOUtils.readIcon(config.getString("display", item == null ? Material.STONE.toString() : item.getType().toString()));
-        (unidentifiedTemplate = new UnidentifiedItem(this)).update(config.getConfigurationSection("unident-item"));
-        loreFormat = config.getString("LoreFormat", (parent != null ? parent.loreFormat : null));
+        name = config.getString("name");
+        item = MMOUtils.readIcon(config.getString("display", Material.STONE.toString()));
+        unidentifiedTemplate = new UnidentifiedItem(this);
         attackCooldownKey = config.getString("attack-cooldown-key", "default");
         meleeAttacks = !config.getBoolean("disable-melee-attacks");
         hideInGame = config.getBoolean("hide-in-game");
+
+        // Find parent
+        if (config.contains("parent")) {
+            String parentFormat = UtilityMethods.enumName(config.getString("parent"));
+            parent = manager.getOrThrow(parentFormat);
+            Validate.notNull(parent, "Could not find parent item type '" + parentFormat + "'");
+        } else parent = null;
+
+        // Other options
+        loreFormat = config.getString("LoreFormat", parent != null ? parent.loreFormat : null);
+        unidentifiedTemplate.update(config.contains("unident-item") ? config.getConfigurationSection("unident-item") : MMOItems.plugin.getConfig().getConfigurationSection("default_unidentified_item_template"));
+
+        // Modifier source
+        if (config.contains("modifier-source"))
+            modifierSource = ModifierSource.valueOf(UtilityMethods.enumName(config.getString("modifier-source")));
+        else if (parent != null) modifierSource = parent.modifierSource;
+        else throw new RuntimeException("No modifier source provided");
+
+        // Interaction provider
+        BiFunction<PlayerData, NBTItem, UseItem> hardcodedFound = HARDCODED_INTERACTION_PROVIDERS.get(id);
+        if (hardcodedFound != null) interactionProvider = hardcodedFound;
+        else if (parent != null) interactionProvider = parent.interactionProvider;
+        else interactionProvider = modifierSource.isWeapon() ? Weapon::new : UseItem::new;
     }
 
     @NotNull
@@ -250,23 +218,30 @@ public class Type implements CooldownObject, PreloadedObject {
     @NotNull
     public Type getSupertype() {
         Type parentMost = this;
-        while (parentMost.parent != null)
-            parentMost = parentMost.parent;
+        while (parentMost.parent != null) parentMost = parentMost.parent;
         return parentMost;
     }
 
     /**
      * @return Either if the two types are the same,
-     * or if this type is a subtype of the given type.
+     *         or if this type is a subtype of the given type.
      */
-    public boolean corresponds(Type type) {
+    public boolean corresponds(@NotNull Type type) {
         return getSupertype().equals(type);
     }
 
     /**
+     * @return Either if the two types are the same,
+     *         or if this type is a subtype of the given type.
+     */
+    public boolean corresponds(@NotNull String key) {
+        return getSupertype().getId().equals(key);
+    }
+
+    /**
      * @return The collection of all stats which can be applied onto this
-     * specific item type. This list is cached when types are being
-     * loaded and is a PRETTY GOOD performance improvement.
+     *         specific item type. This list is cached when types are being
+     *         loaded and is a PRETTY GOOD performance improvement.
      */
     public List<ItemStat<?, ?>> getAvailableStats() {
         return statCache;
@@ -274,7 +249,7 @@ public class Type implements CooldownObject, PreloadedObject {
 
     /**
      * @return Finds the /item config file corresponding to the item type and
-     * loads it
+     *         loads it
      */
     public ConfigFile getConfigFile() {
         return new ConfigFile("/item", getId().toLowerCase());
@@ -299,9 +274,7 @@ public class Type implements CooldownObject, PreloadedObject {
 
     @Override
     public String toString() {
-        return "Type{" +
-                "id='" + id + '\'' +
-                '}';
+        return "Type{" + "id='" + id + '\'' + '}';
     }
 
     /**
@@ -373,31 +346,16 @@ public class Type implements CooldownObject, PreloadedObject {
     }
 
     /**
-     * @deprecated 'weapon' boolean is now automatically inferred from the modifierSource
-     */
-    @Deprecated
-    public Type(@NotNull String id, boolean weapon, @NotNull ModifierSource modSource) {
-        this(id, modSource);
-    }
-
-    @Deprecated
-    public void postload(ConfigurationSection config) {
-        postLoadAction.cacheConfig(config);
-        postLoadAction.performAction();
-    }
-
-    /**
      * @deprecated Type is no longer an enum so that external plugins
-     * can register their own types. Use getId() instead
+     *         can register their own types. Use getId() instead
      */
     @Deprecated
     public String name() {
         return getId();
     }
 
-    @BackwardsCompatibility(version = "6.10.1")
+    @BackwardsCompatibility(version = "7.0")
     public Collection<Type> LEGACY_TYPES = Arrays.asList(
-
 
 
     );

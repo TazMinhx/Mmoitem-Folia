@@ -1,14 +1,14 @@
 package net.Indyuce.mmoitems.command.mmoitems;
 
+import io.lumine.mythic.lib.command.api.CommandTreeNode;
+import net.Indyuce.mmoitems.MMOItems;
+import net.Indyuce.mmoitems.api.Type;
 import net.Indyuce.mmoitems.command.MMOItemsCommandTreeRoot;
+import net.Indyuce.mmoitems.gui.ItemBrowser;
+import net.Indyuce.mmoitems.gui.TypeBrowser;
 import org.bukkit.ChatColor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
-
-import net.Indyuce.mmoitems.MMOItems;
-import net.Indyuce.mmoitems.api.Type;
-import net.Indyuce.mmoitems.gui.ItemBrowser;
-import io.lumine.mythic.lib.command.api.CommandTreeNode;
 
 public class BrowseCommandTreeNode extends CommandTreeNode {
 	public BrowseCommandTreeNode(CommandTreeNode parent) {
@@ -25,7 +25,7 @@ public class BrowseCommandTreeNode extends CommandTreeNode {
 		}
 
 		if (args.length < 2) {
-			new ItemBrowser((Player) sender).open();
+			TypeBrowser.of((Player) sender).open();
 			return CommandResult.SUCCESS;
 		}
 
@@ -34,7 +34,7 @@ public class BrowseCommandTreeNode extends CommandTreeNode {
 			return CommandResult.FAILURE;
 		}
 
-		new ItemBrowser((Player) sender, Type.get(args[1])).open();
+		ItemBrowser.of((Player) sender, Type.get(args[1])).open();
 		return CommandResult.SUCCESS;
 	}
 }

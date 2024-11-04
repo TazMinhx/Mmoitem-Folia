@@ -8,8 +8,8 @@ import net.Indyuce.mmoitems.api.util.message.FFPMMOItems;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
 import net.Indyuce.mmoitems.gui.edition.recipe.registry.*;
 import net.Indyuce.mmoitems.gui.edition.recipe.registry.burninglegacy.CraftingType;
+import net.Indyuce.mmoitems.gui.Navigator;
 import org.bukkit.Material;
-import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
@@ -30,6 +30,7 @@ import java.util.Set;
  *
  * @author Gunging
  */
+@Deprecated
 public class RecipeTypeListGUI extends EditionInventory {
 
     // Item Stacks used in this inventory
@@ -42,11 +43,10 @@ public class RecipeTypeListGUI extends EditionInventory {
      * the same template. Lets just hope no two users decide to do crafting
      * stuff for the same item at the same time. Its untested.
      *
-     * @param player Player that is editing recipes
      * @param template Template being edited
      */
-    public RecipeTypeListGUI(@NotNull Player player, @NotNull MMOItemTemplate template) {
-        super(player, template);
+    public RecipeTypeListGUI(@NotNull Navigator navigator, @NotNull MMOItemTemplate template) {
+        super(navigator, template);
 
         // Start with defaults
         page = 0;
@@ -192,7 +192,7 @@ public class RecipeTypeListGUI extends EditionInventory {
                 if (recipeType != null) {
 
                     // Open that menu for the player
-                    new RecipeListGUI(player, template, recipeType).open(this);
+                    new RecipeListGUI(getNavigator(), template, recipeType).open();
                 }
             }
         }

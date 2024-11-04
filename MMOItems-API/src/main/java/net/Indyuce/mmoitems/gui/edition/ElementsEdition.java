@@ -7,13 +7,13 @@ import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.edition.StatEdition;
 import net.Indyuce.mmoitems.api.item.template.MMOItemTemplate;
+import net.Indyuce.mmoitems.gui.Navigator;
 import net.Indyuce.mmoitems.stat.data.random.RandomElementListData;
 import net.Indyuce.mmoitems.util.ElementStatType;
 import net.Indyuce.mmoitems.util.MMOUtils;
 import net.Indyuce.mmoitems.util.Pair;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
-import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
@@ -21,6 +21,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 
 import java.util.*;
 
+@Deprecated
 public class ElementsEdition extends EditionInventory {
     private final List<Element> elements = new ArrayList<>();
     private final int maxPage;
@@ -31,8 +32,8 @@ public class ElementsEdition extends EditionInventory {
     private static final int[] INIT_SLOTS = {19, 28, 37};
     private static final int ELEMENTS_PER_PAGE = 3;
 
-    public ElementsEdition(Player player, MMOItemTemplate template) {
-        super(player, template);
+    public ElementsEdition(Navigator navigator, MMOItemTemplate template) {
+        super(navigator, template);
 
         elements.addAll(MythicLib.plugin.getElements().getAll());
         maxPage = 1 + (MythicLib.plugin.getElements().getAll().size() - 1) / ELEMENTS_PER_PAGE;
