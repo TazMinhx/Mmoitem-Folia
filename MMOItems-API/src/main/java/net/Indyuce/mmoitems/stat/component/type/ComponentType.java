@@ -29,6 +29,7 @@ public abstract class ComponentType<M extends Model<C>, C extends StatComponent>
      * can be opened to access its subcomponents.
      */
     private boolean terminal;
+
     private Function<M, ItemStack> icon;
     private Function<M, String> name;
     private Function<M, List<String>> description;
@@ -110,7 +111,15 @@ public abstract class ComponentType<M extends Model<C>, C extends StatComponent>
     @NotNull
     public abstract List<String> editionUiFormat(M model);
 
-    public abstract M initialize(@NotNull Object object);
+    public abstract M fromConfig(@NotNull Object object);
+
+    /**
+     * @param playerInput Player chat or anvil input
+     * @return Object wrote in the configuration section, or null if
+     *         the (key, value) pair should be removed from the config.
+     */
+    @Nullable
+    public abstract Object fromInput(@NotNull String playerInput);
 
     public class Builder {
         public Builder setTerminal(boolean terminal) {
@@ -194,11 +203,8 @@ public abstract class ComponentType<M extends Model<C>, C extends StatComponent>
          * @return Built component type
          */
         public ComponentType<M, C> build() {
-            // TODO infer data instead of throwing an error
             Validate.notNull(icon, "Icon cannot be null");
             Validate.notNull(name, "Name cannot be null");
-            //Validate.notNull(description, "Lore cannot be null");
-            //Validate.notNull(actionLoreTags, "Action lore tags cannot be null");
             return ComponentType.this;
         }
     }

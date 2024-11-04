@@ -16,8 +16,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
 
 /**
  * Used for elements otherwise MMOItems doesn't
@@ -64,11 +62,6 @@ public class FakeElementalStat extends DoubleStat implements InternalStat {
     @Nullable
     @Override
     public DoubleData getLoadedNBT(@NotNull ArrayList<ItemTag> storedTags) {
-        throw new RuntimeException("Fictive item stat");
-    }
-
-    @Override
-    public void whenDisplayed(List<String> lore, Optional<NumericStatFormula> statData) {
         throw new RuntimeException("Fictive item stat");
     }
 }

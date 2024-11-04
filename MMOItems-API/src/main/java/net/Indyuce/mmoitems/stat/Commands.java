@@ -2,7 +2,6 @@ package net.Indyuce.mmoitems.stat;
 
 import io.lumine.mythic.lib.api.item.ItemTag;
 import io.lumine.mythic.lib.api.item.SupportedNBTTagValues;
-import io.lumine.mythic.lib.api.util.AltChar;
 import io.lumine.mythic.lib.gson.*;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
@@ -15,7 +14,6 @@ import net.Indyuce.mmoitems.stat.data.CommandListData;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
 import net.Indyuce.mmoitems.util.MMOUtils;
 import org.apache.commons.lang.Validate;
-import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -24,7 +22,6 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 @HasCategory(cat = "abilities")
 public class Commands extends ItemStat<CommandListData, CommandListData> {
@@ -103,14 +100,6 @@ public class Commands extends ItemStat<CommandListData, CommandListData> {
         inv.getEditedSection().set("commands." + path + ".op", op ? op : null);
         inv.registerTemplateEdition();
         inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + "Command successfully registered.");
-    }
-
-    @Override
-    public void whenDisplayed(List<String> lore, Optional<CommandListData> statData) {
-        lore.add(ChatColor.GRAY + "Current Commands: " + ChatColor.RED
-                + (statData.isPresent() ? ((CommandListData) statData.get()).getCommands().size() : "0"));
-        lore.add("");
-        lore.add(ChatColor.YELLOW + AltChar.listDash + " Click to edit item commands.");
     }
 
     @Override

@@ -5,7 +5,7 @@ import io.lumine.mythic.lib.api.item.ItemTag;
 import io.lumine.mythic.lib.api.util.AltChar;
 import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.MMOItems;
-import net.Indyuce.mmoitems.api.edition.StatEdition;
+import net.Indyuce.mmoitems.input.LegacyItemInputHandler;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
@@ -54,7 +54,6 @@ public class SkullTextureStat extends ItemStat<SkullTextureData, SkullTextureDat
         return skullTexture;
     }
 
-    @Override
     public void whenDisplayed(List<String> lore, Optional<SkullTextureData> statData) {
         lore.add(ChatColor.GRAY + "Current Value: " + (statData.isPresent() ? ChatColor.GREEN + "Texture value provided" : ChatColor.RED + "None"));
         lore.add("");
@@ -94,7 +93,7 @@ public class SkullTextureStat extends ItemStat<SkullTextureData, SkullTextureDat
             inv.getEditedSection().set(getPath(), null);
             inv.registerTemplateEdition();
             inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + "Successfully removed " + getName() + ".");
-        } else new StatEdition(inv, this).enable("Write in the chat the text you want.");
+        } else new LegacyItemInputHandler(inv, this).enable("Write in the chat the text you want.");
     }
 
     @Override

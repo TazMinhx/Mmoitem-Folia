@@ -89,7 +89,6 @@ public class CustomSounds extends ItemStat<SoundListData, SoundListData> impleme
                 + " successfully changed to '" + soundName + "'.");
     }
 
-    @Override
     public void whenDisplayed(List<String> lore, Optional<SoundListData> statData) {
 
         if (statData.isPresent()) {

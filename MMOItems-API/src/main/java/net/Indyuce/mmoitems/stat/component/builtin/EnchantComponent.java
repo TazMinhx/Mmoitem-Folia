@@ -9,6 +9,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.function.BiConsumer;
 
+@Deprecated
 public class EnchantComponent extends ObjectComponent {
     private WrapperComponent<Enchantment> enchant;
     private DoubleComponent level;

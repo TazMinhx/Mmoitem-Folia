@@ -6,7 +6,7 @@ import io.lumine.mythic.lib.api.item.SupportedNBTTagValues;
 import io.lumine.mythic.lib.api.util.AltChar;
 import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.MMOItems;
-import net.Indyuce.mmoitems.api.edition.StatEdition;
+import net.Indyuce.mmoitems.input.LegacyItemInputHandler;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.api.player.RPGPlayer;
 import net.Indyuce.mmoitems.api.util.message.Message;
@@ -48,7 +48,7 @@ public class RequiredClass extends StringListStat implements ItemRestriction, Ge
     @Override
     public void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent event) {
         if (event.getAction() == InventoryAction.PICKUP_ALL)
-            new StatEdition(inv, this).enable("Write in the chat the class you want your item to support.");
+            new LegacyItemInputHandler(inv, this).enable("Write in the chat the class you want your item to support.");
 
         if (event.getAction() == InventoryAction.PICKUP_HALF && inv.getEditedSection().getKeys(false).contains("required-class")) {
             List<String> supportedClasses = inv.getEditedSection().getStringList("required-class");
@@ -107,7 +107,6 @@ public class RequiredClass extends StringListStat implements ItemRestriction, Ge
         return null;
     }
 
-    @Override
     public void whenDisplayed(List<String> lore, Optional<StringListData> statData) {
 
         if (statData.isPresent()) {

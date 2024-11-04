@@ -4,7 +4,7 @@ import io.lumine.mythic.lib.MythicLib;
 import io.lumine.mythic.lib.api.util.AltChar;
 import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.MMOItems;
-import net.Indyuce.mmoitems.api.edition.StatEdition;
+import net.Indyuce.mmoitems.input.LegacyItemInputHandler;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
@@ -44,7 +44,7 @@ public class Lore extends StringListStat implements GemStoneStat {
     @Override
     public void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent event) {
         if (event.getAction() == InventoryAction.PICKUP_ALL)
-            new StatEdition(inv, ItemStats.LORE).enable("Write in the chat the lore line you want to add.");
+            new LegacyItemInputHandler(inv, ItemStats.LORE).enable("Write in the chat the lore line you want to add.");
 
         if (event.getAction() == InventoryAction.PICKUP_HALF && inv.getEditedSection().contains("lore")) {
             List<String> lore = inv.getEditedSection().getStringList("lore");
@@ -69,7 +69,6 @@ public class Lore extends StringListStat implements GemStoneStat {
         inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + "Lore successfully added.");
     }
 
-    @Override
     public void whenDisplayed(List<String> lore, Optional<StringListData> statData) {
         statData.ifPresentOrElse(stringListData -> {
             lore.add(ChatColor.GRAY + "Current Value:");

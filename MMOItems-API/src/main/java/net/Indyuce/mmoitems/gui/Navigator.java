@@ -56,6 +56,16 @@ public class Navigator implements Listener {
         return closed;
     }
 
+    public void setOnHold() {
+        Validate.isTrue(!hold, "Already on hold");
+        hold = true;
+    }
+
+    public void resetOnHold() {
+        Validate.isTrue(hold, "Not on hold");
+        hold = false;
+    }
+
     @Nullable
     public Inventory getLastBukkitOpened() {
         return lastBukkitOpened;
@@ -116,7 +126,6 @@ public class Navigator implements Listener {
     @EventHandler
     public void onClose(InventoryCloseEvent event) {
         if (!event.getPlayer().equals(player)) return;
-
         if (hold) return;
 
         // Trigger close
@@ -126,6 +135,7 @@ public class Navigator implements Listener {
     @EventHandler
     public void onClick(InventoryClickEvent event) {
         if (!event.getWhoClicked().equals(player)) return;
+        if (hold) return;
 
         PluginInventory inventory = openedInventories.peek();
         inventory.whenClicked(event);

@@ -85,7 +85,6 @@ public abstract class ChooseStat extends StringStat {
         }
     }
 
-    @Override
     public void whenDisplayed(List<String> lore, Optional<StringData> statData) {
         Validate.isTrue(!choices.isEmpty(), "Invalid choice-based stat '" + getId() + ": no options to choose from.");
 

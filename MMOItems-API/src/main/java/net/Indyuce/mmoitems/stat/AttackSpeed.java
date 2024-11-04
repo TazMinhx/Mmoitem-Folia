@@ -14,6 +14,7 @@ public class AttackSpeed extends DoubleStat {
         setComponentType(DoubleComponentType.numeric()
                 .attribute(Attribute.GENERIC_ATTACK_SPEED)
                 .attackWeaponStat()
+                //.setKey("ATTACK_SPEED")
                 .setIcon(Material.LIGHT_GRAY_DYE)
                 .setName("Attack Speed")
                 .trimLore("The speed at which you may attack with your weapon, in atks/sec.")

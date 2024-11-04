@@ -48,11 +48,6 @@ public class ItemLevel extends ItemStat<NumericStatFormula, DoubleData> implemen
 		throw new NotImplementedException();
 	}
 
-	@Override
-	public void whenDisplayed(List<String> lore, Optional<NumericStatFormula> statData) {
-		throw new NotImplementedException();
-	}
-
 	@NotNull
 	@Override
 	public ArrayList<ItemTag> getAppliedNBT(@NotNull DoubleData data) {

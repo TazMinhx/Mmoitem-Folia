@@ -4,7 +4,7 @@ import io.lumine.mythic.lib.api.util.AltChar;
 import io.lumine.mythic.lib.api.util.ItemFactory;
 import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.MMOItems;
-import net.Indyuce.mmoitems.api.edition.StatEdition;
+import net.Indyuce.mmoitems.input.LegacyItemInputHandler;
 import net.Indyuce.mmoitems.api.item.template.MMOItemTemplate;
 import net.Indyuce.mmoitems.gui.Navigator;
 import net.Indyuce.mmoitems.util.MMOUtils;
@@ -173,7 +173,7 @@ public class UpgradingEdition extends EditionInventory {
 
 		if (item.getItemMeta().getDisplayName().equals(ChatColor.GREEN + "Success Chance")) {
 			if (event.getAction() == InventoryAction.PICKUP_ALL)
-				new StatEdition(this, ItemStats.UPGRADE, "rate").enable("Write in the chat the success rate you want.");
+				new LegacyItemInputHandler(this, ItemStats.UPGRADE, "rate").enable("Write in the chat the success rate you want.");
 
 			if (event.getAction() == InventoryAction.PICKUP_HALF && getEditedSection().contains("upgrade.success")) {
 				getEditedSection().set("upgrade.success", null);
@@ -184,7 +184,7 @@ public class UpgradingEdition extends EditionInventory {
 
 		if (item.getItemMeta().getDisplayName().equals(ChatColor.GREEN + "Max Upgrades")) {
 			if (event.getAction() == InventoryAction.PICKUP_ALL)
-				new StatEdition(this, ItemStats.UPGRADE, "max").enable("Write in the chat the number you want.");
+				new LegacyItemInputHandler(this, ItemStats.UPGRADE, "max").enable("Write in the chat the number you want.");
 
 			if (event.getAction() == InventoryAction.PICKUP_HALF && getEditedSection().contains("upgrade.max")) {
 				getEditedSection().set("upgrade.max", null);
@@ -195,7 +195,7 @@ public class UpgradingEdition extends EditionInventory {
 
 		if (item.getItemMeta().getDisplayName().equals(ChatColor.GREEN + "Min Upgrades")) {
 			if (event.getAction() == InventoryAction.PICKUP_ALL)
-				new StatEdition(this, ItemStats.UPGRADE, "min").enable("Write in the chat the number you want.");
+				new LegacyItemInputHandler(this, ItemStats.UPGRADE, "min").enable("Write in the chat the number you want.");
 
 			if (event.getAction() == InventoryAction.PICKUP_HALF && getEditedSection().contains("upgrade.min")) {
 				getEditedSection().set("upgrade.min", null);
@@ -206,7 +206,7 @@ public class UpgradingEdition extends EditionInventory {
 
 		if (item.getItemMeta().getDisplayName().equals(ChatColor.GREEN + "Upgrade Template")) {
 			if (event.getAction() == InventoryAction.PICKUP_ALL)
-				new StatEdition(this, ItemStats.UPGRADE, "template").enable("Write in the chat the upgrade template ID you want.");
+				new LegacyItemInputHandler(this, ItemStats.UPGRADE, "template").enable("Write in the chat the upgrade template ID you want.");
 
 			if (event.getAction() == InventoryAction.PICKUP_HALF && getEditedSection().contains("upgrade.template")) {
 				getEditedSection().set("upgrade.template", null);
@@ -217,7 +217,7 @@ public class UpgradingEdition extends EditionInventory {
 
 		if (item.getItemMeta().getDisplayName().equals(ChatColor.GREEN + "Upgrade Reference")) {
 			if (event.getAction() == InventoryAction.PICKUP_ALL)
-				new StatEdition(this, ItemStats.UPGRADE, "ref").enable("Write in the chat the upgrade reference (text) you want.");
+				new LegacyItemInputHandler(this, ItemStats.UPGRADE, "ref").enable("Write in the chat the upgrade reference (text) you want.");
 
 			if (event.getAction() == InventoryAction.PICKUP_HALF && getEditedSection().contains("upgrade.reference")) {
 				getEditedSection().set("upgrade.reference", null);

@@ -5,7 +5,7 @@ import io.lumine.mythic.lib.api.util.AltChar;
 import io.lumine.mythic.lib.element.Element;
 import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.MMOItems;
-import net.Indyuce.mmoitems.api.edition.StatEdition;
+import net.Indyuce.mmoitems.input.LegacyItemInputHandler;
 import net.Indyuce.mmoitems.api.item.template.MMOItemTemplate;
 import net.Indyuce.mmoitems.gui.Navigator;
 import net.Indyuce.mmoitems.stat.data.random.RandomElementListData;
@@ -120,7 +120,7 @@ public class ElementsEdition extends EditionInventory {
         final String elementPath = edited.getValue().getConcatenatedConfigPath(edited.getKey());
 
         if (event.getAction() == InventoryAction.PICKUP_ALL)
-            new StatEdition(this, ItemStats.ELEMENTS, elementPath).enable("Write in the value you want.");
+            new LegacyItemInputHandler(this, ItemStats.ELEMENTS, elementPath).enable("Write in the value you want.");
 
         else if (event.getAction() == InventoryAction.PICKUP_HALF) {
             getEditedSection().set("element." + elementPath, null);

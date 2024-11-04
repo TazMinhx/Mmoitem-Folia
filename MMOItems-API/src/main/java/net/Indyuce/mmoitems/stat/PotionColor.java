@@ -4,7 +4,7 @@ import io.lumine.mythic.lib.api.item.ItemTag;
 import io.lumine.mythic.lib.api.util.AltChar;
 import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.MMOItems;
-import net.Indyuce.mmoitems.api.edition.StatEdition;
+import net.Indyuce.mmoitems.input.LegacyItemInputHandler;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
@@ -50,7 +50,7 @@ public class PotionColor extends ItemStat<ColorData, ColorData> {
     @Override
     public void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent event) {
         if (event.getAction() == InventoryAction.PICKUP_ALL)
-            new StatEdition(inv, ItemStats.POTION_COLOR).enable("Write in the chat the RGB color you want.",
+            new LegacyItemInputHandler(inv, ItemStats.POTION_COLOR).enable("Write in the chat the RGB color you want.",
                     ChatColor.AQUA + "Format: {Red} {Green} {Blue}");
 
         if (event.getAction() == InventoryAction.PICKUP_HALF) {
@@ -91,7 +91,6 @@ public class PotionColor extends ItemStat<ColorData, ColorData> {
         throw new NotImplementedException();
     }
 
-    @Override
     public void whenDisplayed(List<String> lore, Optional<ColorData> statData) {
 
         lore.add(statData.isPresent() ? ChatColor.GREEN + statData.get().toString() : ChatColor.RED + "Uncolored");

@@ -5,7 +5,7 @@ import io.lumine.mythic.lib.api.item.ItemTag;
 import io.lumine.mythic.lib.api.item.SupportedNBTTagValues;
 import io.lumine.mythic.lib.api.util.AltChar;
 import net.Indyuce.mmoitems.MMOItems;
-import net.Indyuce.mmoitems.api.edition.StatEdition;
+import net.Indyuce.mmoitems.input.LegacyItemInputHandler;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
@@ -35,6 +35,7 @@ public class BooleanStat extends ItemStat<RandomBooleanData, BooleanData> {
         super(id, types, materials);
 
         setComponentType(BooleanComponentType.toggle()
+                //.setKey(id)
                 .setName(name)
                 .setIcon(mat)
                 .trimLore(lore)
@@ -90,7 +91,7 @@ public class BooleanStat extends ItemStat<RandomBooleanData, BooleanData> {
             inv.getEditedSection().set(getPath(), inv.getEditedSection().getBoolean(getPath()) ? null : true);
             inv.registerTemplateEdition();
         } else if (event.getAction() == InventoryAction.PICKUP_HALF)
-            new StatEdition(inv, this).enable("Write in the chat the probability you want (a percentage)");
+            new LegacyItemInputHandler(inv, this).enable("Write in the chat the probability you want (a percentage)");
     }
 
     @Override
@@ -142,7 +143,6 @@ public class BooleanStat extends ItemStat<RandomBooleanData, BooleanData> {
         return null;
     }
 
-    @Override
     public void whenDisplayed(List<String> lore, Optional<RandomBooleanData> statData) {
 
         if (statData.isPresent()) {

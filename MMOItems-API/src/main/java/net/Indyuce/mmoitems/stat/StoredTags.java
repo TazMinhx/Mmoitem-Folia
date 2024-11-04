@@ -50,11 +50,6 @@ public class StoredTags extends ItemStat<RandomStatData<StoredTagsData>, StoredT
 	}
 
 	@Override
-	public void whenDisplayed(List<String> lore, Optional<RandomStatData<StoredTagsData>> statData) {
-		throw new NotImplementedException();
-	}
-
-	@Override
 	public void whenApplied(@NotNull ItemStackBuilder item, @NotNull StoredTagsData data) {
 
 		// Just that

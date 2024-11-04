@@ -246,7 +246,8 @@ public class MMOItems extends MMOPlugin {
 
         // Amount and bukkit recipes
         getLogger().log(Level.INFO, "Loading recipes, please wait...");
-        recipeManager.loadRecipes();
+        // TODO uncomment
+        //recipeManager.loadRecipes();
 
         // Main command
         MMOItemsCommandTreeRoot mmoitemsCommand = new MMOItemsCommandTreeRoot();

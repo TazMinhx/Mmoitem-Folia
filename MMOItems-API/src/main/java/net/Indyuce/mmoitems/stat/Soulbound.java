@@ -57,11 +57,6 @@ public class Soulbound extends ItemStat<RandomStatData<SoulboundData>, Soulbound
 	}
 
 	@Override
-	public void whenDisplayed(List<String> lore, Optional<RandomStatData<SoulboundData>> statData) {
-		throw new NotImplementedException();
-	}
-
-	@Override
 	public void whenApplied(@NotNull ItemStackBuilder item, @NotNull SoulboundData data) {
 		item.addItemTag(getAppliedNBT(data));
 

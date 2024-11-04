@@ -53,12 +53,6 @@ public class Crafting extends ItemStat<RandomStatData<StatData>, StatData> imple
         }
     }
 
-    @Override
-    public void whenDisplayed(List<String> lore, Optional<RandomStatData<StatData>> statData) {
-        lore.add(ChatColor.YELLOW + AltChar.listDash + " Click to access the crafting edition menu.");
-        lore.add(ChatColor.YELLOW + AltChar.listDash + " Right click to remove all crafting recipes.");
-    }
-
     /**
      * This stat is not saved within the item. This method returns a StringData with its value as <code>null</code>,
      * though it is just a placeholder, for this method truly has no data associated to it.

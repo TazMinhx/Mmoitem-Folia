@@ -6,7 +6,7 @@ import io.lumine.mythic.lib.api.item.SupportedNBTTagValues;
 import io.lumine.mythic.lib.api.util.AltChar;
 import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.MMOItems;
-import net.Indyuce.mmoitems.api.edition.StatEdition;
+import net.Indyuce.mmoitems.input.LegacyItemInputHandler;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.api.player.RPGPlayer;
 import net.Indyuce.mmoitems.api.util.message.Message;
@@ -47,7 +47,7 @@ public class Permission extends StringListStat implements ItemRestriction {
 	@Override
 	public void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent event) {
 		if (event.getAction() == InventoryAction.PICKUP_ALL)
-			new StatEdition(inv, ItemStats.PERMISSION).enable("Write in the chat the permission you want your item to require.");
+			new LegacyItemInputHandler(inv, ItemStats.PERMISSION).enable("Write in the chat the permission you want your item to require.");
 
 		if (event.getAction() == InventoryAction.PICKUP_HALF) {
 			if (inv.getEditedSection().contains("permission")) {
@@ -74,7 +74,6 @@ public class Permission extends StringListStat implements ItemRestriction {
 		inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + "Permission successfully added.");
 	}
 
-	@Override
 	public void whenDisplayed(List<String> lore, Optional<StringListData> statData) {
 
 		if (statData.isPresent()) {

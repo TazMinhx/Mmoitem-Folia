@@ -3,7 +3,6 @@ package net.Indyuce.mmoitems.stat;
 import io.lumine.mythic.lib.api.item.ItemTag;
 import io.lumine.mythic.lib.api.item.NBTItem;
 import io.lumine.mythic.lib.api.item.SupportedNBTTagValues;
-import io.lumine.mythic.lib.api.util.AltChar;
 import io.lumine.mythic.lib.gson.JsonParser;
 import io.lumine.mythic.lib.gson.JsonSyntaxException;
 import net.Indyuce.mmoitems.ItemStats;
@@ -39,8 +38,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
 import java.util.Random;
 
 @HasCategory(cat = "upgrading")
@@ -179,12 +176,6 @@ public class UpgradeStat extends ItemStat<UpgradeData, UpgradeData> implements C
 
         // Nope
         return null;
-    }
-
-    @Override
-    public void whenDisplayed(List<String> lore, Optional<UpgradeData> statData) {
-        lore.add(ChatColor.YELLOW + AltChar.listDash + " Left click to setup upgrading.");
-        lore.add(ChatColor.YELLOW + AltChar.listDash + " Right click to reset.");
     }
 
     @NotNull

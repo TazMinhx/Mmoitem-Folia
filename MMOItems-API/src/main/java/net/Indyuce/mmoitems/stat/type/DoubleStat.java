@@ -3,7 +3,6 @@ package net.Indyuce.mmoitems.stat.type;
 import io.lumine.mythic.lib.MythicLib;
 import io.lumine.mythic.lib.api.item.ItemTag;
 import io.lumine.mythic.lib.api.item.SupportedNBTTagValues;
-import io.lumine.mythic.lib.api.util.AltChar;
 import io.lumine.mythic.lib.api.util.ui.FriendlyFeedbackCategory;
 import io.lumine.mythic.lib.api.util.ui.FriendlyFeedbackProvider;
 import io.lumine.mythic.lib.api.util.ui.PlusMinusPercent;
@@ -11,7 +10,7 @@ import io.lumine.mythic.lib.api.util.ui.SilentNumbers;
 import io.lumine.mythic.lib.manager.StatManager;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.UpgradeTemplate;
-import net.Indyuce.mmoitems.api.edition.StatEdition;
+import net.Indyuce.mmoitems.input.LegacyItemInputHandler;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.api.util.NumericStatFormula;
@@ -33,8 +32,6 @@ import org.jetbrains.annotations.Nullable;
 
 import java.text.DecimalFormat;
 import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
 
 
 public class DoubleStat extends ItemStat<NumericStatFormula, DoubleData> implements Upgradable, Previewable<NumericStatFormula, DoubleData> {
@@ -57,6 +54,7 @@ public class DoubleStat extends ItemStat<NumericStatFormula, DoubleData> impleme
 
         setComponentType(DoubleComponentType.numeric()
                 .moreIsBetter(moreIsBetter)
+                //.setKey(id)
                 .setName(name)
                 .setIcon(mat)
                 .trimLore(lore)
@@ -309,7 +307,7 @@ public class DoubleStat extends ItemStat<NumericStatFormula, DoubleData> impleme
             inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + "Successfully removed " + getName() + ChatColor.GRAY + ".");
             return;
         }
-        new StatEdition(inv, this).enable("Write in the chat the numeric value you want.",
+        new LegacyItemInputHandler(inv, this).enable("Write in the chat the numeric value you want.",
                 "Second Format: {Base} {Scaling Value} {Spread} {Max Spread} {Hard Min} {Hard Max}", "Third Format: {Min Value} -> {Max Value}");
     }
 
@@ -321,31 +319,6 @@ public class DoubleStat extends ItemStat<NumericStatFormula, DoubleData> impleme
         inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + getName() + " successfully changed to {"
                 + formula.getBase() + " - " + formula.getScale() + " - " + formula.getSpread() + " - " + formula.getMaxSpread() + " - ("
                 + formula.getMin() + " -> " + formula.getMax() + ") }");
-    }
-
-    @Override
-    public void whenDisplayed(List<String> lore, Optional<NumericStatFormula> statData) {
-        if (statData.isPresent()) {
-            NumericStatFormula data = statData.get();
-            if (data.isUniform()) {
-                lore.add(ChatColor.GRAY + "Uniform: " + ChatColor.GREEN + DECIMAL_FORMAT.format(data.getMin()) + ChatColor.GRAY + " -> " + ChatColor.GREEN + DECIMAL_FORMAT.format(data.getMax()));
-            } else {
-                lore.add(ChatColor.GRAY + "Base Value: " + ChatColor.GREEN + DECIMAL_FORMAT.format(data.getBase())
-                        + (data.getScale() != 0 ? ChatColor.GRAY + " (+" + ChatColor.GREEN + DECIMAL_FORMAT.format(data.getScale()) + ChatColor.GRAY + "/Lvl)" : ""));
-                if (data.getSpread() > 0)
-                    lore.add(ChatColor.GRAY + "Spread: " + ChatColor.GREEN + DECIMAL_FORMAT.format(data.getSpread() * 100) + "%" + ChatColor.GRAY + " (Max: "
-                            + ChatColor.GREEN + DECIMAL_FORMAT.format(data.getMaxSpread() * 100) + "%" + ChatColor.GRAY + ")");
-                if (data.hasMin())
-                    lore.add(ChatColor.GRAY + "Min: " + ChatColor.GREEN + DECIMAL_FORMAT.format(data.getMin()));
-                if (data.hasMax())
-                    lore.add(ChatColor.GRAY + "Max: " + ChatColor.GREEN + DECIMAL_FORMAT.format(data.getMax()));
-            }
-        } else
-            lore.add(ChatColor.GRAY + "Current Value: " + ChatColor.GREEN + "---");
-
-        lore.add("");
-        lore.add(ChatColor.YELLOW + AltChar.listDash + " Left click to change this value.");
-        lore.add(ChatColor.YELLOW + AltChar.listDash + " Right click to remove this value.");
     }
 
     @Override

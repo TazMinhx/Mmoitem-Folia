@@ -9,7 +9,7 @@ import io.lumine.mythic.lib.gson.JsonParser;
 import io.lumine.mythic.lib.gson.JsonSyntaxException;
 import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.MMOItems;
-import net.Indyuce.mmoitems.api.edition.StatEdition;
+import net.Indyuce.mmoitems.input.LegacyItemInputHandler;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
@@ -169,7 +169,7 @@ public class GemSockets extends ItemStat<GemSocketsData, GemSocketsData> {
     @Override
     public void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent event) {
         if (event.getAction() == InventoryAction.PICKUP_ALL)
-            new StatEdition(inv, ItemStats.GEM_SOCKETS).enable("Write in the chat the COLOR of the gem socket you want to add.");
+            new LegacyItemInputHandler(inv, ItemStats.GEM_SOCKETS).enable("Write in the chat the COLOR of the gem socket you want to add.");
 
         if (event.getAction() == InventoryAction.PICKUP_HALF) {
             if (inv.getEditedSection().contains(getPath())) {
@@ -195,7 +195,6 @@ public class GemSockets extends ItemStat<GemSocketsData, GemSocketsData> {
         inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + message + " successfully added.");
     }
 
-    @Override
     public void whenDisplayed(List<String> lore, Optional<GemSocketsData> statData) {
 
         if (statData.isPresent()) {

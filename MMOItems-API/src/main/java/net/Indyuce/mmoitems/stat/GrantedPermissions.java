@@ -4,7 +4,7 @@ import io.lumine.mythic.lib.MythicLib;
 import io.lumine.mythic.lib.api.util.AltChar;
 import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.MMOItems;
-import net.Indyuce.mmoitems.api.edition.StatEdition;
+import net.Indyuce.mmoitems.input.LegacyItemInputHandler;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.data.StringListData;
@@ -41,7 +41,7 @@ public class GrantedPermissions extends StringListStat implements GemStoneStat {
 	@Override
 	public void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent event) {
 		if (event.getAction() == InventoryAction.PICKUP_ALL)
-			new StatEdition(inv, ItemStats.GRANTED_PERMISSIONS).enable("Write in the chat the permission you want to add.");
+			new LegacyItemInputHandler(inv, ItemStats.GRANTED_PERMISSIONS).enable("Write in the chat the permission you want to add.");
 
 		if (event.getAction() == InventoryAction.PICKUP_HALF && inv.getEditedSection().contains(getPath())) {
 			List<String> permissions = inv.getEditedSection().getStringList(getPath());
@@ -66,7 +66,6 @@ public class GrantedPermissions extends StringListStat implements GemStoneStat {
 		inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + "Permission successfully added.");
 	}
 
-	@Override
 	public void whenDisplayed(List<String> lore, Optional<StringListData> statData) {
 
 		if (statData.isPresent()) {

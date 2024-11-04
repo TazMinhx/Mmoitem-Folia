@@ -7,8 +7,8 @@ import me.badbones69.crazyenchantments.api.objects.CEnchantment;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
-import net.Indyuce.mmoitems.stat.data.random.RandomStatData;
 import net.Indyuce.mmoitems.stat.behaviour.InternalStat;
+import net.Indyuce.mmoitems.stat.data.random.RandomStatData;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
 import org.apache.commons.lang.NotImplementedException;
 import org.bukkit.Material;
@@ -17,7 +17,9 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 
 public class CrazyEnchantsStat extends ItemStat<RandomStatData<CrazyEnchantsData>, CrazyEnchantsData> implements InternalStat {
 
@@ -67,11 +69,6 @@ public class CrazyEnchantsStat extends ItemStat<RandomStatData<CrazyEnchantsData
 
     @Override
     public void whenInput(@NotNull EditionInventory inv, @NotNull String message, Object... info) {
-        throw new NotImplementedException();
-    }
-
-    @Override
-    public void whenDisplayed(List<String> lore, Optional<RandomStatData<CrazyEnchantsData>> statData) {
         throw new NotImplementedException();
     }
 

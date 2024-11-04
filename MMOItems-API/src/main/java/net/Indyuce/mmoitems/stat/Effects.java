@@ -9,7 +9,7 @@ import io.lumine.mythic.lib.api.util.ui.FriendlyFeedbackProvider;
 import io.lumine.mythic.lib.gson.*;
 import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.MMOItems;
-import net.Indyuce.mmoitems.api.edition.StatEdition;
+import net.Indyuce.mmoitems.input.LegacyItemInputHandler;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.api.item.mmoitem.VolatileMMOItem;
@@ -54,7 +54,7 @@ public class Effects extends ItemStat<RandomPotionEffectListData, PotionEffectLi
     @Override
     public void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent event) {
         if (event.getAction() == InventoryAction.PICKUP_ALL)
-            new StatEdition(inv, ItemStats.EFFECTS).enable("Write in the chat the permanent potion effect you want to add.",
+            new LegacyItemInputHandler(inv, ItemStats.EFFECTS).enable("Write in the chat the permanent potion effect you want to add.",
                     ChatColor.AQUA + "Format: {Potion Effect Name}|{Duration Numeric Formula}|{Amplifier Numeric Formula}", ChatColor.DARK_RED + "Note: " + ChatColor.RED + "The '|' lines are literal.");
 
         if (event.getAction() == InventoryAction.PICKUP_HALF) {
@@ -88,7 +88,6 @@ public class Effects extends ItemStat<RandomPotionEffectListData, PotionEffectLi
         inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + effect.getName() + " " + amplifier + " successfully added.");
     }
 
-    @Override
     public void whenDisplayed(List<String> lore, Optional<RandomPotionEffectListData> statData) {
         statData.ifPresentOrElse(randomPotionEffectListData -> {
             lore.add(ChatColor.GRAY + "Current Value:");

@@ -5,7 +5,7 @@ import io.lumine.mythic.lib.api.util.AltChar;
 import io.lumine.mythic.lib.skill.trigger.TriggerType;
 import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.MMOItems;
-import net.Indyuce.mmoitems.api.edition.StatEdition;
+import net.Indyuce.mmoitems.input.LegacyItemInputHandler;
 import net.Indyuce.mmoitems.api.item.template.MMOItemTemplate;
 import net.Indyuce.mmoitems.api.util.NumericStatFormula;
 import net.Indyuce.mmoitems.gui.Navigator;
@@ -155,7 +155,7 @@ public class AbilityEdition extends EditionInventory {
 
         if (item.getItemMeta().getDisplayName().equals(ChatColor.GREEN + "Ability")) {
             if (event.getAction() == InventoryAction.PICKUP_ALL)
-                new StatEdition(this, ItemStats.ABILITIES, configKey, "ability").enable("Write in the chat the ability you want.",
+                new LegacyItemInputHandler(this, ItemStats.ABILITIES, configKey, "ability").enable("Write in the chat the ability you want.",
                         "You can access the ability list by typing " + ChatColor.AQUA + "/mi list ability");
 
             if (event.getAction() == InventoryAction.PICKUP_HALF) {
@@ -174,7 +174,7 @@ public class AbilityEdition extends EditionInventory {
 
         if (item.getItemMeta().getDisplayName().equals(ChatColor.GREEN + "Trigger")) {
             if (event.getAction() == InventoryAction.PICKUP_ALL) {
-                new StatEdition(this, ItemStats.ABILITIES, configKey, "mode").enable();
+                new LegacyItemInputHandler(this, ItemStats.ABILITIES, configKey, "mode").enable();
 
                 player.sendMessage("");
                 player.sendMessage("" + ChatColor.GREEN + ChatColor.BOLD + "Available Triggers");
@@ -194,7 +194,7 @@ public class AbilityEdition extends EditionInventory {
         if (tag == null || tag.equals("")) return;
 
         if (event.getAction() == InventoryAction.PICKUP_ALL)
-            new StatEdition(this, ItemStats.ABILITIES, configKey, tag).enable("Write in the chat the value you want.");
+            new LegacyItemInputHandler(this, ItemStats.ABILITIES, configKey, tag).enable("Write in the chat the value you want.");
 
         if (event.getAction() == InventoryAction.PICKUP_HALF) {
             if (getEditedSection().contains("ability." + configKey + "." + tag)) {

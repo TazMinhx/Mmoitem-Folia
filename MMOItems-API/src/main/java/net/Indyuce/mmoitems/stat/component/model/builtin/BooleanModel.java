@@ -23,6 +23,12 @@ public class BooleanModel implements Model<BooleanComponent> {
             this.chance = 0;
         }
 
+        // String
+        else if (object instanceof String) {
+            this.value = Boolean.parseBoolean(object.toString());
+            this.chance = 0;
+        }
+
         // Flat nb
         else if (object instanceof Number) {
             this.value = null;

@@ -4,7 +4,7 @@ import io.lumine.mythic.lib.UtilityMethods;
 import io.lumine.mythic.lib.api.util.AltChar;
 import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.MMOItems;
-import net.Indyuce.mmoitems.api.edition.StatEdition;
+import net.Indyuce.mmoitems.input.LegacyItemInputHandler;
 import net.Indyuce.mmoitems.api.item.template.MMOItemTemplate;
 import net.Indyuce.mmoitems.gui.Navigator;
 import net.Indyuce.mmoitems.particle.api.ParticleType;
@@ -154,7 +154,7 @@ public class ParticlesEdition extends EditionInventory {
 
         if (item.getItemMeta().getDisplayName().equals(ChatColor.GREEN + "Particle")) {
             if (event.getAction() == InventoryAction.PICKUP_ALL)
-                new StatEdition(this, ItemStats.ITEM_PARTICLES, "particle").enable("Write in the chat the particle you want.");
+                new LegacyItemInputHandler(this, ItemStats.ITEM_PARTICLES, "particle").enable("Write in the chat the particle you want.");
 
             if (event.getAction() == InventoryAction.PICKUP_HALF) {
                 if (getEditedSection().contains("item-particles.particle")) {
@@ -167,7 +167,7 @@ public class ParticlesEdition extends EditionInventory {
 
         if (item.getItemMeta().getDisplayName().equals(ChatColor.GREEN + "Particle Color")) {
             if (event.getAction() == InventoryAction.PICKUP_ALL)
-                new StatEdition(this, ItemStats.ITEM_PARTICLES, "particle-color").enable("Write in the chat the RGB color you want.",
+                new LegacyItemInputHandler(this, ItemStats.ITEM_PARTICLES, "particle-color").enable("Write in the chat the RGB color you want.",
                         ChatColor.AQUA + "Format: [RED] [GREEN] [BLUE]");
 
             if (event.getAction() == InventoryAction.PICKUP_HALF) {
@@ -181,7 +181,7 @@ public class ParticlesEdition extends EditionInventory {
 
         if (item.getItemMeta().getDisplayName().equals(ChatColor.GREEN + "Particle Pattern")) {
             if (event.getAction() == InventoryAction.PICKUP_ALL) {
-                new StatEdition(this, ItemStats.ITEM_PARTICLES, "particle-type").enable("Write in the chat the particle type you want.");
+                new LegacyItemInputHandler(this, ItemStats.ITEM_PARTICLES, "particle-type").enable("Write in the chat the particle type you want.");
                 player.sendMessage("");
                 player.sendMessage("" + ChatColor.GREEN + ChatColor.BOLD + "Available Particles Patterns");
                 for (ParticleType type : ParticleType.values())
@@ -207,7 +207,7 @@ public class ParticlesEdition extends EditionInventory {
         if (tag == null || tag.equals("")) return;
 
         if (event.getAction() == InventoryAction.PICKUP_ALL)
-            new StatEdition(this, ItemStats.ITEM_PARTICLES, tag).enable("Write in the chat the value you want.");
+            new LegacyItemInputHandler(this, ItemStats.ITEM_PARTICLES, tag).enable("Write in the chat the value you want.");
 
         if (event.getAction() == InventoryAction.PICKUP_HALF) {
             if (getEditedSection().contains("item-particles." + tag)) {

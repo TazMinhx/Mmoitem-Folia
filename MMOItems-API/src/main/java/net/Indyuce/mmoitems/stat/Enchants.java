@@ -10,7 +10,7 @@ import io.lumine.mythic.lib.api.util.ui.PlusMinusPercent;
 import io.lumine.mythic.lib.api.util.ui.SilentNumbers;
 import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.MMOItems;
-import net.Indyuce.mmoitems.api.edition.StatEdition;
+import net.Indyuce.mmoitems.input.LegacyItemInputHandler;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.MMOItem;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
@@ -57,7 +57,7 @@ public class Enchants extends ItemStat<RandomEnchantListData, EnchantListData> i
     @Override
     public void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent event) {
         if (event.getAction() == InventoryAction.PICKUP_ALL)
-            new StatEdition(inv, ItemStats.ENCHANTS).enable("Write in the chat the enchant you want to add.",
+            new LegacyItemInputHandler(inv, ItemStats.ENCHANTS).enable("Write in the chat the enchant you want to add.",
                     ChatColor.AQUA + "Format: {Enchant Name} {Enchant Level Numeric Formula}");
 
         if (event.getAction() == InventoryAction.PICKUP_HALF) {
@@ -93,7 +93,6 @@ public class Enchants extends ItemStat<RandomEnchantListData, EnchantListData> i
         inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + enchant.getKey().getKey() + " " + formula + " successfully added.");
     }
 
-    @Override
     public void whenDisplayed(List<String> lore, Optional<RandomEnchantListData> statData) {
 
         if (statData.isPresent()) {

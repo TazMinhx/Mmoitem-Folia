@@ -75,12 +75,6 @@ public class ItemParticles extends ItemStat<ParticleData, ParticleData> {
 		return ret;
 	}
 
-	@Override
-	public void whenDisplayed(List<String> lore, Optional<ParticleData> statData) {
-		lore.add(ChatColor.YELLOW + AltChar.listDash + " Left click to setup the item particles.");
-		lore.add(ChatColor.YELLOW + AltChar.listDash + " Right click to clear.");
-	}
-
 	@NotNull
 	@Override
 	public ParticleData getClearStatData() { return new ParticleData(ParticleType.AURA, VParticle.LARGE_EXPLOSION.get()); }

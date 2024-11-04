@@ -1,18 +1,19 @@
 package net.Indyuce.mmoitems.api.util;
 
 import net.Indyuce.mmoitems.api.item.build.MMOItemBuilder;
-import net.Indyuce.mmoitems.stat.component.StatComponent;
-import net.Indyuce.mmoitems.stat.component.builtin.DoubleComponent;
-import net.Indyuce.mmoitems.stat.component.model.Model;
 import net.Indyuce.mmoitems.stat.data.DoubleData;
 import net.Indyuce.mmoitems.stat.data.random.RandomStatData;
 import net.Indyuce.mmoitems.stat.data.random.UpdatableRandomStatData;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
 import org.apache.commons.lang.Validate;
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.serialization.ConfigurationSerializable;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.text.DecimalFormat;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Random;
 import java.util.regex.Pattern;
 
@@ -21,7 +22,7 @@ import java.util.regex.Pattern;
  *
  * @author indyuce
  */
-public class NumericStatFormula implements RandomStatData<DoubleData>, UpdatableRandomStatData<DoubleData> {
+public class NumericStatFormula implements RandomStatData<DoubleData>, UpdatableRandomStatData<DoubleData>, ConfigurationSerializable {
     private final double base, scale, spread, maxSpread, min, max;
     private final boolean uniform, hasMin, hasMax;
 
@@ -170,7 +171,7 @@ public class NumericStatFormula implements RandomStatData<DoubleData>, Updatable
 
     /**
      * @return When the item has a certain level or tier, this is how much each level shifts
-     * the peak, so that it is centered at {@code base + scale*level}
+     *         the peak, so that it is centered at {@code base + scale*level}
      * @see #getBase()
      */
     public double getScale() {
@@ -186,15 +187,15 @@ public class NumericStatFormula implements RandomStatData<DoubleData>, Updatable
 
     /**
      * @return For gaussian distributions, there always is that INSANELY SMALL
-     * chance of getting an INSANELY LARGE number.
-     * <p>
-     * For example: At base atk dmg 10, and standard deviation 1:
-     * <p>68% of rolls will fall between 9 and 11;
-     * </p>95% of rolls will fall between 8 and 12;
-     * <p>99.7% of rolls will fall between 7 and 13;
-     * </p>10E-42 of a roll that will give you an epic 300 dmg sword
-     * <p></p>
-     * Whatever, this constrains to a minimum and maximum of output.
+     *         chance of getting an INSANELY LARGE number.
+     *         <p>
+     *         For example: At base atk dmg 10, and standard deviation 1:
+     *         <p>68% of rolls will fall between 9 and 11;
+     *         </p>95% of rolls will fall between 8 and 12;
+     *         <p>99.7% of rolls will fall between 7 and 13;
+     *         </p>10E-42 of a roll that will give you an epic 300 dmg sword
+     *         <p></p>
+     *         Whatever, this constrains to a minimum and maximum of output.
      */
     public double getMaxSpread() {
         return maxSpread;
@@ -229,15 +230,15 @@ public class NumericStatFormula implements RandomStatData<DoubleData>, Updatable
      *                    the formula is <code>base + (scale*level)</code>.
      *                    This is the <code>level</code>
      * @return <b>Legacy formula: ???</b><br>
-     * Let A = {base} + {scale} * lvl, then the returned value is a
-     * random value taken in respect to a gaussian distribution
-     * centered on A, with average spread of {spread}%, and with a
-     * maximum offset of {maxSpread}% (relative to average value)
-     * <p></p>
-     * <b>Formula: Spread = Standard Deviation</b>
-     * The mean, the peak is located at <code>{base} + {scale}*lvl</code>. <br>
-     * The 'spread' is the standard deviation of the distribution. <br>
-     * 'Max Spread' constrains the result of this operation at <code>{mean}±{max spread}</code>
+     *         Let A = {base} + {scale} * lvl, then the returned value is a
+     *         random value taken in respect to a gaussian distribution
+     *         centered on A, with average spread of {spread}%, and with a
+     *         maximum offset of {maxSpread}% (relative to average value)
+     *         <p></p>
+     *         <b>Formula: Spread = Standard Deviation</b>
+     *         The mean, the peak is located at <code>{base} + {scale}*lvl</code>. <br>
+     *         The 'spread' is the standard deviation of the distribution. <br>
+     *         'Max Spread' constrains the result of this operation at <code>{mean}±{max spread}</code>
      */
     public double calculate(double scaleFactor) {
 
@@ -286,6 +287,29 @@ public class NumericStatFormula implements RandomStatData<DoubleData>, Updatable
         }
     }
 
+    @Override
+    public @NotNull Map<String, Object> serialize() {
+        Map<String, Object> ser = new HashMap<>();
+        ser.put("base", base);
+        if (scale != 0) ser.put("scale", scale);
+        if (spread != 0) ser.put("spread", spread);
+        if (scale != 0) ser.put("max-spread", maxSpread);
+        if (hasMin) ser.put("min", min);
+        if (hasMax) ser.put("max", max);
+        return ser;
+    }
+
+    @Nullable
+    public Object toBukkitConfigurationObject(boolean keepZeroValues) {
+
+        // Save as a double
+        if (scale == 0 && spread == 0 && maxSpread == 0 && !uniform)
+            return base == 0 && !keepZeroValues ? null : base;
+
+        // Save as a map
+        return serialize();
+    }
+
     public static enum FormulaInputType {
 
         /**
@@ -304,6 +328,10 @@ public class NumericStatFormula implements RandomStatData<DoubleData>, Updatable
         RANDOM;
     }
 
+    /**
+     * @deprecated TODO remove usages
+     */
+    @Deprecated
     @Override
     public DoubleData randomize(MMOItemBuilder builder) {
         return new DoubleData(calculate(builder.getLevel()));
@@ -316,7 +344,9 @@ public class NumericStatFormula implements RandomStatData<DoubleData>, Updatable
      * @param config The formula will be saved in that config file
      * @param path   The config path used to save the formula
      * @param option If zero formulas should be ignored
+     * @deprecated TODO remove usages
      */
+    @Deprecated
     public void fillConfigurationSection(@NotNull ConfigurationSection config, @NotNull String path, @NotNull FormulaSaveOption option) {
         if (path == null)
             throw new NullPointerException("Path is empty");
@@ -340,6 +370,10 @@ public class NumericStatFormula implements RandomStatData<DoubleData>, Updatable
         if (hasMax) config.set("max", max);
     }
 
+    /**
+     * @deprecated TODO remove usages
+     */
+    @Deprecated
     public void fillConfigurationSection(ConfigurationSection config, String path) {
         fillConfigurationSection(config, path, FormulaSaveOption.DELETE_IF_ZERO);
     }

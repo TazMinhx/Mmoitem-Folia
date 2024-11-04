@@ -7,8 +7,8 @@ import io.lumine.mythic.lib.version.VersionUtils;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.item.template.MMOItemTemplate;
 import net.Indyuce.mmoitems.gui.ItemBrowser;
-import net.Indyuce.mmoitems.gui.edition.newedit.ItemFactory;
 import net.Indyuce.mmoitems.gui.Navigator;
+import net.Indyuce.mmoitems.gui.edition.newedit.ItemFactory;
 import net.Indyuce.mmoitems.stat.behaviour.InternalStat;
 import net.Indyuce.mmoitems.stat.category.StatCategory;
 import net.Indyuce.mmoitems.stat.component.LoreWrapper;
@@ -53,11 +53,15 @@ public class ItemEdition extends EditionInventory {
         return "Item Edition: " + getEdited().getId();
     }
 
+    int downmostPage = 1;
+
     private static class Entry {
         final String key;
         final StatCategory category;
         final ComponentType ctype;
         final Model<?> model;
+
+        int page = 1;
 
         private Entry(String key, StatCategory category, ComponentType<?, ?> ctype, Model<?> model) {
             this.key = key;
@@ -72,6 +76,7 @@ public class ItemEdition extends EditionInventory {
     public void arrangeInventory() {
 
         Entry topmost = explored.isEmpty() ? null : explored.peek();
+        int page = topmost == null ? downmostPage : topmost.page;
 
         // TODO define visiting object/array. and let some of these visit() impls throw RuntimeExcption
         List<Entry> entries = topmost != null ?
@@ -169,12 +174,16 @@ public class ItemEdition extends EditionInventory {
         if (!MMOUtils.isMetaItem(item, false) || event.getInventory().getItem(4) == null) return;
 
         if (item.getItemMeta().getDisplayName().equals(ChatColor.GREEN + "Next Page")) {
-            page++;
+            Entry topmost = explored.isEmpty() ? null : explored.peek();
+            if (topmost == null) downmostPage++;
+            else topmost.page++;
             refreshInventory();
         }
 
         if (item.getItemMeta().getDisplayName().equals(ChatColor.GREEN + "Previous Page")) {
-            page--;
+            Entry topmost = explored.isEmpty() ? null : explored.peek();
+            if (topmost == null) downmostPage++;
+            else topmost.page++;
             refreshInventory();
         }
 
@@ -190,11 +199,22 @@ public class ItemEdition extends EditionInventory {
         // Explore stat
         if (explored.isEmpty()) {
             ItemStat<?, ?> stat = Objects.requireNonNull(MMOItems.plugin.getStats().get(tag.toUpperCase()), "No stat found with ID '" + tag + "'");
+
+            // Edit component
+            if (stat.getComponentType().isTerminal()) {
+
+
+                return;
+            }
+
+
             @Nullable Model<?> model = template.modernItemData.get(stat);
-            //Validate.notNull(component, "Component is null"); // TODO exception handling
             explored.push(new Entry(stat.getId().toLowerCase(), null, stat.getComponentType(), model));
             refreshInventory();
         }
+
+        // Explore
+        // TODO
 
         /*
         // Check for OP stats

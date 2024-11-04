@@ -3,9 +3,8 @@ package net.Indyuce.mmoitems.stat.type;
 import io.lumine.mythic.lib.MythicLib;
 import io.lumine.mythic.lib.api.item.ItemTag;
 import io.lumine.mythic.lib.api.item.SupportedNBTTagValues;
-import io.lumine.mythic.lib.api.util.AltChar;
 import net.Indyuce.mmoitems.MMOItems;
-import net.Indyuce.mmoitems.api.edition.StatEdition;
+import net.Indyuce.mmoitems.input.LegacyItemInputHandler;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
@@ -20,8 +19,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
 
 public class StringStat extends ItemStat<StringData, StringData> {
 
@@ -34,6 +31,7 @@ public class StringStat extends ItemStat<StringData, StringData> {
         super(id, types, materials);
 
         setComponentType(StringComponentType.init()
+                //.setKey(id)
                 .setIcon(mat)
                 .setName(name)
                 .trimLore(lore)
@@ -76,7 +74,7 @@ public class StringStat extends ItemStat<StringData, StringData> {
             inv.registerTemplateEdition();
             inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + "Successfully removed " + getName() + ".");
         } else
-            new StatEdition(inv, this).enable("Write in the chat the text you want.");
+            new LegacyItemInputHandler(inv, this).enable("Write in the chat the text you want.");
     }
 
     @Override
@@ -127,21 +125,6 @@ public class StringStat extends ItemStat<StringData, StringData> {
 
         // Fail
         return null;
-    }
-
-    @Override
-    public void whenDisplayed(List<String> lore, Optional<StringData> statData) {
-        if (statData.isPresent()) {
-            String value = MythicLib.plugin.parseColors(statData.get().toString());
-            value = value.length() > 40 ? value.substring(0, 40) + "..." : value;
-            lore.add(ChatColor.GRAY + "Current Value: " + ChatColor.GREEN + value);
-
-        } else
-            lore.add(ChatColor.GRAY + "Current Value: " + ChatColor.RED + "None");
-
-        lore.add("");
-        lore.add(ChatColor.YELLOW + AltChar.listDash + " Left click to change this value.");
-        lore.add(ChatColor.YELLOW + AltChar.listDash + " Right click to remove this value.");
     }
 
     @NotNull

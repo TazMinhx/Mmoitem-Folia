@@ -14,6 +14,7 @@ public class AttackDamage extends DoubleStat {
         setComponentType(DoubleComponentType.numeric()
                 .attribute(Attribute.GENERIC_ATTACK_DAMAGE)
                 .attackWeaponStat()
+                //.setKey("ATTACK_DAMAGE")
                 .setIcon(Material.IRON_SWORD)
                 .setName("Attack Damage")
                 .trimLore("The amount of damage dealt by melee or ranged weapon attacks.")

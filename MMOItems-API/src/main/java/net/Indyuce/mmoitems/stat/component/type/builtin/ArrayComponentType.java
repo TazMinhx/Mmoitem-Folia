@@ -62,8 +62,13 @@ public class ArrayComponentType<C extends StatComponent>
     }
 
     @Override
-    public ArrayModel initialize(@NotNull Object object) {
+    public ArrayModel fromConfig(@NotNull Object object) {
         throw new NotImplementedException();
+    }
+
+    @Override
+    public Object fromInput(@NotNull String playerInput) {
+        throw new RuntimeException("Cannot input an array");
     }
 
     @NotNull

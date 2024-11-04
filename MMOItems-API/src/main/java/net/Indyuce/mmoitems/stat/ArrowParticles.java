@@ -176,7 +176,6 @@ public class ArrowParticles extends ItemStat<ArrowParticlesData, ArrowParticlesD
                 + " set to " + ChatColor.GOLD + value + ChatColor.GRAY + ".");
     }
 
-    @Override
     public void whenDisplayed(List<String> lore, Optional<ArrowParticlesData> statData) {
         if (statData.isPresent()) {
             ArrowParticlesData cast = statData.get();

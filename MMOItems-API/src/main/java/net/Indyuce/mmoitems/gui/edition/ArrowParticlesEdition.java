@@ -4,7 +4,7 @@ import io.lumine.mythic.lib.UtilityMethods;
 import io.lumine.mythic.lib.api.util.AltChar;
 import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.MMOItems;
-import net.Indyuce.mmoitems.api.edition.StatEdition;
+import net.Indyuce.mmoitems.input.LegacyItemInputHandler;
 import net.Indyuce.mmoitems.api.item.template.MMOItemTemplate;
 import net.Indyuce.mmoitems.gui.Navigator;
 import net.Indyuce.mmoitems.util.MMOUtils;
@@ -133,7 +133,7 @@ public class ArrowParticlesEdition extends EditionInventory {
 
 		if (item.getItemMeta().getDisplayName().equals(ChatColor.GREEN + "Particle")) {
 			if (event.getAction() == InventoryAction.PICKUP_ALL)
-				new StatEdition(this, ItemStats.ARROW_PARTICLES, "particle").enable("Write in the chat the particle you want.");
+				new LegacyItemInputHandler(this, ItemStats.ARROW_PARTICLES, "particle").enable("Write in the chat the particle you want.");
 
 			if (event.getAction() == InventoryAction.PICKUP_HALF) {
 				if (getEditedSection().contains("arrow-particles.particle")) {
@@ -146,7 +146,7 @@ public class ArrowParticlesEdition extends EditionInventory {
 
 		if (item.getItemMeta().getDisplayName().equals(ChatColor.GREEN + "Particle Color")) {
 			if (event.getAction() == InventoryAction.PICKUP_ALL)
-				new StatEdition(this, ItemStats.ARROW_PARTICLES, "color").enable("Write in the chat the RGB color you want.",
+				new LegacyItemInputHandler(this, ItemStats.ARROW_PARTICLES, "color").enable("Write in the chat the RGB color you want.",
 						ChatColor.AQUA + "Format: [RED] [GREEN] [BLUE]");
 
 			if (event.getAction() == InventoryAction.PICKUP_HALF) {
@@ -161,7 +161,7 @@ public class ArrowParticlesEdition extends EditionInventory {
 		for (String string : new String[] { "amount", "offset", "speed" })
 			if (item.getItemMeta().getDisplayName().equals(ChatColor.GREEN + UtilityMethods.caseOnWords(string))) {
 				if (event.getAction() == InventoryAction.PICKUP_ALL)
-					new StatEdition(this, ItemStats.ARROW_PARTICLES, string).enable("Write in the chat the " + string + " you want.");
+					new LegacyItemInputHandler(this, ItemStats.ARROW_PARTICLES, string).enable("Write in the chat the " + string + " you want.");
 
 				if (event.getAction() == InventoryAction.PICKUP_HALF) {
 					if (getEditedSection().contains("arrow-particles." + string)) {

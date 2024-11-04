@@ -4,7 +4,7 @@ import io.lumine.mythic.lib.UtilityMethods;
 import io.lumine.mythic.lib.api.item.ItemTag;
 import io.lumine.mythic.lib.api.item.NBTItem;
 import net.Indyuce.mmoitems.MMOItems;
-import net.Indyuce.mmoitems.api.edition.StatEdition;
+import net.Indyuce.mmoitems.input.LegacyItemInputHandler;
 import net.Indyuce.mmoitems.api.interaction.weapon.untargeted.lute.*;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
@@ -37,7 +37,7 @@ public class LuteAttackEffectStat extends StringStat implements GemStoneStat {
 			inv.registerTemplateEdition();
 			inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + "Successfully removed the lute attack effect.");
 		} else
-			new StatEdition(inv, this).enable("Write in the chat the text you want.");
+			new LegacyItemInputHandler(inv, this).enable("Write in the chat the text you want.");
 	}
 
 	@Override

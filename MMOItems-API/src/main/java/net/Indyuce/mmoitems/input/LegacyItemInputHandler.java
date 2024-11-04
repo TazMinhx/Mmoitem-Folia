@@ -1,14 +1,15 @@
-package net.Indyuce.mmoitems.api.edition;
+package net.Indyuce.mmoitems.input;
 
 import io.lumine.mythic.lib.api.util.ui.FriendlyFeedbackCategory;
 import net.Indyuce.mmoitems.MMOItems;
-import net.Indyuce.mmoitems.api.edition.input.ChatEdition;
+import net.Indyuce.mmoitems.input.provider.ChatInputProvider;
 import net.Indyuce.mmoitems.gui.PluginInventory;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
 import org.bukkit.ChatColor;
 
-public class StatEdition implements Edition {
+@Deprecated
+public class LegacyItemInputHandler  {
 
 	/*
 	 * saves the data about the edited data so the plugin can edit the
@@ -19,13 +20,12 @@ public class StatEdition implements Edition {
 	private final ItemStat stat;
 	private final Object[] info;
 
-	public StatEdition(EditionInventory inv, ItemStat stat, Object... info) {
+	public LegacyItemInputHandler(EditionInventory inv, ItemStat stat, Object... info) {
 		this.inv = inv;
 		this.stat = stat;
 		this.info = info;
 	}
 
-	@Override
 	public PluginInventory getInventory() {
 		return inv;
 	}
@@ -38,7 +38,6 @@ public class StatEdition implements Edition {
 		return info;
 	}
 
-	@Override
 	public void enable(String... message) {
 		inv.getPlayer().closeInventory();
 
@@ -48,11 +47,10 @@ public class StatEdition implements Edition {
 		inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + "Type 'cancel' to abort editing.");
 
 		// Default chat edition feature
-		new ChatEdition(this);
+		// TODO fix new ChatInputProvider(this);
 		inv.getPlayer().sendTitle(ChatColor.GOLD + "" + ChatColor.BOLD + "Item Edition", "See chat.", 10, 40, 10);
 	}
 
-	@Override
 	public boolean processInput(String input) {
 		try {
 
@@ -75,7 +73,6 @@ public class StatEdition implements Edition {
 		}
 	}
 
-	@Override
 	public boolean shouldGoBack() {
 		return true;
 	}

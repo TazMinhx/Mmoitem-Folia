@@ -1,14 +1,15 @@
 package net.Indyuce.mmoitems.gui;
 
 import io.lumine.mythic.lib.MythicLib;
+import io.lumine.mythic.lib.UtilityMethods;
 import io.lumine.mythic.lib.api.item.NBTItem;
 import io.lumine.mythic.lib.api.util.AltChar;
 import io.lumine.mythic.lib.api.util.ui.SilentNumbers;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.Type;
-import net.Indyuce.mmoitems.api.edition.NewItemEdition;
 import net.Indyuce.mmoitems.api.item.template.MMOItemTemplate;
 import net.Indyuce.mmoitems.gui.edition.ItemEdition;
+import net.Indyuce.mmoitems.input.provider.PlayerInputProvider;
 import net.Indyuce.mmoitems.stat.BrowserDisplayIDX;
 import net.Indyuce.mmoitems.util.MMOUtils;
 import org.bukkit.Bukkit;
@@ -274,7 +275,10 @@ public class ItemBrowser extends PluginInventory {
                 deleteMode = false;
                 open();
             } else if (item.getItemMeta().getDisplayName().equals(ChatColor.GREEN + "Create New"))
-                new NewItemEdition(this).enable("Write in the chat the text you want.");
+                PlayerInputProvider.input(getNavigator(), input -> {
+                    final String itemId = UtilityMethods.enumName(input);
+                    return !Bukkit.dispatchCommand(getPlayer(), "mmoitems create " + getType().getId() + " " + itemId);
+                }).enable("Write in the chat the ID of your new item.");
 
             else if (type != null && item.getItemMeta().getDisplayName().equals(ChatColor.RED + "Delete Item")) {
                 deleteMode = true;

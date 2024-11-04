@@ -1,10 +1,11 @@
 package net.Indyuce.mmoitems.stat.component.type.builtin;
 
+import io.lumine.mythic.lib.util.annotation.NotUsed;
 import net.Indyuce.mmoitems.api.util.NumericStatFormula;
 import net.Indyuce.mmoitems.stat.component.builtin.DoubleComponent;
 import net.Indyuce.mmoitems.stat.component.model.builtin.DoubleModel;
 import net.Indyuce.mmoitems.stat.component.type.ComponentType;
-import org.apache.commons.lang3.Validate;
+import org.apache.commons.lang.Validate;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -25,6 +26,26 @@ public class DoubleComponentType extends ComponentType<DoubleModel, DoubleCompon
     public boolean moreIsBetter = true;
 
     private Attribute attribute;
+
+    /**
+     * Does this stat support negative stat values?
+     */
+    @NotUsed
+    public boolean negativeValues = true;
+
+    public double multiplyConstant = 1;
+
+    /**
+     * By default, zero values will be saved as 'null' in the item
+     * configuration section, which means the (key, value) of the
+     * corresponding stat or component will just be deleted
+     * to increase clarity for the user.
+     * <p>
+     * However, some double components actually need to save zero
+     * values, like ability modifiers which have non-zero default values.
+     * Otherwise, this prevents the overriding of ability modifiers.
+     */
+    public boolean keepZeroValues = false;
 
     /**
      * Attack damage and attack speed must have offsets applied onto values
@@ -84,6 +105,11 @@ public class DoubleComponentType extends ComponentType<DoubleModel, DoubleCompon
         return player.getAttribute(attribute).getBaseValue();
     }
 
+    @Override
+    public Object fromInput(@NotNull String playerInput) {
+        return new NumericStatFormula(playerInput).toBukkitConfigurationObject(keepZeroValues);
+    }
+
     @NotNull
     @Override
     public List<String> editionUiFormat(DoubleModel model) {
@@ -91,7 +117,7 @@ public class DoubleComponentType extends ComponentType<DoubleModel, DoubleCompon
 
         // Uniform distribution
         if (formula.isUniform())
-            return Collections.singletonList("Uniform: &a" + decFormat.format(formula.getMin()) + "&7 -> &a" + decFormat.format(formula.getMax()));
+            return Collections.singletonList("&a" + decFormat.format(formula.getMin()) + "&7 -> &a" + decFormat.format(formula.getMax()));
 
         String baseFormat = "&a" + decFormat.format(formula.getBase()) + (formula.getScale() != 0 ? " &7(+&a" + decFormat.format(formula.getScale()) + "&7/Lvl)" : "");
 
@@ -108,7 +134,7 @@ public class DoubleComponentType extends ComponentType<DoubleModel, DoubleCompon
     }
 
     @Override
-    public DoubleModel initialize(@NotNull Object configObject) {
+    public DoubleModel fromConfig(@NotNull Object configObject) {
         return new DoubleModel(new NumericStatFormula(configObject));
     }
 
@@ -145,6 +171,16 @@ public class DoubleComponentType extends ComponentType<DoubleModel, DoubleCompon
 
         public Builder integer() {
             DoubleComponentType.this.integerValue = true;
+            return this;
+        }
+
+        public Builder multiplyWhenDisplayed(double coef) {
+            DoubleComponentType.this.multiplyConstant = coef;
+            return this;
+        }
+
+        public Builder keepZeroValues(boolean keepZeroValues) {
+            DoubleComponentType.this.keepZeroValues = keepZeroValues;
             return this;
         }
 

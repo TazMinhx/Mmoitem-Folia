@@ -34,7 +34,6 @@ import org.jetbrains.annotations.NotNull;
  *
  * @author Gunging
  */
-@Deprecated
 public class RMGRR_LegacyBurning implements RecipeRegistry {
     private final CraftingType craftingType;
     @SuppressWarnings("NotNullFieldNotInitialized")

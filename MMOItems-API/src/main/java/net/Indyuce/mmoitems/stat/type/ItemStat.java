@@ -13,6 +13,7 @@ import net.Indyuce.mmoitems.stat.category.StatCategory;
 import net.Indyuce.mmoitems.stat.component.type.ComponentType;
 import net.Indyuce.mmoitems.stat.data.random.RandomStatData;
 import net.Indyuce.mmoitems.stat.data.type.StatData;
+import org.apache.commons.lang.Validate;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -114,6 +115,8 @@ public abstract class ItemStat<R extends RandomStatData<S>, S extends StatData> 
 
     public void setComponentType(ComponentType<?, ?> componentType) {
         this.componentType = componentType;
+
+       // Validate.isTrue(componentType.getKey().equals(getId()), "Stat ID and component key do not match");
     }
 
     public ComponentType<?, ?> getComponentType() {
@@ -200,18 +203,6 @@ public abstract class ItemStat<R extends RandomStatData<S>, S extends StatData> 
      */
     @Nullable
     public abstract S getLoadedNBT(@NotNull ArrayList<ItemTag> storedTags);
-
-    /**
-     * Called when stat data is displayed in the edition GUI. We cannot use
-     * MMOItemTemplate as input here because we need to know if we are editing a
-     * modifier or base item data. It is much easier to display RandomStatData
-     * if it exists
-     *
-     * @param lore     Current item lore which must be completed
-     * @param statData Stat data being displayed, optional is empty if there is
-     *                 no stat data
-     */
-    public abstract void whenDisplayed(List<String> lore, Optional<R> statData);
 
     /**
      * Not used in every stat TODO remove it from useless classes

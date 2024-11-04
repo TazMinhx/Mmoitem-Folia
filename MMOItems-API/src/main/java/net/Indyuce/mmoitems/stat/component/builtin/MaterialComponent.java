@@ -44,8 +44,21 @@ public class MaterialComponent extends StatComponent implements Model<MaterialCo
             return Collections.singletonList(data.getMaterial().name());
         }
 
+        @Nullable
         @Override
-        public MaterialComponent initialize(@NotNull Object object) {
+        public Object fromInput(@NotNull String playerInput) {
+            String format = UtilityMethods.enumName(playerInput);
+            try {
+                // Just make sure it exists
+                Material.valueOf(format);
+            } catch (Exception exception) {
+                throw new RuntimeException(String.format("Could not find material called '%s'", format));
+            }
+            return format;
+        }
+
+        @Override
+        public MaterialComponent fromConfig(@NotNull Object object) {
             return new MaterialComponent(Material.valueOf(UtilityMethods.enumName(object.toString())));
         }
 
@@ -56,7 +69,7 @@ public class MaterialComponent extends StatComponent implements Model<MaterialCo
 
         public class Builder extends ComponentType<MaterialComponent, MaterialComponent>.Builder {
             public Builder() {
-                setActionLoreTags("Left click to edit this material.", "Right click to remove this option.");
+                setActionLoreTags("Left click to edit the material.", "Right click to reset to default.");
                 setTerminal(true);
             }
 

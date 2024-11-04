@@ -85,7 +85,6 @@ public class RevisionID extends ItemStat<NumericStatFormula, DoubleData> impleme
 		return null;
 	}
 
-	@Override
 	public void whenDisplayed(List<String> lore, Optional<NumericStatFormula> statData) {
 		if (statData.isPresent()) {
 			NumericStatFormula data = (NumericStatFormula) statData.get();

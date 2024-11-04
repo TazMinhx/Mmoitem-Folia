@@ -12,7 +12,6 @@ import org.jetbrains.annotations.Nullable;
  *
  * @author Gunging
  */
-@Deprecated
 public class RMGRI_LegacyBurning implements RMG_RecipeInterpreter{
 
     /**

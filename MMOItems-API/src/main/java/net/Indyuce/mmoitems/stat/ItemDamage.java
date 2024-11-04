@@ -6,9 +6,9 @@ import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.api.util.NumericStatFormula;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
+import net.Indyuce.mmoitems.stat.behaviour.GemStoneStat;
 import net.Indyuce.mmoitems.stat.data.DoubleData;
 import net.Indyuce.mmoitems.stat.type.DoubleStat;
-import net.Indyuce.mmoitems.stat.behaviour.GemStoneStat;
 import org.bukkit.Material;
 import org.bukkit.inventory.meta.Damageable;
 import org.jetbrains.annotations.NotNull;
@@ -23,13 +23,12 @@ import java.util.ArrayList;
  *
  * @author indyuce
  * @implNote Due to 1.20.5+ modifying the location of many vanilla tags,
- * all version-friendly implementations must use ItemMeta methods.
+ *         all version-friendly implementations must use ItemMeta methods.
  */
 @HasCategory(cat = "durability")
 public class ItemDamage extends DoubleStat implements GemStoneStat {
     public ItemDamage() {
-        super("ITEM_DAMAGE", Material.FISHING_ROD, "Base Item Damage",
-                new String[]{"Default item damage. This does &cNOT", "impact the item's max durability."}, new String[]{"!block", "all"});
+        super("ITEM_DAMAGE", Material.FISHING_ROD, "Base Item Damage", "Default item damage. This does &cNOT &7impact the item's max durability.");
     }
 
     @Override

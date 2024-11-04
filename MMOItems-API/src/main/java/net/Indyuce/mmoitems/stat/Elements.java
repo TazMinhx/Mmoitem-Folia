@@ -54,6 +54,8 @@ public class Elements extends ItemStat<RandomElementListData, ElementListData> i
                         .setName(element.getName() + " " + statType.getName())
                         .build());
         stat.setComponentType(builder
+                .acceptTreedConfigPaths(true)
+                //.setKey("ELEMENT")
                 .setIcon(Material.MAGMA_CREAM)
                 .setName("Elemental Stats")
                 .trimLore("Have the weapon deal on-hit elemental damage, reduce or increase incoming elemental damage.")
@@ -102,7 +104,6 @@ public class Elements extends ItemStat<RandomElementListData, ElementListData> i
                 + " successfully changed to " + ChatColor.GOLD + formula + ChatColor.GRAY + ".");
     }
 
-    @Override
     public void whenDisplayed(List<String> lore, Optional<RandomElementListData> statData) {
 
         if (statData.isPresent()) {

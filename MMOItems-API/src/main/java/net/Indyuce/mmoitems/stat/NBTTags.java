@@ -5,7 +5,7 @@ import io.lumine.mythic.lib.api.util.AltChar;
 import io.lumine.mythic.lib.gson.JsonArray;
 import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.MMOItems;
-import net.Indyuce.mmoitems.api.edition.StatEdition;
+import net.Indyuce.mmoitems.input.LegacyItemInputHandler;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.data.StringListData;
@@ -38,7 +38,7 @@ public class NBTTags extends StringListStat {
 	@Override
 	public void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent event) {
 		if (event.getAction() == InventoryAction.PICKUP_ALL)
-			new StatEdition(inv, ItemStats.NBT_TAGS).enable("Write in the chat the NBT tag you want to add.",
+			new LegacyItemInputHandler(inv, ItemStats.NBT_TAGS).enable("Write in the chat the NBT tag you want to add.",
 					ChatColor.AQUA + "Format: {Tag Name} {Tag Value}");
 
 		if (event.getAction() == InventoryAction.PICKUP_HALF) {
@@ -68,7 +68,6 @@ public class NBTTags extends StringListStat {
 		inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + "StringListStat successfully added.");
 	}
 
-	@Override
 	public void whenDisplayed(List<String> lore, Optional<StringListData> statData) {
 		if (statData.isPresent()) {
 			lore.add(ChatColor.GRAY + "Current Value:");

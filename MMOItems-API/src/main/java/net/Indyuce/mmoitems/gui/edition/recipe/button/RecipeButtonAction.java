@@ -1,6 +1,6 @@
 package net.Indyuce.mmoitems.gui.edition.recipe.button;
 
-import net.Indyuce.mmoitems.api.edition.StatEdition;
+import net.Indyuce.mmoitems.input.LegacyItemInputHandler;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
 import net.Indyuce.mmoitems.gui.edition.recipe.gui.RecipeEditorGUI;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
@@ -36,7 +36,7 @@ public abstract class RecipeButtonAction {
 
     /**
      * Called when the player left-clicks a slot. <br>
-     * <b>Important: When initializing a {@link StatEdition#StatEdition(EditionInventory, ItemStat, Object...)} you
+     * <b>Important: When initializing a {@link LegacyItemInputHandler#LegacyItemInputHandler(EditionInventory, ItemStat, Object...)} you
      * must pass {@link RecipeEditorGUI#PRIMARY} as the first <i>info</i> object!</b> Also, make sure to pass {@code this}
      * as the second argument for {@link #primaryProcessInput(String, Object...)} to be called.
      *
@@ -49,7 +49,7 @@ public abstract class RecipeButtonAction {
      * Run the function performed by this button, based on the user's input.
      *
      * This will be called when {@link #runPrimary()} (int, EditionInventory)} succeeds and calls
-     * {@link StatEdition#StatEdition(EditionInventory, ItemStat, Object...)}
+     * {@link LegacyItemInputHandler#LegacyItemInputHandler(EditionInventory, ItemStat, Object...)}
      * to query the user for input.
      *
      * @param message Input from the user
@@ -61,7 +61,7 @@ public abstract class RecipeButtonAction {
 
     /**
      * Called when the player right-clicks a slot. <br>
-     * <b>Important: When initializing a {@link StatEdition#StatEdition(EditionInventory, ItemStat, Object...)} you
+     * <b>Important: When initializing a {@link LegacyItemInputHandler#LegacyItemInputHandler(EditionInventory, ItemStat, Object...)} you
      * must pass {@link RecipeEditorGUI#SECONDARY} as the first <i>info</i> object!</b> Also, make sure to pass {@code this}
      * as the second argument for {@link #secondaryProcessInput(String, Object...)} to be called.
      *
@@ -74,7 +74,7 @@ public abstract class RecipeButtonAction {
      * Run the function performed by this button, based on the user's input.
      *
      * This will be called when {@link #runSecondary()} succeeds and calls
-     * {@link StatEdition#StatEdition(EditionInventory, ItemStat, Object...)}
+     * {@link LegacyItemInputHandler#LegacyItemInputHandler(EditionInventory, ItemStat, Object...)}
      * to query the user for input.
      *
      * @param message Input from the user

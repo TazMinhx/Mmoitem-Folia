@@ -8,7 +8,7 @@ import io.lumine.mythic.lib.gson.JsonObject;
 import io.lumine.mythic.lib.gson.JsonParser;
 import io.lumine.mythic.lib.gson.JsonSyntaxException;
 import net.Indyuce.mmoitems.MMOItems;
-import net.Indyuce.mmoitems.api.edition.StatEdition;
+import net.Indyuce.mmoitems.input.LegacyItemInputHandler;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
@@ -62,7 +62,7 @@ public class ProjectileParticles extends ItemStat<ProjectileParticlesData, Proje
             inv.registerTemplateEdition();
             inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + "Successfully removed the projectile particle.");
         } else
-            new StatEdition(inv, this).enable("Write in the chat the particle you want along with the color if applicable.",
+            new LegacyItemInputHandler(inv, this).enable("Write in the chat the particle you want along with the color if applicable.",
                     ChatColor.AQUA + "Format: {Particle} {Color}",
                     "All particles can be found here: https://hub.spigotmc.org/javadocs/spigot/org/bukkit/Particle.html");
     }
@@ -74,7 +74,6 @@ public class ProjectileParticles extends ItemStat<ProjectileParticlesData, Proje
         return new ProjectileParticlesData(Particle.FLAME);
     }
 
-    @Override
     public void whenDisplayed(List<String> lore, Optional<ProjectileParticlesData> statData) {
         if (statData.isPresent()) {
             final ProjectileParticlesData data = statData.get();

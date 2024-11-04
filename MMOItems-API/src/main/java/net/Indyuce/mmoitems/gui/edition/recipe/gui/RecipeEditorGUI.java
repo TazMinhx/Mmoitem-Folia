@@ -13,7 +13,7 @@ import io.lumine.mythic.lib.util.AdventureUtils;
 import io.lumine.mythic.lib.version.VersionUtils;
 import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.MMOItems;
-import net.Indyuce.mmoitems.api.edition.StatEdition;
+import net.Indyuce.mmoitems.input.LegacyItemInputHandler;
 import net.Indyuce.mmoitems.api.item.template.MMOItemTemplate;
 import net.Indyuce.mmoitems.api.util.message.FFPMMOItems;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
@@ -434,12 +434,12 @@ public abstract class RecipeEditorGUI extends EditionInventory {
                 if (isShowingInput()) {
 
                     // Query user for input
-                    new StatEdition(this, ItemStats.CRAFTING, INPUT, getInterpreter(), ingredient).enable(recipeLog);
+                    new LegacyItemInputHandler(this, ItemStats.CRAFTING, INPUT, getInterpreter(), ingredient).enable(recipeLog);
 
                 } else {
 
                     // Query user for output
-                    new StatEdition(this, ItemStats.CRAFTING, OUTPUT, getInterpreter(), ingredient).enable(recipeLog);
+                    new LegacyItemInputHandler(this, ItemStats.CRAFTING, OUTPUT, getInterpreter(), ingredient).enable(recipeLog);
                 }
 
                 // Maybe its a button

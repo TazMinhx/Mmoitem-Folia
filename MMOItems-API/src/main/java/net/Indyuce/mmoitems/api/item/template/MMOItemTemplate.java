@@ -27,6 +27,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public class MMOItemTemplate implements ItemReference, PreloadedObject {
     private final Type type;
@@ -46,6 +47,8 @@ public class MMOItemTemplate implements ItemReference, PreloadedObject {
     @Nullable
     private ModifierNode modifierGroup;
     private final Set<TemplateOption> options = new HashSet<>();
+
+    public static final AtomicBoolean TEST = new AtomicBoolean(true);
 
     private final PostLoadAction postLoadAction = new PostLoadAction(config -> {
         FriendlyFeedbackProvider ffp = new FriendlyFeedbackProvider(FFPMMOItems.get());
@@ -80,13 +83,16 @@ public class MMOItemTemplate implements ItemReference, PreloadedObject {
                 final String id = UtilityMethods.enumName(key);
                 final ItemStat<?, ?> stat = MMOItems.plugin.getStats().get(id);
 
+
+
                 // Modern code
                 if (stat.getComponentType() != null) {
-                    Model<?> model = stat.getComponentType().initialize(config.get("base." + key));
+                    Model<?> model = stat.getComponentType().fromConfig(config.get("base." + key));
                     modernItemData.put(stat, model);
-                    return;
+                    continue;
                 }
 
+                // TODO remove deprecated code after statdatas are gone
                 Validate.notNull(stat, FriendlyFeedbackProvider.quickForConsole(FFPMMOItems.get(), "Could not find stat with ID '$i{0}$b'", id));
                 RandomStatData<?> data = stat.whenInitialized(config.get("base." + key));
                 if (data != null) base.put(stat, data);
@@ -99,6 +105,8 @@ public class MMOItemTemplate implements ItemReference, PreloadedObject {
 
         // Print all failures
         ffp.sendTo(FriendlyFeedbackCategory.INFORMATION, MMOItems.getConsole());
+
+        TEST.set(false);
     });
 
     /**

@@ -11,25 +11,27 @@ import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public class ObjectComponentType extends ComponentType<ObjectModel, ObjectComponent> {
     private final Map<String, ComponentType<?, ?>> fields = new LinkedHashMap<>();
 
-    /**
-     * Not a terminal component type, but this display all its subcomponents
-     * on the same page nonetheless.
-     * <p>
-     * TODO
-     */
-    private boolean flattened;
+    private boolean treedChildrenPaths;
+
+    private String stringFormatSeparatorPattern;
 
     @Override
     public void editionUiDisplay(LoreWrapper lore, ObjectModel model) {
         throw new NotImplementedException();
+    }
+
+    @Override
+    public boolean isTerminal() {
+
+        // If input from a string is allowed, should be considered terminal
+        if (stringFormatSeparatorPattern != null) return true;
+
+        return super.isTerminal();
     }
 
     public Map<String, ComponentType<?, ?>> getFields() {
@@ -58,7 +60,48 @@ public class ObjectComponentType extends ComponentType<ObjectModel, ObjectCompon
     }
 
     @Override
-    public ObjectModel initialize(@NotNull Object object) {
+    public Object fromInput(@NotNull String playerInput) {
+
+        // Load input from a string, if allowed
+        if (stringFormatSeparatorPattern != null) {
+            String[] split = playerInput.split(stringFormatSeparatorPattern);
+            Validate.isTrue(split.length == fields.size(), "Invalid number of parameters");
+
+            int counter = 0;
+            Map<String, Object> ser = new HashMap<>();
+            for (Map.Entry<String, ComponentType<?, ?>> entry : fields.entrySet()) {
+                String sub = split[counter++];
+                Object obj = entry.getValue().fromInput(sub);
+                ser.put(entry.getKey(), obj);
+            }
+
+            return ser;
+        }
+
+        throw new RuntimeException("Cannot input an object directly");
+    }
+
+    @Override
+    public ObjectModel fromConfig(@NotNull Object object) {
+
+        // Load object from a string, if allowed
+        if (stringFormatSeparatorPattern != null && object instanceof String) {
+            String format = object.toString();
+            String[] split = format.split(stringFormatSeparatorPattern);
+            Validate.isTrue(split.length == fields.size(), "Invalid number of parameters");
+
+            ObjectModel comp = new ObjectModel();
+
+            int counter = 0;
+            for (Map.Entry<String, ComponentType<?, ?>> entry : fields.entrySet()) {
+                String sub = split[counter++];
+                comp.getComponents().put(entry.getKey(), entry.getValue().fromConfig(sub));
+            }
+
+            return comp;
+        }
+
+        // Load object from a configuration section
         Validate.isTrue(object instanceof ConfigurationSection, "Must be a configuration section");
         ConfigurationSection section = (ConfigurationSection) object;
 
@@ -66,7 +109,10 @@ public class ObjectComponentType extends ComponentType<ObjectModel, ObjectCompon
 
         for (Map.Entry<String, ComponentType<?, ?>> entry : fields.entrySet()) {
             Object sub = section.get(entry.getKey());
-            comp.getComponents().put(entry.getKey(), entry.getValue().initialize(sub));
+            if (sub == null && treedChildrenPaths) sub = section.get(entry.getKey().replace("_", "."));
+            if (sub == null) continue;
+            // TODO object validation
+            comp.getComponents().put(entry.getKey(), entry.getValue().fromConfig(sub));
         }
 
         return comp;
@@ -85,10 +131,7 @@ public class ObjectComponentType extends ComponentType<ObjectModel, ObjectCompon
 
     @NotNull
     public static ObjectComponentType.Builder color() {
-        return new ObjectComponentType().new Builder()
-                .addField("red", DoubleComponentType.numericInt().setIcon(Material.RED_WOOL).setName("Red").build())
-                .addField("green", DoubleComponentType.numericInt().setIcon(Material.GREEN_WOOL).setName("Green").build())
-                .addField("blue", DoubleComponentType.numericInt().setIcon(Material.BLUE_WOOL).setName("Blue").build());
+        return new ObjectComponentType().new Builder().addField("red", DoubleComponentType.numericInt().setIcon(Material.RED_WOOL).setName("Red").build()).addField("green", DoubleComponentType.numericInt().setIcon(Material.GREEN_WOOL).setName("Green").build()).addField("blue", DoubleComponentType.numericInt().setIcon(Material.BLUE_WOOL).setName("Blue").build()).allowStringFormat(" ");
     }
 
     public class Builder extends ComponentType<ObjectModel, ObjectComponent>.Builder {
@@ -96,14 +139,20 @@ public class ObjectComponentType extends ComponentType<ObjectModel, ObjectCompon
             //setActionLoreTags("Left click to edit this material.", "Right click to remove this option.");
         }
 
-        @Deprecated // TODO
-        public Builder setFlattened(boolean flattened) {
-            ObjectComponentType.this.flattened = flattened;
+        @Deprecated
+        public Builder acceptTreedConfigPaths(boolean val) {
+            treedChildrenPaths = true;
             return this;
         }
 
         public Builder addField(String key, ComponentType<?, ?> componentType) {
             fields.put(key, componentType);
+            return this;
+        }
+
+        public Builder allowStringFormat(String separatorPattern) {
+            Validate.notNull(separatorPattern, "Separator cannot be null");
+            stringFormatSeparatorPattern = separatorPattern;
             return this;
         }
 

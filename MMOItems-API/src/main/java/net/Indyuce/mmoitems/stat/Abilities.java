@@ -4,7 +4,6 @@ import io.lumine.mythic.lib.MythicLib;
 import io.lumine.mythic.lib.UtilityMethods;
 import io.lumine.mythic.lib.api.item.ItemTag;
 import io.lumine.mythic.lib.api.item.SupportedNBTTagValues;
-import io.lumine.mythic.lib.api.util.AltChar;
 import io.lumine.mythic.lib.gson.*;
 import io.lumine.mythic.lib.skill.trigger.TriggerType;
 import io.lumine.mythic.lib.util.annotation.BackwardsCompatibility;
@@ -31,7 +30,6 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 @HasCategory(cat = "abilities")
 public class Abilities extends ItemStat<RandomAbilityListData, AbilityListData> {
@@ -202,14 +200,6 @@ public class Abilities extends ItemStat<RandomAbilityListData, AbilityListData> 
         inv.registerTemplateEdition();
         inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + ChatColor.GOLD + UtilityMethods.caseOnWords(edited.replace("-", " ")) + ChatColor.GRAY
                 + " successfully added.");
-    }
-
-    @Override
-    public void whenDisplayed(List<String> lore, Optional<RandomAbilityListData> statData) {
-        lore.add(ChatColor.GRAY + "Current Abilities: " + ChatColor.GOLD
-                + (statData.isPresent() ? statData.get().getAbilities().size() : 0));
-        lore.add("");
-        lore.add(ChatColor.YELLOW + AltChar.listDash + " Click to edit the item abilities.");
     }
 
     @NotNull
