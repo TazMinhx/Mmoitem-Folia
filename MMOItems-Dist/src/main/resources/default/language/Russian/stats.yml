@@ -4,7 +4,7 @@ attack-speed: '&3 &7➸ Скорость атаки: {value}'
 critical-strike-chance: '&3 &7■ Шанс критического удара: &f<plus>{value}%'
 critical-strike-power: '&3 &7■ Сила критического удара: &f<plus>{value}%'
 skill-critical-strike-chance: '&3 &7■ Шанс крит. атаки умением: &f<plus>{value}%'
-skill-critical-strike-power: '&3 &7■ Сила крит. атаки умением: &f<plus>{value}%'
+skill-critical-strike-power: '&3 &7■ Skill Crit Power: &f<plus>{value}%'
 range: '&3 &7■ Дальность: &f{value}' #Combat range for ranged weapons
 mana-cost: '&3 &7■ Использует &9{value} маны'
 stamina-cost: '&3 &7■ Использует &9{value} выносливости'
