@@ -51,7 +51,7 @@ public class Effects extends ItemStat<RandomPotionEffectListData, PotionEffectLi
         return new RandomPotionEffectListData((ConfigurationSection) object);
     }
 
-    @Override
+    @Deprecated
     public void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent event) {
         if (event.getAction() == InventoryAction.PICKUP_ALL)
             new LegacyItemInputHandler(inv, ItemStats.EFFECTS).enable("Write in the chat the permanent potion effect you want to add.",
@@ -71,7 +71,7 @@ public class Effects extends ItemStat<RandomPotionEffectListData, PotionEffectLi
         }
     }
 
-    @Override
+    @Deprecated
     public void whenInput(@NotNull EditionInventory inv, @NotNull String message, Object... info) {
         String[] split = message.split("\\|");
         Validate.isTrue(split.length > 1, FriendlyFeedbackProvider.quickForConsole(FFPMMOItems.get(), "Use this format: $e{Potion Effect Name}|{Duration Numeric Formula}|{Amplifier Numeric Formula}$b."));

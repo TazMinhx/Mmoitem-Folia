@@ -85,7 +85,7 @@ public class BooleanStat extends ItemStat<RandomBooleanData, BooleanData> {
         return ret;
     }
 
-    @Override
+    @Deprecated
     public void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent event) {
         if (event.getAction() == InventoryAction.PICKUP_ALL) {
             inv.getEditedSection().set(getPath(), inv.getEditedSection().getBoolean(getPath()) ? null : true);
@@ -94,7 +94,7 @@ public class BooleanStat extends ItemStat<RandomBooleanData, BooleanData> {
             new LegacyItemInputHandler(inv, this).enable("Write in the chat the probability you want (a percentage)");
     }
 
-    @Override
+    @Deprecated
     public void whenInput(@NotNull EditionInventory inv, @NotNull String message, Object... info) {
 
         double probability = MMOUtils.parseDouble(message);

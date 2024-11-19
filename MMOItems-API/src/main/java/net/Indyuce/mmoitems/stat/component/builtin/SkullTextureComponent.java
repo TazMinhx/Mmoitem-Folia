@@ -1,0 +1,68 @@
+package net.Indyuce.mmoitems.stat.component.builtin;
+
+import io.lumine.mythic.lib.MythicLib;
+import net.Indyuce.mmoitems.api.item.build.MMOItemBuilder;
+import net.Indyuce.mmoitems.stat.component.model.Model;
+import net.Indyuce.mmoitems.stat.component.type.ComponentType;
+import org.apache.commons.lang.Validate;
+import org.bukkit.configuration.ConfigurationSection;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.*;
+
+public class SkullTextureComponent extends WrapperComponent<Object> implements Model<SkullTextureComponent> {
+    public SkullTextureComponent(Object profile) {
+        super(profile);
+    }
+
+    @Override
+    public SkullTextureComponent randomizeComponent(MMOItemBuilder builder) {
+        return this;
+    }
+
+    public static class Type extends ComponentType<SkullTextureComponent, SkullTextureComponent> {
+
+        @NotNull
+        @Override
+        public List<String> editionUiFormat(SkullTextureComponent model) {
+            return Collections.singletonList("Texture Provided");
+        }
+
+        @Override
+        public SkullTextureComponent fromConfig(@NotNull Object object) {
+            Validate.isTrue(object instanceof ConfigurationSection, "Must specify a config section");
+            ConfigurationSection config = (ConfigurationSection) object;
+
+            final String value = Objects.requireNonNull(config.getString("value"), "Could not find skull texture value");
+            final String uuid = Objects.requireNonNull(config.getString("uuid"), "Could not find skull texture UUID: re-enter your skull texture value and one will be selected randomly.");
+
+            final Object profile = MythicLib.plugin.getVersion().getWrapper().newProfile(UUID.fromString(uuid), value);
+            return new SkullTextureComponent(profile);
+        }
+
+        @Nullable
+        @Override
+        public Object fromInput(@NotNull String playerInput) {
+            Map<String, Object> map = new HashMap<>();
+            map.put("value", playerInput);
+            map.put("uuid", UUID.randomUUID());
+            return map;
+        }
+
+        public static Builder init() {
+            return new Type().new Builder();
+        }
+
+        public class Builder extends ComponentType<SkullTextureComponent, SkullTextureComponent>.Builder {
+            public Builder() {
+                setActionLoreTags("Left click to input a skull texture.", "Right click to remove.");
+                setTerminal(true);
+            }
+
+            public Type build() {
+                return (Type) super.build();
+            }
+        }
+    }
+}

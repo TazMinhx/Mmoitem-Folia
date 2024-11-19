@@ -48,7 +48,7 @@ public class CanBreak extends ItemStat<StringListData, StringListData> {
         return new StringListData((List<String>) object);
     }
 
-    @Override
+    @Deprecated
     public void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent event) {
         if (event.getAction() == InventoryAction.PICKUP_ALL)
             new LegacyItemInputHandler(inv, this).enable("Write in the chat the name of the material you want to add.");
@@ -65,7 +65,7 @@ public class CanBreak extends ItemStat<StringListData, StringListData> {
         inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + "Successfully removed '" + last + "'.");
     }
 
-    @Override
+    @Deprecated
     public void whenInput(@NotNull EditionInventory inv, @NotNull String message, Object... info) {
         List<String> list = inv.getEditedSection().contains(getPath()) ? inv.getEditedSection().getStringList(getPath()) : new ArrayList<>();
 

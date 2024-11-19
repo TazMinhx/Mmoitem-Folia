@@ -55,7 +55,7 @@ public class ProjectileParticles extends ItemStat<ProjectileParticlesData, Proje
                 : new ProjectileParticlesData(particle);
     }
 
-    @Override
+    @Deprecated
     public void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent event) {
         if (event.getAction() == InventoryAction.PICKUP_HALF) {
             inv.getEditedSection().set("projectile-particles", null);
@@ -74,6 +74,7 @@ public class ProjectileParticles extends ItemStat<ProjectileParticlesData, Proje
         return new ProjectileParticlesData(Particle.FLAME);
     }
 
+    @Deprecated
     public void whenDisplayed(List<String> lore, Optional<ProjectileParticlesData> statData) {
         if (statData.isPresent()) {
             final ProjectileParticlesData data = statData.get();
@@ -93,7 +94,7 @@ public class ProjectileParticles extends ItemStat<ProjectileParticlesData, Proje
         lore.add(ChatColor.YELLOW + AltChar.listDash + " Right click to remove this value.");
     }
 
-    @Override
+    @Deprecated
     public void whenInput(@NotNull EditionInventory inv, @NotNull String message, Object... info) {
         String[] msg = message.replace(", ", " ").replace(",", " ").split(" ");
         Particle particle = Particle.valueOf(msg[0].toUpperCase().replace("-", "_").replace(" ", "_"));

@@ -160,12 +160,7 @@ public class Abilities extends ItemStat<RandomAbilityListData, AbilityListData> 
         return ret;
     }
 
-    @Override
-    public void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent event) {
-        new AbilityListEdition(inv.getNavigator(), inv.getEdited()).open();
-    }
-
-    @Override
+    @Deprecated
     public void whenInput(@NotNull EditionInventory inv, @NotNull String message, Object... info) {
         String configKey = (String) info[0];
         String edited = (String) info[1];

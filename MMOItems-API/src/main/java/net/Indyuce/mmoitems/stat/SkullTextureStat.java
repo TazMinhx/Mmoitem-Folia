@@ -2,40 +2,33 @@ package net.Indyuce.mmoitems.stat;
 
 import io.lumine.mythic.lib.MythicLib;
 import io.lumine.mythic.lib.api.item.ItemTag;
-import io.lumine.mythic.lib.api.util.AltChar;
 import net.Indyuce.mmoitems.ItemStats;
-import net.Indyuce.mmoitems.MMOItems;
-import net.Indyuce.mmoitems.input.LegacyItemInputHandler;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
-import net.Indyuce.mmoitems.gui.edition.EditionInventory;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
+import net.Indyuce.mmoitems.stat.component.builtin.SkullTextureComponent;
 import net.Indyuce.mmoitems.stat.data.SkullTextureData;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
 import org.apache.commons.lang.Validate;
-import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
-import org.bukkit.event.inventory.InventoryAction;
-import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.SkullMeta;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 @HasCategory(cat = "item")
 public class SkullTextureStat extends ItemStat<SkullTextureData, SkullTextureData> {
     public SkullTextureStat() {
-        super("SKULL_TEXTURE", Material.PLAYER_HEAD, "Skull Texture", new String[]{
-                "The skull texture &nvalue&7 which can be found on",
-                "head databases. 1.20+ users can also provide the",
-                "texture URL directly (starting with https://...)."
-        }, new String[0], Material.PLAYER_HEAD);
+        super("SKULL_TEXTURE", null, Material.PLAYER_HEAD);
+
+        setComponentType(SkullTextureComponent.Type.init()
+                .setIcon(Material.PLAYER_HEAD)
+                .trimLore("Skull texture &nvalues &7can be found online on head databases. 1.20+ can also provide the texture URL directly, starting with `https://`")
+                .build());
     }
 
     @Override
@@ -54,21 +47,6 @@ public class SkullTextureStat extends ItemStat<SkullTextureData, SkullTextureDat
         return skullTexture;
     }
 
-    public void whenDisplayed(List<String> lore, Optional<SkullTextureData> statData) {
-        lore.add(ChatColor.GRAY + "Current Value: " + (statData.isPresent() ? ChatColor.GREEN + "Texture value provided" : ChatColor.RED + "None"));
-        lore.add("");
-        lore.add(ChatColor.YELLOW + AltChar.listDash + " Left click to change this value.");
-        lore.add(ChatColor.YELLOW + AltChar.listDash + " Right click to remove this value.");
-    }
-
-    @Override
-    public void whenInput(@NotNull EditionInventory inv, @NotNull String message, Object... info) {
-        inv.getEditedSection().set("skull-texture.value", message);
-        inv.getEditedSection().set("skull-texture.uuid", UUID.randomUUID().toString());
-        inv.registerTemplateEdition();
-        inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + getName() + " successfully changed to " + message + ".");
-    }
-
     @Override
     public void whenApplied(@NotNull ItemStackBuilder item, @NotNull SkullTextureData data) {
         if (item.getItemStack().getType() != Material.PLAYER_HEAD) return;
@@ -85,15 +63,6 @@ public class SkullTextureStat extends ItemStat<SkullTextureData, SkullTextureDat
     @Override
     public ArrayList<ItemTag> getAppliedNBT(@NotNull SkullTextureData data) {
         return new ArrayList<>();
-    }
-
-    @Override
-    public void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent event) {
-        if (event.getAction() == InventoryAction.PICKUP_HALF) {
-            inv.getEditedSection().set(getPath(), null);
-            inv.registerTemplateEdition();
-            inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + "Successfully removed " + getName() + ".");
-        } else new LegacyItemInputHandler(inv, this).enable("Write in the chat the text you want.");
     }
 
     @Override

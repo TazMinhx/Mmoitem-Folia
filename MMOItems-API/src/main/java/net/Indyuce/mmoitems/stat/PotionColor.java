@@ -2,12 +2,8 @@ package net.Indyuce.mmoitems.stat;
 
 import io.lumine.mythic.lib.api.item.ItemTag;
 import io.lumine.mythic.lib.api.util.AltChar;
-import net.Indyuce.mmoitems.ItemStats;
-import net.Indyuce.mmoitems.MMOItems;
-import net.Indyuce.mmoitems.input.LegacyItemInputHandler;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
-import net.Indyuce.mmoitems.gui.edition.EditionInventory;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.component.type.builtin.ObjectComponentType;
 import net.Indyuce.mmoitems.stat.data.ColorData;
@@ -17,8 +13,6 @@ import org.apache.commons.lang.Validate;
 import org.bukkit.ChatColor;
 import org.bukkit.Color;
 import org.bukkit.Material;
-import org.bukkit.event.inventory.InventoryAction;
-import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.meta.PotionMeta;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -45,34 +39,6 @@ public class PotionColor extends ItemStat<ColorData, ColorData> {
     public ColorData whenInitialized(Object object) {
         Validate.isTrue(object instanceof String, "Must specify a string");
         return new ColorData((String) object);
-    }
-
-    @Override
-    public void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent event) {
-        if (event.getAction() == InventoryAction.PICKUP_ALL)
-            new LegacyItemInputHandler(inv, ItemStats.POTION_COLOR).enable("Write in the chat the RGB color you want.",
-                    ChatColor.AQUA + "Format: {Red} {Green} {Blue}");
-
-        if (event.getAction() == InventoryAction.PICKUP_HALF) {
-            inv.getEditedSection().set("potion-color", null);
-            inv.registerTemplateEdition();
-            inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + "Successfully removed Potion Color.");
-        }
-    }
-
-    @Override
-    public void whenInput(@NotNull EditionInventory inv, @NotNull String message, Object... info) {
-        String[] split = message.split(" ");
-        Validate.isTrue(split.length == 3, "Use this format: {Red} {Green} {Blue}. Example: '75 0 130' stands for Purple.");
-
-        for (String str : split) {
-            int k = Integer.parseInt(str);
-            Validate.isTrue(k >= 0 && k < 256, "Color must be between 0 and 255");
-        }
-
-        inv.getEditedSection().set("potion-color", message);
-        inv.registerTemplateEdition();
-        inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + "Potion Color successfully changed to " + message + ".");
     }
 
     @Override

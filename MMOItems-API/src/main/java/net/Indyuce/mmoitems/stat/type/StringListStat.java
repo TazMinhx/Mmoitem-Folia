@@ -80,7 +80,7 @@ public class StringListStat extends ItemStat<StringListData, StringListData> {
         return ret;
     }
 
-    @Override
+    @Deprecated
     public void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent event) {
         if (event.getAction() == InventoryAction.PICKUP_ALL)
             new LegacyItemInputHandler(inv, this).enable("Write in the chat the line you want to add.");
@@ -99,7 +99,7 @@ public class StringListStat extends ItemStat<StringListData, StringListData> {
         }
     }
 
-    @Override
+    @Deprecated
     public void whenInput(@NotNull EditionInventory inv, @NotNull String message, Object... info) {
         List<String> list = inv.getEditedSection().contains(getPath()) ? inv.getEditedSection().getStringList(getPath()) : new ArrayList<>();
         list.add(message);

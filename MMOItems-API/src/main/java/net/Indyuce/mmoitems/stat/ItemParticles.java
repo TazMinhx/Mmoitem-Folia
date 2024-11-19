@@ -40,18 +40,6 @@ public class ItemParticles extends ItemStat<ParticleData, ParticleData> {
 	}
 
 	@Override
-	public void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent event) {
-		if (event.getAction() == InventoryAction.PICKUP_HALF) {
-			inv.getEditedSection().set(getPath(), null);
-			inv.registerTemplateEdition();
-			inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + "Successfully removed " + getName() + ChatColor.GRAY + ".");
-			return;
-		}
-
-		new ParticlesEdition(inv.getNavigator(), inv.getEdited()).open();
-	}
-
-	@Override
 	public ParticleData whenInitialized(Object object) {
 		Validate.isTrue(object instanceof ConfigurationSection, "Must specify a config section");
 		return new ParticleData((ConfigurationSection) object);
@@ -79,7 +67,7 @@ public class ItemParticles extends ItemStat<ParticleData, ParticleData> {
 	@Override
 	public ParticleData getClearStatData() { return new ParticleData(ParticleType.AURA, VParticle.LARGE_EXPLOSION.get()); }
 
-	@Override
+	@Deprecated
 	public void whenInput(@NotNull EditionInventory inv, @NotNull String message, Object... info) {
 		String edited = (String) info[0];
 

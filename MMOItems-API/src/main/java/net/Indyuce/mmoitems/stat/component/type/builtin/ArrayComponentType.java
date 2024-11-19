@@ -1,5 +1,6 @@
 package net.Indyuce.mmoitems.stat.component.type.builtin;
 
+import io.lumine.mythic.lib.gson.JsonElement;
 import net.Indyuce.mmoitems.stat.component.StatComponent;
 import net.Indyuce.mmoitems.stat.component.builtin.ArrayComponent;
 import net.Indyuce.mmoitems.stat.component.model.Model;
@@ -55,12 +56,6 @@ public class ArrayComponentType<C extends StatComponent>
         throw new NotImplementedException();
     }
 
-    @NotNull
-    @SuppressWarnings("rawtypes")
-    public static ArrayComponentType.Builder array() {
-        return new ArrayComponentType<>().new Builder();
-    }
-
     @Override
     public ArrayModel fromConfig(@NotNull Object object) {
         throw new NotImplementedException();
@@ -70,6 +65,23 @@ public class ArrayComponentType<C extends StatComponent>
     public Object fromInput(@NotNull String playerInput) {
         throw new RuntimeException("Cannot input an array");
     }
+
+    @Override
+    public ArrayComponent<C> fromJson(@NotNull JsonElement json) {
+        ArrayComponent<C> arr = new ArrayComponent<>();
+
+        for (JsonElement el : json.getAsJsonArray())
+            arr.getComponents().add(subtype.fromJson(el));
+
+        return arr;
+    }
+
+    /*
+    @NotNull
+    public static <C extends StatComponent> ArrayComponentType<C>.Builder array() {
+        return new ArrayComponentType<C>().new Builder();
+    }
+    */
 
     @NotNull
     public static <M extends Model<S>, T extends ComponentType<M, S>, S extends StatComponent> ArrayComponentType<S>.Builder arrayOf(T of) {
@@ -81,7 +93,7 @@ public class ArrayComponentType<C extends StatComponent>
             //setActionLoreTags("Left click to edit this material.", "Right click to remove this option.");
         }
 
-        public Builder of(@NotNull ComponentType<?, C> subtype) {
+        public <M extends Model<C>> Builder of(@NotNull ComponentType<M, C> subtype) {
             ArrayComponentType.this.subtype = subtype;
             return this;
         }

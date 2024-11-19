@@ -6,13 +6,11 @@ import me.badbones69.crazyenchantments.api.CrazyEnchantments;
 import me.badbones69.crazyenchantments.api.objects.CEnchantment;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
-import net.Indyuce.mmoitems.gui.edition.EditionInventory;
 import net.Indyuce.mmoitems.stat.behaviour.InternalStat;
 import net.Indyuce.mmoitems.stat.data.random.RandomStatData;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
 import org.apache.commons.lang.NotImplementedException;
 import org.bukkit.Material;
-import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -59,16 +57,6 @@ public class CrazyEnchantsStat extends ItemStat<RandomStatData<CrazyEnchantsData
     @Nullable
     @Override
     public RandomStatData<CrazyEnchantsData> whenInitialized(Object object) {
-        throw new NotImplementedException();
-    }
-
-    @Override
-    public void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent event) {
-        throw new NotImplementedException();
-    }
-
-    @Override
-    public void whenInput(@NotNull EditionInventory inv, @NotNull String message, Object... info) {
         throw new NotImplementedException();
     }
 

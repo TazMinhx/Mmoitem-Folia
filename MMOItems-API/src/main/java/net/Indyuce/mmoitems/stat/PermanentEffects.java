@@ -61,7 +61,7 @@ public class PermanentEffects extends ItemStat<RandomPotionEffectListData, Potio
         return effects;
     }
 
-    @Override
+    @Deprecated
     public void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent event) {
         if (event.getAction() == InventoryAction.PICKUP_ALL)
             new LegacyItemInputHandler(inv, ItemStats.PERM_EFFECTS).enable("Write in the chat the permanent potion effect you want to add.",
@@ -81,7 +81,7 @@ public class PermanentEffects extends ItemStat<RandomPotionEffectListData, Potio
         }
     }
 
-    @Override
+    @Deprecated
     public void whenInput(@NotNull EditionInventory inv, @NotNull String message, Object... info) {
         String[] split = message.split(" ");
         Validate.isTrue(split.length >= 2, "Use this format: {Effect Name} {Effect Amplifier Numeric Formula}. Example: 'speed 1 0.3' "
@@ -98,6 +98,7 @@ public class PermanentEffects extends ItemStat<RandomPotionEffectListData, Potio
                 MMOItems.plugin.getPrefix() + ChatColor.GOLD + effect.getName() + " " + formula + ChatColor.GRAY + " successfully added.");
     }
 
+    @Deprecated
     public void whenDisplayed(List<String> lore, Optional<RandomPotionEffectListData> statData) {
         if (statData.isPresent()) {
             lore.add(ChatColor.GRAY + "Current Value:");

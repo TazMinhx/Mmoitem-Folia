@@ -24,7 +24,7 @@ public class AccessorySet extends StringStat implements GemStoneStat {
         item.addItemTag(new ItemTag(getNBTPath(), data.toString()));
     }
 
-    @Override
+    @Deprecated
     public void whenInput(@NotNull EditionInventory inv, @NotNull String message, Object... info) {
         message = message.toLowerCase();
         inv.getEditedSection().set(getPath(), message);

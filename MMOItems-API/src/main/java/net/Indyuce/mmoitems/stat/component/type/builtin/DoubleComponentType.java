@@ -1,5 +1,6 @@
 package net.Indyuce.mmoitems.stat.component.type.builtin;
 
+import io.lumine.mythic.lib.gson.JsonElement;
 import io.lumine.mythic.lib.util.annotation.NotUsed;
 import net.Indyuce.mmoitems.api.util.NumericStatFormula;
 import net.Indyuce.mmoitems.stat.component.builtin.DoubleComponent;
@@ -108,6 +109,11 @@ public class DoubleComponentType extends ComponentType<DoubleModel, DoubleCompon
     @Override
     public Object fromInput(@NotNull String playerInput) {
         return new NumericStatFormula(playerInput).toBukkitConfigurationObject(keepZeroValues);
+    }
+
+    @Override
+    public DoubleComponent fromJson(@NotNull JsonElement json) {
+        return new DoubleComponent(json.getAsDouble());
     }
 
     @NotNull

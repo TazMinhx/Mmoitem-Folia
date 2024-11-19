@@ -129,12 +129,7 @@ public class ArrowParticles extends ItemStat<ArrowParticlesData, ArrowParticlesD
         return null;
     }
 
-    @Override
-    public void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent event) {
-        new ArrowParticlesEdition(inv.getNavigator(), inv.getEdited()).open();
-    }
-
-    @Override
+    @Deprecated
     public void whenInput(@NotNull EditionInventory inv, @NotNull String message, Object... info) {
         String edited = (String) info[0];
 

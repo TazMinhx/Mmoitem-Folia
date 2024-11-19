@@ -83,7 +83,7 @@ public class UpgradeStat extends ItemStat<UpgradeData, UpgradeData> implements C
         return ret;
     }
 
-    @Override
+    @Deprecated
     public void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent event) {
         if (event.getAction() == InventoryAction.PICKUP_ALL)
             new UpgradingEdition(inv.getNavigator(), inv.getEdited()).open();
@@ -95,7 +95,7 @@ public class UpgradeStat extends ItemStat<UpgradeData, UpgradeData> implements C
         }
     }
 
-    @Override
+    @Deprecated
     public void whenInput(@NotNull EditionInventory inv, @NotNull String message, Object... info) {
 
         if (info[0].equals("ref")) {

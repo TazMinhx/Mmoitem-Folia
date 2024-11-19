@@ -166,7 +166,7 @@ public class GemSockets extends ItemStat<GemSocketsData, GemSocketsData> {
         return null;
     }
 
-    @Override
+    @Deprecated
     public void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent event) {
         if (event.getAction() == InventoryAction.PICKUP_ALL)
             new LegacyItemInputHandler(inv, ItemStats.GEM_SOCKETS).enable("Write in the chat the COLOR of the gem socket you want to add.");
@@ -186,7 +186,7 @@ public class GemSockets extends ItemStat<GemSocketsData, GemSocketsData> {
         }
     }
 
-    @Override
+    @Deprecated
     public void whenInput(@NotNull EditionInventory inv, @NotNull String message, Object... info) {
         List<String> lore = inv.getEditedSection().contains(getPath()) ? inv.getEditedSection().getStringList("" + getPath()) : new ArrayList<>();
         lore.add(message);

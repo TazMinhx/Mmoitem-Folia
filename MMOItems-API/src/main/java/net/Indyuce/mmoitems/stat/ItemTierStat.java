@@ -21,7 +21,7 @@ public class ItemTierStat extends StringStat implements GemStoneStat {
 				"item is deconstructed.", "&9Tiers can be configured in the tiers.yml file" }, new String[0]);
 	}
 
-	@Override
+	@Deprecated
 	public void whenApplied(@NotNull ItemStackBuilder item, @NotNull StringData data) {
 		String path = data.toString().toUpperCase().replace("-", "_").replace(" ", "_");
 		Validate.isTrue(MMOItems.plugin.getTiers().has(path), "Could not find item tier with ID '" + path + "'");
@@ -31,7 +31,7 @@ public class ItemTierStat extends StringStat implements GemStoneStat {
 		item.getLore().insert(getPath(), getGeneralStatFormat().replace("{value}", tier.getName()));
 	}
 
-	@Override
+	@Deprecated
 	public void whenInput(@NotNull EditionInventory inv, @NotNull String message, Object... info) {
 		String format = message.toUpperCase().replace(" ", "_").replace("-", "_");
 		Validate.isTrue(MMOItems.plugin.getTiers().has(format), "Couldn't find the tier called '" + format + "'.");

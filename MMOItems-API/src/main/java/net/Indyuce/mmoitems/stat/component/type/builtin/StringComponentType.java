@@ -1,5 +1,6 @@
 package net.Indyuce.mmoitems.stat.component.type.builtin;
 
+import io.lumine.mythic.lib.gson.JsonElement;
 import net.Indyuce.mmoitems.stat.component.builtin.StringComponent;
 import net.Indyuce.mmoitems.stat.component.type.ComponentType;
 import org.jetbrains.annotations.NotNull;
@@ -31,6 +32,11 @@ public class StringComponentType extends ComponentType<StringComponent, StringCo
     @Override
     public StringComponent fromInput(@NotNull String playerInput) {
         return new StringComponent(playerInput);
+    }
+
+    @Override
+    public StringComponent fromJson(@NotNull JsonElement json) {
+        return new StringComponent(json.getAsString());
     }
 
     @NotNull

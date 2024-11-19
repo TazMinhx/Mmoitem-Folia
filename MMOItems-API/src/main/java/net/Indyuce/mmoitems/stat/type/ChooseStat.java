@@ -52,7 +52,7 @@ public abstract class ChooseStat extends StringStat {
         return null;
     }
 
-    @Override
+    @Deprecated
     public void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent event) {
         Validate.isTrue(!choices.isEmpty(), "Invalid choice-based stat '" + getId() + ": no options to choose from.");
 
@@ -85,6 +85,7 @@ public abstract class ChooseStat extends StringStat {
         }
     }
 
+    @Deprecated
     public void whenDisplayed(List<String> lore, Optional<StringData> statData) {
         Validate.isTrue(!choices.isEmpty(), "Invalid choice-based stat '" + getId() + ": no options to choose from.");
 

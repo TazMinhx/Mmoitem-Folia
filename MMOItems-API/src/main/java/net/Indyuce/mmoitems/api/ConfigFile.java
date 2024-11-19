@@ -77,6 +77,7 @@ public class ConfigFile {
         }
     }
 
+    @Deprecated
     public void registerTemplateEdition(ItemReference ref) {
 
         // Saves the changes before asking for a template update

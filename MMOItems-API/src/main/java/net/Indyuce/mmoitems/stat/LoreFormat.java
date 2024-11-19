@@ -30,7 +30,7 @@ public class LoreFormat extends StringStat implements GemStoneStat {
         item.addItemTag(new ItemTag(getNBTPath(), path));
     }
 
-    @Override
+    @Deprecated
     public void whenInput(@NotNull EditionInventory inv, @NotNull String message, Object... info) {
         Validate.isTrue(MMOItems.plugin.getLore().hasFormat(message), "Couldn't find lore format with ID '" + message + "'.");
 

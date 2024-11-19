@@ -83,8 +83,6 @@ public class MMOItemTemplate implements ItemReference, PreloadedObject {
                 final String id = UtilityMethods.enumName(key);
                 final ItemStat<?, ?> stat = MMOItems.plugin.getStats().get(id);
 
-
-
                 // Modern code
                 if (stat.getComponentType() != null) {
                     Model<?> model = stat.getComponentType().fromConfig(config.get("base." + key));

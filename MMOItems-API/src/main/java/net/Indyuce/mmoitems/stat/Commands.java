@@ -48,12 +48,7 @@ public class Commands extends ItemStat<CommandListData, CommandListData> {
         return list;
     }
 
-    @Override
-    public void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent event) {
-        new CommandListEdition(inv.getNavigator(), inv.getEdited()).open();
-    }
-
-    @Override
+    @Deprecated
     public void whenInput(@NotNull EditionInventory inv, @NotNull String message, Object... info) {
         if (inv.getEditedSection().contains("commands"))
             if (inv.getEditedSection().getConfigurationSection("commands").getKeys(false).size() >= MAXIMUM_COMMANDS) {

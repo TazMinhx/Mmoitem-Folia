@@ -161,30 +161,6 @@ public abstract class ItemStat<R extends RandomStatData<S>, S extends StatData> 
     public abstract ArrayList<ItemTag> getAppliedNBT(@NotNull S data);
 
     /**
-     * Called when the stat item is clicked in the item edition menu
-     *
-     * @param inv   Inventory clicked
-     * @param event Click event
-     */
-    public abstract void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent event);
-
-    /**
-     * When inputting data using player input in order to edit the item using
-     * the GUI editor. IAE's are handled and exception messages are sent back
-     * to the player. Stat edition is not canceled until a right input is given
-     * or the player inputs "cancel".
-     * <p>
-     * This method is called async inside of an AsyncPlayerChatEvent
-     *
-     * @param inv     Previously opened edition menu
-     * @param message Player input
-     * @param info    Extra information given by the stat when instanciating
-     *                StatEdition given to this method to identify what is being
-     *                edited
-     */
-    public abstract void whenInput(@NotNull EditionInventory inv, @NotNull String message, Object... info);
-
-    /**
      * Called when stat data is read from an ItemStack in a player inventory
      *
      * @param mmoitem NBTItem being read and transformed into a MMOItem instance

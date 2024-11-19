@@ -1,5 +1,6 @@
 package net.Indyuce.mmoitems.stat.component.type;
 
+import io.lumine.mythic.lib.gson.JsonElement;
 import net.Indyuce.mmoitems.stat.component.LoreWrapper;
 import net.Indyuce.mmoitems.stat.component.StatComponent;
 import net.Indyuce.mmoitems.stat.component.model.Model;
@@ -78,6 +79,11 @@ public abstract class ComponentType<M extends Model<C>, C extends StatComponent>
         throw new RuntimeException("Not supported");
     }
 
+    // TODO adapt to arrays
+    public ComponentType<?, ?> getChildType(String key) {
+        throw new RuntimeException("Not supported");
+    }
+
     public static final String NO_VALUE = ChatColor.RED + "---";
     public static final String CURRENT_VALUE = "Current Value: ";
 
@@ -120,6 +126,8 @@ public abstract class ComponentType<M extends Model<C>, C extends StatComponent>
      */
     @Nullable
     public abstract Object fromInput(@NotNull String playerInput);
+
+    public abstract C fromJson(@NotNull JsonElement json);
 
     public class Builder {
         public Builder setTerminal(boolean terminal) {

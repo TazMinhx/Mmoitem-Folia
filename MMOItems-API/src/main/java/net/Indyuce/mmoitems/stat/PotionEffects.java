@@ -48,7 +48,7 @@ public class PotionEffects extends ItemStat<RandomPotionEffectListData, PotionEf
 		return new RandomPotionEffectListData((ConfigurationSection) object);
 	}
 
-	@Override
+	@Deprecated
 	public void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent event) {
 		if (event.getAction() == InventoryAction.PICKUP_ALL)
 			new LegacyItemInputHandler(inv, ItemStats.POTION_EFFECTS).enable("Write in the chat the potion effect you want to add.",
@@ -67,7 +67,7 @@ public class PotionEffects extends ItemStat<RandomPotionEffectListData, PotionEf
 		}
 	}
 
-	@Override
+	@Deprecated
 	public void whenInput(@NotNull EditionInventory inv, @NotNull String message, Object... info) {
 		if (message.contains("|")) {
 			String[] split = message.split("\\|");

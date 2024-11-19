@@ -26,9 +26,10 @@ public class ItemSetStat extends StringStat implements GemStoneStat {
                 new String[]{"!gem_stone", "!consumable", "!material", "!block", "!miscellaneous", "all"});
     }
 
-    @Override
+    @Deprecated
     public void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent e) {
-        super.whenClicked(inv, e);
+        //super.whenClicked(inv, e);
+
         if (e.getAction() != InventoryAction.PICKUP_HALF) {
             inv.getPlayer().sendMessage(ChatColor.GREEN + "Available Item Sets:");
             StringBuilder builder = new StringBuilder();
@@ -77,10 +78,12 @@ public class ItemSetStat extends StringStat implements GemStoneStat {
         return "MMOITEMS_ITEM_SET";
     }
 
-    @Override
+    @Deprecated
     public void whenInput(@NotNull EditionInventory inv, @NotNull String message, Object... info) {
+        /*
         ItemSet set = MMOItems.plugin.getSets().get(message);
         Validate.notNull(set, String.format("Couldn't find the set named '%s'.", message));
         super.whenInput(inv, message, info);
+        */
     }
 }

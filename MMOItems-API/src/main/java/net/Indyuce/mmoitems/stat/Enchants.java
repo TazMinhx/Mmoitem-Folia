@@ -54,7 +54,6 @@ public class Enchants extends ItemStat<RandomEnchantListData, EnchantListData> i
         return new RandomEnchantListData((ConfigurationSection) object);
     }
 
-    @Override
     public void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent event) {
         if (event.getAction() == InventoryAction.PICKUP_ALL)
             new LegacyItemInputHandler(inv, ItemStats.ENCHANTS).enable("Write in the chat the enchant you want to add.",
@@ -78,7 +77,7 @@ public class Enchants extends ItemStat<RandomEnchantListData, EnchantListData> i
      * getByName is deprecated, but it's safe to
      * use and will make the user experience better
      */
-    @Override
+    @Deprecated
     public void whenInput(@NotNull EditionInventory inv, @NotNull String message, Object... info) {
         final String[] split = message.split(" ");
 

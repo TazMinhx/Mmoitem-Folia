@@ -39,7 +39,7 @@ public class Crafting extends ItemStat<RandomStatData<StatData>, StatData> imple
                 new String[]{"The crafting recipes of your item.", "Changing a recipe requires &o/mi reload recipes&7."}, new String[0]);
     }
 
-    @Override
+    @Deprecated
     public void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent event) {
         if (event.getAction() == InventoryAction.PICKUP_ALL)
             new RecipeTypeListGUI(inv.getNavigator(), inv.getEdited()).open();
@@ -63,7 +63,7 @@ public class Crafting extends ItemStat<RandomStatData<StatData>, StatData> imple
         return new StringData(null);
     }
 
-    @Override
+    @Deprecated
     public void whenInput(@NotNull EditionInventory inv, @NotNull String message, Object... info) {
 
         /*

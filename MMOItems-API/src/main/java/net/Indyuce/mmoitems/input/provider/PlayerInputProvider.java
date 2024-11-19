@@ -24,8 +24,10 @@ public abstract class PlayerInputProvider {
     }
 
     public void enable(String... messages) {
-        navigator.setOnHold();
-        player.closeInventory();
+        if (navigator != null) {
+            navigator.setOnHold();
+            player.closeInventory();
+        }
 
         player.sendMessage(ChatColor.YELLOW + "" + ChatColor.STRIKETHROUGH + "-----------------------------------------------------");
         for (String message : messages) player.sendMessage(ChatColor.GRAY + message);
@@ -54,11 +56,12 @@ public abstract class PlayerInputProvider {
     }
 
     public void close() {
+        whenClosed();
+
         if (openBack && navigator != null) {
             navigator.resetOnHold();
             navigator.openLast();
         }
-        whenClosed();
     }
 
     public abstract void whenClosed();

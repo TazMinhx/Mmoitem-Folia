@@ -25,7 +25,7 @@ public class ActionLeftClick extends StringStat {
         setAliases(LEGACY_ID);
     }
 
-    @Override
+    @Deprecated
     public void whenInput(@NotNull EditionInventory inv, @NotNull String message, Object... info) {
         final String format = UtilityMethods.enumName(message);
         MythicLib.plugin.getSkills().getHandlerOrThrow(format);

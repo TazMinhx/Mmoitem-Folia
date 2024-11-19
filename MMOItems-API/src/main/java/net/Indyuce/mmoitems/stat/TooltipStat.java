@@ -32,7 +32,7 @@ public class TooltipStat extends StringStat implements GemStoneStat {
         item.addItemTag(new ItemTag(getNBTPath(), texture.getId()));
     }
 
-    @Override
+    @Deprecated
     public void whenInput(@NotNull EditionInventory inv, @NotNull String message, Object... info) {
         final String format = UtilityMethods.enumName(message);
         Validate.isTrue(MMOItems.plugin.getLore().hasTooltip(format), "Couldn't find tooltip with ID '" + format + "'");

@@ -18,7 +18,7 @@ public class ActionRightClick extends StringStat {
         super("ON_RIGHT_CLICK", Material.COMMAND_BLOCK_MINECART, "Right Click Action", new String[]{"ID of skill ran when right clicking. When used,", "The item will naturally apply item costs like", "mana, stamina, cooldown. This option overrides the", "script provided by the item type."}, new String[]{"weapon"});
     }
 
-    @Override
+    @Deprecated
     public void whenInput(@NotNull EditionInventory inv, @NotNull String message, Object... info) {
         final String format = UtilityMethods.enumName(message);
         MythicLib.plugin.getSkills().getHandlerOrThrow(format);

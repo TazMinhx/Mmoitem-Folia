@@ -1,23 +1,16 @@
 package net.Indyuce.mmoitems.stat;
 
 import io.lumine.mythic.lib.api.item.ItemTag;
-import net.Indyuce.mmoitems.ItemStats;
-import net.Indyuce.mmoitems.MMOItems;
-import net.Indyuce.mmoitems.input.LegacyItemInputHandler;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
-import net.Indyuce.mmoitems.gui.edition.EditionInventory;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.component.type.builtin.ObjectComponentType;
 import net.Indyuce.mmoitems.stat.data.ColorData;
 import net.Indyuce.mmoitems.stat.data.type.StatData;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
 import org.apache.commons.lang.Validate;
-import org.bukkit.ChatColor;
 import org.bukkit.Color;
 import org.bukkit.Material;
-import org.bukkit.event.inventory.InventoryAction;
-import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.LeatherArmorMeta;
 import org.jetbrains.annotations.NotNull;
@@ -28,8 +21,7 @@ import java.util.ArrayList;
 @HasCategory(cat = "item")
 public class DyeColor extends ItemStat<ColorData, ColorData> {
     public DyeColor() {
-        super("DYE_COLOR",
-                null, Material.LEATHER_HELMET, Material.LEATHER_CHESTPLATE, Material.LEATHER_LEGGINGS, Material.LEATHER_BOOTS, Material.LEATHER_HORSE_ARMOR);
+        super("DYE_COLOR", null, Material.LEATHER_HELMET, Material.LEATHER_CHESTPLATE, Material.LEATHER_LEGGINGS, Material.LEATHER_BOOTS, Material.LEATHER_HORSE_ARMOR);
 
         setComponentType(ObjectComponentType.color()
                 //.setKey("DYE_COLOR")
@@ -43,33 +35,6 @@ public class DyeColor extends ItemStat<ColorData, ColorData> {
     public ColorData whenInitialized(Object object) {
         Validate.isTrue(object instanceof String, "Must specify a string");
         return new ColorData((String) object);
-    }
-
-    @Override
-    public void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent event) {
-        if (event.getAction() == InventoryAction.PICKUP_ALL)
-            new LegacyItemInputHandler(inv, ItemStats.DYE_COLOR).enable("Write in the chat the RGB color you want.",
-                    ChatColor.AQUA + "Format: {Red} {Green} {Blue}");
-
-        if (event.getAction() == InventoryAction.PICKUP_HALF) {
-            inv.getEditedSection().set("dye-color", null);
-            inv.registerTemplateEdition();
-            inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + "Successfully removed Dye Color.");
-        }
-    }
-
-    @Override
-    public void whenInput(@NotNull EditionInventory inv, @NotNull String message, Object... info) {
-        String[] split = message.split(" ");
-        Validate.isTrue(split.length == 3, "Use this format: {Red} {Green} {Blue}.");
-        for (String str : split) {
-            int k = Integer.parseInt(str);
-            Validate.isTrue(k >= 0 && k < 256, "Color must be between 0 and 255");
-        }
-
-        inv.getEditedSection().set("dye-color", message);
-        inv.registerTemplateEdition();
-        inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + "Dye Color successfully changed to " + message + ".");
     }
 
     @NotNull
@@ -135,7 +100,7 @@ public class DyeColor extends ItemStat<ColorData, ColorData> {
         if (item.getMeta() instanceof LeatherArmorMeta) {
 
             // Just set the colour
-            ((LeatherArmorMeta) item.getMeta()).setColor(((ColorData) data).getColor());
+            ((LeatherArmorMeta) item.getMeta()).setColor(data.getColor());
         }
     }
 

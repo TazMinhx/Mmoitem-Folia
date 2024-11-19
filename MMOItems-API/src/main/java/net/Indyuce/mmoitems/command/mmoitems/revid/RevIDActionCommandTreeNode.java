@@ -43,7 +43,8 @@ public class RevIDActionCommandTreeNode extends CommandTreeNode {
 				failed++;
 			else {
 				file.getConfig().getConfigurationSection(template.getId() + ".base").set("revision-id", modifier.apply(template.getRevisionId()));
-				file.registerTemplateEdition(template);
+				file.save();
+				MMOItems.plugin.getTemplates().requestTemplateUpdate(template.getType(), template.getId());
 			}
 		}
 

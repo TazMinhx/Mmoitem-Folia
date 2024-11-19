@@ -1,7 +1,9 @@
 package net.Indyuce.mmoitems.stat.component.type.builtin;
 
+import io.lumine.mythic.lib.gson.JsonElement;
 import net.Indyuce.mmoitems.stat.component.LoreWrapper;
 import net.Indyuce.mmoitems.stat.component.builtin.ObjectComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.ObjectComponentImpl;
 import net.Indyuce.mmoitems.stat.component.model.builtin.ObjectModel;
 import net.Indyuce.mmoitems.stat.component.type.ComponentType;
 import net.Indyuce.mmoitems.util.Pair;
@@ -60,6 +62,11 @@ public class ObjectComponentType extends ComponentType<ObjectModel, ObjectCompon
     }
 
     @Override
+    public ComponentType<?, ?> getChildType(String key) {
+        return Objects.requireNonNull(fields.get(key), String.format("Could not find field with key %s", key));
+    }
+
+    @Override
     public Object fromInput(@NotNull String playerInput) {
 
         // Load input from a string, if allowed
@@ -108,14 +115,26 @@ public class ObjectComponentType extends ComponentType<ObjectModel, ObjectCompon
         ObjectModel comp = new ObjectModel();
 
         for (Map.Entry<String, ComponentType<?, ?>> entry : fields.entrySet()) {
-            Object sub = section.get(entry.getKey());
-            if (sub == null && treedChildrenPaths) sub = section.get(entry.getKey().replace("_", "."));
+            final String path = entry.getKey().replace("_", "-");
+            Object sub = section.get(path);
+            if (sub == null && treedChildrenPaths) sub = section.get(path.replace("-", "."));
             if (sub == null) continue;
             // TODO object validation
             comp.getComponents().put(entry.getKey(), entry.getValue().fromConfig(sub));
         }
 
         return comp;
+    }
+
+    @Override
+    public ObjectComponent fromJson(@NotNull JsonElement json) {
+        ObjectComponent obj = new ObjectComponentImpl();
+        for (Map.Entry<String, JsonElement> entry : json.getAsJsonObject().entrySet()) {
+            ComponentType<?, ?> subComponentType = fields.get(entry.getKey());
+            // TODO adapt JSON format
+            obj.set(entry.getKey(), subComponentType.fromJson(entry.getValue()));
+        }
+        return obj;
     }
 
     @NotNull
@@ -131,7 +150,11 @@ public class ObjectComponentType extends ComponentType<ObjectModel, ObjectCompon
 
     @NotNull
     public static ObjectComponentType.Builder color() {
-        return new ObjectComponentType().new Builder().addField("red", DoubleComponentType.numericInt().setIcon(Material.RED_WOOL).setName("Red").build()).addField("green", DoubleComponentType.numericInt().setIcon(Material.GREEN_WOOL).setName("Green").build()).addField("blue", DoubleComponentType.numericInt().setIcon(Material.BLUE_WOOL).setName("Blue").build()).allowStringFormat(" ");
+        return new ObjectComponentType().new Builder()
+                .addField("red", DoubleComponentType.numericInt().setIcon(Material.RED_WOOL).setName("Red").build())
+                .addField("green", DoubleComponentType.numericInt().setIcon(Material.GREEN_WOOL).setName("Green").build())
+                .addField("blue", DoubleComponentType.numericInt().setIcon(Material.BLUE_WOOL).setName("Blue").build())
+                .stringFormat(" ");
     }
 
     public class Builder extends ComponentType<ObjectModel, ObjectComponent>.Builder {
@@ -150,7 +173,7 @@ public class ObjectComponentType extends ComponentType<ObjectModel, ObjectCompon
             return this;
         }
 
-        public Builder allowStringFormat(String separatorPattern) {
+        public Builder stringFormat(String separatorPattern) {
             Validate.notNull(separatorPattern, "Separator cannot be null");
             stringFormatSeparatorPattern = separatorPattern;
             return this;

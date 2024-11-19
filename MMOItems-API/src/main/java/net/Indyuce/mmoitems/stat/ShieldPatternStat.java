@@ -79,7 +79,7 @@ public class ShieldPatternStat extends ItemStat<ShieldPatternData, ShieldPattern
 	@Override
 	public ArrayList<ItemTag> getAppliedNBT(@NotNull ShieldPatternData data) { return new ArrayList<>(); }
 
-	@Override
+	@Deprecated
 	public void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent event) {
 		if (event.getAction() == InventoryAction.PICKUP_ALL)
 			new LegacyItemInputHandler(inv, ItemStats.SHIELD_PATTERN, 0).enable("Write in the chat the color of your shield.");
@@ -107,7 +107,7 @@ public class ShieldPatternStat extends ItemStat<ShieldPatternData, ShieldPattern
 		}
 	}
 
-	@Override
+	@Deprecated
 	public void whenInput(@NotNull EditionInventory inv, @NotNull String message, Object... info) {
 		int editedStatData = (int) info[0];
 

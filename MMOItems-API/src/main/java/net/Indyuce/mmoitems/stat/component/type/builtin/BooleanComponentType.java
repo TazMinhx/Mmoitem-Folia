@@ -1,6 +1,7 @@
 package net.Indyuce.mmoitems.stat.component.type.builtin;
 
 import io.lumine.mythic.lib.MythicLib;
+import io.lumine.mythic.lib.gson.JsonElement;
 import net.Indyuce.mmoitems.stat.component.builtin.BooleanComponent;
 import net.Indyuce.mmoitems.stat.component.model.builtin.BooleanModel;
 import net.Indyuce.mmoitems.stat.component.type.ComponentType;
@@ -40,6 +41,11 @@ public class BooleanComponentType extends ComponentType<BooleanModel, BooleanCom
         double probability = MMOUtils.parseDouble(playerInput);
         Validate.isTrue(probability >= 0 && probability <= 100, "Chance must be between 0 and 100");
         return probability / 100;
+    }
+
+    @Override
+    public BooleanComponent fromJson(@NotNull JsonElement json) {
+        return new BooleanComponent(json.getAsBoolean());
     }
 
     @NotNull

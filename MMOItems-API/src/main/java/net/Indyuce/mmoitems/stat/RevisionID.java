@@ -60,13 +60,10 @@ public class RevisionID extends ItemStat<NumericStatFormula, DoubleData> impleme
 		return ret;
 	}
 
-	@Override
+	@Deprecated
 	public void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent event) {
 		new RevisionInventory(inv.getNavigator(), inv.getEdited()).open();
 	}
-
-	@Override
-	public void whenInput(@NotNull EditionInventory inv, @NotNull String message, Object... info) { }
 
 	@Override
 	public void whenLoaded(@NotNull ReadMMOItem mmoitem) {

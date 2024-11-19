@@ -10,8 +10,8 @@ import net.Indyuce.mmoitems.api.item.template.MMOItemTemplate;
 import net.Indyuce.mmoitems.api.item.template.ModifierNode;
 import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.Indyuce.mmoitems.api.util.message.FFPMMOItems;
-import net.Indyuce.mmoitems.gui.PluginInventory;
 import net.Indyuce.mmoitems.gui.Navigator;
+import net.Indyuce.mmoitems.gui.PluginInventory;
 import net.Indyuce.mmoitems.stat.data.random.RandomStatData;
 import net.Indyuce.mmoitems.stat.data.type.StatData;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
@@ -168,7 +168,8 @@ public abstract class EditionInventory extends PluginInventory {
     }
 
     public void registerTemplateEdition() {
-        configFile.registerTemplateEdition(template);
+        configFile.save();
+        MMOItems.plugin.getTemplates().requestTemplateUpdate(template.getType(), template.getId());
 
         /*
          * After the edition was registered, update the

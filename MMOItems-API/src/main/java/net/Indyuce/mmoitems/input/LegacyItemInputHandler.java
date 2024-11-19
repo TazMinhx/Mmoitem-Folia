@@ -2,7 +2,6 @@ package net.Indyuce.mmoitems.input;
 
 import io.lumine.mythic.lib.api.util.ui.FriendlyFeedbackCategory;
 import net.Indyuce.mmoitems.MMOItems;
-import net.Indyuce.mmoitems.input.provider.ChatInputProvider;
 import net.Indyuce.mmoitems.gui.PluginInventory;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
@@ -55,7 +54,7 @@ public class LegacyItemInputHandler  {
 		try {
 
 			// Perform WhenInput Operation
-			stat.whenInput(inv, input, info);
+		//	stat.whenInput(inv, input, info);
 
 			// Success
 			return true;

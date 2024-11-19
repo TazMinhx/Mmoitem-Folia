@@ -40,7 +40,7 @@ public class ItemTypeRestriction extends ItemStat<StringListData, StringListData
 		return new StringListData((List<String>) object);
 	}
 
-	@Override
+	@Deprecated
 	public void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent event) {
 
 		if (event.getAction() == InventoryAction.PICKUP_ALL)
@@ -81,7 +81,7 @@ public class ItemTypeRestriction extends ItemStat<StringListData, StringListData
 			}
 	}
 
-	@Override
+	@Deprecated
 	public void whenInput(@NotNull EditionInventory inv, @NotNull String message, Object... info) {
 		// if (counter > 1) {
 		// inv.getEditedSection().set(path + "." + getPath() + ".display",

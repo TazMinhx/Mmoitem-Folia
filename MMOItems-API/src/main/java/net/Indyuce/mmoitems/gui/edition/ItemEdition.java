@@ -9,6 +9,7 @@ import net.Indyuce.mmoitems.api.item.template.MMOItemTemplate;
 import net.Indyuce.mmoitems.gui.ItemBrowser;
 import net.Indyuce.mmoitems.gui.Navigator;
 import net.Indyuce.mmoitems.gui.edition.newedit.ItemFactory;
+import net.Indyuce.mmoitems.input.provider.PlayerInputProvider;
 import net.Indyuce.mmoitems.stat.behaviour.InternalStat;
 import net.Indyuce.mmoitems.stat.category.StatCategory;
 import net.Indyuce.mmoitems.stat.component.LoreWrapper;
@@ -16,16 +17,17 @@ import net.Indyuce.mmoitems.stat.component.model.Model;
 import net.Indyuce.mmoitems.stat.component.type.ComponentType;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
 import net.Indyuce.mmoitems.util.MMOUtils;
+import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -78,7 +80,6 @@ public class ItemEdition extends EditionInventory {
         Entry topmost = explored.isEmpty() ? null : explored.peek();
         int page = topmost == null ? downmostPage : topmost.page;
 
-        // TODO define visiting object/array. and let some of these visit() impls throw RuntimeExcption
         List<Entry> entries = topmost != null ?
 
                 // Explore current component
@@ -90,7 +91,6 @@ public class ItemEdition extends EditionInventory {
                 new ArrayList<>(getEdited().getType().getAvailableStats()).stream()
                         .filter(stat -> stat.getComponentType() != null)
                         .filter(stat -> stat.hasValidMaterial(getCachedItem()) && !(stat instanceof InternalStat))
-                        // TODO sample item
                         .map(stat -> new Entry(stat.getId().toLowerCase(), stat.getCategory(), stat.getComponentType(), template.modernItemData.get(stat)))
                         .collect(Collectors.toList());
 
@@ -143,16 +143,12 @@ public class ItemEdition extends EditionInventory {
         }
 
         while (slotc < SLOTS.length) inventory.setItem(SLOTS[slotc++], NO_COMPONENT.get());
-        inventory.setItem(6, topmost != null ? BACK.get() : null);
+        inventory.setItem(6, BACK.get());
         inventory.setItem(27, page > 1 ? PREVIOUS_PAGE.get() : null);
         inventory.setItem(35, entries.size() > max ? NEXT_PAGE.get() : null);
     }
 
-    private static Lazy<ItemStack>
-            PREVIOUS_PAGE = Lazy.of(() -> ItemFactory.of(Material.ARROW).name("&aPrevious Page").build()),
-            NEXT_PAGE = Lazy.of(() -> ItemFactory.of(Material.ARROW).name("&aNext Page").build()),
-            BACK = Lazy.of(() -> ItemFactory.of(Material.BARRIER).name("&aBack").build()),
-            NO_COMPONENT = Lazy.of(() -> ItemFactory.of(Material.GRAY_STAINED_GLASS_PANE).name("&c- No Item Stat").build());
+    private static Lazy<ItemStack> PREVIOUS_PAGE = Lazy.of(() -> ItemFactory.of(Material.ARROW).name("&aPrevious Page").build()), NEXT_PAGE = Lazy.of(() -> ItemFactory.of(Material.ARROW).name("&aNext Page").build()), BACK = Lazy.of(() -> ItemFactory.of(Material.BARRIER).name("&aBack").build()), NO_COMPONENT = Lazy.of(() -> ItemFactory.of(Material.GRAY_STAINED_GLASS_PANE).name("&c- No Item Stat").build());
 
     /*
     private String pathSoFar() {
@@ -166,6 +162,7 @@ public class ItemEdition extends EditionInventory {
     */
 
     @Override
+    @SuppressWarnings({"unchecked", "rawtypes"})
     public void whenClicked(InventoryClickEvent event) {
         event.setCancelled(true);
         if (event.getInventory() != event.getClickedInventory()) return;
@@ -182,58 +179,109 @@ public class ItemEdition extends EditionInventory {
 
         if (item.getItemMeta().getDisplayName().equals(ChatColor.GREEN + "Previous Page")) {
             Entry topmost = explored.isEmpty() ? null : explored.peek();
-            if (topmost == null) downmostPage++;
-            else topmost.page++;
+            if (topmost == null) downmostPage--;
+            else topmost.page--;
             refreshInventory();
         }
 
         if (item.getItemMeta().getDisplayName().equals(ChatColor.GREEN + "Back")) {
-            explored.pop();
-            refreshInventory();
+
+            // Back to type browser
+            if (explored.isEmpty()) {
+                getNavigator().popOpen();
+            }
+
+            // Back to previous component
+            else {
+                explored.pop();
+                refreshInventory();
+            }
         }
 
         // Check tag
         final String tag = item.getItemMeta().getPersistentDataContainer().get(COMPONENT_KEY, PersistentDataType.STRING);
         if (tag == null) return;
 
-        // Explore stat
+        // Exploration
+        ComponentType<?, ?> ctype;
+        Model<?> model;
+        String key;
+
         if (explored.isEmpty()) {
             ItemStat<?, ?> stat = Objects.requireNonNull(MMOItems.plugin.getStats().get(tag.toUpperCase()), "No stat found with ID '" + tag + "'");
 
-            // Edit component
-            if (stat.getComponentType().isTerminal()) {
-
-
+            // Check permission
+            if (MMOItems.plugin.hasPermissions() && MMOItems.plugin.getLanguage().opStatsEnabled
+                    && MMOItems.plugin.getLanguage().opStats.contains(stat.getId())
+                    && !MMOItems.plugin.getVault().getPermissions().has((Player) event.getWhoClicked(), "mmoitems.edit.op")) {
+                event.getWhoClicked().sendMessage(ChatColor.RED + "You are lacking permission to edit this stat.");
                 return;
             }
 
+            ctype = stat.getComponentType();
+            model = template.modernItemData.get(stat);
+            key = stat.getId().toLowerCase();
 
-            @Nullable Model<?> model = template.modernItemData.get(stat);
-            explored.push(new Entry(stat.getId().toLowerCase(), null, stat.getComponentType(), model));
+        } else {
+            Entry topmost = explored.peek();
+
+            ctype = topmost.ctype.getChildType(tag);
+            model = topmost.model == null ? null : topmost.model.getModel(tag);
+            key = tag;
+        }
+
+        Bukkit.broadcastMessage("Clicked " + key + " " + ctype.isTerminal() + " " + ctype + " " + model);
+
+        // Input handling
+        if (ctype.isTerminal()) {
+
+            // Right click basic
+            if (event.getClick() == ClickType.RIGHT) {
+                getEditedSection().set(appendComponentPaths(key), null);
+                registerTemplateEdition();
+                player.sendMessage(ChatColor.GRAY + String.format("Successfully deleted %s", ((ComponentType) ctype).provideName(model)));
+                return;
+            }
+
+            // Left click basic input
+            PlayerInputProvider.input(navigator, playerInput -> {
+                try {
+
+                    // Read input from player
+                    Object fromInput = ctype.fromInput(playerInput);
+
+                    // Write to config
+                    getEditedSection().set(appendComponentPaths(key), fromInput);
+                    registerTemplateEdition();
+
+                    player.sendMessage("{item_edition_input_success}");
+                    return true;
+
+                } catch (Exception exception) {
+                    player.sendMessage(ChatColor.RED + exception.getMessage());
+                    return null;
+                }
+            }).enable("{begin_input_edition}");
+
+        }
+
+        // Exploration
+        else {
+            explored.push(new Entry(key, null, ctype, model));
             refreshInventory();
         }
-
-        // Explore
-        // TODO
-
-        /*
-        // Check for OP stats
-        final ItemStat edited = MMOItems.plugin.getStats().get(tag);
-        if (MMOItems.plugin.hasPermissions() && MMOItems.plugin.getLanguage().opStatsEnabled
-                && MMOItems.plugin.getLanguage().opStats.contains(edited.getId())
-                && !MMOItems.plugin.getVault().getPermissions().has((Player) event.getWhoClicked(), "mmoitems.edit.op")) {
-            event.getWhoClicked().sendMessage(ChatColor.RED + "You are lacking permission to edit this stat.");
-            return;
-        }
-
-
-        edited.whenClicked(this, event);
-        */
     }
 
-    @Deprecated
-    public ItemEdition onPage(int value) {
-        page = value;
-        return this;
+    private String appendComponentPaths(String lastKey) {
+        StringBuilder fullPath = new StringBuilder();
+        for (Entry entry : explored) {
+            if (!fullPath.isEmpty()) fullPath.append(".");
+            fullPath.append(entry.key.replace("_", "-"));
+        }
+
+        if (!fullPath.isEmpty()) fullPath.append(".");
+        fullPath.append(lastKey.replace("_", "-"));
+
+        return fullPath.toString();
     }
 }

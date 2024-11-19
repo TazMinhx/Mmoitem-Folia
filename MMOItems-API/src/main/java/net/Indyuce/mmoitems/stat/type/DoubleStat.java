@@ -299,7 +299,7 @@ public class DoubleStat extends ItemStat<NumericStatFormula, DoubleData> impleme
         return null;
     }
 
-    @Override
+    @Deprecated
     public void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent event) {
         if (event.getAction() == InventoryAction.PICKUP_HALF) {
             inv.getEditedSection().set(getPath(), null);
@@ -311,7 +311,7 @@ public class DoubleStat extends ItemStat<NumericStatFormula, DoubleData> impleme
                 "Second Format: {Base} {Scaling Value} {Spread} {Max Spread} {Hard Min} {Hard Max}", "Third Format: {Min Value} -> {Max Value}");
     }
 
-    @Override
+    @Deprecated
     public void whenInput(@NotNull EditionInventory inv, @NotNull String message, Object... info) {
         final NumericStatFormula formula = new NumericStatFormula(message);
         formula.fillConfigurationSection(inv.getEditedSection(), getPath(), NumericStatFormula.FormulaSaveOption.DELETE_IF_ZERO);

@@ -1,7 +1,6 @@
 package net.Indyuce.mmoitems.stat;
 
 import io.lumine.mythic.lib.MythicLib;
-import io.lumine.mythic.lib.UtilityMethods;
 import io.lumine.mythic.lib.api.item.ItemTag;
 import io.lumine.mythic.lib.api.item.SupportedNBTTagValues;
 import io.lumine.mythic.lib.api.util.AltChar;
@@ -10,8 +9,6 @@ import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.api.util.NumericStatFormula;
-import net.Indyuce.mmoitems.gui.edition.EditionInventory;
-import net.Indyuce.mmoitems.gui.edition.ElementsEdition;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.component.type.builtin.DoubleComponentType;
 import net.Indyuce.mmoitems.stat.component.type.builtin.ObjectComponentType;
@@ -27,8 +24,6 @@ import org.apache.commons.lang.Validate;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
-import org.bukkit.event.inventory.InventoryAction;
-import org.bukkit.event.inventory.InventoryClickEvent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -69,41 +64,7 @@ public class Elements extends ItemStat<RandomElementListData, ElementListData> i
         return new RandomElementListData((ConfigurationSection) object);
     }
 
-    @Override
-    public void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent event) {
-        if (event.getAction() == InventoryAction.PICKUP_ALL)
-            new ElementsEdition(inv.getNavigator(), inv.getEdited()).open();
-
-        if (event.getAction() == InventoryAction.PICKUP_HALF)
-            if (inv.getEditedSection().contains("element")) {
-                inv.getEditedSection().set("element", null);
-                inv.registerTemplateEdition();
-                inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + "Elements successfully removed.");
-            }
-    }
-
-    @Override
-    public void whenInput(@NotNull EditionInventory inv, @NotNull String message, Object... info) {
-        String elementPath = info[0].toString();
-
-        NumericStatFormula formula = new NumericStatFormula(message);
-        formula.fillConfigurationSection(inv.getEditedSection(), "element." + elementPath);
-
-        // clear element config section
-        String elementName = elementPath.split("\\.")[0];
-        if (inv.getEditedSection().contains("element")) {
-            if (inv.getEditedSection().getConfigurationSection("element").contains(elementName)
-                    && inv.getEditedSection().getConfigurationSection("element." + elementName).getKeys(false).isEmpty())
-                inv.getEditedSection().set("element." + elementName, null);
-            if (inv.getEditedSection().getConfigurationSection("element").getKeys(false).isEmpty())
-                inv.getEditedSection().set("element", null);
-        }
-
-        inv.registerTemplateEdition();
-        inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + ChatColor.RED + UtilityMethods.caseOnWords(elementPath.replace(".", " ")) + ChatColor.GRAY
-                + " successfully changed to " + ChatColor.GOLD + formula + ChatColor.GRAY + ".");
-    }
-
+    @Deprecated
     public void whenDisplayed(List<String> lore, Optional<RandomElementListData> statData) {
 
         if (statData.isPresent()) {

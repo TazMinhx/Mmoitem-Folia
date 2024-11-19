@@ -57,20 +57,7 @@ public class CustomSounds extends ItemStat<SoundListData, SoundListData> impleme
         return sounds;
     }
 
-    @Override
-    public void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent event) {
-        if (event.getAction() == InventoryAction.PICKUP_ALL)
-            new SoundsEdition(inv.getNavigator(), inv.getEdited()).open();
-
-        if (event.getAction() == InventoryAction.PICKUP_HALF)
-            if (inv.getEditedSection().contains("sounds")) {
-                inv.getEditedSection().set("sounds", null);
-                inv.registerTemplateEdition();
-                inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + "Custom Sounds successfully removed.");
-            }
-    }
-
-    @Override
+    @Deprecated
     public void whenInput(@NotNull EditionInventory inv, @NotNull String message, Object... info) {
         String soundsPath = (String) info[0];
         String[] split = message.split(" ");
