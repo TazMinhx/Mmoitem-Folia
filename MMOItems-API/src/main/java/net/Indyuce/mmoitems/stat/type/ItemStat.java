@@ -7,21 +7,21 @@ import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.Type;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
-import net.Indyuce.mmoitems.gui.edition.EditionInventory;
 import net.Indyuce.mmoitems.stat.annotation.VersionDependant;
 import net.Indyuce.mmoitems.stat.category.StatCategory;
 import net.Indyuce.mmoitems.stat.component.type.ComponentType;
 import net.Indyuce.mmoitems.stat.data.random.RandomStatData;
 import net.Indyuce.mmoitems.stat.data.type.StatData;
-import org.apache.commons.lang.Validate;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
-import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Objects;
 
 public abstract class ItemStat<R extends RandomStatData<S>, S extends StatData> {
 
@@ -116,15 +116,22 @@ public abstract class ItemStat<R extends RandomStatData<S>, S extends StatData> 
     public void setComponentType(ComponentType<?, ?> componentType) {
         this.componentType = componentType;
 
-       // Validate.isTrue(componentType.getKey().equals(getId()), "Stat ID and component key do not match");
+        // Validate.isTrue(componentType.getKey().equals(getId()), "Stat ID and component key do not match");
     }
 
     public ComponentType<?, ?> getComponentType() {
         return componentType;
     }
 
-    public void setCompatibleMaterials(@Nullable List<Material> compatibleMaterials) {
+    @NotNull
+    public ItemStat<R, S> setCompatibleMaterials(@NotNull Material... compatibleMaterials) {
+        return setCompatibleMaterials(Arrays.asList(compatibleMaterials));
+    }
+
+    @NotNull
+    public ItemStat<R, S> setCompatibleMaterials(@Nullable List<Material> compatibleMaterials) {
         this.compatibleMaterials = compatibleMaterials;
+        return this;
     }
 
     /**

@@ -54,7 +54,7 @@ public class BooleanComponentType extends ComponentType<BooleanModel, BooleanCom
     }
 
     public class Builder extends ComponentType<BooleanModel, BooleanComponent>.Builder {
-        public Builder() {
+        Builder() {
             setActionLoreTags("Left click to switch this value.", "Right click to choose a probability to have this option.");
             setTerminal(true);
         }

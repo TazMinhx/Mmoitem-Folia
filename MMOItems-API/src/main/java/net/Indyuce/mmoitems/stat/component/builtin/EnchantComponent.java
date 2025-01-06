@@ -11,7 +11,7 @@ import java.util.function.BiConsumer;
 
 @Deprecated
 public class EnchantComponent extends ObjectComponent {
-    private WrapperComponent<Enchantment> enchant;
+    private SimpleComponent<Enchantment> enchant;
     private DoubleComponent level;
 
     @Override
@@ -20,7 +20,7 @@ public class EnchantComponent extends ObjectComponent {
             case "level":
                 level = (DoubleComponent) component;
             case "enchant":
-                enchant = (WrapperComponent<Enchantment>) component;
+                enchant = (SimpleComponent<Enchantment>) component;
         }
     }
 

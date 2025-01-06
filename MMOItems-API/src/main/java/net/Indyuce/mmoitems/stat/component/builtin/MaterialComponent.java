@@ -1,11 +1,12 @@
 package net.Indyuce.mmoitems.stat.component.builtin;
 
 
-import io.lumine.mythic.lib.UtilityMethods;
+import io.lumine.mythic.lib.gson.JsonElement;
 import net.Indyuce.mmoitems.api.item.build.MMOItemBuilder;
 import net.Indyuce.mmoitems.stat.component.StatComponent;
 import net.Indyuce.mmoitems.stat.component.model.Model;
 import net.Indyuce.mmoitems.stat.component.type.ComponentType;
+import net.Indyuce.mmoitems.util.MMOUtils;
 import org.bukkit.Material;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -44,22 +45,22 @@ public class MaterialComponent extends StatComponent implements Model<MaterialCo
             return Collections.singletonList(data.getMaterial().name());
         }
 
+        private static final String INVALID_MATERIAL_MESSAGE = "Could not find material with ID '%s'";
+
         @Nullable
         @Override
         public Object fromInput(@NotNull String playerInput) {
-            String format = UtilityMethods.enumName(playerInput);
-            try {
-                // Just make sure it exists
-                Material.valueOf(format);
-            } catch (Exception exception) {
-                throw new RuntimeException(String.format("Could not find material called '%s'", format));
-            }
-            return format;
+            return MMOUtils.friendlyValueOf(Material::valueOf, playerInput, INVALID_MATERIAL_MESSAGE).name();
+        }
+
+        @Override
+        public MaterialComponent fromJson(@NotNull JsonElement json) {
+            return fromConfig(json.getAsString());
         }
 
         @Override
         public MaterialComponent fromConfig(@NotNull Object object) {
-            return new MaterialComponent(Material.valueOf(UtilityMethods.enumName(object.toString())));
+            return new MaterialComponent(MMOUtils.friendlyValueOf(Material::valueOf, object.toString(), INVALID_MATERIAL_MESSAGE));
         }
 
         @NotNull

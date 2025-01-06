@@ -4,14 +4,17 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
 
-public class StatChoice {
+/**
+ * Basically a fancy pair of strings
+ */
+public class HintedString {
     private final String id, hint;
 
-    public StatChoice(String id) {
+    public HintedString(String id) {
         this(id, null);
     }
 
-    public StatChoice(String id, @Nullable String hint) {
+    public HintedString(String id, @Nullable String hint) {
         this.id = id;
         this.hint = hint;
     }
@@ -34,7 +37,7 @@ public class StatChoice {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        StatChoice choice = (StatChoice) o;
+        HintedString choice = (HintedString) o;
         return id.equals(choice.id);
     }
 

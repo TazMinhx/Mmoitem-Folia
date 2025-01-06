@@ -31,14 +31,10 @@ public class DyeColor extends ItemStat<ColorData, ColorData> {
                 .build());
     }
 
-    @Override
     public ColorData whenInitialized(Object object) {
-        Validate.isTrue(object instanceof String, "Must specify a string");
-        return new ColorData((String) object);
+        throw new RuntimeException("not called");
     }
 
-    @NotNull
-    @Override
     public ColorData getClearStatData() {
         return new ColorData(0, 0, 0);
     }

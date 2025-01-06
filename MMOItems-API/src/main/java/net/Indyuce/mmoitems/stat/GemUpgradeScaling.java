@@ -1,10 +1,11 @@
 package net.Indyuce.mmoitems.stat;
 
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
-import net.Indyuce.mmoitems.stat.data.StringData;
-import net.Indyuce.mmoitems.stat.type.ChooseStat;
 import net.Indyuce.mmoitems.stat.behaviour.GemStoneStat;
-import net.Indyuce.mmoitems.util.StatChoice;
+import net.Indyuce.mmoitems.stat.component.type.builtin.StringComponentType;
+import net.Indyuce.mmoitems.stat.data.StringData;
+import net.Indyuce.mmoitems.stat.type.StringStat;
+import net.Indyuce.mmoitems.util.HintedString;
 import org.bukkit.Material;
 import org.jetbrains.annotations.NotNull;
 
@@ -12,11 +13,11 @@ import org.jetbrains.annotations.NotNull;
  * Defines how gem stats will scale when the item they are put on upgrades.
  */
 @HasCategory(cat = "gem_stones")
-public class GemUpgradeScaling extends ChooseStat implements GemStoneStat {
-    public static final StatChoice
-            NEVER = new StatChoice("NEVER", "Gem stats are never scaled by upgrading the item."),
-            HISTORIC = new StatChoice("HISTORIC", "Gem stats instantly upgrade to the current item level, and subsequently thereafter."),
-            SUBSEQUENT = new StatChoice("SUBSEQUENT", "Gem stats scale by upgrading the item, but only after putting the gem in.");
+public class GemUpgradeScaling extends StringStat implements GemStoneStat {
+    public static final HintedString
+            NEVER = new HintedString("NEVER", "Gem stats are never scaled by upgrading the item."),
+            HISTORIC = new HintedString("HISTORIC", "Gem stats instantly upgrade to the current item level, and subsequently thereafter."),
+            SUBSEQUENT = new HintedString("SUBSEQUENT", "Gem stats scale by upgrading the item, but only after putting the gem in.");
 
     /**
      * Can't be final as it is a plugin configuration option
@@ -24,13 +25,18 @@ public class GemUpgradeScaling extends ChooseStat implements GemStoneStat {
     public static String defaultValue = SUBSEQUENT.getId();
 
     public GemUpgradeScaling() {
-        super("GEM_UPGRADE_SCALING", Material.LIME_DYE, "Gem Upgrade Scaling", new String[] { "Gem stones add their stats to items, but you may also", "upgrade your items via crafting stations or consumables.", "", "\u00a76Should this gem stone stats be affected by upgrading?" }, new String[] { "gem_stone" });
+        super("GEM_UPGRADE_SCALING", new String[]{"gem_stone"});
 
-        // Set the acceptable values
-        addChoices(SUBSEQUENT, NEVER, HISTORIC);
+        setComponentType(StringComponentType.withChoices(SUBSEQUENT, NEVER, HISTORIC)
+                .setIcon(Material.LIME_DYE)
+                .setName("Gem Upgrade Scaling")
+                .trimLore("Gem stones add their stats to items, but you may also upgrade your items via crafting stations or consumables.\n\u00a76Should this gem stone stats be affected by upgrading?")
+                .build());
     }
 
     @NotNull
     @Override
-    public StringData getClearStatData() { return new StringData(defaultValue); }
+    public StringData getClearStatData() {
+        return new StringData(defaultValue);
+    }
 }

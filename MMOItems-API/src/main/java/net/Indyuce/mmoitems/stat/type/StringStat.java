@@ -14,12 +14,14 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 
 public class StringStat extends ItemStat<StringData, StringData> {
-    public StringStat(String id, Material mat, String name, String[] lore, String[] types, Material... materials) {
-        this(id, mat, name, MMOUtils.append(lore), types, materials);
+
+    @Deprecated
+    public StringStat(String id, Material mat, String name, String[] lore, String[] types) {
+        this(id, mat, name, MMOUtils.append(lore), types);
     }
 
-    public StringStat(String id, Material mat, String name, String lore, String[] types, Material... materials) {
-        super(id, types, materials);
+    public StringStat(String id, Material mat, String name, String lore, String[] types) {
+        super(id, types);
 
         setComponentType(StringComponentType.init()
                 //.setKey(id)
@@ -27,6 +29,10 @@ public class StringStat extends ItemStat<StringData, StringData> {
                 .setName(name)
                 .trimLore(lore)
                 .build());
+    }
+
+    public StringStat(String id, String[] types) {
+        super(id, types);
     }
 
     @Override

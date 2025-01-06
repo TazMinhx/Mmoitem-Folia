@@ -5,10 +5,10 @@ import io.lumine.mythic.lib.api.item.ItemTag;
 import io.lumine.mythic.lib.api.item.SupportedNBTTagValues;
 import io.lumine.mythic.lib.api.util.AltChar;
 import net.Indyuce.mmoitems.MMOItems;
-import net.Indyuce.mmoitems.input.LegacyItemInputHandler;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
+import net.Indyuce.mmoitems.input.LegacyItemInputHandler;
 import net.Indyuce.mmoitems.stat.component.type.builtin.BooleanComponentType;
 import net.Indyuce.mmoitems.stat.data.BooleanData;
 import net.Indyuce.mmoitems.stat.data.random.RandomBooleanData;
@@ -26,13 +26,8 @@ import java.util.List;
 import java.util.Optional;
 
 public class BooleanStat extends ItemStat<RandomBooleanData, BooleanData> {
-    @Deprecated
-    public BooleanStat(String id, Material mat, String name, String[] lore, String[] types, Material... materials) {
-        this(id, mat, name, MMOUtils.append(lore), types, materials);
-    }
-
-    public BooleanStat(String id, Material mat, String name, String lore, String[] types, Material... materials) {
-        super(id, types, materials);
+    public BooleanStat(String id, Material mat, String name, String lore, String[] types) {
+        super(id, types);
 
         setComponentType(BooleanComponentType.toggle()
                 //.setKey(id)

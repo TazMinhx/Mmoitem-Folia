@@ -3,10 +3,10 @@ package net.Indyuce.mmoitems.stat.component.builtin;
 import net.Indyuce.mmoitems.stat.component.StatComponent;
 
 // TODO implement mergeable?
-public class WrapperComponent<T> extends StatComponent {
+public class SimpleComponent<T> extends StatComponent {
     private T value;
 
-    public WrapperComponent(T value) {
+    public SimpleComponent(T value) {
         this.value = value;
     }
 

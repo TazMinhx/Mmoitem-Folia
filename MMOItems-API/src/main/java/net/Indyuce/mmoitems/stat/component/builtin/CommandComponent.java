@@ -8,7 +8,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.function.BiConsumer;
 
-public class CommandComponent extends ObjectComponent{
+public class CommandComponent extends ObjectComponent {
 
     @Override
     public void set(@NotNull String key, @NotNull StatComponent component) {

@@ -99,9 +99,7 @@ public class CanBreak extends ItemStat<StringListData, StringListData> {
     @Override
     public void whenApplied(@NotNull ItemStackBuilder item, @NotNull StringListData data) {
         List<Material> mats = data.getList().stream().map(Material::valueOf).collect(Collectors.toList());
-        item.addFutureAction(nbt -> {
-            nbt.setCanMine(mats);
-        });
+        item.addFutureAction(nbt -> nbt.setCanMine(mats));
 
         item.addItemTag(getAppliedNBT(data));
     }

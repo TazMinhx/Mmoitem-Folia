@@ -6,8 +6,8 @@ import net.Indyuce.mmoitems.api.ItemSet;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
-import net.Indyuce.mmoitems.stat.data.StringData;
 import net.Indyuce.mmoitems.stat.behaviour.GemStoneStat;
+import net.Indyuce.mmoitems.stat.data.StringData;
 import net.Indyuce.mmoitems.stat.type.StringStat;
 import org.apache.commons.lang.Validate;
 import org.bukkit.ChatColor;
@@ -22,8 +22,9 @@ import java.util.ArrayList;
 public class ItemSetStat extends StringStat implements GemStoneStat {
     public ItemSetStat() {
         super("SET", Material.LEATHER_CHESTPLATE, "Item Set",
-                new String[]{"Item sets can give to the player extra", "bonuses that depend on how many items", "from the same set your wear."},
+                "Item sets can give to the player extra bonuses that depend on how many items from the same set your wear.",
                 new String[]{"!gem_stone", "!consumable", "!material", "!block", "!miscellaneous", "all"});
+        ;
     }
 
     @Deprecated

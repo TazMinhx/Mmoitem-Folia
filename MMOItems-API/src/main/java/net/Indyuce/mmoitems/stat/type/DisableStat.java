@@ -10,20 +10,8 @@ import io.lumine.mythic.lib.api.item.ItemTag;
 import org.jetbrains.annotations.NotNull;
 
 public class DisableStat extends BooleanStat {
-    public DisableStat(String id, Material material, String name, String... lore) {
+    public DisableStat(String id, Material material, String name, String lore, String[] types) {
         super("DISABLE_" + id, material, name, lore, null);
-
-        setCategory(StatCategories.TOGGLES);
-    }
-
-    public DisableStat(String id, Material material, String name, Material[] materials, String... lore) {
-        super("DISABLE_" + id, material, name, lore, null, materials);
-
-        setCategory(StatCategories.TOGGLES);
-    }
-
-    public DisableStat(String id, Material material, String name, String[] types, String... lore) {
-        super("DISABLE_" + id, material, name, lore, types);
 
         setCategory(StatCategories.TOGGLES);
     }

@@ -12,7 +12,10 @@ import org.jetbrains.annotations.NotNull;
  * stat displays the RNG result it got when crafted)
  *
  * @author Gunging
+ *
+ * // TODO generalize this via double components.
  */
+@Deprecated
 public interface Previewable<R extends RandomStatData<S>, S extends StatData> {
 
     /**

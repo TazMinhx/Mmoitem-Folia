@@ -1,6 +1,8 @@
 package net.Indyuce.mmoitems.stat.component.builtin;
 
 import io.lumine.mythic.lib.MythicLib;
+import io.lumine.mythic.lib.gson.JsonElement;
+import io.lumine.mythic.lib.gson.JsonObject;
 import net.Indyuce.mmoitems.api.item.build.MMOItemBuilder;
 import net.Indyuce.mmoitems.stat.component.model.Model;
 import net.Indyuce.mmoitems.stat.component.type.ComponentType;
@@ -11,7 +13,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 
-public class SkullTextureComponent extends WrapperComponent<Object> implements Model<SkullTextureComponent> {
+public class SkullTextureComponent extends SimpleComponent<Object> implements Model<SkullTextureComponent> {
     public SkullTextureComponent(Object profile) {
         super(profile);
     }
@@ -38,6 +40,17 @@ public class SkullTextureComponent extends WrapperComponent<Object> implements M
             final String uuid = Objects.requireNonNull(config.getString("uuid"), "Could not find skull texture UUID: re-enter your skull texture value and one will be selected randomly.");
 
             final Object profile = MythicLib.plugin.getVersion().getWrapper().newProfile(UUID.fromString(uuid), value);
+            return new SkullTextureComponent(profile);
+        }
+
+        @Override
+        public SkullTextureComponent fromJson(@NotNull JsonElement json) {
+            JsonObject obj = json.getAsJsonObject();
+
+            String value = obj.get("Value").getAsString();
+            UUID uuid = UUID.fromString(obj.get("UUID").getAsString());
+
+            Object profile = MythicLib.plugin.getVersion().getWrapper().newProfile(uuid, value);
             return new SkullTextureComponent(profile);
         }
 

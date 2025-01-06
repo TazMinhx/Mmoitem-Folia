@@ -89,7 +89,7 @@ public class ArrayComponentType<C extends StatComponent>
     }
 
     public class Builder extends ComponentType<ArrayModel<C>, ArrayComponent<C>>.Builder {
-        public Builder() {
+        Builder() {
             //setActionLoreTags("Left click to edit this material.", "Right click to remove this option.");
         }
 

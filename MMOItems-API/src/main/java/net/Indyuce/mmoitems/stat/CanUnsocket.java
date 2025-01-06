@@ -2,8 +2,6 @@ package net.Indyuce.mmoitems.stat;
 
 import io.lumine.mythic.lib.api.item.NBTItem;
 import net.Indyuce.mmoitems.ItemStats;
-import net.Indyuce.mmoitems.stat.annotation.HasCategory;
-import net.Indyuce.mmoitems.util.MMOUtils;
 import net.Indyuce.mmoitems.api.Type;
 import net.Indyuce.mmoitems.api.interaction.Consumable;
 import net.Indyuce.mmoitems.api.item.mmoitem.LiveMMOItem;
@@ -11,10 +9,12 @@ import net.Indyuce.mmoitems.api.item.mmoitem.MMOItem;
 import net.Indyuce.mmoitems.api.item.mmoitem.VolatileMMOItem;
 import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.Indyuce.mmoitems.api.util.message.Message;
+import net.Indyuce.mmoitems.stat.annotation.HasCategory;
+import net.Indyuce.mmoitems.stat.behaviour.ConsumableItemInteraction;
 import net.Indyuce.mmoitems.stat.data.GemSocketsData;
 import net.Indyuce.mmoitems.stat.data.GemstoneData;
 import net.Indyuce.mmoitems.stat.type.BooleanStat;
-import net.Indyuce.mmoitems.stat.behaviour.ConsumableItemInteraction;
+import net.Indyuce.mmoitems.util.MMOUtils;
 import net.Indyuce.mmoitems.util.Pair;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -34,8 +34,8 @@ import java.util.List;
 public class CanUnsocket extends BooleanStat implements ConsumableItemInteraction {
     public CanUnsocket() {
         super("CAN_UNSOCKET", Material.PAPER, "Can Unsocket?",
-                new String[] { "This item, when used on another item, if", "that other item has Gem Stones", "may be used to remove those Gems." },
-                new String[] { "consumable" });
+                "When toggled on, players can drag & drop this item onto another item to take off a random gem stone from the item.",
+                new String[]{"consumable"});
     }
 
     @Override
@@ -44,15 +44,21 @@ public class CanUnsocket extends BooleanStat implements ConsumableItemInteractio
         /*
          * Cancel if the target is just not an MMOItem
          */
-        if (targetType == null) { return false; }
+        if (targetType == null) {
+            return false;
+        }
 
         /*
          * No Gemstones? No service
          */
         MMOItem mmo = new VolatileMMOItem(target);
-        if (!mmo.hasData(ItemStats.GEM_SOCKETS)) { return false; }
+        if (!mmo.hasData(ItemStats.GEM_SOCKETS)) {
+            return false;
+        }
         GemSocketsData mmoGems = (GemSocketsData) mmo.getData(ItemStats.GEM_SOCKETS);
-        if (mmoGems == null || mmoGems.getGemstones().size() == 0) { return false; }
+        if (mmoGems == null || mmoGems.getGemstones().size() == 0) {
+            return false;
+        }
         Player player = playerData.getPlayer();
 
         /*
@@ -64,7 +70,8 @@ public class CanUnsocket extends BooleanStat implements ConsumableItemInteractio
         final List<Pair<GemstoneData, MMOItem>> mmoGemStones = mmo.extractGemstones();
         if (mmoGemStones.isEmpty()) {
             Message.RANDOM_UNSOCKET_GEM_TOO_OLD.format(ChatColor.YELLOW, "#item#", MMOUtils.getDisplayName(event.getCurrentItem())).send(player);
-            return false; }
+            return false;
+        }
 
         return true;
     }

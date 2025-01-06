@@ -266,6 +266,10 @@ public class StatManager {
         if (stat.getCategory() == null)
             MMOItems.plugin.getLogger().log(Level.WARNING, "Registered stat " + stat.getName() + " with no category");
 
+
+        if (stat.getComponentType() == null)
+            MMOItems.plugin.getLogger().log(Level.WARNING, "Registered stat " + stat.getName() + " with no component type");
+
         /*
          * Cache stat for every type which may have this stat. Really important
          * otherwise the stat will NOT be used anywhere in the plugin. This

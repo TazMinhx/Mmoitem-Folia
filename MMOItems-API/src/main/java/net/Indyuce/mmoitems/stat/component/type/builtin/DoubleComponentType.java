@@ -155,7 +155,7 @@ public class DoubleComponentType extends ComponentType<DoubleModel, DoubleCompon
     }
 
     public class Builder extends ComponentType<DoubleModel, DoubleComponent>.Builder {
-        public Builder() {
+        Builder() {
             setActionLoreTags("Left click to edit this number.", "Right click to remove this option.");
             setTerminal(true);
         }

@@ -6,11 +6,12 @@ import io.lumine.mythic.lib.api.item.SupportedNBTTagValues;
 import io.lumine.mythic.lib.api.util.ui.SilentNumbers;
 import net.Indyuce.mmoitems.api.player.RPGPlayer;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
-import net.Indyuce.mmoitems.stat.data.StringData;
-import net.Indyuce.mmoitems.stat.type.ChooseStat;
 import net.Indyuce.mmoitems.stat.behaviour.GemStoneStat;
 import net.Indyuce.mmoitems.stat.behaviour.ItemRestriction;
-import net.Indyuce.mmoitems.util.StatChoice;
+import net.Indyuce.mmoitems.stat.component.type.builtin.StringComponentType;
+import net.Indyuce.mmoitems.stat.data.StringData;
+import net.Indyuce.mmoitems.stat.type.StringStat;
+import net.Indyuce.mmoitems.util.HintedString;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
@@ -23,21 +24,25 @@ import java.util.ArrayList;
  * @author Gunging
  */
 @HasCategory(cat = "requirement")
-public class Amphibian extends ChooseStat implements ItemRestriction, GemStoneStat {
-    public static final StatChoice
-            NORMAL = new StatChoice("NORMAL", "No liquids dependency"),
-            DRY = new StatChoice("DRY", "The item does not work if the player is touching a liquid block."),
-            WET = new StatChoice("WET", "The only works if the player is touching water (rain does not count)."),
-            DAMP = new StatChoice("DAMP", "The only works if the player is completely submerged in water."),
-            LAVA = new StatChoice("LAVA", "The only works if the player is touching lava."),
-            MOLTEN = new StatChoice("MOLTEN", "The only works if the player is completely submerged in lava."),
-            LIQUID = new StatChoice("LIQUID", "The only works if the player is touching any liquid."),
-            SUBMERGED = new StatChoice("SUBMERGED", "The only works if the player is completely submerged in any liquid.");
+public class Amphibian extends StringStat implements ItemRestriction, GemStoneStat {
+    public static final HintedString
+            NORMAL = new HintedString("NORMAL", "No liquids dependency"),
+            DRY = new HintedString("DRY", "The item does not work if the player is touching a liquid block."),
+            WET = new HintedString("WET", "The only works if the player is touching water (rain does not count)."),
+            DAMP = new HintedString("DAMP", "The only works if the player is completely submerged in water."),
+            LAVA = new HintedString("LAVA", "The only works if the player is touching lava."),
+            MOLTEN = new HintedString("MOLTEN", "The only works if the player is completely submerged in lava."),
+            LIQUID = new HintedString("LIQUID", "The only works if the player is touching any liquid."),
+            SUBMERGED = new HintedString("SUBMERGED", "The only works if the player is completely submerged in any liquid.");
 
     public Amphibian() {
-        super("AMPHIBIAN", Material.WATER_BUCKET, "Amphibian", new String[]{"May this item only be used in specific", "environments regarding liquids?"}, new String[]{"!block", "all"});
+        super("AMPHIBIAN", new String[]{"!block", "all"});
 
-        addChoices(NORMAL, DRY, WET, DAMP, LAVA, MOLTEN, LIQUID, SUBMERGED);
+        setComponentType(StringComponentType.withChoices(NORMAL, DRY, WET, DAMP, LAVA, MOLTEN, LIQUID, SUBMERGED)
+                .setIcon(Material.WATER_BUCKET)
+                .setName("Amphibian Mode")
+                .trimLore("May this item only be used in specific environments regarding liquids?")
+                .build());
     }
 
     @NotNull

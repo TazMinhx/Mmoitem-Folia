@@ -29,6 +29,7 @@ import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
 import java.util.*;
+import java.util.function.Function;
 
 @SuppressWarnings("unused")
 public class MMOUtils {
@@ -84,6 +85,19 @@ public class MMOUtils {
             builder.append(str);
         }
         return builder.toString();
+    }
+
+    /**
+     * Catch exception with a more friendly error message
+     */
+    @NotNull
+    public static <T> T friendlyValueOf(Function<String, T> valueOfFunction, String input, String messageFormat) {
+        input = UtilityMethods.enumName(input);
+        try {
+            return valueOfFunction.apply(input);
+        } catch (Exception exception) {
+            throw new RuntimeException(String.format(messageFormat, input));
+        }
     }
 
     @NotNull

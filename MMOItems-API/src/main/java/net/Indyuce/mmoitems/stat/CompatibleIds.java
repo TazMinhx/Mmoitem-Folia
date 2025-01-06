@@ -1,83 +1,61 @@
 package net.Indyuce.mmoitems.stat;
 
+import io.lumine.mythic.lib.UtilityMethods;
 import io.lumine.mythic.lib.api.item.ItemTag;
 import io.lumine.mythic.lib.api.item.SupportedNBTTagValues;
-import io.lumine.mythic.lib.api.util.AltChar;
 import io.lumine.mythic.lib.gson.JsonArray;
 import io.lumine.mythic.lib.gson.JsonParser;
 import io.lumine.mythic.lib.gson.JsonSyntaxException;
-import net.Indyuce.mmoitems.MMOItems;
-import net.Indyuce.mmoitems.input.LegacyItemInputHandler;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
+import net.Indyuce.mmoitems.stat.component.type.builtin.ArrayComponentType;
+import net.Indyuce.mmoitems.stat.component.type.builtin.StringComponentType;
 import net.Indyuce.mmoitems.stat.data.StringListData;
 import net.Indyuce.mmoitems.stat.data.type.StatData;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
-import org.apache.commons.lang.Validate;
-import org.bukkit.ChatColor;
 import org.bukkit.Material;
-import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 @HasCategory(cat = "skins")
 public class CompatibleIds extends ItemStat<StringListData, StringListData> {
     public CompatibleIds() {
         super("COMPATIBLE_IDS", Material.COMMAND_BLOCK, "Compatible IDs",
                 new String[]{"The item ids this skin is", "compatible with."}, new String[]{"skin"});
+
+        StringComponentType itemIdComponentType = StringComponentType.init()
+                .adaptor(UtilityMethods::enumName) // Transform to uppercase
+                // Don't provide a list of possible values, it's much too long
+                .build();
+
+        setComponentType(ArrayComponentType.arrayOf(itemIdComponentType)
+                .setIcon(Material.COMMAND_BLOCK)
+                .setName("Compatible Items")
+                .trimLore("Provide here the IDs of items this skin should be compatible with. If empty, it is compatible with any item.")
+                .build());
+
+        // TODO lore tooltips
     }
 
     @Override
-    @SuppressWarnings("unchecked")
     public StringListData whenInitialized(Object object) {
-        Validate.isTrue(object instanceof List<?>, "Must specify a string list");
-        return new StringListData((List<String>) object);
+        throw new RuntimeException("not called");
     }
 
     @Deprecated
     public void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent event) {
-        if (event.getAction() == InventoryAction.PICKUP_ALL)
-            new LegacyItemInputHandler(inv, this).enable("Write in the chat the item id you want to add.");
-
-        if (event.getAction() != InventoryAction.PICKUP_HALF || !inv.getEditedSection().contains(getPath()))
-            return;
-
-        List<String> lore = inv.getEditedSection().getStringList(getPath());
-        if (lore.isEmpty()) return;
-
-        String last = lore.removeLast();
-        inv.getEditedSection().set(getPath(), lore);
-        inv.registerTemplateEdition();
-        inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + "Successfully removed '" + last + "'.");
+        throw new RuntimeException("not called");
     }
 
     @Deprecated
     public void whenInput(@NotNull EditionInventory inv, @NotNull String message, Object... info) {
-        List<String> lore = inv.getEditedSection().contains(getPath()) ? inv.getEditedSection().getStringList(getPath())
-                : new ArrayList<>();
-        lore.add(message.toUpperCase());
-        inv.getEditedSection().set(getPath(), lore);
-        inv.registerTemplateEdition();
-        inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + "ID '" + message.toUpperCase() + "' successfully added.");
-    }
-
-    public void whenDisplayed(List<String> lore, Optional<StringListData> statData) {
-        if (statData.isPresent()) {
-            lore.add(ChatColor.GRAY + "Current Value:");
-            statData.get().getList().forEach(str -> lore.add(ChatColor.GRAY + "* " + str));
-        } else
-            lore.add(ChatColor.GRAY + "Current Value: " + ChatColor.RED + "Compatible with any item.");
-
-        lore.add("");
-        lore.add(ChatColor.YELLOW + AltChar.listDash + " Click to add a new id.");
-        lore.add(ChatColor.YELLOW + AltChar.listDash + " Right click to remove the last id.");
+        throw new RuntimeException("not called");
     }
 
     @NotNull

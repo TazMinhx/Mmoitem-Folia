@@ -24,7 +24,11 @@ import java.util.Arrays;
 @Deprecated
 public class HidePotionEffects extends BooleanStat {
     public HidePotionEffects() {
-        super("HIDE_POTION_EFFECTS", Material.POTION, "Hide Additional Tooltips", new String[]{"Hides potion effects & additional", "vanilla tooltips from the item lore."}, new String[0], Material.POTION, Material.SPLASH_POTION, Material.LINGERING_POTION, Material.TIPPED_ARROW);
+        super("HIDE_POTION_EFFECTS", Material.POTION, "Hide Additional Tooltips",
+                "Hides potion effects & additional vanilla tooltips from the item lore.",
+                null);
+
+        setCompatibleMaterials(Material.POTION, Material.SPLASH_POTION, Material.LINGERING_POTION, Material.TIPPED_ARROW);
     }
 
     @BackwardsCompatibility(version = "1.20.5")

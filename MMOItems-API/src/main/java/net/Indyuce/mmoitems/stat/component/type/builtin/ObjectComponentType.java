@@ -158,7 +158,7 @@ public class ObjectComponentType extends ComponentType<ObjectModel, ObjectCompon
     }
 
     public class Builder extends ComponentType<ObjectModel, ObjectComponent>.Builder {
-        public Builder() {
+        Builder() {
             //setActionLoreTags("Left click to edit this material.", "Right click to remove this option.");
         }
 

@@ -15,10 +15,10 @@ import net.Indyuce.mmoitems.api.item.template.MMOItemTemplate;
 import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.Indyuce.mmoitems.api.util.message.Message;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
+import net.Indyuce.mmoitems.stat.behaviour.ConsumableItemInteraction;
 import net.Indyuce.mmoitems.stat.data.ParticleData;
 import net.Indyuce.mmoitems.stat.data.SkullTextureData;
 import net.Indyuce.mmoitems.stat.type.BooleanStat;
-import net.Indyuce.mmoitems.stat.behaviour.ConsumableItemInteraction;
 import net.Indyuce.mmoitems.util.MMOUtils;
 import org.apache.commons.lang.Validate;
 import org.bukkit.ChatColor;
@@ -37,7 +37,8 @@ import java.util.logging.Level;
 public class CanDeskin extends BooleanStat implements ConsumableItemInteraction {
     public CanDeskin() {
         super("CAN_DESKIN", Material.LEATHER, "Can Deskin?",
-                new String[]{"Players can deskin their item", "and get their skin back", "from the item."}, new String[]{"consumable"});
+                "When toggled on, players can deskin items by drag & dropping this item, while getting their skin back.",
+                new String[]{"consumable"});
     }
 
     @Override
@@ -82,7 +83,8 @@ public class CanDeskin extends BooleanStat implements ConsumableItemInteraction 
 
             if (targetItemMeta instanceof ArmorMeta && originalItemMeta instanceof ArmorMeta) {
                 ((ArmorMeta) targetItemMeta).setTrim(((ArmorMeta) originalItemMeta).getTrim());
-                if (originalItemMeta.hasItemFlag(ItemFlag.HIDE_ARMOR_TRIM)) targetItemMeta.addItemFlags(ItemFlag.HIDE_ARMOR_TRIM);
+                if (originalItemMeta.hasItemFlag(ItemFlag.HIDE_ARMOR_TRIM))
+                    targetItemMeta.addItemFlags(ItemFlag.HIDE_ARMOR_TRIM);
                 else targetItemMeta.removeItemFlags(ItemFlag.HIDE_ARMOR_TRIM);
             }
 
