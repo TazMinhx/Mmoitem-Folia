@@ -82,6 +82,11 @@ public class MMOItemTemplate implements ItemReference, PreloadedObject {
             try {
                 final String id = UtilityMethods.enumName(key);
                 final ItemStat<?, ?> stat = MMOItems.plugin.getStats().get(id);
+                Validate.notNull(stat, FriendlyFeedbackProvider.quickForConsole(FFPMMOItems.get(), "Could not find stat with ID '$i{0}$b'", id));
+
+                // Check for a block with alternative syntax
+                boolean alternativeSyntax = MMOItems.plugin.getStats().alternativeSyntaxCheck(modernItemData, key, config::get);
+                if (alternativeSyntax) continue;
 
                 // Modern code
                 if (stat.getComponentType() != null) {
@@ -91,7 +96,6 @@ public class MMOItemTemplate implements ItemReference, PreloadedObject {
                 }
 
                 // TODO remove deprecated code after statdatas are gone
-                Validate.notNull(stat, FriendlyFeedbackProvider.quickForConsole(FFPMMOItems.get(), "Could not find stat with ID '$i{0}$b'", id));
                 RandomStatData<?> data = stat.whenInitialized(config.get("base." + key));
                 if (data != null) base.put(stat, data);
 

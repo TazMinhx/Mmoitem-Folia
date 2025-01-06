@@ -8,6 +8,7 @@ public enum ElementStatType {
     WEAKNESS("Weakness (%)"),
     DEFENSE("Defense"),
     DEFENSE_PERCENT("Extra Defense (%)");
+    // DAMAGE_REDUCTION
 
     private final String name;
 

@@ -41,7 +41,7 @@ public class MMOUtils {
         return particle.getDataType() == Particle.DustOptions.class;
     }
 
-    public static String[] trimString(int charactersPerLine, @NotNull String... inputs) {
+    public static List<String> trimString(int charactersPerLine, @NotNull String... inputs) {
         List<String> list = new ArrayList<>();
 
         for (String input : inputs) {
@@ -75,7 +75,7 @@ public class MMOUtils {
             if (currLength > 0) list.add(currLine.toString());
         }
 
-        return list.toArray(new String[0]);
+        return list;
     }
 
     public static String append(String... strings) {
@@ -87,14 +87,17 @@ public class MMOUtils {
         return builder.toString();
     }
 
+    public static double parseDouble(String format) {
+        return parse(Double::parseDouble, format, "Could not read number from '%s'");
+    }
+
     /**
      * Catch exception with a more friendly error message
      */
     @NotNull
-    public static <T> T friendlyValueOf(Function<String, T> valueOfFunction, String input, String messageFormat) {
-        input = UtilityMethods.enumName(input);
+    public static <T> T parse(Function<String, T> resolver, String input, String messageFormat) {
         try {
-            return valueOfFunction.apply(input);
+            return resolver.apply(input);
         } catch (Exception exception) {
             throw new RuntimeException(String.format(messageFormat, input));
         }
@@ -297,22 +300,6 @@ public class MMOUtils {
     }
 
     /**
-     * Double.parseDouble(String) cannot be used when asking for player input in
-     * stat edition because the exception message is confusing. This method has
-     * a better exception message
-     *
-     * @param format Format to parse into a number
-     * @return Parsed double
-     */
-    public static double parseDouble(String format) {
-        try {
-            return Double.parseDouble(format);
-        } catch (IllegalArgumentException exception) {
-            throw new IllegalArgumentException("Could not read number from '" + format + "'");
-        }
-    }
-
-    /**
      * Returns an UUID from thay string, or null if it is not in UUID format.
      */
     @Nullable
@@ -358,7 +345,7 @@ public class MMOUtils {
      *
      * @param type Potion effect type
      * @return The duration that MMOItems should be using to give player
-     * "permanent" potion effects, depending on the potion effect type
+     *         "permanent" potion effects, depending on the potion effect type
      */
     public static int getEffectDuration(PotionEffectType type) {
         return type.equals(PotionEffectType.NIGHT_VISION) || type.equals(VPotionEffectType.NAUSEA.get()) ? 260 : type.equals(PotionEffectType.BLINDNESS) ? 140 : 100;
@@ -381,7 +368,7 @@ public class MMOUtils {
      * @param item The item to check
      * @param lore Whether or not MI should check for an item lore
      * @return If the item is not null, has an itemMeta and has a display name.
-     * If 'lore' is true, also checks if the itemMeta has a lore.
+     *         If 'lore' is true, also checks if the itemMeta has a lore.
      */
     public static boolean isMetaItem(ItemStack item, boolean lore) {
         return item != null && item.getType() != Material.AIR && item.getItemMeta() != null && item.getItemMeta().getDisplayName() != null && (!lore || item.getItemMeta().getLore() != null);
@@ -516,10 +503,10 @@ public class MMOUtils {
     /**
      * @param loc Where we are looking for nearby entities
      * @return List of all entities surrounding a location. This method loops
-     * through the 9 surrounding chunks and collect all entities from
-     * them. This list can be cached and used multiple times in the same
-     * tick for projectile based spells which need to run entity
-     * checkups
+     *         through the 9 surrounding chunks and collect all entities from
+     *         them. This list can be cached and used multiple times in the same
+     *         tick for projectile based spells which need to run entity
+     *         checkups
      */
     public static List<Entity> getNearbyChunkEntities(Location loc) {
         List<Entity> entities = new ArrayList<>();

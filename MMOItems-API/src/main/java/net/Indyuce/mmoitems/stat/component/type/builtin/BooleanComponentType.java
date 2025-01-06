@@ -2,6 +2,7 @@ package net.Indyuce.mmoitems.stat.component.type.builtin;
 
 import io.lumine.mythic.lib.MythicLib;
 import io.lumine.mythic.lib.gson.JsonElement;
+import net.Indyuce.mmoitems.stat.component.LoreWrapper;
 import net.Indyuce.mmoitems.stat.component.builtin.BooleanComponent;
 import net.Indyuce.mmoitems.stat.component.model.builtin.BooleanModel;
 import net.Indyuce.mmoitems.stat.component.type.ComponentType;
@@ -10,25 +11,20 @@ import org.apache.commons.lang.Validate;
 import org.bukkit.ChatColor;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Collections;
-import java.util.List;
-
 public class BooleanComponentType extends ComponentType<BooleanModel, BooleanComponent> {
     public MergeMecanism mergeMecanism = MergeMecanism.OR;
 
-    @NotNull
     @Override
-    public List<String> editionUiFormat(BooleanModel model) {
+    public void editionUiFormat(LoreWrapper lore, BooleanModel model) {
         Boolean effectiveValue;
         if (model.getValue() != null) effectiveValue = model.getValue();
         else if (model.getChance() >= 1) effectiveValue = true;
         else if (model.getChance() <= 0) effectiveValue = false;
         else effectiveValue = null;
 
-        if (effectiveValue != null)
-            return Collections.singletonList(effectiveValue ? ChatColor.GREEN + "True" : ChatColor.RED + "False");
+        if (effectiveValue != null) lore.append(effectiveValue ? ChatColor.GREEN + "True" : ChatColor.RED + "False");
         else
-            return Collections.singletonList(ChatColor.GREEN + MythicLib.plugin.getMMOConfig().decimal.format(model.getChance() * 100) + "% Chance");
+            lore.append(ChatColor.GREEN + MythicLib.plugin.getMMOConfig().decimal.format(model.getChance() * 100) + "% Chance");
     }
 
     @Override
@@ -37,7 +33,7 @@ public class BooleanComponentType extends ComponentType<BooleanModel, BooleanCom
     }
 
     @Override
-    public Object fromInput(@NotNull String playerInput) {
+    public Object inputToConfig(@NotNull String playerInput) {
         double probability = MMOUtils.parseDouble(playerInput);
         Validate.isTrue(probability >= 0 && probability <= 100, "Chance must be between 0 and 100");
         return probability / 100;

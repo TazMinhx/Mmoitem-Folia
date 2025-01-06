@@ -29,6 +29,7 @@ import org.jetbrains.annotations.NotNull;
 import javax.annotation.Nullable;
 import java.util.*;
 import java.util.function.BiFunction;
+import java.util.stream.Collectors;
 
 public class Type implements CooldownObject, PreloadedObject {
     private static Map<String, BiFunction<PlayerData, NBTItem, UseItem>> HARDCODED_INTERACTION_PROVIDERS = new HashMap<>();
@@ -74,7 +75,7 @@ public class Type implements CooldownObject, PreloadedObject {
     /**
      * Cached list of stats which can be applied onto an item with this type
      */
-    private final List<ItemStat<?, ?>> statCache = new ArrayList<>();
+    private List<ItemStat<?, ?>> statCache;
 
     private final PostLoadAction postLoadAction = new PostLoadAction(config -> {
 
@@ -240,11 +241,15 @@ public class Type implements CooldownObject, PreloadedObject {
 
     /**
      * @return The collection of all stats which can be applied onto this
-     *         specific item type. This list is cached when types are being
-     *         loaded and is a PRETTY GOOD performance improvement.
+     *         specific item type. This list is precomputed when types are
+     *         loaded and is a notable performance improvement.
      */
     public List<ItemStat<?, ?>> getAvailableStats() {
         return statCache;
+    }
+
+    public void recomputeCompatibleStats() {
+        statCache = MMOItems.plugin.getStats().getAll().stream().filter(stat -> stat.isCompatible(this)).collect(Collectors.toList());
     }
 
     /**

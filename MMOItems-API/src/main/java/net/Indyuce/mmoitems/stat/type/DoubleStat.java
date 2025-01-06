@@ -37,8 +37,8 @@ import java.util.ArrayList;
 public class DoubleStat extends ItemStat<NumericStatFormula, DoubleData> implements Upgradable, Previewable<NumericStatFormula, DoubleData> {
     private static final DecimalFormat DECIMAL_FORMAT = new DecimalFormat("0.####");
 
-    public DoubleStat(String id) {
-        super(id);
+    public DoubleStat(String id, String[] types) {
+        super(id, types);
     }
 
     public DoubleStat(String id, Material mat, String name, String lore) {

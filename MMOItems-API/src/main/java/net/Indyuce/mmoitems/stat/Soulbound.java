@@ -39,7 +39,7 @@ public class Soulbound extends ItemStat<RandomStatData<SoulboundData>, Soulbound
 	@Nullable
 	@Override
 	public RandomStatData<SoulboundData> whenInitialized(Object object) {
-		throw new NotImplementedException();
+		throw new RuntimeException("not supported");
 	}
 
 	@Override

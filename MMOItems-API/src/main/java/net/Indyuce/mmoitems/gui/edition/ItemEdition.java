@@ -10,11 +10,15 @@ import net.Indyuce.mmoitems.gui.ItemBrowser;
 import net.Indyuce.mmoitems.gui.Navigator;
 import net.Indyuce.mmoitems.gui.edition.newedit.ItemFactory;
 import net.Indyuce.mmoitems.input.provider.PlayerInputProvider;
+import net.Indyuce.mmoitems.stat.annotation.TerminalComponentException;
 import net.Indyuce.mmoitems.stat.behaviour.InternalStat;
 import net.Indyuce.mmoitems.stat.category.StatCategory;
 import net.Indyuce.mmoitems.stat.component.LoreWrapper;
 import net.Indyuce.mmoitems.stat.component.model.Model;
+import net.Indyuce.mmoitems.stat.component.model.builtin.ArrayModel;
 import net.Indyuce.mmoitems.stat.component.type.ComponentType;
+import net.Indyuce.mmoitems.stat.component.type.builtin.ArrayComponentType;
+import net.Indyuce.mmoitems.stat.component.type.builtin.ObjectComponentType;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
 import net.Indyuce.mmoitems.util.MMOUtils;
 import org.bukkit.Bukkit;
@@ -28,11 +32,13 @@ import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Stack;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 public class ItemEdition extends EditionInventory {
@@ -73,26 +79,45 @@ public class ItemEdition extends EditionInventory {
         }
     }
 
+    private List<Entry> findEntries(@Nullable Entry topmost) {
+
+        // If topmost is null, we're not exploring any stat/component
+        if (topmost == null)
+            return new ArrayList<>(getEdited().getType().getAvailableStats()).stream()
+                    .filter(stat -> stat.getComponentType() != null) // TODO remove this line.
+                    .filter(stat -> stat.hasValidMaterial(getCachedItem()) && !(stat instanceof InternalStat))
+                    .map(stat -> new Entry(stat.getId().toLowerCase(), stat.getCategory(), stat.getComponentType(), template.modernItemData.get(stat)))
+                    .collect(Collectors.toList());
+
+        // TODO abstraction over objects, arrays and dicts
+
+        // If topmost is an object, explore its keys
+        if (topmost.ctype instanceof ObjectComponentType)
+            return ((ObjectComponentType) topmost.ctype).getChildrenTypes().stream()
+                    .map(pair -> new Entry(pair.getKey(), null, pair.getValue(), topmost.model == null ? null : topmost.model.getModel(pair.getKey())))
+                    .collect(Collectors.toList());
+
+        // If topmost is an array, explore its elements
+        if (topmost.ctype instanceof ArrayComponentType) {
+            AtomicInteger counter = new AtomicInteger();
+            ComponentType subtype = ((ArrayComponentType<?>) topmost.ctype).getSubType();
+            return topmost.model == null ? new ArrayList<>() :
+                    ((ArrayModel<?>) topmost.model).getKeyedSubmodels().stream()
+                            .map(submodel -> new Entry(String.valueOf(counter.getAndIncrement()), null, subtype, submodel.getValue()))
+                            .collect(Collectors.toList());
+            //  return ((ArrayComponentType) topmost.ctype).get
+        }
+
+        throw new TerminalComponentException(topmost.ctype);
+    }
+
     @Override
     @SuppressWarnings({"unchecked"})
     public void arrangeInventory() {
 
         Entry topmost = explored.isEmpty() ? null : explored.peek();
         int page = topmost == null ? downmostPage : topmost.page;
-
-        List<Entry> entries = topmost != null ?
-
-                // Explore current component
-                ((ComponentType<?, ?>) topmost.ctype).getChildrenTypes().stream()
-                        .map(pair -> new Entry(pair.getKey(), null, pair.getValue(), topmost.model == null ? null : topmost.model.getModel(pair.getKey())))
-                        .collect(Collectors.toList()) :
-
-                // Explore stats
-                new ArrayList<>(getEdited().getType().getAvailableStats()).stream()
-                        .filter(stat -> stat.getComponentType() != null)
-                        .filter(stat -> stat.hasValidMaterial(getCachedItem()) && !(stat instanceof InternalStat))
-                        .map(stat -> new Entry(stat.getId().toLowerCase(), stat.getCategory(), stat.getComponentType(), template.modernItemData.get(stat)))
-                        .collect(Collectors.toList());
+        List<Entry> entries = findEntries(topmost);
 
         // Bounds and counter
         int min = (page - 1) * SLOTS.length;
@@ -111,26 +136,25 @@ public class ItemEdition extends EditionInventory {
 
             // Display stat category
             if (entry.category != null) {
-                lore.add(0, "");
-                lore.add(0, ChatColor.BLUE + entry.category.getLoreTag());
+                lore.add(ChatColor.BLUE + entry.category.getLoreTag());
             }
 
             // Display component type lore
             List<String> statDesc = (List<String>) entry.ctype.provideDescription(entry.model);
             if (statDesc != null) {
-                lore.addAll(MythicLib.plugin.parseColors(statDesc.stream().map(s -> ChatColor.GRAY + s).collect(Collectors.toList())));
                 lore.add("");
+                lore.addAll(MythicLib.plugin.parseColors(statDesc.stream().map(s -> ChatColor.GRAY + s).collect(Collectors.toList())));
             }
 
             // Display current value of main stat component
             try {
                 entry.ctype.editionUiDisplay(new LoreWrapper(lore), entry.model);
-                lore.add("");
             } catch (Exception ignored) {
                 // Pass
             }
 
             // Lore action tags
+            lore.add("");
             for (String loreActionTag : (List<String>) entry.ctype.getActionLoreTags())
                 lore.add(ChatColor.YELLOW + AltChar.listDash + " " + loreActionTag);
 
@@ -148,7 +172,7 @@ public class ItemEdition extends EditionInventory {
         inventory.setItem(35, entries.size() > max ? NEXT_PAGE.get() : null);
     }
 
-    private static Lazy<ItemStack> PREVIOUS_PAGE = Lazy.of(() -> ItemFactory.of(Material.ARROW).name("&aPrevious Page").build()), NEXT_PAGE = Lazy.of(() -> ItemFactory.of(Material.ARROW).name("&aNext Page").build()), BACK = Lazy.of(() -> ItemFactory.of(Material.BARRIER).name("&aBack").build()), NO_COMPONENT = Lazy.of(() -> ItemFactory.of(Material.GRAY_STAINED_GLASS_PANE).name("&c- No Item Stat").build());
+    private static Lazy<ItemStack> PREVIOUS_PAGE = Lazy.of(() -> ItemFactory.of(Material.ARROW).name("&aPrevious Page").build()), NEXT_PAGE = Lazy.of(() -> ItemFactory.of(Material.ARROW).name("&aNext Page").build()), BACK = Lazy.of(() -> ItemFactory.of(Material.BARRIER).name("&aBack").build()), NO_COMPONENT = Lazy.of(() -> ItemFactory.of(Material.GRAY_STAINED_GLASS_PANE).name("&c---").build());
 
     /*
     private String pathSoFar() {
@@ -248,7 +272,7 @@ public class ItemEdition extends EditionInventory {
                 try {
 
                     // Read input from player
-                    Object fromInput = ctype.fromInput(playerInput);
+                    Object fromInput = ctype.inputToConfig(playerInput);
 
                     // Write to config
                     getEditedSection().set(appendComponentPaths(key), fromInput);

@@ -9,7 +9,7 @@ import org.bukkit.attribute.Attribute;
 @HasCategory(cat = "vanilla_attribute")
 public class AttackDamage extends DoubleStat {
     public AttackDamage() {
-        super("ATTACK_DAMAGE");
+        super("ATTACK_DAMAGE", null);
 
         setComponentType(DoubleComponentType.numeric()
                 .attribute(Attribute.GENERIC_ATTACK_DAMAGE)

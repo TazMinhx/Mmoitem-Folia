@@ -182,7 +182,7 @@ public class ItemStats {
             BOUNCING_CRACK = new BooleanStat("BOUNCING_CRACK", Material.COBBLESTONE_WALL, "Bouncing Crack", "When toggled on, your tool will also break nearby blocks.", new String[]{"tool"}).setCategory(StatCategories.TOOLS),
             PICKAXE_POWER = new PickaxePower(),
             CUSTOM_SOUNDS = new CustomSounds(),
-            ELEMENTS = new Elements(),
+            //ELEMENTS = new Elements(),
             COMMANDS = new Commands(),
     //   STAFF_SPIRIT = new StaffSpiritStat(),
     LUTE_ATTACK_SOUND = new LuteAttackSoundStat(),

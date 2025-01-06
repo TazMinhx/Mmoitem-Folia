@@ -17,7 +17,7 @@ import java.util.ArrayList;
 @HasCategory(cat = "item")
 public class MaterialStat extends ItemStat<MaterialData, MaterialData> {
     public MaterialStat() {
-        super("MATERIAL");
+        super("MATERIAL", null);
 
         setComponentType(MaterialComponent.Type.init()
                 //.setKey("MATERIAL")

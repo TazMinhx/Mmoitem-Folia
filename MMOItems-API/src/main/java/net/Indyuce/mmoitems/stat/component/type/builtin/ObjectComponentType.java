@@ -7,7 +7,6 @@ import net.Indyuce.mmoitems.stat.component.builtin.ObjectComponentImpl;
 import net.Indyuce.mmoitems.stat.component.model.builtin.ObjectModel;
 import net.Indyuce.mmoitems.stat.component.type.ComponentType;
 import net.Indyuce.mmoitems.util.Pair;
-import org.apache.commons.lang.NotImplementedException;
 import org.apache.commons.lang.Validate;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
@@ -22,22 +21,18 @@ public class ObjectComponentType extends ComponentType<ObjectModel, ObjectCompon
 
     private String stringFormatSeparatorPattern;
 
-    @Override
-    public void editionUiDisplay(LoreWrapper lore, ObjectModel model) {
-        throw new NotImplementedException();
+    @NotNull
+    public static ObjectComponentType.Builder object() {
+        return new ObjectComponentType().new Builder();
     }
 
-    @Override
-    public boolean isTerminal() {
-
-        // If input from a string is allowed, should be considered terminal
-        if (stringFormatSeparatorPattern != null) return true;
-
-        return super.isTerminal();
-    }
-
-    public Map<String, ComponentType<?, ?>> getFields() {
-        return fields;
+    @NotNull
+    public static ObjectComponentType.Builder color() {
+        return new ObjectComponentType().new Builder()
+                .addField("red", DoubleComponentType.numericInt().setIcon(Material.RED_WOOL).setName("Red").build())
+                .addField("green", DoubleComponentType.numericInt().setIcon(Material.GREEN_WOOL).setName("Green").build())
+                .addField("blue", DoubleComponentType.numericInt().setIcon(Material.BLUE_WOOL).setName("Blue").build())
+                .stringFormat(" ");
     }
 
     /*
@@ -53,21 +48,33 @@ public class ObjectComponentType extends ComponentType<ObjectModel, ObjectCompon
     }
      */
 
-    @NotNull
     @Override
+    public boolean isTerminal() {
+
+        // If input from a string is allowed, should be considered terminal
+        if (stringFormatSeparatorPattern != null) return true;
+
+        return super.isTerminal();
+    }
+
+    public Map<String, ComponentType<?, ?>> getFields() {
+        return fields;
+    }
+
+    @NotNull
     public List<Pair<String, ComponentType<?, ?>>> getChildrenTypes() {
         List<Pair<String, ComponentType<?, ?>>> subcomponents = new ArrayList<>();
         this.fields.forEach((key, comp) -> subcomponents.add(Pair.of(key, comp)));
         return subcomponents;
     }
 
-    @Override
+    @NotNull
     public ComponentType<?, ?> getChildType(String key) {
         return Objects.requireNonNull(fields.get(key), String.format("Could not find field with key %s", key));
     }
 
     @Override
-    public Object fromInput(@NotNull String playerInput) {
+    public Object inputToConfig(@NotNull String playerInput) {
 
         // Load input from a string, if allowed
         if (stringFormatSeparatorPattern != null) {
@@ -78,14 +85,14 @@ public class ObjectComponentType extends ComponentType<ObjectModel, ObjectCompon
             Map<String, Object> ser = new HashMap<>();
             for (Map.Entry<String, ComponentType<?, ?>> entry : fields.entrySet()) {
                 String sub = split[counter++];
-                Object obj = entry.getValue().fromInput(sub);
+                Object obj = entry.getValue().inputToConfig(sub);
                 ser.put(entry.getKey(), obj);
             }
 
             return ser;
         }
 
-        throw new RuntimeException("Cannot input an object directly");
+        throw new RuntimeException("Cannot input non terminal component type");
     }
 
     @Override
@@ -137,24 +144,10 @@ public class ObjectComponentType extends ComponentType<ObjectModel, ObjectCompon
         return obj;
     }
 
-    @NotNull
     @Override
-    public List<String> editionUiFormat(ObjectModel data) {
-        throw new NotImplementedException();
-    }
-
-    @NotNull
-    public static ObjectComponentType.Builder object() {
-        return new ObjectComponentType().new Builder();
-    }
-
-    @NotNull
-    public static ObjectComponentType.Builder color() {
-        return new ObjectComponentType().new Builder()
-                .addField("red", DoubleComponentType.numericInt().setIcon(Material.RED_WOOL).setName("Red").build())
-                .addField("green", DoubleComponentType.numericInt().setIcon(Material.GREEN_WOOL).setName("Green").build())
-                .addField("blue", DoubleComponentType.numericInt().setIcon(Material.BLUE_WOOL).setName("Blue").build())
-                .stringFormat(" ");
+    public void editionUiFormat(LoreWrapper lore, ObjectModel model) {
+        lore.clearBuffer();
+        // Objects must implement custom lore formatting
     }
 
     public class Builder extends ComponentType<ObjectModel, ObjectComponent>.Builder {

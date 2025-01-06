@@ -49,8 +49,6 @@ public abstract class ItemStat<R extends RandomStatData<S>, S extends StatData> 
 
     private StatCategory category;
 
-    protected static final int LORE_LINE_WIDTH = 50;
-
     public ItemStat(@NotNull String id) {
         this.id = id;
 
@@ -148,7 +146,9 @@ public abstract class ItemStat<R extends RandomStatData<S>, S extends StatData> 
      * @param item MMOItem builder which must be completed
      * @param data Stat data being applied
      */
-    public abstract void whenApplied(@NotNull ItemStackBuilder item, @NotNull S data);
+    public void whenApplied(@NotNull ItemStackBuilder item, @NotNull S data) {
+        throw new RuntimeException("missing component type most likely");
+    }
 
     /**
      * Usually called within <code>whenApplied</code>, this generates the

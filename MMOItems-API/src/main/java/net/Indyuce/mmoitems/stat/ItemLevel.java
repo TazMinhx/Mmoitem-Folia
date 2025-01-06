@@ -31,7 +31,7 @@ public class ItemLevel extends ItemStat<NumericStatFormula, DoubleData> implemen
 	@Nullable
 	@Override
 	public NumericStatFormula whenInitialized(Object object) {
-		throw new NotImplementedException();
+		throw new RuntimeException("not supported");
 	}
 
 	@NotNull

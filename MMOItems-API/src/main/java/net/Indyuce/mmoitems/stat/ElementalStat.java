@@ -1,43 +1,17 @@
 package net.Indyuce.mmoitems.stat;
 
-import io.lumine.mythic.lib.MythicLib;
-import io.lumine.mythic.lib.api.item.ItemTag;
-import io.lumine.mythic.lib.api.item.SupportedNBTTagValues;
-import io.lumine.mythic.lib.api.util.AltChar;
 import io.lumine.mythic.lib.element.Element;
-import net.Indyuce.mmoitems.MMOItems;
-import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
-import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
-import net.Indyuce.mmoitems.api.util.NumericStatFormula;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
-import net.Indyuce.mmoitems.stat.component.type.builtin.DoubleComponentType;
-import net.Indyuce.mmoitems.stat.component.type.builtin.ObjectComponentType;
-import net.Indyuce.mmoitems.stat.data.ElementListData;
-import net.Indyuce.mmoitems.stat.data.random.RandomElementListData;
-import net.Indyuce.mmoitems.stat.data.type.StatData;
 import net.Indyuce.mmoitems.stat.type.DoubleStat;
-import net.Indyuce.mmoitems.stat.type.ItemStat;
-import net.Indyuce.mmoitems.stat.type.Previewable;
 import net.Indyuce.mmoitems.util.ElementStatType;
-import net.Indyuce.mmoitems.util.Pair;
-import org.apache.commons.lang.Validate;
-import org.bukkit.ChatColor;
-import org.bukkit.Material;
-import org.bukkit.configuration.ConfigurationSection;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
-
-import java.util.*;
 
 @HasCategory(cat = "elements")
-public class Elements extends ItemStat<RandomElementListData, ElementListData> implements Previewable<RandomElementListData, ElementListData> {
-    public Elements() {
-        super("ELEMENT",
-                new String[]{"equipment", "ornament", "gem_stone"});
+public class ElementalStat extends DoubleStat {
+    public ElementalStat(Element element, ElementStatType statType) {
+        super(statType.getConcatenatedTagPath(element), new String[]{"equipment", "ornament", "gem_stone"});
     }
 
-    // TODO fix method call
-    @Deprecated
+    /*
     public static void updateComponentType() {
 
         ItemStat<?, ?> stat = MMOItems.plugin.getStats().get("ELEMENT");
@@ -216,4 +190,5 @@ public class Elements extends ItemStat<RandomElementListData, ElementListData> i
         // Add tags
         item.addItemTag(getAppliedNBT(currentData));
     }
+     */
 }

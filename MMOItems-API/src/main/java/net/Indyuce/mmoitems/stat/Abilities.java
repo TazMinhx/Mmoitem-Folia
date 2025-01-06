@@ -5,23 +5,26 @@ import io.lumine.mythic.lib.UtilityMethods;
 import io.lumine.mythic.lib.api.item.ItemTag;
 import io.lumine.mythic.lib.api.item.SupportedNBTTagValues;
 import io.lumine.mythic.lib.gson.*;
-import io.lumine.mythic.lib.skill.trigger.TriggerType;
 import io.lumine.mythic.lib.util.annotation.BackwardsCompatibility;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
-import net.Indyuce.mmoitems.api.util.NumericStatFormula;
-import net.Indyuce.mmoitems.api.util.NumericStatFormula.FormulaSaveOption;
-import net.Indyuce.mmoitems.gui.edition.EditionInventory;
-import net.Indyuce.mmoitems.skill.RegisteredSkill;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
+import net.Indyuce.mmoitems.stat.component.builtin.StringComponent;
+import net.Indyuce.mmoitems.stat.component.model.Model;
+import net.Indyuce.mmoitems.stat.component.model.builtin.DoubleModel;
+import net.Indyuce.mmoitems.stat.component.model.builtin.ObjectModel;
+import net.Indyuce.mmoitems.stat.component.type.ComponentType;
+import net.Indyuce.mmoitems.stat.component.type.builtin.ArrayComponentType;
+import net.Indyuce.mmoitems.stat.component.type.builtin.ObjectComponentType;
+import net.Indyuce.mmoitems.stat.component.type.builtin.StringComponentType;
 import net.Indyuce.mmoitems.stat.data.AbilityData;
 import net.Indyuce.mmoitems.stat.data.AbilityListData;
 import net.Indyuce.mmoitems.stat.data.random.RandomAbilityData;
 import net.Indyuce.mmoitems.stat.data.random.RandomAbilityListData;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
 import org.apache.commons.lang.Validate;
-import org.bukkit.ChatColor;
+import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -33,20 +36,58 @@ import java.util.List;
 public class Abilities extends ItemStat<RandomAbilityListData, AbilityListData> {
     public Abilities() {
         super("ABILITY", new String[]{"!block", "all"});
-/*
-        ObjectComponentType abilityType = ObjectComponentType.object()
-                .addField("ability", AbilityComponent.type().build())
-                .addField("modifiers", ObjectComponentType.object().build())
-                .setFlattened(true)
+
+        ComponentType<?, ?> modifierMapType = ObjectComponentType.object()
+                .build();
+
+        ComponentType<?, ?> abilityType = ObjectComponentType.object()
+                .addField("ability", StringComponentType.skillHandler()
+                        .setIcon(Material.FIRE_CHARGE)
+                        .setName("Ability").build())
+                .addField("mode", StringComponentType.triggerType()
+                        .setIcon(Material.COMMAND_BLOCK_MINECART)
+                        .setName("Trigger").build())
+                .addField("modifiers", modifierMapType)
+                .setIcon(Material.FIRE_CHARGE)
+                .setName(obj -> {
+                    // UI render name of ability
+                    Model<?> abilitySubcomponent = obj.getModel("ability");
+                    if (abilitySubcomponent == null) return "No Ability";
+
+                    StringComponent asModel = (StringComponent) abilitySubcomponent;
+                    return String.format("Ability: %s", UtilityMethods.enumName(asModel.toString()));
+                })
+                .setLore(obj -> {
+                    List<String> lore = new ArrayList<>();
+
+                    Model<?> mode = obj.getModel("mode");
+                    if (mode != null) {
+                        lore.add("");
+                        lore.add("Cast Mode: " + ((StringComponent) mode).getValue());
+                    }
+
+                    Model<?> modifierMap = obj.getModel("modifiers");
+                    if (modifierMap != null) {
+                        ObjectModel asModel = (ObjectModel) modifierMap;
+                        asModel.getComponents().forEach((key, comp) -> {
+                            lore.add("");
+                            lore.add("* " + key + ": " + ((DoubleModel) comp).getFormula().toString());
+                        });
+                    }
+
+                    return lore;
+                })
+                //.setFlattened(true)
                 .build();
 
         setComponentType(ArrayComponentType.arrayOf(abilityType)
                 .setActionLoreTags("Left click to edit abilities.", "Right click to remove all abilities.")
                 .setIcon(Material.FIRE_CHARGE)
                 .setName("Abilities")
-                .setLoreTrimmed("Make your item cast amazing abilities to kill monsters or buff yourself. Abilities can be actively cast, set on a timer or triggered by specific world events. Custom abilities can be created using MythicLib, MythicMobs, Fabled...")
+                .trimLore("Make your item cast amazing abilities to kill monsters or buff yourself. Abilities can be actively cast, set on a timer or triggered by specific world events. Custom abilities can be created using MythicLib, MythicMobs, Fabled...")
                 .build());
-                */
+
+        // TODO config syntax adapter needed
     }
 
     @Override
@@ -156,43 +197,6 @@ public class Abilities extends ItemStat<RandomAbilityListData, AbilityListData> 
         ret.add(new ItemTag(getNBTPath(), jsonArray.toString()));
 
         return ret;
-    }
-
-    @Deprecated
-    public void whenInput(@NotNull EditionInventory inv, @NotNull String message, Object... info) {
-        String configKey = (String) info[0];
-        String edited = (String) info[1];
-
-        String format = message.toUpperCase().replace("-", "_").replace(" ", "_").replaceAll("[^A-Z0-9_]", "");
-
-        if (edited.equals("ability")) {
-            Validate.isTrue(MMOItems.plugin.getSkills().hasSkill(format),
-                    format + " is not a valid ability! You may check the ability list using /mi list ability.");
-            RegisteredSkill ability = MMOItems.plugin.getSkills().getSkill(format);
-
-            inv.getEditedSection().set("ability." + configKey, null);
-            inv.getEditedSection().set("ability." + configKey + ".type", format);
-            inv.registerTemplateEdition();
-            inv.getPlayer().sendMessage(
-                    MMOItems.plugin.getPrefix() + "Successfully set the ability to " + ChatColor.GOLD + ability.getName() + ChatColor.GRAY + ".");
-            return;
-        }
-
-        if (edited.equals("mode")) {
-            TriggerType castMode = TriggerType.valueOf(format);
-
-            inv.getEditedSection().set("ability." + configKey + ".mode", castMode.name());
-            inv.registerTemplateEdition();
-            inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + "Successfully set the trigger to " + ChatColor.GOLD + castMode.getName()
-                    + ChatColor.GRAY + ".");
-            return;
-        }
-
-        new NumericStatFormula(message).fillConfigurationSection(inv.getEditedSection(), "ability." + configKey + "." + edited,
-                FormulaSaveOption.NONE);
-        inv.registerTemplateEdition();
-        inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + ChatColor.GOLD + UtilityMethods.caseOnWords(edited.replace("-", " ")) + ChatColor.GRAY
-                + " successfully added.");
     }
 
     @NotNull

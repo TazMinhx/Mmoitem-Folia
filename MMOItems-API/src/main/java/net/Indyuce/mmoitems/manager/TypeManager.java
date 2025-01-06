@@ -10,8 +10,6 @@ import org.bukkit.configuration.file.FileConfiguration;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.lang.reflect.Field;
-import java.lang.reflect.Modifier;
 import java.util.*;
 import java.util.logging.Level;
 
@@ -55,8 +53,7 @@ public class TypeManager {
              * optimisation when loading items, it is less important when
              * displaying the item editor UI
              */
-            type.getAvailableStats().clear();
-            MMOItems.plugin.getStats().getAll().stream().filter(stat -> stat.isCompatible(type)).forEach(stat -> type.getAvailableStats().add(stat));
+            type.recomputeCompatibleStats();
         }
     }
 

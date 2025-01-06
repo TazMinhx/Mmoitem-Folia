@@ -1,6 +1,9 @@
-package net.Indyuce.mmoitems.stat.component.builtin;
+package net.Indyuce.mmoitems.stat.component.builtin.api;
 
 import net.Indyuce.mmoitems.stat.component.StatComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.DoubleComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.ObjectComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.SimpleComponent;
 import org.bukkit.enchantments.Enchantment;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

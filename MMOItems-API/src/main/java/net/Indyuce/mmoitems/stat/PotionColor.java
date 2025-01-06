@@ -55,7 +55,7 @@ public class PotionColor extends ItemStat<ColorData, ColorData> {
     @Nullable
     @Override
     public ColorData getLoadedNBT(@NotNull ArrayList<ItemTag> storedTags) {
-        throw new NotImplementedException();
+        throw new RuntimeException("will be supported through components");
     }
 
     public void whenDisplayed(List<String> lore, Optional<ColorData> statData) {
@@ -82,6 +82,6 @@ public class PotionColor extends ItemStat<ColorData, ColorData> {
     @NotNull
     @Override
     public ArrayList<ItemTag> getAppliedNBT(@NotNull ColorData data) {
-        throw new NotImplementedException();
+        throw new RuntimeException("will be supported through components");
     }
 }

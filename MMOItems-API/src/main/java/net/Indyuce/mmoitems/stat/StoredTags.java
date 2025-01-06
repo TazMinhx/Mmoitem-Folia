@@ -32,7 +32,7 @@ public class StoredTags extends ItemStat<RandomStatData<StoredTagsData>, StoredT
 	@Nullable
 	@Override
 	public RandomStatData<StoredTagsData> whenInitialized(Object object) {
-		throw new NotImplementedException();
+		throw new RuntimeException("not supported");
 	}
 
 	@Override

@@ -3,8 +3,11 @@ package net.Indyuce.mmoitems.stat.component.type.builtin;
 import io.lumine.mythic.lib.MythicLib;
 import io.lumine.mythic.lib.UtilityMethods;
 import io.lumine.mythic.lib.gson.JsonElement;
+import io.lumine.mythic.lib.skill.trigger.TriggerType;
+import io.lumine.mythic.lib.util.Lazy;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.ItemSet;
+import net.Indyuce.mmoitems.stat.component.LoreWrapper;
 import net.Indyuce.mmoitems.stat.component.builtin.StringComponent;
 import net.Indyuce.mmoitems.stat.component.type.ComponentType;
 import net.Indyuce.mmoitems.util.HintedString;
@@ -14,22 +17,21 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 public class StringComponentType extends ComponentType<StringComponent, StringComponent> {
 
+    private static final Lazy<List<HintedString>> TRIGGER_TYPE_NAMES = Lazy.of(() -> TriggerType.values().stream().map(tt -> new HintedString(tt.name())).collect(Collectors.toList()));
     private int maximumDisplayLength = -1;
-
     /**
      * This makes sure any input string (from user, config or item) is properly formatted.
      * This throws an exception otherwise.
      */
     @Nullable
     private Function<String, String> adaptor;
-
     /**
      * Only for user end interaction. This returns a collection of possible values the string
      * component can take at this instant in time. For instance, if this component corresponds
@@ -37,40 +39,10 @@ public class StringComponentType extends ComponentType<StringComponent, StringCo
      */
     @Nullable
     private Supplier<List<HintedString>> fetchCandidates;
-
     /**
      * Is this a string component with a fixed set of choices?
      */
     private boolean choice;
-
-    @NotNull
-    @Override
-    public List<String> editionUiFormat(StringComponent data) {
-        String str;
-        if (maximumDisplayLength > 0)
-            str = data.getValue().length() > maximumDisplayLength ? data.getValue().substring(0, maximumDisplayLength) : data.getValue();
-        else str = data.getValue();
-        return Collections.singletonList(str);
-    }
-
-    @Override
-    public StringComponent fromConfig(@NotNull Object object) {
-        return fromInput(object.toString());
-    }
-
-    @Override
-    public StringComponent fromInput(@NotNull String playerInput) {
-        return new StringComponent(adapt(playerInput));
-    }
-
-    @Override
-    public StringComponent fromJson(@NotNull JsonElement json) {
-        return fromInput(json.getAsString());
-    }
-
-    private String adapt(@NotNull String input) {
-        return adaptor == null ? input : adaptor.apply(input);
-    }
 
     @NotNull
     public static StringComponentType.Builder init() {
@@ -86,6 +58,17 @@ public class StringComponentType extends ComponentType<StringComponent, StringCo
         })
                 // Add an option to provide a list of possible skill handlers?
                 // List might be very very long
+                ;
+    }
+
+    @NotNull
+    public static StringComponentType.Builder triggerType() {
+        return new StringComponentType().new Builder().adaptor(input -> {
+                    input = UtilityMethods.enumName(input);
+                    TriggerType.valueOf(input);
+                    return input;
+                })
+                .valueIndicator(TRIGGER_TYPE_NAMES)
                 ;
     }
 
@@ -119,9 +102,39 @@ public class StringComponentType extends ComponentType<StringComponent, StringCo
         }).valueIndicator(() -> candidates).enableChoices();
     }
 
+    @Override
+    public void editionUiFormat(LoreWrapper lore, StringComponent model) {
+        String str;
+        if (maximumDisplayLength > 0)
+            str = model.getValue().length() > maximumDisplayLength ? model.getValue().substring(0, maximumDisplayLength) : model.getValue();
+        else str = model.getValue();
+
+        lore.append(str);
+    }
+
+    @Override
+    public StringComponent fromConfig(@NotNull Object object) {
+        return new StringComponent(adapt(object.toString()));
+    }
+
+    @Override
+    public Object inputToConfig(@NotNull String playerInput) {
+        return adapt(playerInput);
+    }
+
+    @Override
+    public StringComponent fromJson(@NotNull JsonElement json) {
+        return fromConfig(json.getAsString());
+    }
+
+    private String adapt(@NotNull String input) {
+        return adaptor == null ? input : adaptor.apply(input);
+    }
+
     public class Builder extends ComponentType<StringComponent, StringComponent>.Builder {
         Builder() {
             setActionLoreTags("Left click to edit this string.", "Right click to remove this option.");
+            setTerminal(true);
         }
 
         public Builder adaptor(@Nullable Function<String, String> adaptor) {

@@ -1,8 +1,9 @@
-package net.Indyuce.mmoitems.stat.component.builtin;
+package net.Indyuce.mmoitems.stat.component.builtin.api;
 
-import net.Indyuce.mmoitems.api.item.build.MMOItemBuilder;
 import net.Indyuce.mmoitems.skill.RegisteredSkill;
 import net.Indyuce.mmoitems.stat.component.StatComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.ObjectComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.SimpleComponent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -10,6 +11,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.function.BiConsumer;
 
+@Deprecated
 public class AbilityComponent extends ObjectComponent {
     private SimpleComponent<RegisteredSkill> skill;
 
@@ -46,11 +48,6 @@ public class AbilityComponent extends ObjectComponent {
         return List.of("ability");
     }
 
-    @Override
-    public AbilityComponent randomizeComponent(MMOItemBuilder builder) {
-        return this;
-    }
-
     /*
     public static class Type extends ComponentType<AbilityComponent, AbilityComponent> {
 
@@ -82,7 +79,7 @@ public class AbilityComponent extends ObjectComponent {
 
         @Override
         public AbilityComponent fromConfig(@NotNull Object object) {
-            throw new NotImplementedException();
+            // TODO
         }
 
         public class Builder extends ComponentType<AbilityComponent, AbilityComponent>.Builder {

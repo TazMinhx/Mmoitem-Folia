@@ -3,6 +3,7 @@ package net.Indyuce.mmoitems.stat.component.type.builtin;
 import io.lumine.mythic.lib.gson.JsonElement;
 import io.lumine.mythic.lib.util.annotation.NotUsed;
 import net.Indyuce.mmoitems.api.util.NumericStatFormula;
+import net.Indyuce.mmoitems.stat.component.LoreWrapper;
 import net.Indyuce.mmoitems.stat.component.builtin.DoubleComponent;
 import net.Indyuce.mmoitems.stat.component.model.builtin.DoubleModel;
 import net.Indyuce.mmoitems.stat.component.type.ComponentType;
@@ -13,9 +14,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.text.DecimalFormat;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
 
 public class DoubleComponentType extends ComponentType<DoubleModel, DoubleComponent> {
 
@@ -26,14 +24,11 @@ public class DoubleComponentType extends ComponentType<DoubleModel, DoubleCompon
      */
     public boolean moreIsBetter = true;
 
-    private Attribute attribute;
-
     /**
      * Does this stat support negative stat values?
      */
     @NotUsed
     public boolean negativeValues = true;
-
     public double multiplyConstant = 1;
 
     /**
@@ -47,6 +42,16 @@ public class DoubleComponentType extends ComponentType<DoubleModel, DoubleCompon
      * Otherwise, this prevents the overriding of ability modifiers.
      */
     public boolean keepZeroValues = false;
+    public boolean integerValue;
+
+    /**
+     * Should components be displayed using roman integer format.
+     */
+    public boolean useRoman = false;
+    // TODO edit with config. if none specified, fetch from MythicLib
+    public DecimalFormat decFormat = new DecimalFormat("0.####");
+    public DoubleComponentType.MergeMecanism mergeMecanism = DoubleComponentType.MergeMecanism.SUM;
+    private Attribute attribute;
 
     /**
      * Attack damage and attack speed must have offsets applied onto values
@@ -63,17 +68,15 @@ public class DoubleComponentType extends ComponentType<DoubleModel, DoubleCompon
      */
     private boolean transferWithGemstones;
 
-    public boolean integerValue;
+    @NotNull
+    public static Builder numericInt() {
+        return new DoubleComponentType().new Builder().integer();
+    }
 
-    /**
-     * Should components be displayed using roman integer format.
-     */
-    public boolean useRoman = false;
-
-    // TODO edit with config. if none specified, fetch from MythicLib
-    public DecimalFormat decFormat = new DecimalFormat("0.####");
-
-    public DoubleComponentType.MergeMecanism mergeMecanism = DoubleComponentType.MergeMecanism.SUM;
+    @NotNull
+    public static Builder numeric() {
+        return new DoubleComponentType().new Builder();
+    }
 
     public boolean isAttackWeapon() {
         return attackWeaponStat;
@@ -107,7 +110,7 @@ public class DoubleComponentType extends ComponentType<DoubleModel, DoubleCompon
     }
 
     @Override
-    public Object fromInput(@NotNull String playerInput) {
+    public Object inputToConfig(@NotNull String playerInput) {
         return new NumericStatFormula(playerInput).toBukkitConfigurationObject(keepZeroValues);
     }
 
@@ -116,27 +119,30 @@ public class DoubleComponentType extends ComponentType<DoubleModel, DoubleCompon
         return new DoubleComponent(json.getAsDouble());
     }
 
-    @NotNull
     @Override
-    public List<String> editionUiFormat(DoubleModel model) {
+    public void editionUiFormat(LoreWrapper lore, DoubleModel model) {
         NumericStatFormula formula = model.getFormula();
 
         // Uniform distribution
-        if (formula.isUniform())
-            return Collections.singletonList("&a" + decFormat.format(formula.getMin()) + "&7 -> &a" + decFormat.format(formula.getMax()));
+        if (formula.isUniform()) {
+            lore.append("&a" + decFormat.format(formula.getMin()) + "&7 -> &a" + decFormat.format(formula.getMax()));
+            return;
+        }
 
         String baseFormat = "&a" + decFormat.format(formula.getBase()) + (formula.getScale() != 0 ? " &7(+&a" + decFormat.format(formula.getScale()) + "&7/Lvl)" : "");
 
         boolean spread = formula.getSpread() > 0, min = formula.hasMin(), max = formula.hasMax();
-        if (!spread && !min && !max) return Collections.singletonList(baseFormat);
+        if (!spread && !min && !max) {
+            lore.append(baseFormat);
+            return;
+        }
 
         // Gaussian distribution
-        List<String> list = new ArrayList<>(4);
-        list.add("Base Value: " + baseFormat);
-        if (spread) list.add("Spread: &a" + decFormat.format(formula.getSpread()));
-        if (min) list.add("Min: &a" + decFormat.format(formula.getMin()));
-        if (max) list.add("Max: &a" + decFormat.format(formula.getMax()));
-        return list;
+        lore.releaseBuffer();
+        lore.append("Base Value: " + baseFormat);
+        if (spread) lore.append("Spread: &a" + decFormat.format(formula.getSpread() * 100) + "%");
+        if (min) lore.append("Min: &a" + decFormat.format(formula.getMin()));
+        if (max) lore.append("Max: &a" + decFormat.format(formula.getMax()));
     }
 
     @Override
@@ -144,14 +150,13 @@ public class DoubleComponentType extends ComponentType<DoubleModel, DoubleCompon
         return new DoubleModel(new NumericStatFormula(configObject));
     }
 
-    @NotNull
-    public static Builder numericInt() {
-        return new DoubleComponentType().new Builder().integer();
-    }
+    public static enum MergeMecanism {
 
-    @NotNull
-    public static Builder numeric() {
-        return new DoubleComponentType().new Builder();
+        HIGHEST,
+
+        LOWEST,
+
+        SUM,
     }
 
     public class Builder extends ComponentType<DoubleModel, DoubleComponent>.Builder {
@@ -205,14 +210,5 @@ public class DoubleComponentType extends ComponentType<DoubleModel, DoubleCompon
         public DoubleComponentType build() {
             return (DoubleComponentType) super.build();
         }
-    }
-
-    public static enum MergeMecanism {
-
-        HIGHEST,
-
-        LOWEST,
-
-        SUM,
     }
 }

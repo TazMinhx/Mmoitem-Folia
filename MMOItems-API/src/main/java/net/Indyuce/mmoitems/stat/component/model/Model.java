@@ -19,6 +19,6 @@ public interface Model<C extends StatComponent> {
     // TODO change name
     @Nullable
     default Model<?> getModel(@NotNull String key) {
-        throw new TerminalComponentException();
+        throw new TerminalComponentException(this);
     }
 }

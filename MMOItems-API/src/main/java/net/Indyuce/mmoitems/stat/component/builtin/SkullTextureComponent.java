@@ -4,6 +4,7 @@ import io.lumine.mythic.lib.MythicLib;
 import io.lumine.mythic.lib.gson.JsonElement;
 import io.lumine.mythic.lib.gson.JsonObject;
 import net.Indyuce.mmoitems.api.item.build.MMOItemBuilder;
+import net.Indyuce.mmoitems.stat.component.LoreWrapper;
 import net.Indyuce.mmoitems.stat.component.model.Model;
 import net.Indyuce.mmoitems.stat.component.type.ComponentType;
 import org.apache.commons.lang.Validate;
@@ -11,7 +12,10 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.*;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Objects;
+import java.util.UUID;
 
 public class SkullTextureComponent extends SimpleComponent<Object> implements Model<SkullTextureComponent> {
     public SkullTextureComponent(Object profile) {
@@ -25,10 +29,9 @@ public class SkullTextureComponent extends SimpleComponent<Object> implements Mo
 
     public static class Type extends ComponentType<SkullTextureComponent, SkullTextureComponent> {
 
-        @NotNull
         @Override
-        public List<String> editionUiFormat(SkullTextureComponent model) {
-            return Collections.singletonList("Texture Provided");
+        public void editionUiFormat(LoreWrapper lore, SkullTextureComponent model) {
+            lore.append("Texture Provided");
         }
 
         @Override
@@ -56,7 +59,7 @@ public class SkullTextureComponent extends SimpleComponent<Object> implements Mo
 
         @Nullable
         @Override
-        public Object fromInput(@NotNull String playerInput) {
+        public Object inputToConfig(@NotNull String playerInput) {
             Map<String, Object> map = new HashMap<>();
             map.put("value", playerInput);
             map.put("uuid", UUID.randomUUID());

@@ -146,7 +146,7 @@ public class PotionEffects extends ItemStat<RandomPotionEffectListData, PotionEf
 	@NotNull
 	@Override
 	public ArrayList<ItemTag> getAppliedNBT(@NotNull PotionEffectListData data) {
-		throw new NotImplementedException();
+		throw new RuntimeException("will be supported through components");
 	}
 
 	@Override
@@ -166,6 +166,6 @@ public class PotionEffects extends ItemStat<RandomPotionEffectListData, PotionEf
 	@Nullable
 	@Override
 	public PotionEffectListData getLoadedNBT(@NotNull ArrayList<ItemTag> storedTags) {
-		throw new NotImplementedException();
+		throw new RuntimeException("will be supported through components");
 	}
 }

@@ -1,14 +1,18 @@
 package net.Indyuce.mmoitems.stat.component.type.builtin;
 
 import io.lumine.mythic.lib.gson.JsonElement;
+import net.Indyuce.mmoitems.stat.component.LoreWrapper;
 import net.Indyuce.mmoitems.stat.component.StatComponent;
 import net.Indyuce.mmoitems.stat.component.builtin.ArrayComponent;
 import net.Indyuce.mmoitems.stat.component.model.Model;
 import net.Indyuce.mmoitems.stat.component.model.builtin.ArrayModel;
 import net.Indyuce.mmoitems.stat.component.type.ComponentType;
-import org.apache.commons.lang.NotImplementedException;
+import net.Indyuce.mmoitems.util.Pair;
 import org.apache.commons.lang.Validate;
+import org.bukkit.ChatColor;
+import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
@@ -23,48 +27,93 @@ public class ArrayComponentType<C extends StatComponent>
     private ComponentType<?, C> subtype;
 
     private boolean displayList;
+    private String listCountFormat = "Element Count: %s";
+    private String listElementPrefix = "";
+    private String emptyList = ChatColor.RED + "None";
 
-    private String nbElementsFormat = "Element Count: %s";
-    private String listElPrefix = "";
-    private String listHeader = ComponentType.CURRENT_VALUE;
+    @NotNull
+    public ComponentType<?, C> getSubType() {
+        return subtype;
+    }
 
     @NotNull
     @Override
-    public List<String> editionUiFormat(ArrayModel<C> data) {
-/*
+    public ComponentType<?, ?> getChildType(String key) {
+        // No matter the key, subtype is always the same
+        return subtype;
+    }
+
+    @Override
+    public void editionUiFormat(LoreWrapper lore, ArrayModel<C> model) {
+
         // Display all the elements
         if (displayList) {
 
             // Empty list
-            List<StatComponent> list = data.getComponents();
-            if (list.isEmpty()) return Collections.singletonList(listElPrefix + ComponentType.NO_VALUE);
+            List<Pair<String, Model<?>>> list = model.getKeyedSubmodels();
+            if (list.isEmpty()) {
+                lore.append(emptyList);
+                return;
+            }
 
             // Display full list
-            List<String> lore = new ArrayList<>(1 + list.size());
-            lore.add(listHeader);
-            for (StatComponent comp : list) {
-                List<String> el = ((ComponentType) subtype).editionUiFormat(comp); // Can throw casting errors
-                lore.add(listElPrefix + el.removeFirst());
-                lore.addAll(el);
+            lore.releaseBuffer();
+            for (Pair<String, Model<?>> submodel : list) {
+                lore.buffer(listElementPrefix);
+                ((ComponentType) subtype).editionUiFormat(lore, submodel.getValue()); // May throw casting errors
             }
-            return lore;
         }
 
         // Simply print number of elements
-        else return Collections.singletonList(String.format(nbElementsFormat, data.getComponents().size()));
-        */
-        throw new NotImplementedException();
+        else {
+            lore.clearBuffer();
+            lore.append(String.format(listCountFormat, model.getKeyedSubmodels().size()));
+        }
     }
 
     @Override
-    public ArrayModel fromConfig(@NotNull Object object) {
-        throw new NotImplementedException();
+    public ArrayModel<C> fromConfig(@NotNull Object object) {
+
+        // Load from config section. Ignore keys and just take values
+        if (object instanceof ConfigurationSection) {
+            ArrayModel<C> model = new ArrayModel<>();
+
+            for (String key : ((ConfigurationSection) object).getKeys(false)) {
+                Object value = ((ConfigurationSection) object).get(key);
+                Validate.notNull(value, "Null value while constructing array model");
+                model.getKeyedSubmodels().add(Pair.of(key, subtype.fromConfig(value)));
+            }
+
+            return model;
+        }
+
+        // Load from list. In YAML format, you can do lists of anything, including config sections for instance
+        if (object instanceof List) {
+            ArrayModel<C> model = new ArrayModel<>();
+
+            int counter = 0;
+            for (Object element : (List<?>) object)
+                model.getKeyedSubmodels().add(Pair.of(String.valueOf(counter++), subtype.fromConfig(element)));
+
+            return model;
+        }
+
+        // Wrong format
+        throw new IllegalArgumentException("Expected either a config section or list, got " + object.getClass().getSimpleName());
     }
 
     @Override
-    public Object fromInput(@NotNull String playerInput) {
-        throw new RuntimeException("Cannot input an array");
+    public Object inputToConfig(@NotNull String playerInput) {
+        // TODO make it possible to input this
+        throw new RuntimeException("Cannot input non terminal component type");
     }
+
+    /*
+    @NotNull
+    public static <C extends StatComponent> ArrayComponentType<C>.Builder array() {
+        return new ArrayComponentType<C>().new Builder();
+    }
+    */
 
     @Override
     public ArrayComponent<C> fromJson(@NotNull JsonElement json) {
@@ -76,16 +125,9 @@ public class ArrayComponentType<C extends StatComponent>
         return arr;
     }
 
-    /*
     @NotNull
-    public static <C extends StatComponent> ArrayComponentType<C>.Builder array() {
-        return new ArrayComponentType<C>().new Builder();
-    }
-    */
-
-    @NotNull
-    public static <M extends Model<S>, T extends ComponentType<M, S>, S extends StatComponent> ArrayComponentType<S>.Builder arrayOf(T of) {
-        return new ArrayComponentType<S>().new Builder().of(of);
+    public static <M extends Model<C>, T extends ComponentType<M, C>, C extends StatComponent> ArrayComponentType<C>.Builder arrayOf(T of) {
+        return new ArrayComponentType<C>().new Builder().of(of);
     }
 
     public class Builder extends ComponentType<ArrayModel<C>, ArrayComponent<C>>.Builder {
@@ -98,8 +140,16 @@ public class ArrayComponentType<C extends StatComponent>
             return this;
         }
 
-        public Builder displayList(boolean val) {
+        public Builder uiDisplay(boolean val) {
             ArrayComponentType.this.displayList = val;
+            return this;
+        }
+
+        public Builder uiFormat(@Nullable String listCountFormat, @Nullable String listElementPrefix, @Nullable String emptyList) {
+            if (listCountFormat != null) ArrayComponentType.this.listCountFormat = listCountFormat;
+            if (listElementPrefix != null) ArrayComponentType.this.listElementPrefix = listElementPrefix;
+            if (emptyList != null) ArrayComponentType.this.emptyList = emptyList;
+            //if (listHeader != null) ArrayComponentType.this.listHeader = listHeader;
             return this;
         }
 

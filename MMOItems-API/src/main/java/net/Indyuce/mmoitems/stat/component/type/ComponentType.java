@@ -1,12 +1,12 @@
 package net.Indyuce.mmoitems.stat.component.type;
 
 import io.lumine.mythic.lib.gson.JsonElement;
+import net.Indyuce.mmoitems.stat.annotation.TerminalComponentException;
 import net.Indyuce.mmoitems.stat.component.LoreWrapper;
 import net.Indyuce.mmoitems.stat.component.StatComponent;
 import net.Indyuce.mmoitems.stat.component.model.Model;
 import net.Indyuce.mmoitems.util.MMOUtils;
-import net.Indyuce.mmoitems.util.Pair;
-import org.apache.commons.lang.Validate;
+import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
@@ -39,8 +39,15 @@ public abstract class ComponentType<M extends Model<C>, C extends StatComponent>
      * A template option which saves no data inside the item but only
      * uses components to store information about the template, like
      * crafting recipes, browser indices...
+     * <p>
+     * TODO
      */
     private boolean templateOption;
+
+    /**
+     * Should stat display in lore?
+     */
+    private boolean displayInLore;
 
     private List<String> actionLoreTags = Arrays.asList("Left click to change this value.", "Right click to reset this value.");
 
@@ -66,23 +73,16 @@ public abstract class ComponentType<M extends Model<C>, C extends StatComponent>
         return actionLoreTags;
     }
 
+    public boolean displaysInLore() {
+        return displayInLore;
+    }
+
     /*
     public void flatten(@NotNull List<Pair<ComponentType<?>, StatComponent>> list, @Nullable S statComponent) {
         Validate.isTrue(terminal, "Basic impl for terminal components");
         list.add(Pair.of(this, statComponent));
     }
      */
-
-    // TODO adapt to arrays
-    @NotNull
-    public List<Pair<String, ComponentType<?, ?>>> getChildrenTypes() {
-        throw new RuntimeException("Not supported");
-    }
-
-    // TODO adapt to arrays
-    public ComponentType<?, ?> getChildType(String key) {
-        throw new RuntimeException("Not supported");
-    }
 
     public static final String NO_VALUE = ChatColor.RED + "---";
     public static final String CURRENT_VALUE = "Current Value: ";
@@ -91,31 +91,31 @@ public abstract class ComponentType<M extends Model<C>, C extends StatComponent>
 
         // Display nothing
         if (model == null) {
-            lore.addLine(CURRENT_VALUE + NO_VALUE);
+            lore.append("");
+            lore.append(CURRENT_VALUE + NO_VALUE);
             return;
         }
 
         // Error handling
-        List<String> disp;
         try {
-            disp = editionUiFormat(model);
+            lore.append("");
+            lore.buffer(CURRENT_VALUE);
+            editionUiFormat(lore, model);
+            lore.clearBuffer();
         } catch (Exception exception) {
-            lore.addLine(CURRENT_VALUE + NO_VALUE);
+            lore.clearBuffer();
+            lore.append(ChatColor.RED + "!! ERROR !!");
             // TODO improve error handling lore.addLine(ChatColor.RED + "Error: " + exception.getMessage());
-            return;
-        }
-
-        // Display it
-        if (disp.size() == 1) lore.addLine("Current Value: " + ChatColor.GREEN + disp.getFirst());
-        else {
-            lore.addLine("Current Value:");
-            lore.addLines(disp);
         }
     }
 
-    // TODO remove overhead of using intermediate List<String>
+    // TODO change when adding dicts.
     @NotNull
-    public abstract List<String> editionUiFormat(M model);
+    public ComponentType<?, ?> getChildType(String key) {
+        throw new TerminalComponentException(this);
+    }
+
+    public abstract void editionUiFormat(LoreWrapper lore, M model);
 
     public abstract M fromConfig(@NotNull Object object);
 
@@ -125,11 +125,13 @@ public abstract class ComponentType<M extends Model<C>, C extends StatComponent>
      *         the (key, value) pair should be removed from the config.
      */
     @Nullable
-    public abstract Object fromInput(@NotNull String playerInput);
+    public abstract Object inputToConfig(@NotNull String playerInput);
 
     public abstract C fromJson(@NotNull JsonElement json);
 
     public class Builder {
+        private static final int LORE_LINE_WIDTH = 50;
+
         public Builder setTerminal(boolean terminal) {
             ComponentType.this.terminal = terminal;
             return this;
@@ -174,8 +176,21 @@ public abstract class ComponentType<M extends Model<C>, C extends StatComponent>
             return setLore(ignored -> lore);
         }
 
-        public Builder setLore(@NotNull Function<M, List<String>> lore) {
-            ComponentType.this.description = lore;
+        public Builder setLore(@NotNull Function<M, List<String>> loreSupplier) {
+            ComponentType.this.description = loreSupplier;
+            return this;
+        }
+
+        public Builder trimLore(@NotNull String lore) {
+            return setLore(MMOUtils.trimString(LORE_LINE_WIDTH, lore));
+        }
+
+        public Builder trimLore(@NotNull Function<M, String> loreSupplier) {
+            return setLore(obj -> MMOUtils.trimString(LORE_LINE_WIDTH, loreSupplier.apply(obj)));
+        }
+
+        public Builder displayInLore(boolean displayInLore) {
+            ComponentType.this.displayInLore = displayInLore;
             return this;
         }
 
@@ -201,18 +216,16 @@ public abstract class ComponentType<M extends Model<C>, C extends StatComponent>
         }
         */
 
-        public Builder trimLore(@NotNull String lore) {
-            return setLore(MMOUtils.trimString(40, lore));
-        }
-
         /**
          * Should return an exception if one of the fields is not correct
          *
          * @return Built component type
          */
         public ComponentType<M, C> build() {
-            Validate.notNull(icon, "Icon cannot be null");
-            Validate.notNull(name, "Name cannot be null");
+            if (icon == null) icon = model -> new ItemStack(Material.BARRIER);
+            if (name == null) name = model -> ComponentType.this.getClass().getSimpleName().replace("Type", "");
+            // Validate.notNull(icon, "Icon cannot be null");
+            // Validate.notNull(name, "Name cannot be null");
             return ComponentType.this;
         }
     }

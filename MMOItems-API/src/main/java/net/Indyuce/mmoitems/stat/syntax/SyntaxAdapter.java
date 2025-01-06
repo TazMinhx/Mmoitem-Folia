@@ -1,4 +1,4 @@
-package net.Indyuce.mmoitems.stat.legacy;
+package net.Indyuce.mmoitems.stat.syntax;
 
 import net.Indyuce.mmoitems.stat.component.model.Model;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
@@ -7,11 +7,11 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Map;
 import java.util.function.BiConsumer;
 
-public class LegacyConfigAdapter {
+public class SyntaxAdapter {
     private final String key;
     private final BiConsumer<Map<ItemStat<?, ?>, Model<?>>, Object> adapter;
 
-    public LegacyConfigAdapter(String key, BiConsumer<Map<ItemStat<?, ?>, Model<?>>, Object> adapter) {
+    public SyntaxAdapter(String key, BiConsumer<Map<ItemStat<?, ?>, Model<?>>, Object> adapter) {
         this.key = key;
         this.adapter = adapter;
     }

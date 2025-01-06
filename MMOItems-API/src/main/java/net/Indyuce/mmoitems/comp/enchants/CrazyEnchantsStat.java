@@ -7,10 +7,9 @@ import me.badbones69.crazyenchantments.api.objects.CEnchantment;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.stat.behaviour.InternalStat;
+import net.Indyuce.mmoitems.stat.component.type.builtin.VoidComponentType;
 import net.Indyuce.mmoitems.stat.data.random.RandomStatData;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
-import org.apache.commons.lang.NotImplementedException;
-import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -29,7 +28,9 @@ public class CrazyEnchantsStat extends ItemStat<RandomStatData<CrazyEnchantsData
      * are loaded and added back to the item when building it again.
      */
     public CrazyEnchantsStat() {
-        super("CRAZY_ENCHANTS", Material.BOOK, "Advanced Enchants", new String[0], new String[0]);
+        super("CRAZY_ENCHANTS", null);
+
+        setComponentType(VoidComponentType.get());
     }
 
     /**
@@ -50,14 +51,14 @@ public class CrazyEnchantsStat extends ItemStat<RandomStatData<CrazyEnchantsData
     @Override
     public void whenLoaded(@NotNull ReadMMOItem mmoitem) {
         Map<CEnchantment, Integer> enchants = CrazyEnchantments.getInstance().getEnchantments(mmoitem.getNBT().getItem());
-        if (enchants.size() > 0)
+        if (!enchants.isEmpty())
             mmoitem.setData(this, new CrazyEnchantsData(enchants));
     }
 
     @Nullable
     @Override
     public RandomStatData<CrazyEnchantsData> whenInitialized(Object object) {
-        throw new NotImplementedException();
+        throw new RuntimeException("not supported");
     }
 
     @Nullable
