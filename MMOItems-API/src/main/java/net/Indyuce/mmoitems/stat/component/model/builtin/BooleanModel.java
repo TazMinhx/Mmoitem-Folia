@@ -36,7 +36,9 @@ public class BooleanModel implements Model<BooleanComponent> {
             Validate.isTrue(chance >= 0 && chance <= 1, "Chance must be between 0 and 1");
         }
 
-        throw new IllegalArgumentException("Must be a number or boolean value");
+        // Invalid input
+        else
+            throw new IllegalArgumentException("Must be a number or boolean value, got " + object.getClass().getSimpleName());
     }
 
     public double getChance() {

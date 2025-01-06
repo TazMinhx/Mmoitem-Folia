@@ -17,7 +17,8 @@ public class RequiredAttribute extends RequiredLevelStat {
     private final PlayerAttribute attribute;
 
     public RequiredAttribute(PlayerAttribute attribute) {
-        super(UtilityMethods.enumName(attribute.getId()), Material.GRAY_DYE, attribute.getName() + " (MMOCore)", new String[]{"Amount of " + attribute.getName() + " points the", "player needs to use the item."});
+        super(UtilityMethods.enumName(attribute.getId()), Material.GRAY_DYE, attribute.getName() + " (MMOCore)",
+                "Amount of " + attribute.getName() + " points the player needs to use the item.");
 
         this.attribute = attribute;
     }

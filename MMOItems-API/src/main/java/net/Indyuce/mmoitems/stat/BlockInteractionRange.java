@@ -2,8 +2,8 @@ package net.Indyuce.mmoitems.stat;
 
 import io.lumine.mythic.lib.version.VMaterial;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
-import net.Indyuce.mmoitems.stat.type.DoubleStat;
 import net.Indyuce.mmoitems.stat.annotation.VersionDependant;
+import net.Indyuce.mmoitems.stat.type.DoubleStat;
 
 @HasCategory(cat = "vanilla_attribute")
 @VersionDependant(version = {1, 20, 5})

@@ -1,7 +1,6 @@
 package net.Indyuce.mmoitems.stat;
 
 import io.lumine.mythic.lib.api.item.NBTItem;
-import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.api.player.RPGPlayer;
 import net.Indyuce.mmoitems.api.util.message.Message;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
@@ -21,7 +20,8 @@ public class RequiredLevel extends RequiredLevelStat {
      * only keep the highest levels of the two and not sum the two values
      */
     public RequiredLevel() {
-        super("LEVEL", Material.EXPERIENCE_BOTTLE, "Level", new String[]{"The level your item needs", "in order to be used."});
+        super("LEVEL", Material.EXPERIENCE_BOTTLE, "Level",
+                "The level your item needs in order to be used.");
     }
 
     @Override

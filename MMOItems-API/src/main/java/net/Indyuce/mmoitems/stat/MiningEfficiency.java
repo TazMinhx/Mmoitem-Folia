@@ -3,7 +3,6 @@ package net.Indyuce.mmoitems.stat;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.annotation.VersionDependant;
 import net.Indyuce.mmoitems.stat.type.DoubleStat;
-import net.Indyuce.mmoitems.util.MMOUtils;
 import org.bukkit.Material;
 
 @HasCategory(cat = "vanilla_attribute")

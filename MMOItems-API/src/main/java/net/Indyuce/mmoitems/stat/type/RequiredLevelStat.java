@@ -2,7 +2,6 @@ package net.Indyuce.mmoitems.stat.type;
 
 import io.lumine.mythic.lib.api.item.ItemTag;
 import io.lumine.mythic.lib.api.item.SupportedNBTTagValues;
-import io.lumine.mythic.lib.util.annotation.BackwardsCompatibility;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.api.util.NumericStatFormula;
@@ -12,6 +11,7 @@ import net.Indyuce.mmoitems.stat.data.DoubleData;
 import net.Indyuce.mmoitems.stat.data.RequiredLevelData;
 import net.Indyuce.mmoitems.stat.data.random.RandomRequiredLevelData;
 import net.Indyuce.mmoitems.stat.data.type.StatData;
+import net.Indyuce.mmoitems.util.MMOUtils;
 import org.bukkit.Material;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -28,18 +28,26 @@ import java.util.ArrayList;
 public abstract class RequiredLevelStat extends DoubleStat implements ItemRestriction, GemStoneStat {
     // private final String idKey;
 
-    @Deprecated
-    @BackwardsCompatibility(version = "6.10")
-    public RequiredLevelStat(boolean ignored, String idKey, Material mat, String nameKey, String[] lore) {
+    public RequiredLevelStat(boolean ignored, String idKey, Material mat, String nameKey, String lore) {
         super(idKey, mat, "Required " + nameKey, lore, new String[]{"!block", "all"});
 
         // this.idKey = idKey;
     }
 
-    public RequiredLevelStat(String idKey, Material mat, String nameKey, String[] lore) {
+    public RequiredLevelStat(String idKey, Material mat, String nameKey, String lore) {
         super("REQUIRED_" + idKey, mat, "Required " + nameKey, lore, new String[]{"!block", "all"});
 
         // this.idKey = idKey;
+    }
+
+    @Deprecated
+    public RequiredLevelStat(boolean ignored, String idKey, Material mat, String nameKey, String[] lore) {
+        this(ignored, idKey, mat, nameKey, MMOUtils.append(lore));
+    }
+
+    @Deprecated
+    public RequiredLevelStat(String idKey, Material mat, String nameKey, String[] lore) {
+        this(idKey, mat, nameKey, MMOUtils.append(lore));
     }
 
     @Override

@@ -5,8 +5,8 @@ import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
-import net.Indyuce.mmoitems.stat.data.StringData;
 import net.Indyuce.mmoitems.stat.behaviour.GemStoneStat;
+import net.Indyuce.mmoitems.stat.data.StringData;
 import net.Indyuce.mmoitems.stat.type.StringStat;
 import org.apache.commons.lang.Validate;
 import org.bukkit.Material;
@@ -18,8 +18,8 @@ public class LoreFormat extends StringStat implements GemStoneStat {
         super("LORE_FORMAT",
                 Material.MAP,
                 "Lore Format",
-                new String[]{"The lore format decides where each", "stat goes. Formats can be configured", "in the lore-formats folder"},
-                new String[0]);
+                "The lore format decides where each stat goes. Lore formats can be edited in the 'lore-formats' folder.",
+                null);
     }
 
     @Override

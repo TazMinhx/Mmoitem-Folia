@@ -1,12 +1,11 @@
 package net.Indyuce.mmoitems.stat.data.random;
 
+import net.Indyuce.mmoitems.api.item.build.MMOItemBuilder;
+import net.Indyuce.mmoitems.stat.data.AbilityListData;
+
 import java.util.Arrays;
 import java.util.LinkedHashSet;
 import java.util.Set;
-
-import net.Indyuce.mmoitems.api.item.build.MMOItemBuilder;
-import net.Indyuce.mmoitems.stat.data.AbilityListData;
-import net.Indyuce.mmoitems.stat.data.type.StatData;
 
 /**
  * @deprecated TODO replace using RandomComponent's

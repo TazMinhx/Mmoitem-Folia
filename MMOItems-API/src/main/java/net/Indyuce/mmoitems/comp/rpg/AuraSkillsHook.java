@@ -36,7 +36,7 @@ import java.util.Map;
 public class AuraSkillsHook implements RPGHandler, Listener {
     private AuraSkillsApi aSkills;
 
-    private final Map<Stats, ItemStat> statExtra = new HashMap<>();
+    private final Map<Stats, ItemStat<?, ?>> statExtra = new HashMap<>();
 
     public AuraSkillsHook() {
 
@@ -44,9 +44,9 @@ public class AuraSkillsHook implements RPGHandler, Listener {
 
         for (Stats stat : Stats.values()) {
             final String statName = UtilityMethods.caseOnWords(stat.name().toLowerCase());
-            final ItemStat miStat = new DoubleStat("ADDITIONAL_" + stat.name(), Material.BOOK,
-                    "Additional " + statName,
-                    new String[]{"Additional " + statName + " (AuraSkills)"},
+            final ItemStat<?, ?> miStat = new DoubleStat("ADDITIONAL_" + stat.name(), Material.BOOK,
+                    String.format("Additional %s", statName),
+                    String.format("Additional %s (AuraSkills)", statName),
                     new String[]{"!miscellaneous", "!block", "all"});
 
             statExtra.put(stat, miStat);
@@ -154,7 +154,7 @@ public class AuraSkillsHook implements RPGHandler, Listener {
 
         public RequiredProfessionStat(Skills skill) {
             super(skill.name(), Material.EXPERIENCE_BOTTLE, skill.getDisplayName(Locale.getDefault()),
-                    new String[]{"Amount of " + skill.getDisplayName(Locale.getDefault()) + " levels the", "player needs to use the item.", "(AuraSkills)"});
+                    "Amount of " + skill.getDisplayName(Locale.getDefault()) + " levels the player needs to use the item. (AuraSkills)");
 
             this.skill = aSkills.getGlobalRegistry().getSkill(skill.getId());
         }

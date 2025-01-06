@@ -25,14 +25,15 @@ import java.util.Optional;
 public class PotionColor extends ItemStat<ColorData, ColorData> {
     public PotionColor() {
         super("POTION_COLOR",
-                new String[0],
-                Material.POTION, Material.SPLASH_POTION, Material.LINGERING_POTION, Material.TIPPED_ARROW);
+                new String[0]);
 
         setComponentType(ObjectComponentType.color()
                 .setName("Potion Color")
                 .setIcon(Material.POTION)
                 .trimLore("The potion of your color. It is purely a cosmetic option and has no effect whatsoever on the potion effects.")
                 .build());
+
+        setCompatibleMaterials(Material.POTION, Material.SPLASH_POTION, Material.LINGERING_POTION, Material.TIPPED_ARROW);
     }
 
     @Override

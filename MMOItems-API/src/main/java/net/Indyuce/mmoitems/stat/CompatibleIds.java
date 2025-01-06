@@ -10,6 +10,7 @@ import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
+import net.Indyuce.mmoitems.stat.component.type.ComponentType;
 import net.Indyuce.mmoitems.stat.component.type.builtin.ArrayComponentType;
 import net.Indyuce.mmoitems.stat.component.type.builtin.StringComponentType;
 import net.Indyuce.mmoitems.stat.data.StringListData;
@@ -26,11 +27,12 @@ import java.util.List;
 @HasCategory(cat = "skins")
 public class CompatibleIds extends ItemStat<StringListData, StringListData> {
     public CompatibleIds() {
-        super("COMPATIBLE_IDS", Material.COMMAND_BLOCK, "Compatible IDs",
-                new String[]{"The item ids this skin is", "compatible with."}, new String[]{"skin"});
+        super("COMPATIBLE_IDS", new String[]{"skin"});
 
-        StringComponentType itemIdComponentType = StringComponentType.init()
+        ComponentType<?, ?> itemIdComponentType = StringComponentType.init()
                 .adaptor(UtilityMethods::enumName) // Transform to uppercase
+                .setIcon(Material.OAK_SIGN)
+                .setName(comp -> String.format("ID: `%s`", comp.getValue()))
                 // Don't provide a list of possible values, it's much too long
                 .build();
 

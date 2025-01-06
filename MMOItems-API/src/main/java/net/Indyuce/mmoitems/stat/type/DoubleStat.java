@@ -10,12 +10,12 @@ import io.lumine.mythic.lib.api.util.ui.SilentNumbers;
 import io.lumine.mythic.lib.manager.StatManager;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.UpgradeTemplate;
-import net.Indyuce.mmoitems.input.LegacyItemInputHandler;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.api.util.NumericStatFormula;
 import net.Indyuce.mmoitems.api.util.message.FFPMMOItems;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
+import net.Indyuce.mmoitems.input.LegacyItemInputHandler;
 import net.Indyuce.mmoitems.stat.component.type.builtin.DoubleComponentType;
 import net.Indyuce.mmoitems.stat.data.DoubleData;
 import net.Indyuce.mmoitems.stat.data.type.StatData;
@@ -41,16 +41,16 @@ public class DoubleStat extends ItemStat<NumericStatFormula, DoubleData> impleme
         super(id);
     }
 
-    public DoubleStat(String id, @Nullable String[] types, @Nullable Material... materials) {
-        super(id, types, materials);
-    }
-
     public DoubleStat(String id, Material mat, String name, String lore) {
         this(id, mat, name, lore, new String[]{"!miscellaneous", "!block", "all"}, true);
     }
 
-    public DoubleStat(String id, Material mat, String name, String lore, String[] types, boolean moreIsBetter, Material... materials) {
-        super(id, types, materials);
+    public DoubleStat(String id, Material mat, String name, String lore, String[] types) {
+        this(id, mat, name, lore, types, true);
+    }
+
+    public DoubleStat(String id, Material mat, String name, String lore, String[] types, boolean moreIsBetter) {
+        super(id, types);
 
         setComponentType(DoubleComponentType.numeric()
                 .moreIsBetter(moreIsBetter)
@@ -61,16 +61,28 @@ public class DoubleStat extends ItemStat<NumericStatFormula, DoubleData> impleme
                 .build());
     }
 
-    public DoubleStat(String id, Material mat, String name, String[] lore) {
-        this(id, mat, name, lore, new String[]{"!miscellaneous", "!block", "all"}, true);
-    }
-
+    @Deprecated
     public DoubleStat(String id, Material mat, String name, String[] lore, String[] types, Material... materials) {
         this(id, mat, name, lore, types, true, materials);
     }
 
+    @Deprecated
     public DoubleStat(String id, Material mat, String name, String[] lore, String[] types, boolean moreIsBetter, Material... materials) {
-        this(id, mat, name, MMOUtils.append(lore), types, moreIsBetter, materials);
+        this(id, mat, name, MMOUtils.append(lore), types, moreIsBetter);
+
+        if (materials != null) setCompatibleMaterials(materials);
+    }
+
+    @Deprecated
+    public DoubleStat(String id, String[] types, Material... materials) {
+        super(id, types);
+
+        if (materials != null) setCompatibleMaterials(materials);
+    }
+
+    @Deprecated
+    public DoubleStat(String id, Material mat, String name, String[] lore) {
+        this(id, mat, name, MMOUtils.append(lore), new String[]{"!miscellaneous", "!block", "all"}, true);
     }
 
     /**

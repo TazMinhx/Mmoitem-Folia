@@ -15,7 +15,7 @@ public class AdditionalProfessionExp extends DoubleStat {
         super((StatType.ADDITIONAL_EXPERIENCE.name() + '_' + profession.getId()).replace('-', '_').replace(' ', '_').toUpperCase(Locale.ROOT),
                 Material.EXPERIENCE_BOTTLE,
                 profession.getName() + " Additional Experience",
-                new String[]{"Additional MMOCore profession " + profession.getName() + " experience in %."},
+                "Additional experience percentage granted to MMOCore profession " + profession.getName() + ".",
                 new String[]{"!block", "all"});
     }
 }

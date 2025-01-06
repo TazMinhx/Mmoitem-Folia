@@ -81,7 +81,7 @@ public abstract class ItemStat<R extends RandomStatData<S>, S extends StatData> 
         this.lore = lore == null ? new String[0] : lore;
         this.name = name;
         if (types != null) this.compatibleTypes = Arrays.asList(types);
-        if (materials != null) this.compatibleMaterials = Arrays.asList(materials);
+        if (materials != null) setCompatibleMaterials(materials);
 
         this.configPath = id.toLowerCase().replace("_", "-");
         this.nbtPath = "MMOITEMS_" + id;
@@ -93,10 +93,9 @@ public abstract class ItemStat<R extends RandomStatData<S>, S extends StatData> 
         }
     }
 
-    public ItemStat(@NotNull String id, @Nullable String[] types, @Nullable Material... materials) {
+    public ItemStat(@NotNull String id, @Nullable String[] types) {
         this.id = id;
         this.compatibleTypes = types == null ? new ArrayList<>() : Arrays.asList(types);
-        this.compatibleMaterials = materials == null ? new ArrayList<>() : Arrays.asList(materials);
 
         this.configPath = id.toLowerCase().replace("_", "-");
         this.nbtPath = "MMOITEMS_" + id;

@@ -8,7 +8,6 @@ import net.Indyuce.mmoitems.stat.component.type.builtin.ObjectComponentType;
 import net.Indyuce.mmoitems.stat.data.ColorData;
 import net.Indyuce.mmoitems.stat.data.type.StatData;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
-import org.apache.commons.lang.Validate;
 import org.bukkit.Color;
 import org.bukkit.Material;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -21,7 +20,7 @@ import java.util.ArrayList;
 @HasCategory(cat = "item")
 public class DyeColor extends ItemStat<ColorData, ColorData> {
     public DyeColor() {
-        super("DYE_COLOR", null, Material.LEATHER_HELMET, Material.LEATHER_CHESTPLATE, Material.LEATHER_LEGGINGS, Material.LEATHER_BOOTS, Material.LEATHER_HORSE_ARMOR);
+        super("DYE_COLOR", null);
 
         setComponentType(ObjectComponentType.color()
                 //.setKey("DYE_COLOR")
@@ -29,6 +28,8 @@ public class DyeColor extends ItemStat<ColorData, ColorData> {
                 .setName("Dye Color")
                 .trimLore("Sets the dye color of leather player armor and leather horse armor, in RGB (red, green, blue) format.")
                 .build());
+
+        setCompatibleMaterials(Material.LEATHER_HELMET, Material.LEATHER_CHESTPLATE, Material.LEATHER_LEGGINGS, Material.LEATHER_BOOTS, Material.LEATHER_HORSE_ARMOR);
     }
 
     public ColorData whenInitialized(Object object) {

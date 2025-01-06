@@ -11,9 +11,9 @@ import org.jetbrains.annotations.NotNull;
 @HasCategory(cat = "mmocore_attributes")
 public class ExtraAttribute extends DoubleStat {
     public ExtraAttribute(PlayerAttribute attribute) {
-        super("ADDITIONAL_" + attribute.getId().toUpperCase().replace("-", "_"), Material.LIME_DYE,
-                "Additional " + attribute.getName() + " (MMOCore)", new String[]{"Amount of " + attribute.getName() + " points the player",
-                        "gets when holding/wearing this item."}, new String[]{"!block", "all"});
+        super("ADDITIONAL_" + attribute.getId().toUpperCase().replace("-", "_"), Material.LIME_DYE, "Additional " + attribute.getName() + " (MMOCore)",
+                "Amount of points in attribute " + attribute.getName() + " the player is provided when holding/wearing this item.",
+                new String[]{"!block", "all"});
     }
 
     @Override

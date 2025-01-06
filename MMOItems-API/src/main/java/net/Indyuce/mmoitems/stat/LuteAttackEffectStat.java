@@ -20,57 +20,58 @@ import java.util.Objects;
 @Deprecated
 @HasCategory(cat = "abilities")
 public class LuteAttackEffectStat extends StringStat implements GemStoneStat {
-	public LuteAttackEffectStat() {
-		super("LUTE_ATTACK_EFFECT", Material.DIAMOND_HORSE_ARMOR, "Lute Attack Effect",
-				new String[] { "Changes how your lute behaves", "when right clicked.", "&9Tip: /mi list lute" }, new String[] { "lute" });
-	}
+    public LuteAttackEffectStat() {
+        super("LUTE_ATTACK_EFFECT", Material.DIAMOND_HORSE_ARMOR, "Lute Attack Effect",
+                "Changes how your lute behaves when right clicked. Command 'mi list lute' displays all available lute attack effects.",
+                new String[]{"lute"});
+    }
 
-	@Override
-	public void whenApplied(@NotNull ItemStackBuilder item, @NotNull StringData data) {
-		LuteAttackEffect effect = LuteAttackEffect.valueOf(data.toString().toUpperCase().replace(" ", "_").replace("-", "_"));
-		item.addItemTag(new ItemTag("MMOITEMS_LUTE_ATTACK_EFFECT", effect.name()));
-		item.getLore().insert("lute-attack-effect", effect.getName());
-	}
+    @Override
+    public void whenApplied(@NotNull ItemStackBuilder item, @NotNull StringData data) {
+        LuteAttackEffect effect = LuteAttackEffect.valueOf(data.toString().toUpperCase().replace(" ", "_").replace("-", "_"));
+        item.addItemTag(new ItemTag("MMOITEMS_LUTE_ATTACK_EFFECT", effect.name()));
+        item.getLore().insert("lute-attack-effect", effect.getName());
+    }
 
-	public enum LuteAttackEffect {
-		WAVE(new WaveLuteAttack()),
-		CIRCULAR(new CircularLuteAttack()),
-		SIMPLE(new SimpleLuteAttack()),
-		BRUTE(new BruteLuteAttack()),
-		SLASH((new SlashLuteAttack()));
+    public enum LuteAttackEffect {
+        WAVE(new WaveLuteAttack()),
+        CIRCULAR(new CircularLuteAttack()),
+        SIMPLE(new SimpleLuteAttack()),
+        BRUTE(new BruteLuteAttack()),
+        SLASH((new SlashLuteAttack()));
 
-		private final LuteAttackHandler handler;
+        private final LuteAttackHandler handler;
 
-		@NotNull
-		private String name = UtilityMethods.caseOnWords(name().toLowerCase().replace("_", " "));
+        @NotNull
+        private String name = UtilityMethods.caseOnWords(name().toLowerCase().replace("_", " "));
 
-		LuteAttackEffect(LuteAttackHandler handler) {
-			this.handler = handler;
-		}
+        LuteAttackEffect(LuteAttackHandler handler) {
+            this.handler = handler;
+        }
 
-		public LuteAttackHandler getAttack() {
-			return handler;
-		}
+        public LuteAttackHandler getAttack() {
+            return handler;
+        }
 
-		@Deprecated
-		public String getDefaultName() {
-			return name().charAt(0) + name().substring(1).toLowerCase();
-		}
+        @Deprecated
+        public String getDefaultName() {
+            return name().charAt(0) + name().substring(1).toLowerCase();
+        }
 
-		public String getName() {
-			return name;
-		}
+        public String getName() {
+            return name;
+        }
 
-		public void setName(@NotNull String str) {
-			this.name = Objects.requireNonNull(str);
-		}
+        public void setName(@NotNull String str) {
+            this.name = Objects.requireNonNull(str);
+        }
 
-		public static LuteAttackEffect get(NBTItem item) {
-			try {
-				return LuteAttackEffect.valueOf(item.getString("MMOITEMS_LUTE_ATTACK_EFFECT"));
-			} catch (IllegalArgumentException exception) {
-				return null;
-			}
-		}
-	}
+        public static LuteAttackEffect get(NBTItem item) {
+            try {
+                return LuteAttackEffect.valueOf(item.getString("MMOITEMS_LUTE_ATTACK_EFFECT"));
+            } catch (IllegalArgumentException exception) {
+                return null;
+            }
+        }
+    }
 }

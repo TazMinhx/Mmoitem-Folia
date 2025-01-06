@@ -8,6 +8,8 @@ import org.bukkit.Material;
 @HasCategory(cat = "consumables")
 public class RepairReference extends StringStat implements GemStoneStat {
     public RepairReference() {
-        super("REPAIR_TYPE", Material.ANVIL, "Repair Reference", new String[]{"A repair consumable may only be used onto", "an item with the same repair reference."}, new String[0]);
+        super("REPAIR_TYPE", Material.ANVIL, "Repair Reference",
+                "A repair consumable may only be used onto an item with the same repair reference.",
+                null);
     }
 }

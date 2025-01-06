@@ -42,7 +42,7 @@ public class AureliumSkillsHook implements RPGHandler, Listener {
             final String statName = UtilityMethods.caseOnWords(stat.name().toLowerCase());
             final ItemStat miStat = new DoubleStat("ADDITIONAL_" + stat.name(), Material.BOOK,
                     "Additional " + statName,
-                    new String[]{"Additional " + statName + " (AureliumSkills)"},
+                    "Additional " + statName + " (AureliumSkills)",
                     new String[]{"!miscellaneous", "!block", "all"});
 
             statExtra.put(stat, miStat);
@@ -143,7 +143,7 @@ public class AureliumSkillsHook implements RPGHandler, Listener {
 
         public RequiredProfessionStat(Skills skill) {
             super(skill.name(), Material.EXPERIENCE_BOTTLE, skill.getDisplayName(Locale.getDefault()),
-                    new String[]{"Amount of " + skill.getDisplayName(Locale.getDefault()) + " levels the", "player needs to use the item.", "(AureliumSkills)"});
+                    "Amount of " + skill.getDisplayName(Locale.getDefault()) + " levels the player needs to use the item. (AureliumSkills)");
 
             this.skill = aSkills.getSkillRegistry().getSkill(skill.name());
         }

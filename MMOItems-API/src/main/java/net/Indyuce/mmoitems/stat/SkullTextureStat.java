@@ -23,12 +23,15 @@ import java.util.UUID;
 @HasCategory(cat = "item")
 public class SkullTextureStat extends ItemStat<SkullTextureData, SkullTextureData> {
     public SkullTextureStat() {
-        super("SKULL_TEXTURE", null, Material.PLAYER_HEAD);
+        super("SKULL_TEXTURE", null);
 
         setComponentType(SkullTextureComponent.Type.init()
                 .setIcon(Material.PLAYER_HEAD)
+                .setName("Skull Texture")
                 .trimLore("Skull texture &nvalues &7can be found online on head databases. 1.20+ can also provide the texture URL directly, starting with `https://`")
                 .build());
+
+        setCompatibleMaterials(Material.PLAYER_HEAD);
     }
 
     @Override

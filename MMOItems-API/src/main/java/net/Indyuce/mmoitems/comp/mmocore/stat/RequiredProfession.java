@@ -17,7 +17,8 @@ public class RequiredProfession extends RequiredLevelStat {
     private final Profession profession;
 
     public RequiredProfession(Profession profession) {
-        super(true, "PROFESSION_" + UtilityMethods.enumName(profession.getId()), Material.PINK_DYE, profession.getName() + " Level (MMOCore)", new String[]{"Amount of " + profession.getName() + " levels the", "player needs to use the item."});
+        super(true, "PROFESSION_" + UtilityMethods.enumName(profession.getId()), Material.PINK_DYE, profession.getName() + " Level (MMOCore)",
+                "Amount of " + profession.getName() + " levels the player needs to use the item.");
 
         this.profession = profession;
     }
