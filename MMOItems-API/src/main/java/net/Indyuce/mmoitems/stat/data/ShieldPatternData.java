@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+@Deprecated
 public class ShieldPatternData implements StatData, RandomStatData<ShieldPatternData> {
     private DyeColor base;
     private final List<Pattern> patterns = new ArrayList<>();

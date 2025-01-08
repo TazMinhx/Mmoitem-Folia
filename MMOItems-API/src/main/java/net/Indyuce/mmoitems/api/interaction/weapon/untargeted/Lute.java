@@ -25,7 +25,7 @@ import org.jetbrains.annotations.NotNull;
 import javax.annotation.Nullable;
 import java.util.List;
 
-@Deprecated
+@Deprecated(forRemoval = true, since = "6.10")
 public class Lute extends Weapon implements LegacyWeapon {
     @Deprecated
     public Lute(Player player, NBTItem item) {

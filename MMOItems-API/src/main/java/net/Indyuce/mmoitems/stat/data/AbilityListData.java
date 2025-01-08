@@ -9,6 +9,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 
+@Deprecated
 public class AbilityListData implements StatData, Mergeable<AbilityListData> {
     private final List<AbilityData> abilities = new ArrayList<>();
 

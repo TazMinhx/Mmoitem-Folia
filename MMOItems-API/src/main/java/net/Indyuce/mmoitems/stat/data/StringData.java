@@ -6,6 +6,7 @@ import net.Indyuce.mmoitems.stat.data.type.StatData;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+@Deprecated
 public class StringData implements StatData, RandomStatData<StringData> {
     @Nullable
     private String value;

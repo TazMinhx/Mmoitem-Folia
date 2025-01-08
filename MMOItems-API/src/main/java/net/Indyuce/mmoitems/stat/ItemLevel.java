@@ -2,86 +2,92 @@ package net.Indyuce.mmoitems.stat;
 
 import io.lumine.mythic.lib.api.item.ItemTag;
 import io.lumine.mythic.lib.api.item.SupportedNBTTagValues;
-import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.api.util.NumericStatFormula;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
-import net.Indyuce.mmoitems.stat.behaviour.InternalStat;
+import net.Indyuce.mmoitems.stat.component.StatComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.DoubleComponent;
+import net.Indyuce.mmoitems.stat.component.type.builtin.NumberComponentType;
 import net.Indyuce.mmoitems.stat.data.DoubleData;
 import net.Indyuce.mmoitems.stat.data.type.StatData;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
-import org.apache.commons.lang.NotImplementedException;
-import org.bukkit.Material;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 
 @HasCategory(cat = "rarity")
-public class ItemLevel extends ItemStat<NumericStatFormula, DoubleData> implements InternalStat<NumericStatFormula, DoubleData> {
-	public ItemLevel() {
-		super("ITEM_LEVEL", Material.EXPERIENCE_BOTTLE, "Item Level", new String[] { "The item level" }, new String[0]);
-	}
+public class ItemLevel extends ItemStat<DoubleComponent> {
+    public ItemLevel() {
+        super("ITEM_LEVEL", null);
 
-	@Override
-	public void whenApplied(@NotNull ItemStackBuilder item, @NotNull DoubleData data) {
-		item.addItemTag(getAppliedNBT(data));
-	}
+        setComponentType(NumberComponentType.integer().build());
 
-	@Nullable
-	@Override
-	public NumericStatFormula whenInitialized(Object object) {
-		throw new RuntimeException("not supported");
-	}
+        setInternal(true);
+    }
 
-	@NotNull
-	@Override
-	public ArrayList<ItemTag> getAppliedNBT(@NotNull DoubleData data) {
+    @Nullable
+    @Override
+    public StatComponent read(ReadMMOItem mmoitem) {
+        return null;
+    }
 
-		// Array
-		ArrayList<ItemTag> ret = new ArrayList<>();
+    @Nullable
+    @Override
+    public NumericStatFormula whenInitialized(Object object) {
+        throw new RuntimeException("not supported");
+    }
 
-		// Add
-		ret.add(new ItemTag(getNBTPath(), data.getValue()));
+    @NotNull
+    @Override
+    public ArrayList<ItemTag> getAppliedNBT(@NotNull DoubleData data) {
 
-		return ret;
-	}
+        // Array
+        ArrayList<ItemTag> ret = new ArrayList<>();
 
-	@Override
-	public void whenLoaded(@NotNull ReadMMOItem mmoitem) {
+        // Add
+        ret.add(new ItemTag(getNBTPath(), data.getValue()));
 
-		// Find relevant tags
-		ArrayList<ItemTag> relevantTags = new ArrayList<>();
-		if (mmoitem.getNBT().hasTag(getNBTPath()))
-			relevantTags.add(ItemTag.getTagAtPath(getNBTPath(), mmoitem.getNBT(), SupportedNBTTagValues.DOUBLE));
+        return ret;
+    }
 
-		// Build StatData
-		StatData data = getLoadedNBT(relevantTags);
+    @Override
+    public void whenLoaded(@NotNull ReadMMOItem mmoitem) {
 
-		if (data != null) { mmoitem.setData(this, data); }
-	}
+        // Find relevant tags
+        ArrayList<ItemTag> relevantTags = new ArrayList<>();
+        if (mmoitem.getNBT().hasTag(getNBTPath()))
+            relevantTags.add(ItemTag.getTagAtPath(getNBTPath(), mmoitem.getNBT(), SupportedNBTTagValues.DOUBLE));
 
-	@Nullable
-	@Override
-	public DoubleData getLoadedNBT(@NotNull ArrayList<ItemTag> storedTags) {
+        // Build StatData
+        StatData data = getLoadedNBT(relevantTags);
 
-		// Get tag
-		ItemTag lTag = ItemTag.getTagAtPath(getNBTPath(), storedTags);
+        if (data != null) {
+            mmoitem.setData(this, data);
+        }
+    }
 
-		// Found?
-		if (lTag != null) {
+    @Nullable
+    @Override
+    public DoubleData getLoadedNBT(@NotNull ArrayList<ItemTag> storedTags) {
 
-			// Thats it
-			return new DoubleData((double) lTag.getValue());
-		}
+        // Get tag
+        ItemTag lTag = ItemTag.getTagAtPath(getNBTPath(), storedTags);
 
-		// Nope
-		return null;
-	}
+        // Found?
+        if (lTag != null) {
 
-	@NotNull
-	@Override
-	public DoubleData getClearStatData() {
-		return new DoubleData(0D);
-	}
+            // Thats it
+            return new DoubleData((double) lTag.getValue());
+        }
+
+        // Nope
+        return null;
+    }
+
+    @NotNull
+    @Override
+    public DoubleData getClearStatData() {
+        return new DoubleData(0D);
+    }
 }

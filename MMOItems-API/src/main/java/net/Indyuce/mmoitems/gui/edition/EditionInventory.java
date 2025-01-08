@@ -12,8 +12,9 @@ import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.Indyuce.mmoitems.api.util.message.FFPMMOItems;
 import net.Indyuce.mmoitems.gui.Navigator;
 import net.Indyuce.mmoitems.gui.PluginInventory;
+import net.Indyuce.mmoitems.stat.component.StatComponent;
+import net.Indyuce.mmoitems.stat.component.model.Model;
 import net.Indyuce.mmoitems.stat.data.random.RandomStatData;
-import net.Indyuce.mmoitems.stat.data.type.StatData;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
 import org.apache.commons.lang.Validate;
 import org.bukkit.Bukkit;
@@ -156,7 +157,7 @@ public abstract class EditionInventory extends PluginInventory {
      * @param stat The stat which data we are looking for
      * @return Optional which contains the corresponding random stat data
      */
-    public <R extends RandomStatData<S>, S extends StatData> Optional<R> getEventualStatData(ItemStat<R, S> stat) {
+    public <C extends StatComponent> Optional<Model<C>> getEventualStatData(ItemStat<C> stat) {
 
         /*
          * The item data map used to display what the player is currently
@@ -164,7 +165,7 @@ public abstract class EditionInventory extends PluginInventory {
          * map. Otherwise, use the base item data map
          */
         Map<ItemStat, RandomStatData> map = editedModifier != null ? editedModifier.getItemData() : template.getBaseItemData();
-        return map.containsKey(stat) ? Optional.of((R) map.get(stat)) : Optional.empty();
+        return map.containsKey(stat) ? Optional.of((Model<C>) map.get(stat)) : Optional.empty();
     }
 
     public void registerTemplateEdition() {

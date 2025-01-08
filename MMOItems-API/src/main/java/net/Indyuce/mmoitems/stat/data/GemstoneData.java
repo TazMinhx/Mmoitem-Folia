@@ -2,21 +2,16 @@ package net.Indyuce.mmoitems.stat.data;
 
 import io.lumine.mythic.lib.gson.JsonElement;
 import io.lumine.mythic.lib.gson.JsonObject;
-import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.api.item.mmoitem.LiveMMOItem;
 import net.Indyuce.mmoitems.stat.GemUpgradeScaling;
-import net.Indyuce.mmoitems.stat.type.ItemStat;
 import net.Indyuce.mmoitems.util.MMOUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.*;
+import java.util.UUID;
 
 @SuppressWarnings("unused")
 public class GemstoneData {
-    private final Set<AbilityData> abilities = new HashSet<>();
-    private final List<PotionEffectData> effects = new ArrayList<>();
-    private final Map<ItemStat, Double> stats = new HashMap<>();
     private final String name;
     @NotNull
     private final UUID historicUUID;
@@ -33,12 +28,6 @@ public class GemstoneData {
     public GemstoneData cloneGem() {
 
         GemstoneData ret = new GemstoneData(getName(), getMMOItemType(), getMMOItemID(), getSocketColor(), getHistoricUUID());
-        for (AbilityData d : abilities)
-            ret.addAbility(d);
-        for (PotionEffectData d : effects)
-            ret.addPermanentEffect(d);
-        for (ItemStat d : stats.keySet())
-            ret.setStat(d, stats.get(d));
         ret.setLevel(getLevel());
 
         return ret;
@@ -153,7 +142,9 @@ public class GemstoneData {
      *
      * @param color Color of the slot this gem was inserted onto.
      */
-    public GemstoneData(@NotNull LiveMMOItem gemStoneMMOItem, @Nullable String color) { this(gemStoneMMOItem, color, UUID.randomUUID()); }
+    public GemstoneData(@NotNull LiveMMOItem gemStoneMMOItem, @Nullable String color) {
+        this(gemStoneMMOItem, color, UUID.randomUUID());
+    }
 
     /**
      * Create a GemStoneData from a GemStone MMOItem.
@@ -166,16 +157,6 @@ public class GemstoneData {
 
         // Get Name to Display
         name = MMOUtils.getDisplayName(gemStoneMMOItem.getNBT().getItem());
-
-        // Extract abilities from the Gem Stone MMOItem into a more accessible form
-        if (gemStoneMMOItem.hasData(ItemStats.ABILITIES)) {
-            abilities.addAll(((AbilityListData) gemStoneMMOItem.getData(ItemStats.ABILITIES)).getAbilities());
-        }
-
-        // Extract permenent effects from the Gem Stone MMOItem into a more accessible form
-        if (gemStoneMMOItem.hasData(ItemStats.PERM_EFFECTS)) {
-            effects.addAll(((PotionEffectListData) gemStoneMMOItem.getData(ItemStats.PERM_EFFECTS)).getEffects());
-        }
 
         // Generate own historic UUID
         historicUUID = forcedHistoryUUID;
@@ -263,27 +244,6 @@ public class GemstoneData {
     }
 
     /**
-     * Add an ability to this Gem Stone
-     */
-    public void addAbility(@NotNull AbilityData ability) {
-        abilities.add(ability);
-    }
-
-    /**
-     * Add a permanent potion effect to this Gem Stone
-     */
-    public void addPermanentEffect(@NotNull PotionEffectData effect) {
-        effects.add(effect);
-    }
-
-    /**
-     * Add an ItemStat to this gemstone
-     */
-    public void setStat(@NotNull ItemStat stat, double value) {
-        stats.put(stat, value);
-    }
-
-    /**
      * Get the display text for when this is put into lore.
      */
     @NotNull
@@ -326,25 +286,6 @@ public class GemstoneData {
         }
         object.addProperty("Color", socketColor);
 
-		/*
-		 * These seem obsolete. Abilities, effects, and stats, are merged into the
-		 * main item anyway so it seems redundant to also save them in the gem stone?
-		 *
-		 * Plus, the stats get cleared when the gemstone is applied, so ???
-		 *
-		JsonObject stats = new JsonObject();
-		for (ItemStat stat : this.stats.keySet())
-			stats.addProperty(stat.getId(), this.stats.get(stat));
-		object.add("Stats", stats);
-
-		JsonArray abilities = new JsonArray();
-		this.abilities.forEach(ability -> abilities.add(ability.toJson()));
-		object.add("Abilities", abilities);
-
-		JsonObject effects = new JsonObject();
-		this.effects.forEach(effect -> effects.addProperty(effect.getType().getName(), effect.getLevel()));
-		object.add("Effects", effects);
-		*/
 
         return object;
     }

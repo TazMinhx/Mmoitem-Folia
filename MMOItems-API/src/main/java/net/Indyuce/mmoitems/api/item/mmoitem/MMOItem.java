@@ -9,13 +9,13 @@ import net.Indyuce.mmoitems.api.Type;
 import net.Indyuce.mmoitems.api.UpgradeTemplate;
 import net.Indyuce.mmoitems.api.item.ItemReference;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
-import net.Indyuce.mmoitems.tooltip.TooltipTexture;
 import net.Indyuce.mmoitems.api.util.MMOItemReforger;
 import net.Indyuce.mmoitems.stat.data.*;
 import net.Indyuce.mmoitems.stat.data.type.Mergeable;
 import net.Indyuce.mmoitems.stat.data.type.StatData;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
 import net.Indyuce.mmoitems.stat.type.StatHistory;
+import net.Indyuce.mmoitems.tooltip.TooltipTexture;
 import net.Indyuce.mmoitems.util.Pair;
 import org.apache.commons.lang.Validate;
 import org.bukkit.Material;
@@ -100,7 +100,7 @@ public class MMOItem implements ItemReference {
     }
 
     @NotNull
-    public StatData computeData(@NotNull ItemStat<?, ?> stat) {
+    public StatData computeData(@NotNull ItemStat<?> stat) {
         return stats.computeIfAbsent(stat, ItemStat::getClearStatData);
     }
 
@@ -152,14 +152,14 @@ public class MMOItem implements ItemReference {
      * removal of gem stones in the future. This is where that is remembered.
      */
     @NotNull
-    private final Map<ItemStat<?, ?>, StatHistory> mergeableStatHistory = new HashMap<>();
+    private final Map<ItemStat<?>, StatHistory> mergeableStatHistory = new HashMap<>();
 
-    public boolean hasStatHistory(@NotNull ItemStat<?, ?> stat) {
+    public boolean hasStatHistory(@NotNull ItemStat<?> stat) {
         return stat instanceof Mergeable && mergeableStatHistory.containsKey(stat);
     }
 
     @Nullable
-    public StatHistory getStatHistory(@NotNull ItemStat<?, ?> stat) {
+    public StatHistory getStatHistory(@NotNull ItemStat<?> stat) {
 
         // TODO refactor
         if (stat.equals(ItemStats.ENCHANTS)) return computeStatHistory(stat);
@@ -174,7 +174,7 @@ public class MMOItem implements ItemReference {
      * which gem, and its bonuses due to upgrades.
      */
     @NotNull
-    public StatHistory computeStatHistory(@NotNull ItemStat<?, ?> stat) {
+    public StatHistory computeStatHistory(@NotNull ItemStat<?> stat) {
         return mergeableStatHistory.computeIfAbsent(stat, itemStat -> {
             final StatData currentData = computeData(itemStat);
             Validate.isTrue(currentData instanceof Mergeable, "Stat " + itemStat.getId() + " is not mergeable");
@@ -410,7 +410,7 @@ public class MMOItem implements ItemReference {
      *
      * @param gem Gemstone that you believe is in here
      * @return The gemstone as it was when inserted, or <code>null</code>
-     * if such gemstone is not in here.
+     *         if such gemstone is not in here.
      * @see #extractGemstones() More optimized method for extracting all gemstones at the same time.
      */
     @Nullable

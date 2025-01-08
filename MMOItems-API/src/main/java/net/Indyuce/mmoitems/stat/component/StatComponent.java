@@ -1,7 +1,9 @@
 package net.Indyuce.mmoitems.stat.component;
 
 import net.Indyuce.mmoitems.stat.annotation.TerminalComponentException;
+import net.Indyuce.mmoitems.stat.component.builtin.NumberComponent;
 import net.Indyuce.mmoitems.stat.component.builtin.ObjectComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.StringComponent;
 import org.apache.commons.lang.Validate;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -11,6 +13,18 @@ public abstract class StatComponent {
     @Nullable
     public StatComponent get(@NotNull String key) {
         throw new TerminalComponentException(this);
+    }
+
+    public String getAsString() {
+        return ((StringComponent) this).getValue();
+    }
+
+    public double getAsDouble() {
+        return ((NumberComponent) this).doubleValue();
+    }
+
+    public int getAsInteger() {
+        return ((NumberComponent) this).intValue();
     }
 
     @Nullable

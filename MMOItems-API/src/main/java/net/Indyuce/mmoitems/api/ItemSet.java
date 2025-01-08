@@ -76,7 +76,7 @@ public class ItemSet {
                             }
 
                             // stat
-                            ItemStat<?, ?> stat = MMOItems.plugin.getStats().get(format);
+                            ItemStat<?> stat = MMOItems.plugin.getStats().get(format);
                             Validate.notNull(stat, String.format("Could not find stat called '%s'", format));
                             bonuses.addStat(stat, config.getDouble(String.format("bonuses.%d.%s", j, key)));
                         } catch (IllegalArgumentException exception) {
@@ -112,13 +112,13 @@ public class ItemSet {
     }
 
     public static class SetBonuses {
-        private final Map<ItemStat<?, ?>, Double> stats = new HashMap<>();
+        private final Map<ItemStat<?>, Double> stats = new HashMap<>();
         private final Map<PotionEffectType, PotionEffect> permEffects = new HashMap<>();
         private final List<AbilityData> abilities = new ArrayList<>();
         private final List<ParticleData> particles = new ArrayList<>();
         private final ArrayList<String> permissions = new ArrayList<>();
 
-        public void addStat(ItemStat<?, ?> stat, double value) {
+        public void addStat(ItemStat<?> stat, double value) {
             stats.put(stat, value);
         }
 
@@ -138,15 +138,15 @@ public class ItemSet {
             permissions.add(permission);
         }
 
-        public boolean hasStat(ItemStat<?, ?> stat) {
+        public boolean hasStat(ItemStat<?> stat) {
             return stats.containsKey(stat);
         }
 
-        public double getStat(ItemStat<?, ?> stat) {
+        public double getStat(ItemStat<?> stat) {
             return stats.get(stat);
         }
 
-        public Map<ItemStat<?, ?>, Double> getStats() {
+        public Map<ItemStat<?>, Double> getStats() {
             return stats;
         }
 

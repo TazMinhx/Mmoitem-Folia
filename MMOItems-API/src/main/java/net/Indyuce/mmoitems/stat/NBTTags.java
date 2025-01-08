@@ -35,7 +35,6 @@ public class NBTTags extends StringListStat {
 		return new StringListData((List<String>) object);
 	}
 
-	@Override
 	public void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent event) {
 		if (event.getAction() == InventoryAction.PICKUP_ALL)
 			new LegacyItemInputHandler(inv, ItemStats.NBT_TAGS).enable("Write in the chat the NBT tag you want to add.",
@@ -56,7 +55,6 @@ public class NBTTags extends StringListStat {
 		}
 	}
 
-	@Override
 	public void whenInput(@NotNull EditionInventory inv, @NotNull String message, Object... info) {
 		Validate.isTrue(message.split(" ").length > 1, "Use this format: {Tag Name} {Tag Value}");
 		List<String> customNbt = inv.getEditedSection().contains("custom-nbt") ? inv.getEditedSection().getStringList("custom-nbt")

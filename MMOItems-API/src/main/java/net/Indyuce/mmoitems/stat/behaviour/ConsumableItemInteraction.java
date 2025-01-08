@@ -12,8 +12,7 @@ import org.jetbrains.annotations.Nullable;
  * Stats which implement a consumable action like deconstructing, identifying,
  * applying a skin onto an item...
  * 
- * @author cympe
- *
+ * @author Jules
  */
 public interface ConsumableItemInteraction {
 

@@ -65,7 +65,7 @@ public class ModifierNode implements PreloadedObject {
         if (statSection != null) for (String key : statSection.getKeys(false))
             try {
                 final String statId = UtilityMethods.enumName(key);
-                final ItemStat<?, ?> stat = MMOItems.plugin.getStats().get(statId);
+                final ItemStat<?> stat = MMOItems.plugin.getStats().get(statId);
 
                 Validate.notNull(stat, "Could not find stat with ID '" + statId + "'");
                 ModifierNode.this.data.put(stat, stat.whenInitialized(statSection.get(key)));

@@ -2,6 +2,7 @@ package net.Indyuce.mmoitems.stat.data;
 
 import org.apache.commons.lang.Validate;
 
+@Deprecated
 public class CommandData {
 	private final String command;
 	private final double delay;

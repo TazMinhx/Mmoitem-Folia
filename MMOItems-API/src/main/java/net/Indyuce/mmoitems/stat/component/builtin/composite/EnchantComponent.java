@@ -1,7 +1,9 @@
-package net.Indyuce.mmoitems.stat.component.builtin.api;
+package net.Indyuce.mmoitems.stat.component.builtin.composite;
 
+import net.Indyuce.mmoitems.stat.annotation.InvalidComponentKeyException;
 import net.Indyuce.mmoitems.stat.component.StatComponent;
-import net.Indyuce.mmoitems.stat.component.builtin.DoubleComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.IntegerComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.NumberComponent;
 import net.Indyuce.mmoitems.stat.component.builtin.ObjectComponent;
 import net.Indyuce.mmoitems.stat.component.builtin.SimpleComponent;
 import org.bukkit.enchantments.Enchantment;
@@ -12,17 +14,16 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.function.BiConsumer;
 
-@Deprecated
 public class EnchantComponent extends ObjectComponent {
     private SimpleComponent<Enchantment> enchant;
-    private DoubleComponent level;
+    private IntegerComponent level;
 
     @Override
     public void set(@NotNull String key, @NotNull StatComponent component) {
         switch (key) {
-            case "level":
-                level = (DoubleComponent) component;
-            case "enchant":
+            case "Level":
+                level = new IntegerComponent(((NumberComponent) component).intValue());
+            case "Enchant":
                 enchant = (SimpleComponent<Enchantment>) component;
         }
     }
@@ -32,26 +33,26 @@ public class EnchantComponent extends ObjectComponent {
     }
 
     public int getLevel() {
-        return (int) Math.round(level.getValue());
+        return level.getValue();
     }
 
     @Nullable
     @Override
     public StatComponent get(@NotNull String key) {
         switch (key) {
-            case "enchant":
+            case "Enchant":
                 return enchant;
-            case "level":
+            case "Level":
                 return level;
             default:
-                return null;
+                throw new InvalidComponentKeyException();
         }
     }
 
     @Override
     public void forEachComponent(@NotNull BiConsumer<String, StatComponent> action) {
-        action.accept("enchant", enchant);
-        action.accept("level", level);
+        action.accept("Enchant", enchant);
+        action.accept("Level", level);
     }
 
     @NotNull

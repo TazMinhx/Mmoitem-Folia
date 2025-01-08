@@ -15,10 +15,6 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 
-/**
- * @deprecated Merge with other Hide- stats
- */
-@Deprecated
 @VersionDependant(version = {1, 16, 3})
 @HasCategory(cat = "tooltip")
 public class HideDye extends BooleanStat {
@@ -27,6 +23,8 @@ public class HideDye extends BooleanStat {
                 "Enable to hide the 'Dyed' tag from the item.", null);
 
         setCompatibleMaterials(Material.LEATHER_HELMET, Material.LEATHER_CHESTPLATE, Material.LEATHER_LEGGINGS, Material.LEATHER_BOOTS, Material.LEATHER_HORSE_ARMOR);
+
+        setDisplayInLore(false);
     }
 
     @Override

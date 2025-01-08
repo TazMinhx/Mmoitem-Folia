@@ -12,6 +12,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
+@Deprecated
 public class StringListData implements StatData, Mergeable<StringListData>, RandomStatData<StringListData> {
 	@NotNull private final List<String> list = new ArrayList<>();
 

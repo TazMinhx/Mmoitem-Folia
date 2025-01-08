@@ -14,6 +14,7 @@ import org.bukkit.Particle;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.inventory.ItemStack;
 
+@Deprecated
 public class ProjectileParticlesData implements StatData, RandomStatData<ProjectileParticlesData> {
     private final Particle particle;
     private final int red, green, blue;

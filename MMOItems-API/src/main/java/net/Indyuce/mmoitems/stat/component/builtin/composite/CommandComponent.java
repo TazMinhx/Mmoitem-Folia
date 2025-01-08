@@ -1,6 +1,5 @@
-package net.Indyuce.mmoitems.stat.component.builtin.api;
+package net.Indyuce.mmoitems.stat.component.builtin.composite;
 
-import io.lumine.mythic.lib.gson.JsonElement;
 import net.Indyuce.mmoitems.stat.component.StatComponent;
 import net.Indyuce.mmoitems.stat.component.builtin.ObjectComponent;
 import org.jetbrains.annotations.NotNull;

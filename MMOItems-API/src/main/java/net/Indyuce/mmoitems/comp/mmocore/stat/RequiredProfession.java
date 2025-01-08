@@ -7,13 +7,13 @@ import net.Indyuce.mmocore.experience.Profession;
 import net.Indyuce.mmoitems.api.player.RPGPlayer;
 import net.Indyuce.mmoitems.api.util.message.Message;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
-import net.Indyuce.mmoitems.stat.type.RequiredLevelStat;
+import net.Indyuce.mmoitems.stat.type.RequirementStat;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 
 @HasCategory(cat = "mmocore_professions")
-public class RequiredProfession extends RequiredLevelStat {
+public class RequiredProfession extends RequirementStat {
     private final Profession profession;
 
     public RequiredProfession(Profession profession) {

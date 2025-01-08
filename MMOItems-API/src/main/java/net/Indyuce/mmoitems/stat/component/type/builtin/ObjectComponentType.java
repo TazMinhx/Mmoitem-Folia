@@ -1,6 +1,8 @@
 package net.Indyuce.mmoitems.stat.component.type.builtin;
 
 import io.lumine.mythic.lib.gson.JsonElement;
+import io.lumine.mythic.lib.gson.JsonObject;
+import net.Indyuce.mmoitems.api.item.build.MMOItemBuilder;
 import net.Indyuce.mmoitems.stat.component.LoreWrapper;
 import net.Indyuce.mmoitems.stat.component.builtin.ObjectComponent;
 import net.Indyuce.mmoitems.stat.component.builtin.ObjectComponentImpl;
@@ -13,27 +15,15 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
+import java.util.function.Supplier;
 
 public class ObjectComponentType extends ComponentType<ObjectModel, ObjectComponent> {
     private final Map<String, ComponentType<?, ?>> fields = new LinkedHashMap<>();
 
-    private boolean treedChildrenPaths;
+    private Supplier<ObjectComponent> componentInstanciator = ObjectComponentImpl::new;
+    private Supplier<ObjectModel> modelInstanciator = ObjectModel::new;
 
     private String stringFormatSeparatorPattern;
-
-    @NotNull
-    public static ObjectComponentType.Builder object() {
-        return new ObjectComponentType().new Builder();
-    }
-
-    @NotNull
-    public static ObjectComponentType.Builder color() {
-        return new ObjectComponentType().new Builder()
-                .addField("red", DoubleComponentType.numericInt().setIcon(Material.RED_WOOL).setName("Red").build())
-                .addField("green", DoubleComponentType.numericInt().setIcon(Material.GREEN_WOOL).setName("Green").build())
-                .addField("blue", DoubleComponentType.numericInt().setIcon(Material.BLUE_WOOL).setName("Blue").build())
-                .stringFormat(" ");
-    }
 
     /*
     @Override
@@ -52,7 +42,7 @@ public class ObjectComponentType extends ComponentType<ObjectModel, ObjectCompon
     public boolean isTerminal() {
 
         // If input from a string is allowed, should be considered terminal
-        if (stringFormatSeparatorPattern != null) return true;
+        //if (stringFormatSeparatorPattern != null) return true;
 
         return super.isTerminal();
     }
@@ -78,8 +68,8 @@ public class ObjectComponentType extends ComponentType<ObjectModel, ObjectCompon
 
         // Load input from a string, if allowed
         if (stringFormatSeparatorPattern != null) {
-            String[] split = playerInput.split(stringFormatSeparatorPattern);
-            Validate.isTrue(split.length == fields.size(), "Invalid number of parameters");
+            String[] split = playerInput.split(stringFormatSeparatorPattern, fields.size());
+            //Validate.isTrue(split.length == fields.size(), "Invalid number of parameters");
 
             int counter = 0;
             Map<String, Object> ser = new HashMap<>();
@@ -122,10 +112,11 @@ public class ObjectComponentType extends ComponentType<ObjectModel, ObjectCompon
         ObjectModel comp = new ObjectModel();
 
         for (Map.Entry<String, ComponentType<?, ?>> entry : fields.entrySet()) {
-            final String path = entry.getKey().replace("_", "-");
-            Object sub = section.get(path);
-            if (sub == null && treedChildrenPaths) sub = section.get(path.replace("-", "."));
+            // This snake-case-format is experimentally much better (and required) for backwards compatibility
+            String configPath = entry.getKey().replace("_", "-").toLowerCase();
+            Object sub = section.get(configPath);
             if (sub == null) continue;
+
             // TODO object validation
             comp.getComponents().put(entry.getKey(), entry.getValue().fromConfig(sub));
         }
@@ -133,6 +124,7 @@ public class ObjectComponentType extends ComponentType<ObjectModel, ObjectCompon
         return comp;
     }
 
+    @NotNull
     @Override
     public ObjectComponent fromJson(@NotNull JsonElement json) {
         ObjectComponent obj = new ObjectComponentImpl();
@@ -145,9 +137,51 @@ public class ObjectComponentType extends ComponentType<ObjectModel, ObjectCompon
     }
 
     @Override
-    public void editionUiFormat(LoreWrapper lore, ObjectModel model) {
+    public void displayInEditor(LoreWrapper lore, ObjectModel model) {
         lore.clearBuffer();
         // Objects must implement custom lore formatting
+    }
+
+    @Override
+    public ObjectComponent generateEmptyComponent() {
+        ObjectComponent comp = new ObjectComponentImpl();
+
+        for (Map.Entry<String, ComponentType<?, ?>> entry : fields.entrySet())
+            comp.set(entry.getKey(), entry.getValue().generateEmptyComponent());
+
+        return comp;
+    }
+
+    @Override
+    public JsonElement toJson(@NotNull ObjectComponent component) {
+        JsonObject object = new JsonObject();
+
+        // Use foreach to support dynamic and
+        // hardcoded implementations of object components.
+        component.forEachComponent((key, value) -> object.add(key, ((ComponentType) getChildType(key)).toJson(value)));
+
+        return object;
+    }
+
+    @Override
+    public ObjectComponent randomize(ObjectModel model, MMOItemBuilder builder) {
+        return model.randomize(this, builder);
+    }
+
+    //region Build
+
+    @NotNull
+    public static ObjectComponentType.Builder init() {
+        return new ObjectComponentType().new Builder();
+    }
+
+    @NotNull
+    public static ObjectComponentType.Builder color() {
+        return new ObjectComponentType().new Builder()
+                .addField("Red", NumberComponentType.integer().icon(Material.RED_WOOL).name("Red").build())
+                .addField("Green", NumberComponentType.integer().icon(Material.GREEN_WOOL).name("Green").build())
+                .addField("Blue", NumberComponentType.integer().icon(Material.BLUE_WOOL).name("Blue").build())
+                .allowStringFormat(" ");
     }
 
     public class Builder extends ComponentType<ObjectModel, ObjectComponent>.Builder {
@@ -155,9 +189,8 @@ public class ObjectComponentType extends ComponentType<ObjectModel, ObjectCompon
             //setActionLoreTags("Left click to edit this material.", "Right click to remove this option.");
         }
 
-        @Deprecated
-        public Builder acceptTreedConfigPaths(boolean val) {
-            treedChildrenPaths = true;
+        public Builder implementation(Supplier<ObjectComponent> componentInstanciator) {
+            ObjectComponentType.this.componentInstanciator = componentInstanciator;
             return this;
         }
 
@@ -166,7 +199,7 @@ public class ObjectComponentType extends ComponentType<ObjectModel, ObjectCompon
             return this;
         }
 
-        public Builder stringFormat(String separatorPattern) {
+        public Builder allowStringFormat(String separatorPattern) {
             Validate.notNull(separatorPattern, "Separator cannot be null");
             stringFormatSeparatorPattern = separatorPattern;
             return this;
@@ -178,4 +211,5 @@ public class ObjectComponentType extends ComponentType<ObjectModel, ObjectCompon
             return (ObjectComponentType) super.build();
         }
     }
+    //endregion
 }

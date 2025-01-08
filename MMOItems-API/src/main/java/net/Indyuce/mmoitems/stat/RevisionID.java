@@ -1,27 +1,15 @@
 package net.Indyuce.mmoitems.stat;
 
-import io.lumine.mythic.lib.api.item.ItemTag;
-import io.lumine.mythic.lib.api.item.SupportedNBTTagValues;
-import io.lumine.mythic.lib.api.util.AltChar;
-import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
-import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.api.util.MMOItemReforger;
-import net.Indyuce.mmoitems.api.util.NumericStatFormula;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
 import net.Indyuce.mmoitems.gui.edition.RevisionInventory;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.behaviour.GemStoneStat;
-import net.Indyuce.mmoitems.stat.data.DoubleData;
-import net.Indyuce.mmoitems.stat.type.ItemStat;
-import org.bukkit.ChatColor;
+import net.Indyuce.mmoitems.stat.component.type.builtin.NumberComponentType;
+import net.Indyuce.mmoitems.stat.type.DoubleStat;
 import org.bukkit.Material;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
 
 /**
  * Regarding the auto updating of items
@@ -30,73 +18,37 @@ import java.util.Optional;
  * @see MMOItemReforger
  */
 @HasCategory(cat = "general")
-public class RevisionID extends ItemStat<NumericStatFormula, DoubleData> implements GemStoneStat {
+public class RevisionID extends DoubleStat implements GemStoneStat {
     public RevisionID() {
-        super("REVISION_ID",
-                Material.ITEM_FRAME,
-                "Revision ID",
-                new String[]{"The Revision ID is used to determine", "if an item is outdated or not. You", "should increase this whenever", "you make changes to your item!", "", "\u00a76The updater is smart and will apply", "\u00a76changes to the base stats of the item,", "\u00a76keeping gemstones intact (for example)."},
-                new String[0]);
+        super("REVISION_ID", null);
+
+        // make sure its only an int
+        setComponentType(NumberComponentType.integer()
+                .icon(Material.ITEM_FRAME)
+                .name("Revision ID")
+                .trimDescription("The Revision ID is used to determine if an item is outdated or not. You should increase this whenever you make changes to your item!\n\nThe updater is smart and will apply changes to the base stats of the item, keeping gemstones, upgrades and external modifiers intact.")
+                .build());
+
+        setDisplayInLore(false);
     }
 
-	@Override
-	public NumericStatFormula whenInitialized(Object object) {
-		if (object instanceof Integer)
-			return new NumericStatFormula((Integer) object, 0, 0, 0);
+    // TODO
+    @Deprecated
+    public void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent event) {
+        new RevisionInventory(inv.getNavigator(), inv.getEdited()).open();
+    }
 
-		throw new IllegalArgumentException("Must specify a whole number");
-	}
+    /*
+    public void whenDisplayed(List<String> lore, Optional<NumericStatFormula> statData) {
+        if (statData.isPresent()) {
+            NumericStatFormula data = statData.get();
+            lore.add(ChatColor.GRAY + "Current Revision ID: " + ChatColor.GREEN + ((int) data.getBase()));
+        } else
+            lore.add(ChatColor.GRAY + "Current Revision ID: " + ChatColor.GREEN + "1");
 
-	@Override
-	public void whenApplied(@NotNull ItemStackBuilder item, @NotNull DoubleData data) {
-		item.addItemTag(getAppliedNBT(data));
-	}
-
-	@NotNull
-	@Override
-	public ArrayList<ItemTag> getAppliedNBT(@NotNull DoubleData data) {
-		ArrayList<ItemTag> ret = new ArrayList<>();
-		ret.add(new ItemTag(getNBTPath(), (int) data.getValue()));
-		return ret;
-	}
-
-	@Deprecated
-	public void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent event) {
-		new RevisionInventory(inv.getNavigator(), inv.getEdited()).open();
-	}
-
-	@Override
-	public void whenLoaded(@NotNull ReadMMOItem mmoitem) {
-		ArrayList<ItemTag> tags = new ArrayList<>();
-		if (mmoitem.getNBT().hasTag(getNBTPath()))
-			tags.add(ItemTag.getTagAtPath(getNBTPath(), mmoitem.getNBT(), SupportedNBTTagValues.INTEGER));
-		DoubleData data = getLoadedNBT(tags);
-		if (data != null) { mmoitem.setData(this, data); }
-	}
-
-	@Nullable
-	@Override
-	public DoubleData getLoadedNBT(@NotNull ArrayList<ItemTag> storedTags) {
-		ItemTag tag = ItemTag.getTagAtPath(getNBTPath(), storedTags);
-		if (tag != null) { return new DoubleData((int) tag.getValue()); }
-		return null;
-	}
-
-	public void whenDisplayed(List<String> lore, Optional<NumericStatFormula> statData) {
-		if (statData.isPresent()) {
-			NumericStatFormula data = (NumericStatFormula) statData.get();
-			lore.add(ChatColor.GRAY + "Current Revision ID: " + ChatColor.GREEN + ((int) data.getBase()));
-		} else
-			lore.add(ChatColor.GRAY + "Current Revision ID: " + ChatColor.GREEN + "1");
-
-		lore.add("");
-		lore.add(ChatColor.YELLOW + AltChar.listDash + " Left click to increase this value.");
-		lore.add(ChatColor.YELLOW + AltChar.listDash + " Right click to decrease this value.");
-	}
-
-	@NotNull
-	@Override
-	public DoubleData getClearStatData() {
-		return new DoubleData(0D);
-	}
+        lore.add("");
+        lore.add(ChatColor.YELLOW + AltChar.listDash + " Left click to increase this value.");
+        lore.add(ChatColor.YELLOW + AltChar.listDash + " Right click to decrease this value.");
+    }
+    */
 }

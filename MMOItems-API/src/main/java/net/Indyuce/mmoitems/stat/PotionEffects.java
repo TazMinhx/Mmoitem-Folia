@@ -1,8 +1,8 @@
 package net.Indyuce.mmoitems.stat;
 
 import io.lumine.mythic.lib.UtilityMethods;
-import io.lumine.mythic.lib.api.item.ItemTag;
 import io.lumine.mythic.lib.api.util.AltChar;
+import io.lumine.mythic.lib.util.Lazy;
 import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
@@ -10,42 +10,36 @@ import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.api.util.NumericStatFormula;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
 import net.Indyuce.mmoitems.input.LegacyItemInputHandler;
+import net.Indyuce.mmoitems.particle.api.ParticleType;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.data.PotionEffectData;
 import net.Indyuce.mmoitems.stat.data.PotionEffectListData;
 import net.Indyuce.mmoitems.stat.data.random.RandomPotionEffectData;
 import net.Indyuce.mmoitems.stat.data.random.RandomPotionEffectListData;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
+import net.Indyuce.mmoitems.util.HintedString;
 import net.Indyuce.mmoitems.util.MMOUtils;
-import org.apache.commons.lang.NotImplementedException;
 import org.apache.commons.lang.Validate;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
-import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.meta.PotionMeta;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @HasCategory(cat = "consumables")
 public class PotionEffects extends ItemStat<RandomPotionEffectListData, PotionEffectListData> {
 	public PotionEffects() {
 		super("POTION_EFFECT", Material.POTION, "Potion Effects", new String[] { "The effects of your potion.", "(May have an impact on color).", "Does NOT support tipped arrows." },
 				new String[0], Material.POTION, Material.SPLASH_POTION, Material.LINGERING_POTION);
-	}
 
-	@Override
-	public RandomPotionEffectListData whenInitialized(Object object) {
-		Validate.isTrue(object instanceof ConfigurationSection, "Must specify a config section");
-		return new RandomPotionEffectListData((ConfigurationSection) object);
+		// Saved in the item meta
+		setItemMetaSaved(true);
 	}
 
 	@Deprecated
@@ -127,12 +121,6 @@ public class PotionEffects extends ItemStat<RandomPotionEffectListData, PotionEf
 		lore.add(ChatColor.YELLOW + AltChar.listDash + " Right click to remove the last effect.");
 	}
 
-	@NotNull
-	@Override
-	public PotionEffectListData getClearStatData() {
-		return new PotionEffectListData();
-	}
-
 	@Override
 	public void whenApplied(@NotNull ItemStackBuilder item, @NotNull PotionEffectListData data) {
 		if (item.getItemStack().getType().name().contains("POTION"))
@@ -140,18 +128,8 @@ public class PotionEffects extends ItemStat<RandomPotionEffectListData, PotionEf
 				((PotionMeta) item.getMeta()).addCustomEffect(effect.toEffect(), false);
 	}
 
-	/**
-	 * No item tags are added onto the item, I suppose it is saved as the Potion Effects themselves.
-	 */
-	@NotNull
-	@Override
-	public ArrayList<ItemTag> getAppliedNBT(@NotNull PotionEffectListData data) {
-		throw new RuntimeException("will be supported through components");
-	}
-
 	@Override
 	public void whenLoaded(@NotNull ReadMMOItem mmoitem) {
-
 		if (!(mmoitem.getNBT().getItem().getItemMeta() instanceof PotionMeta))
 			return;
 
@@ -161,11 +139,5 @@ public class PotionEffects extends ItemStat<RandomPotionEffectListData, PotionEf
 			list.add(new PotionEffectData(effect));
 
 		mmoitem.setData(this, list);
-	}
-
-	@Nullable
-	@Override
-	public PotionEffectListData getLoadedNBT(@NotNull ArrayList<ItemTag> storedTags) {
-		throw new RuntimeException("will be supported through components");
 	}
 }

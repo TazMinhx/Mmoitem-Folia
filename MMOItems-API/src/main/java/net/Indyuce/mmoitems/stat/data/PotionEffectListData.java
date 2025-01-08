@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
+@Deprecated
 public class PotionEffectListData implements StatData, Mergeable<PotionEffectListData> {
 	private final List<PotionEffectData> effects = new ArrayList<>();
 

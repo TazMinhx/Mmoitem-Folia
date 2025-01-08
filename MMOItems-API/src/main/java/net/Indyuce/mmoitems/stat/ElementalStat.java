@@ -14,7 +14,7 @@ public class ElementalStat extends DoubleStat {
     /*
     public static void updateComponentType() {
 
-        ItemStat<?, ?> stat = MMOItems.plugin.getStats().get("ELEMENT");
+        ItemStat<?> stat = MMOItems.plugin.getStats().get("ELEMENT");
         ObjectComponentType.Builder builder = ObjectComponentType.object();
         for (Element element : MythicLib.plugin.getElements().getAll())
             for (ElementStatType statType : ElementStatType.values())

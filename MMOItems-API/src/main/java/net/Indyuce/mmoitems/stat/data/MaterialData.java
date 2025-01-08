@@ -6,6 +6,7 @@ import net.Indyuce.mmoitems.stat.data.type.StatData;
 import org.apache.commons.lang.Validate;
 import org.bukkit.Material;
 
+@Deprecated
 public class MaterialData implements StatData, RandomStatData<MaterialData> {
 	private Material material;
 

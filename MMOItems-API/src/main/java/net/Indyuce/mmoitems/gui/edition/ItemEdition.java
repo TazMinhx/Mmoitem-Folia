@@ -11,7 +11,6 @@ import net.Indyuce.mmoitems.gui.Navigator;
 import net.Indyuce.mmoitems.gui.edition.newedit.ItemFactory;
 import net.Indyuce.mmoitems.input.provider.PlayerInputProvider;
 import net.Indyuce.mmoitems.stat.annotation.TerminalComponentException;
-import net.Indyuce.mmoitems.stat.behaviour.InternalStat;
 import net.Indyuce.mmoitems.stat.category.StatCategory;
 import net.Indyuce.mmoitems.stat.component.LoreWrapper;
 import net.Indyuce.mmoitems.stat.component.model.Model;
@@ -85,7 +84,7 @@ public class ItemEdition extends EditionInventory {
         if (topmost == null)
             return new ArrayList<>(getEdited().getType().getAvailableStats()).stream()
                     .filter(stat -> stat.getComponentType() != null) // TODO remove this line.
-                    .filter(stat -> stat.hasValidMaterial(getCachedItem()) && !(stat instanceof InternalStat))
+                    .filter(stat -> stat.hasValidMaterial(getCachedItem()) && !stat.isInternal())
                     .map(stat -> new Entry(stat.getId().toLowerCase(), stat.getCategory(), stat.getComponentType(), template.modernItemData.get(stat)))
                     .collect(Collectors.toList());
 
@@ -232,7 +231,7 @@ public class ItemEdition extends EditionInventory {
         String key;
 
         if (explored.isEmpty()) {
-            ItemStat<?, ?> stat = Objects.requireNonNull(MMOItems.plugin.getStats().get(tag.toUpperCase()), "No stat found with ID '" + tag + "'");
+            ItemStat<?> stat = Objects.requireNonNull(MMOItems.plugin.getStats().get(tag.toUpperCase()), "No stat found with ID '" + tag + "'");
 
             // Check permission
             if (MMOItems.plugin.hasPermissions() && MMOItems.plugin.getLanguage().opStatsEnabled

@@ -28,9 +28,9 @@ public class GemUpgradeScaling extends StringStat implements GemStoneStat {
         super("GEM_UPGRADE_SCALING", new String[]{"gem_stone"});
 
         setComponentType(StringComponentType.withChoices(SUBSEQUENT, NEVER, HISTORIC)
-                .setIcon(Material.LIME_DYE)
-                .setName("Gem Upgrade Scaling")
-                .trimLore("Gem stones add their stats to items, but you may also upgrade your items via crafting stations or consumables.\n\u00a76Should this gem stone stats be affected by upgrading?")
+                .icon(Material.LIME_DYE)
+                .name("Gem Upgrade Scaling")
+                .trimDescription("Gem stones add their stats to items, but you may also upgrade your items via crafting stations or consumables.\n\u00a76Should this gem stone stats be affected by upgrading?")
                 .build());
     }
 

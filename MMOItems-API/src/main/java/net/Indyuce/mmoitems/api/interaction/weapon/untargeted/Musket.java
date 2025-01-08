@@ -15,7 +15,7 @@ import org.bukkit.Location;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 
-@Deprecated
+@Deprecated(forRemoval = true, since = "6.10")
 public class Musket extends Weapon implements LegacyWeapon {
     @Deprecated
     public Musket(Player player, NBTItem item) {

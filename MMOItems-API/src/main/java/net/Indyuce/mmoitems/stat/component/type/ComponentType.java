@@ -1,12 +1,14 @@
 package net.Indyuce.mmoitems.stat.component.type;
 
+import io.lumine.mythic.lib.api.item.NBTItem;
 import io.lumine.mythic.lib.gson.JsonElement;
+import net.Indyuce.mmoitems.api.item.build.MMOItemBuilder;
 import net.Indyuce.mmoitems.stat.annotation.TerminalComponentException;
 import net.Indyuce.mmoitems.stat.component.LoreWrapper;
 import net.Indyuce.mmoitems.stat.component.StatComponent;
 import net.Indyuce.mmoitems.stat.component.model.Model;
 import net.Indyuce.mmoitems.util.MMOUtils;
-import org.bukkit.Bukkit;
+import org.apache.commons.lang.Validate;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
@@ -15,6 +17,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 
 public abstract class ComponentType<M extends Model<C>, C extends StatComponent> {
@@ -31,27 +34,26 @@ public abstract class ComponentType<M extends Model<C>, C extends StatComponent>
      */
     private boolean terminal;
 
+    private boolean inputable;
+
     private Function<M, ItemStack> icon;
     private Function<M, String> name;
     private Function<M, List<String>> description;
 
     /**
-     * A template option which saves no data inside the item but only
-     * uses components to store information about the template, like
-     * crafting recipes, browser indices...
-     * <p>
-     * TODO
+     * Proper stats should not transfer to items on gemstone application.
+     *
+     * @see net.Indyuce.mmoitems.stat.behaviour.GemStoneStat
+     * @deprecated
      */
-    private boolean templateOption;
-
-    /**
-     * Should stat display in lore?
-     */
-    private boolean displayInLore;
+    @Deprecated
+    private boolean transferWithGemstones;
 
     private List<String> actionLoreTags = Arrays.asList("Left click to change this value.", "Right click to reset this value.");
 
     public boolean isTerminal() {
+
+        BiFunction<NBTItem, String, String> test = NBTItem::getString;
         return terminal;
     }
 
@@ -73,8 +75,8 @@ public abstract class ComponentType<M extends Model<C>, C extends StatComponent>
         return actionLoreTags;
     }
 
-    public boolean displaysInLore() {
-        return displayInLore;
+    public boolean transfersFromGemstones() {
+        return transferWithGemstones;
     }
 
     /*
@@ -100,7 +102,7 @@ public abstract class ComponentType<M extends Model<C>, C extends StatComponent>
         try {
             lore.append("");
             lore.buffer(CURRENT_VALUE);
-            editionUiFormat(lore, model);
+            displayInEditor(lore, model);
             lore.clearBuffer();
         } catch (Exception exception) {
             lore.clearBuffer();
@@ -109,14 +111,12 @@ public abstract class ComponentType<M extends Model<C>, C extends StatComponent>
         }
     }
 
-    // TODO change when adding dicts.
-    @NotNull
-    public ComponentType<?, ?> getChildType(String key) {
-        throw new TerminalComponentException(this);
-    }
+    public abstract void displayInEditor(LoreWrapper lore, M model);
 
-    public abstract void editionUiFormat(LoreWrapper lore, M model);
-
+    /**
+     * @param object Object read from a YAML config
+     * @return Model to be saved in the item template
+     */
     public abstract M fromConfig(@NotNull Object object);
 
     /**
@@ -127,76 +127,115 @@ public abstract class ComponentType<M extends Model<C>, C extends StatComponent>
     @Nullable
     public abstract Object inputToConfig(@NotNull String playerInput);
 
+    /**
+     * @param json Json object containing all info of a component
+     * @return The read component
+     * @see #toJson(StatComponent)
+     */
+    @NotNull
     public abstract C fromJson(@NotNull JsonElement json);
+
+    /**
+     * @param component Component to JSON-ify
+     * @return Component in JSON format, ready to be saved inside a NBT tag
+     *         or a stat history.
+     * @see #fromJson(JsonElement)
+     */
+    @Nullable
+    public abstract JsonElement toJson(@NotNull C component);
+
+    /*
+    /**
+     * The use of an interface to cover tag containers (either an item NBT
+     * directly, or just a list of tags in case of stat histories) makes it
+     * possible to not use intermediates lists (perf improvement).
+     * <p>
+     * If null, no tag should be applied
+     *
+    @Deprecated
+    @Nullable
+    public abstract Object nbtTagObject(@NotNull C component);
+    */
+
+    public abstract C generateEmptyComponent();
+
+    // TODO define if this could or should never return a null value.
+    public abstract C randomize(M model, MMOItemBuilder builder);
+
+    // TODO change when adding dicts.
+    @NotNull
+    public ComponentType<?, ?> getChildType(String key) {
+        throw new TerminalComponentException(this);
+    }
 
     public class Builder {
         private static final int LORE_LINE_WIDTH = 50;
 
-        public Builder setTerminal(boolean terminal) {
+        public Builder transferWithGemstones(boolean val) {
+            ComponentType.this.transferWithGemstones = val;
+            return this;
+        }
+
+        public Builder terminal(boolean terminal) {
             ComponentType.this.terminal = terminal;
             return this;
         }
 
-        public Builder setIcon(@NotNull Material material) {
-            return setIcon(ignored -> new ItemStack(material));
+        public Builder inputable(boolean inputable) {
+            ComponentType.this.inputable = inputable;
+            return this;
         }
 
-        public Builder setIcon(@NotNull ItemStack icon) {
-            return setIcon(ignored -> icon);
+        public Builder icon(@NotNull Material material) {
+            return icon(ignored -> new ItemStack(material));
         }
 
-        public Builder setIcon(@NotNull Function<M, ItemStack> material) {
+        public Builder icon(@NotNull ItemStack icon) {
+            return icon(ignored -> icon);
+        }
+
+        public Builder icon(@NotNull Function<M, ItemStack> material) {
             ComponentType.this.icon = material;
             return this;
         }
 
-        public Builder setActionLoreTags(@NotNull String... tags) {
+        public Builder actionLoreTags(@NotNull String... tags) {
             ComponentType.this.actionLoreTags = Arrays.asList(tags);
             return this;
         }
 
-        public Builder setActionLoreTagHint(@NotNull String hint) {
-            return setActionLoreTags("Left click to edit this " + hint + ".", "Right click to remove this " + hint + ".");
+        public Builder actionLoreTagHint(@NotNull String hint) {
+            return actionLoreTags("Left click to edit this " + hint + ".", "Right click to remove this " + hint + ".");
         }
 
-        public Builder setName(@NotNull String name) {
-            return setName(ignored -> name);
+        public Builder name(@NotNull String name) {
+            return name(ignored -> name);
         }
 
-        public Builder setName(@NotNull Function<M, String> name) {
+        public Builder name(@NotNull Function<M, String> name) {
             ComponentType.this.name = name;
             return this;
         }
 
-        public Builder setLore(@NotNull String... lore) {
-            return setLore(Arrays.asList(lore));
+        public Builder description(@NotNull String... lore) {
+            return description(Arrays.asList(lore));
         }
 
-        public Builder setLore(@NotNull List<String> lore) {
-            return setLore(ignored -> lore);
+        public Builder description(@NotNull List<String> lore) {
+            return description(ignored -> lore);
         }
 
-        public Builder setLore(@NotNull Function<M, List<String>> loreSupplier) {
+        public Builder description(@NotNull Function<M, List<String>> loreSupplier) {
             ComponentType.this.description = loreSupplier;
             return this;
         }
 
-        public Builder trimLore(@NotNull String lore) {
-            return setLore(MMOUtils.trimString(LORE_LINE_WIDTH, lore));
+        public Builder trimDescription(@NotNull String lore) {
+            return description(MMOUtils.trimString(LORE_LINE_WIDTH, lore));
         }
 
-        public Builder trimLore(@NotNull Function<M, String> loreSupplier) {
-            return setLore(obj -> MMOUtils.trimString(LORE_LINE_WIDTH, loreSupplier.apply(obj)));
-        }
-
-        public Builder displayInLore(boolean displayInLore) {
-            ComponentType.this.displayInLore = displayInLore;
-            return this;
-        }
-
-        public Builder templateOption() {
-            ComponentType.this.templateOption = true;
-            return this;
+        public Builder trimDescription(@NotNull Function<M, String> loreSupplier) {
+            return description(obj -> MMOUtils.trimString(LORE_LINE_WIDTH, loreSupplier.apply(obj)));
         }
 
         /*
@@ -226,6 +265,10 @@ public abstract class ComponentType<M extends Model<C>, C extends StatComponent>
             if (name == null) name = model -> ComponentType.this.getClass().getSimpleName().replace("Type", "");
             // Validate.notNull(icon, "Icon cannot be null");
             // Validate.notNull(name, "Name cannot be null");
+
+            if (terminal) Validate.isTrue(inputable, "Terminal components must be inputable");
+            // validate [icon,name != null] as long as its EXPLORABLE? define what that means
+
             return ComponentType.this;
         }
     }

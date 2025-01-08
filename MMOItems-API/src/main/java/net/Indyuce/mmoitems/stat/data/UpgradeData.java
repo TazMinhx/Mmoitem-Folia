@@ -19,6 +19,7 @@ import org.jetbrains.annotations.Nullable;
  * <p> • Chance of successful upgrade
  * </p> • May it get destroyed if unsucessful upgrade?
  */
+@Deprecated
 public class UpgradeData implements StatData, RandomStatData<UpgradeData> {
 
 	/**

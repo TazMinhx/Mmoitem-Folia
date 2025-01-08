@@ -2,7 +2,6 @@ package net.Indyuce.mmoitems.stat;
 
 import io.lumine.mythic.lib.UtilityMethods;
 import io.lumine.mythic.lib.api.item.ItemTag;
-import io.lumine.mythic.lib.api.item.SupportedNBTTagValues;
 import io.lumine.mythic.lib.api.util.AltChar;
 import io.lumine.mythic.lib.api.util.ui.FriendlyFeedbackCategory;
 import io.lumine.mythic.lib.api.util.ui.FriendlyFeedbackProvider;
@@ -19,6 +18,14 @@ import net.Indyuce.mmoitems.comp.enchants.EnchantPlugin;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
 import net.Indyuce.mmoitems.input.LegacyItemInputHandler;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
+import net.Indyuce.mmoitems.stat.component.builtin.ArrayComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.ObjectComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.composite.EnchantComponent;
+import net.Indyuce.mmoitems.stat.component.type.ComponentType;
+import net.Indyuce.mmoitems.stat.component.type.builtin.ArrayComponentType;
+import net.Indyuce.mmoitems.stat.component.type.builtin.NumberComponentType;
+import net.Indyuce.mmoitems.stat.component.type.builtin.ObjectComponentType;
+import net.Indyuce.mmoitems.stat.component.type.builtin.StringComponentType;
 import net.Indyuce.mmoitems.stat.data.EnchantListData;
 import net.Indyuce.mmoitems.stat.data.random.RandomEnchantListData;
 import net.Indyuce.mmoitems.stat.data.type.StatData;
@@ -30,7 +37,6 @@ import org.apache.commons.lang.Validate;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
-import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -43,15 +49,30 @@ import org.jetbrains.annotations.Nullable;
 import java.util.*;
 
 @HasCategory(cat = "item")
-public class Enchants extends ItemStat<RandomEnchantListData, EnchantListData> implements Upgradable {
+public class Enchants extends ItemStat<ArrayComponent<EnchantComponent>> implements Upgradable {
     public Enchants() {
         super("ENCHANTS", Material.ENCHANTED_BOOK, "Enchantments", new String[]{"The item enchants."}, new String[0]);
-    }
 
-    @Override
-    public RandomEnchantListData whenInitialized(Object object) {
-        Validate.isTrue(object instanceof ConfigurationSection, "Must specify a config section");
-        return new RandomEnchantListData((ConfigurationSection) object);
+        ComponentType<?, ?> enchantComponentType = ObjectComponentType.init()
+                .allowStringFormat(" ")
+                .implementation(EnchantComponent::new)
+                .addField("Enchant", StringComponentType.enchant().build())
+                .addField("Level", NumberComponentType.integer().build())
+                .icon(Material.BOOK)
+                .name(m -> {
+                    //Model<?> nameModel = m.getModel("");
+                    return "%enchant_name%";
+                })
+                .inputable(true)
+                .build();
+
+        setComponentType(ArrayComponentType.arrayOf(enchantComponentType)
+                .icon(Material.ENCHANTED_BOOK)
+                .name("Enchantments")
+                .trimDescription("The item enchants.")
+                .build());
+
+        setItemMetaSaved(true);
     }
 
     public void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent event) {
@@ -73,10 +94,6 @@ public class Enchants extends ItemStat<RandomEnchantListData, EnchantListData> i
         }
     }
 
-    /*
-     * getByName is deprecated, but it's safe to
-     * use and will make the user experience better
-     */
     @Deprecated
     public void whenInput(@NotNull EditionInventory inv, @NotNull String message, Object... info) {
         final String[] split = message.split(" ");
@@ -108,16 +125,12 @@ public class Enchants extends ItemStat<RandomEnchantListData, EnchantListData> i
         lore.add(ChatColor.YELLOW + AltChar.listDash + " Right click to remove the last enchant.");
     }
 
-    @NotNull
+    @Nullable
     @Override
-    public EnchantListData getClearStatData() {
-        return new EnchantListData();
-    }
-
-    @Override
-    public void whenLoaded(@NotNull ReadMMOItem mmoitem) {
+    public ArrayComponent<EnchantComponent> read(ReadMMOItem mmoitem) {
 
         // Create enchant data from this items' enchantments
+        ArrayComponent<EnchantComponent> enchants = new ArrayComponent<>();
         EnchantListData enchants = new EnchantListData();
 
         // Get the Item Meta
@@ -151,6 +164,8 @@ public class Enchants extends ItemStat<RandomEnchantListData, EnchantListData> i
         // Recognize the Stat Data
         mmoitem.setData(ItemStats.ENCHANTS, enchants);
 
+        /*
+        TODO this code is fucking garbage
         // Regardless, the stat history must be kept.
         ItemTag hisTag = ItemTag.getTagAtPath(ItemStackBuilder.history_keyword + getId(), mmoitem.getNBT(), SupportedNBTTagValues.STRING);
         if (hisTag == null) {
@@ -172,10 +187,11 @@ public class Enchants extends ItemStat<RandomEnchantListData, EnchantListData> i
                  *    stat values are actually the original ones, they may be old
                  *    enchantments applied by players before StatHistory existed.
                  *
-                 */
+                 *
                 mmoitem.computeStatHistory(ItemStats.ENCHANTS); // TODO remove?
             }
         }
+        */
     }
 
     /**
@@ -266,34 +282,33 @@ public class Enchants extends ItemStat<RandomEnchantListData, EnchantListData> i
     }
 
     @Override
-    public void whenApplied(@NotNull ItemStackBuilder item, @NotNull EnchantListData enchants) {
+    public void write(ItemStackBuilder builder, @NotNull ArrayComponent<ObjectComponent> component) {
 
         for (Enchantment enchant : enchants.getEnchants()) {
             int lvl = enchants.getLevel(enchant);
 
             // If it's an enchanted item, has to be registered as a stored enchant instead
-            if (item.getItemStack().getType() == Material.ENCHANTED_BOOK) {
+            if (builder.getItemStack().getType() == Material.ENCHANTED_BOOK) {
 
                 // Vanilla enchanted books expect this behaviour from enchants I guess
-                ((EnchantmentStorageMeta) item.getMeta()).addStoredEnchant(enchant, lvl, true);
+                ((EnchantmentStorageMeta) builder.getMeta()).addStoredEnchant(enchant, lvl, true);
 
                 // Add normally
             } else {
-                item.getMeta().addEnchant(enchant, lvl, true);
+                builder.getMeta().addEnchant(enchant, lvl, true);
             }
 
             // Handle custom enchant
             for (EnchantPlugin enchantPlugin : MMOItems.plugin.getEnchantPlugins()) {
                 final Object custom = enchantPlugin.transfer(enchant);
                 if (custom != null) {
-                    enchantPlugin.handleEnchant(item, custom, lvl);
+                    enchantPlugin.handleEnchant(builder, custom, lvl);
                     break;
                 }
             }
         }
 
-        // Apply tags
-        item.addItemTag(getAppliedNBT(enchants));
+        writeJsonToNbt(builder, component);
     }
 
     /**

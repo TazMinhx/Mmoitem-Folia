@@ -5,7 +5,6 @@ import io.lumine.mythic.lib.UtilityMethods;
 import io.lumine.mythic.lib.gson.JsonElement;
 import io.lumine.mythic.lib.gson.JsonPrimitive;
 import net.Indyuce.mmoitems.api.item.build.MMOItemBuilder;
-import net.Indyuce.mmoitems.stat.component.Jsonable;
 import net.Indyuce.mmoitems.stat.component.LoreWrapper;
 import net.Indyuce.mmoitems.stat.component.StatComponent;
 import net.Indyuce.mmoitems.stat.component.model.Model;
@@ -16,7 +15,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 // TODO abstraction for simple components?
-public class MaterialComponent extends StatComponent implements Model<MaterialComponent>, Jsonable<ComponentType<?, ?>> {
+public class MaterialComponent extends StatComponent implements Model<MaterialComponent> {
     private Material mat;
 
     public MaterialComponent(@Nullable Material mat) {
@@ -27,11 +26,6 @@ public class MaterialComponent extends StatComponent implements Model<MaterialCo
         return mat;
     }
 
-    @Override
-    public MaterialComponent randomizeComponent(MMOItemBuilder builder) {
-        return this;
-    }
-
     /*
     @Override
     public void merge(MaterialComponent component) {
@@ -39,16 +33,10 @@ public class MaterialComponent extends StatComponent implements Model<MaterialCo
     }
  */
 
-    @Nullable
-    @Override
-    public JsonElement toJson(@NotNull ComponentType<?, ?> componentType) {
-        return mat == null ? null : new JsonPrimitive(mat.name());
-    }
-
     public static class Type extends ComponentType<MaterialComponent, MaterialComponent> {
 
         @Override
-        public void editionUiFormat(LoreWrapper lore, MaterialComponent model) {
+        public void displayInEditor(LoreWrapper lore, MaterialComponent model) {
             lore.append(model.getMaterial().name());
         }
 
@@ -60,6 +48,7 @@ public class MaterialComponent extends StatComponent implements Model<MaterialCo
             return MMOUtils.parse(Material::valueOf, UtilityMethods.enumName(playerInput), INVALID_MATERIAL_MESSAGE).name();
         }
 
+        @NotNull
         @Override
         public MaterialComponent fromJson(@NotNull JsonElement json) {
             return fromConfig(json.getAsString());
@@ -70,6 +59,24 @@ public class MaterialComponent extends StatComponent implements Model<MaterialCo
             return new MaterialComponent(MMOUtils.parse(Material::valueOf, UtilityMethods.enumName(object.toString()), INVALID_MATERIAL_MESSAGE));
         }
 
+        @Override
+        public JsonElement toJson(@NotNull MaterialComponent component) {
+            return component.mat == null ? null : new JsonPrimitive(component.mat.name());
+        }
+
+        @Override
+        public MaterialComponent generateEmptyComponent() {
+            // Default material here.. Fully arbitrary
+            return new MaterialComponent(Material.IRON_ORE);
+        }
+
+        @Override
+        public MaterialComponent randomize(MaterialComponent model, MMOItemBuilder builder) {
+            return model;
+        }
+
+        //region Build
+
         @NotNull
         public static Builder init() {
             return new Type().new Builder();
@@ -77,13 +84,15 @@ public class MaterialComponent extends StatComponent implements Model<MaterialCo
 
         public class Builder extends ComponentType<MaterialComponent, MaterialComponent>.Builder {
             public Builder() {
-                setActionLoreTags("Left click to edit the material.", "Right click to reset to default.");
-                setTerminal(true);
+                actionLoreTags("Left click to edit the material.", "Right click to reset to default.");
+                terminal(true);
             }
 
             public Type build() {
                 return (Type) super.build();
             }
         }
+
+        //endregion
     }
 }

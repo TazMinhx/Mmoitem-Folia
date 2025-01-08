@@ -2,7 +2,6 @@ package net.Indyuce.mmoitems.stat;
 
 import io.lumine.mythic.lib.api.crafting.uimanager.ProvidedUIFilter;
 import io.lumine.mythic.lib.api.crafting.uimanager.UIFilterManager;
-import io.lumine.mythic.lib.api.item.ItemTag;
 import io.lumine.mythic.lib.api.util.ui.QuickNumberRange;
 import io.lumine.mythic.lib.api.util.ui.SilentNumbers;
 import net.Indyuce.mmoitems.MMOItems;
@@ -14,9 +13,8 @@ import net.Indyuce.mmoitems.gui.edition.recipe.button.RecipeButtonAction;
 import net.Indyuce.mmoitems.gui.edition.recipe.gui.RecipeEditorGUI;
 import net.Indyuce.mmoitems.gui.edition.recipe.interpreter.RMG_RecipeInterpreter;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
-import net.Indyuce.mmoitems.stat.data.StringData;
-import net.Indyuce.mmoitems.stat.data.random.RandomStatData;
-import net.Indyuce.mmoitems.stat.data.type.StatData;
+import net.Indyuce.mmoitems.stat.component.builtin.VoidComponent;
+import net.Indyuce.mmoitems.stat.component.type.builtin.VoidComponentType;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
 import net.Indyuce.mmoitems.stat.type.TemplateOption;
 import org.bukkit.ChatColor;
@@ -27,13 +25,21 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-
 @HasCategory(cat = "misc")
-public class Crafting extends ItemStat<RandomStatData<StatData>, StatData> implements TemplateOption {
+public class Crafting extends ItemStat<VoidComponent> implements TemplateOption {
     public Crafting() {
-        super("CRAFTING", Material.CRAFTING_TABLE, "Crafting",
-                new String[]{"The crafting recipes of your item.", "Changing a recipe requires &o/mi reload recipes&7."}, new String[0]);
+        super("CRAFTING", null);
+
+        setComponentType(VoidComponentType.init()
+                .icon(Material.CRAFTING_TABLE)
+                .name("Crafting Recipes")
+                .trimDescription("The crafting recipes of your item. Changing a recipe requires &o/mi reload recipes&7.")
+                .build());
+    }
+
+    @Override
+    public void write(ItemStackBuilder builder, @NotNull VoidComponent component) {
+        throw new RuntimeException("Not supported");
     }
 
     @Deprecated
@@ -50,14 +56,10 @@ public class Crafting extends ItemStat<RandomStatData<StatData>, StatData> imple
         }
     }
 
-    /**
-     * This stat is not saved within the item. This method returns a StringData with its value as <code>null</code>,
-     * though it is just a placeholder, for this method truly has no data associated to it.
-     */
-    @NotNull
+    @Nullable
     @Override
-    public StatData getClearStatData() {
-        return new StringData(null);
+    public VoidComponent read(ReadMMOItem mmoitem) {
+        throw new RuntimeException("Not supported");
     }
 
     @Deprecated
@@ -209,43 +211,5 @@ public class Crafting extends ItemStat<RandomStatData<StatData>, StatData> imple
                 inv.registerTemplateEdition();
                 break;
         }
-    }
-
-    @Nullable
-    @Override
-    public RandomStatData whenInitialized(Object object) {
-        return null;
-    }
-
-    /**
-     * This stat is not saved within the item. This method is empty.
-     */
-    @Override
-    public void whenApplied(@NotNull ItemStackBuilder item, @NotNull StatData data) {
-    }
-
-    /**
-     * This stat is not saved within the item. This method is always an empty array.
-     */
-    @NotNull
-    @Override
-    public ArrayList<ItemTag> getAppliedNBT(@NotNull StatData data) {
-        return new ArrayList<>();
-    }
-
-    /**
-     * This stat is not saved within the item. This method is empty.
-     */
-    @Override
-    public void whenLoaded(@NotNull ReadMMOItem mmoitem) {
-    }
-
-    /**
-     * This stat is not saved within the item. This method is always null.
-     */
-    @Nullable
-    @Override
-    public StatData getLoadedNBT(@NotNull ArrayList<ItemTag> storedTags) {
-        return null;
     }
 }

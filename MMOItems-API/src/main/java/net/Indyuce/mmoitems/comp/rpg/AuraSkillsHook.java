@@ -20,7 +20,7 @@ import net.Indyuce.mmoitems.api.player.RPGPlayer;
 import net.Indyuce.mmoitems.api.util.message.Message;
 import net.Indyuce.mmoitems.stat.type.DoubleStat;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
-import net.Indyuce.mmoitems.stat.type.RequiredLevelStat;
+import net.Indyuce.mmoitems.stat.type.RequirementStat;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
@@ -36,7 +36,7 @@ import java.util.Map;
 public class AuraSkillsHook implements RPGHandler, Listener {
     private AuraSkillsApi aSkills;
 
-    private final Map<Stats, ItemStat<?, ?>> statExtra = new HashMap<>();
+    private final Map<Stats, ItemStat<?>> statExtra = new HashMap<>();
 
     public AuraSkillsHook() {
 
@@ -44,7 +44,7 @@ public class AuraSkillsHook implements RPGHandler, Listener {
 
         for (Stats stat : Stats.values()) {
             final String statName = UtilityMethods.caseOnWords(stat.name().toLowerCase());
-            final ItemStat<?, ?> miStat = new DoubleStat("ADDITIONAL_" + stat.name(), Material.BOOK,
+            final ItemStat<?> miStat = new DoubleStat("ADDITIONAL_" + stat.name(), Material.BOOK,
                     String.format("Additional %s", statName),
                     String.format("Additional %s (AuraSkills)", statName),
                     new String[]{"!miscellaneous", "!block", "all"});
@@ -149,7 +149,7 @@ public class AuraSkillsHook implements RPGHandler, Listener {
         }
     }
 
-    private class RequiredProfessionStat extends RequiredLevelStat {
+    private class RequiredProfessionStat extends RequirementStat {
         private final Skill skill;
 
         public RequiredProfessionStat(Skills skill) {

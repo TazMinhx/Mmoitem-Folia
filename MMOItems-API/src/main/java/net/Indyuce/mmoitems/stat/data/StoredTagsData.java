@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+@Deprecated
 public class StoredTagsData implements StatData, Mergeable<StoredTagsData> {
     private final List<ItemTag> tags = new ArrayList<>();
 

@@ -9,9 +9,9 @@ import java.util.function.BiConsumer;
 
 public class SyntaxAdapter {
     private final String key;
-    private final BiConsumer<Map<ItemStat<?, ?>, Model<?>>, Object> adapter;
+    private final BiConsumer<Map<ItemStat<?>, Model<?>>, Object> adapter;
 
-    public SyntaxAdapter(String key, BiConsumer<Map<ItemStat<?, ?>, Model<?>>, Object> adapter) {
+    public SyntaxAdapter(String key, BiConsumer<Map<ItemStat<?>, Model<?>>, Object> adapter) {
         this.key = key;
         this.adapter = adapter;
     }
@@ -20,7 +20,7 @@ public class SyntaxAdapter {
         return key;
     }
 
-    public void adapt(@NotNull Map<ItemStat<?, ?>, Model<?>> template, @NotNull Object obj) {
+    public void adapt(@NotNull Map<ItemStat<?>, Model<?>> template, @NotNull Object obj) {
         adapter.accept(template, obj);
     }
 }

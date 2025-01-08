@@ -1,16 +1,14 @@
 package net.Indyuce.mmoitems.comp.enchants.advanced_enchants;
 
-import io.lumine.mythic.lib.api.item.ItemTag;
 import io.lumine.mythic.lib.util.annotation.BackwardsCompatibility;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
-import net.Indyuce.mmoitems.stat.behaviour.InternalStat;
-import net.Indyuce.mmoitems.stat.data.random.RandomStatData;
+import net.Indyuce.mmoitems.stat.component.builtin.SimpleComponent;
+import net.Indyuce.mmoitems.stat.component.type.builtin.VoidComponentType;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
 import net.advancedplugins.ae.api.AEAPI;
 import org.apache.commons.lang.Validate;
 import org.bukkit.Bukkit;
-import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
@@ -18,68 +16,41 @@ import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * List of enchantments in an item yes
  */
-public class AdvancedEnchantsStat extends ItemStat<RandomStatData<AdvancedEnchantMap>, AdvancedEnchantMap> implements InternalStat {
-    private final Plugin ae;
+public class AdvancedEnchantsStat extends ItemStat<SimpleComponent<Map<String, Integer>>> {
+    private final Plugin aePlugin;
     private final String aeNamespace;
 
     public AdvancedEnchantsStat() {
-        super("ADVANCED_ENCHANTS", Material.EXPERIENCE_BOTTLE, "Advanced Enchants", new String[]{"The AEnchants of this item. Format:", "\u00a7e[internal_name] [level]"}, new String[]{"!miscellaneous", "!block", "all"});
+        super("ADVANCED_ENCHANTS", new String[]{"!miscellaneous", "!block", "all"});
 
-        ae = Bukkit.getPluginManager().getPlugin("AdvancedEnchantments");
-        Validate.notNull(ae, "Could not find plugin AdvancedEnchants");
-        aeNamespace = new NamespacedKey(ae, "any").getNamespace();
+        aePlugin = Bukkit.getPluginManager().getPlugin("AdvancedEnchantments");
+        Validate.notNull(aePlugin, "Could not find plugin AdvancedEnchants");
+        aeNamespace = new NamespacedKey(aePlugin, "ignored").getNamespace();
+
+        setInternal(true);
+
+        // TODO make it possible to register stats from the UI directly.
+
+        setComponentType(VoidComponentType.init()
+                //.setIcon(Material.EXPERIENCE_BOTTLE)
+                //.setName("Advanced Enchants")
+                //.trimLore("The enchants from AdvancedEnchants to be applied to this item. Use the following format for inputs: '[internal_name] [level]'")
+                .build());
     }
 
+    @Nullable
     @Override
-    public RandomStatData<AdvancedEnchantMap> whenInitialized(Object object) {
-        throw new RuntimeException("Not supported");
-    }
-
-    @Override
-    public void whenApplied(@NotNull ItemStackBuilder item, @NotNull AdvancedEnchantMap data) {
-
-        // Enchant the item
-        data.enchants.forEach((ench, lvl) -> {
-
-            // Skip trash
-            if (ench == null || lvl == null || ench.isEmpty()) return;
-
-            // Add lore and tag
-            item.getLore().insert(0, AEAPI.getEnchantLore(ench, lvl));
-            item.getMeta().getPersistentDataContainer().set(new NamespacedKey(ae, AE_KEY_PREFIX + ench), PersistentDataType.INTEGER, lvl);
-        });
-    }
-
-    @NotNull
-    @Override
-    public ArrayList<ItemTag> getAppliedNBT(@NotNull AdvancedEnchantMap data) {
-        // Stat history is not supported
-        return new ArrayList<>();
-    }
-
-    @NotNull
-    @Override
-    public AdvancedEnchantMap getClearStatData() {
-        return new AdvancedEnchantMap();
-    }
-
-    private static final String AE_KEY_PREFIX = "ae_enchantment-";
-
-
-    @BackwardsCompatibility(version = "i_love_this_plugin_sooooooooo_much_so_so_much")
-    private static final String LEGACY_AE_KEY_PREFIX = "ae_enchantment;";
-
-    @Override
-    public void whenLoaded(@NotNull ReadMMOItem mmoitem) {
+    public SimpleComponent<Map<String, Integer>> read(ReadMMOItem mmoitem) {
         final ItemMeta meta = mmoitem.getNBT().getItem().getItemMeta();
-        if (meta == null) return;
+        if (meta == null) return null;
 
-        final AdvancedEnchantMap enchants = new AdvancedEnchantMap();
+        final SimpleComponent<Map<String, Integer>> enchants = new SimpleComponent<>(new HashMap<>());
 
         // Backwards compatibility
         for (String tag : mmoitem.getNBT().getTags()) {
@@ -88,7 +59,7 @@ public class AdvancedEnchantsStat extends ItemStat<RandomStatData<AdvancedEnchan
 
             final String enchantTag = tag.substring(LEGACY_AE_KEY_PREFIX.length());
             final int lvl = mmoitem.getNBT().getInteger(tag);
-            enchants.enchants.put(enchantTag, lvl);
+            enchants.getValue().put(enchantTag, lvl);
         }
 
         for (NamespacedKey nsk : meta.getPersistentDataContainer().getKeys()) {
@@ -101,17 +72,30 @@ public class AdvancedEnchantsStat extends ItemStat<RandomStatData<AdvancedEnchan
             if (lvlInteger == null || lvlInteger == 0) continue;
 
             final String enchantTag = tag.substring(AE_KEY_PREFIX.length());
-            enchants.enchants.put(enchantTag, lvlInteger);
+            enchants.getValue().put(enchantTag, lvlInteger);
         }
 
         // Not empty?
-        if (!enchants.enchants.isEmpty()) mmoitem.setData(this, enchants);
+        return enchants.getValue().isEmpty() ? null : enchants;
     }
 
-    @Nullable
     @Override
-    public AdvancedEnchantMap getLoadedNBT(@NotNull ArrayList<ItemTag> storedTags) {
-        // Stat history is not supported
-        return null;
+    public void write(ItemStackBuilder builder, @NotNull SimpleComponent<Map<String, Integer>> component) {
+
+        // Enchant the item
+        component.getValue().forEach((ench, lvl) -> {
+
+            // Skip trash
+            if (ench == null || lvl == null || ench.isEmpty()) return;
+
+            // Add lore and tag
+            builder.getLore().insert(0, AEAPI.getEnchantLore(ench, lvl));
+            builder.getMeta().getPersistentDataContainer().set(new NamespacedKey(aePlugin, AE_KEY_PREFIX + ench), PersistentDataType.INTEGER, lvl);
+        });
     }
+
+    private static final String AE_KEY_PREFIX = "ae_enchantment-";
+
+    @BackwardsCompatibility(version = "i_love_this_plugin_sooooooooo_much_so_so_much")
+    private static final String LEGACY_AE_KEY_PREFIX = "ae_enchantment;";
 }

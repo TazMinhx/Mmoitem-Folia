@@ -13,6 +13,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 
+@Deprecated
 public class SoundListData implements StatData, Mergeable<SoundListData>, RandomStatData<SoundListData> {
     private final Map<CustomSound, SoundData> sounds = new LinkedHashMap<>();
 

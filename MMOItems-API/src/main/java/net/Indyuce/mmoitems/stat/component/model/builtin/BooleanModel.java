@@ -3,6 +3,7 @@ package net.Indyuce.mmoitems.stat.component.model.builtin;
 import net.Indyuce.mmoitems.api.item.build.MMOItemBuilder;
 import net.Indyuce.mmoitems.stat.component.builtin.BooleanComponent;
 import net.Indyuce.mmoitems.stat.component.model.Model;
+import net.Indyuce.mmoitems.stat.component.type.builtin.BooleanComponentType;
 import org.apache.commons.lang.Validate;
 
 import java.util.Random;
@@ -49,8 +50,7 @@ public class BooleanModel implements Model<BooleanComponent> {
         return value;
     }
 
-    @Override
-    public BooleanComponent randomizeComponent(MMOItemBuilder builder) {
+    public BooleanComponent randomize(BooleanComponentType componentType, MMOItemBuilder builder) {
         boolean value = this.value != null ? this.value : chance < RANDOM.nextDouble();
         return new BooleanComponent(value);
     }

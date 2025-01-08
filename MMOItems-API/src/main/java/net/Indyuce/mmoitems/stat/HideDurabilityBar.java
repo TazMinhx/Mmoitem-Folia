@@ -10,5 +10,7 @@ public class HideDurabilityBar extends BooleanStat {
         super("DURABILITY_BAR", Material.DAMAGED_ANVIL, "Hide Durability Bar",
                 "Enable this to have the green bar hidden when using &ncustom&7 durability. Does not work when using vanilla durability.",
                 new String[]{"!block", "all"});
+
+        setDisplayInLore(false);
     }
 }

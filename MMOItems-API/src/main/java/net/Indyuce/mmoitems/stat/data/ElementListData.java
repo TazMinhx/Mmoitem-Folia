@@ -12,6 +12,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
+@Deprecated
 public class ElementListData implements StatData, Mergeable<ElementListData> {
     private final Map<Pair<Element, ElementStatType>, Double> stats = new LinkedHashMap<>();
 

@@ -777,7 +777,7 @@ public class StatHistory {
             return newHist;
         }
 
-        return parentItem.computeStatHistory((ItemStat<?, ?>) stat);
+        return parentItem.computeStatHistory((ItemStat<?>) stat);
     }
 
     @NotNull
