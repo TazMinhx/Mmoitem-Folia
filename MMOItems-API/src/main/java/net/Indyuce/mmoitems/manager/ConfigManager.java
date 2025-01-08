@@ -220,7 +220,7 @@ public class ConfigManager implements Reloadable {
 
     /**
      * @return Can this block material be broken by tool mechanics
-     * like 'Bouncing Crack'
+     *         like 'Bouncing Crack'
      */
     public boolean isBlacklisted(@NotNull Material material) {
         return MMOItems.plugin.getConfig().getStringList("block-blacklist").contains(material.name());

@@ -1,51 +1,55 @@
 package net.Indyuce.mmoitems.stat;
 
-import io.lumine.mythic.lib.api.item.ItemTag;
-import io.lumine.mythic.lib.api.item.SupportedNBTTagValues;
-import io.lumine.mythic.lib.gson.*;
-import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
-import net.Indyuce.mmoitems.gui.edition.EditionInventory;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
-import net.Indyuce.mmoitems.stat.data.CommandData;
-import net.Indyuce.mmoitems.stat.data.CommandListData;
+import net.Indyuce.mmoitems.stat.component.builtin.ArrayComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.ObjectComponent;
+import net.Indyuce.mmoitems.stat.component.type.ComponentType;
+import net.Indyuce.mmoitems.stat.component.type.builtin.*;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
-import net.Indyuce.mmoitems.util.MMOUtils;
-import org.apache.commons.lang.Validate;
 import org.bukkit.Material;
-import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.List;
-
 @HasCategory(cat = "abilities")
-public class Commands extends ItemStat<CommandListData, CommandListData> {
-    private static final int MAXIMUM_COMMANDS = 15;
-
+public class Commands extends ItemStat<ArrayComponent<ObjectComponent>> {
     public Commands() {
-        super("COMMANDS", Material.COMMAND_BLOCK_MINECART, "Commands",
-                new String[]{"The commands your item", "performs when right clicked."}, new String[]{"!armor", "!block", "!gem_stone", "all"});
+        super("COMMANDS", new String[]{"!armor", "!block", "!gem_stone", "all"});
+
+        ComponentType<?, ?> commandComponentType = ObjectComponentType.init()
+                .addField("Command", StringComponentType.init()
+                        .icon(Material.COMMAND_BLOCK_MINECART)
+                        .name("Command Sent")
+                        .trimDescription("The command being ran.")
+                        .build())
+                .addField("Delay", NumberComponentType.decimal()
+                        .icon(Material.CLOCK)
+                        .name("")
+                        .trimDescription("Delay, or cooldown, of this command.")
+                        .build())
+                .addField("Console", BooleanComponentType.toggle()
+                        .icon(Material.GOLD_NUGGET)
+                        .name("Console Command?")
+                        .trimDescription("Should this command be ran from the console?")
+                        .build())
+                .addField("Op", BooleanComponentType.toggle()
+                        .icon(Material.IRON_NUGGET)
+                        .name("Op Command")
+                        .trimDescription("When toggled on, MMOItems will temporarily make the command sender a server operator to give him extra permissions.")
+                        .build())
+                .build();
+
+        setComponentType(ArrayComponentType.arrayOf(commandComponentType)
+                .icon(Material.COMMAND_BLOCK_MINECART)
+                .name("Commands")
+                .trimDescription("A set of commands ran when right clicking your item. These commands are independent of each other and will execute sequentially.")
+                .build());
+
+        setLegacyLanguagePath("command");
     }
 
-    @Override
-    public CommandListData whenInitialized(Object object) {
-        Validate.isTrue(object instanceof ConfigurationSection, "Must specify a config section");
-        ConfigurationSection config = (ConfigurationSection) object;
-
-        CommandListData list = new CommandListData();
-
-        for (String key : config.getKeys(false)) {
-            ConfigurationSection section = config.getConfigurationSection(key);
-            list.add(new CommandData(section.getString("format"), section.getDouble("delay"), section.getBoolean("console"),
-                    section.getBoolean("op")));
-        }
-
-        return list;
-    }
-
+/*
     @Deprecated
     public void whenInput(@NotNull EditionInventory inv, @NotNull String message, Object... info) {
         if (inv.getEditedSection().contains("commands"))
@@ -75,7 +79,7 @@ public class Commands extends ItemStat<CommandListData, CommandListData> {
         /*
          * determine the command ID based on the command IDs which have been
          * registered before.
-         */
+         *
         ConfigurationSection commands = inv.getEditedSection().getConfigurationSection("commands");
         String path = "cmd" + (MAXIMUM_COMMANDS + 1);
         if (commands == null)
@@ -94,17 +98,22 @@ public class Commands extends ItemStat<CommandListData, CommandListData> {
         inv.registerTemplateEdition();
         inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + "Command successfully registered.");
     }
+    */
 
+    @Nullable
     @Override
-    public @NotNull CommandListData getClearStatData() {
-        return new CommandListData();
+    public ArrayComponent<ObjectComponent> read(ReadMMOItem mmoitem) {
+        return readJsonFromNbt(mmoitem);
     }
 
     @Override
-    public void whenApplied(@NotNull ItemStackBuilder item, @NotNull CommandListData data) {
+    public void write(ItemStackBuilder builder, @NotNull ArrayComponent<ObjectComponent> component) {
+        writeJsonToNbt(builder, component);
+    }
 
-        // Add persistent tags onto item
-        item.addItemTag(getAppliedNBT(data));
+    /*
+    @Override
+    public void whenApplied(@NotNull ItemStackBuilder item, @NotNull CommandListData data) {
 
         // Addlore
         List<String> lore = new ArrayList<>();
@@ -114,112 +123,5 @@ public class Commands extends ItemStat<CommandListData, CommandListData> {
                 .replace("{cooldown}", String.valueOf(command.getDelay()))));
         item.getLore().insert("commands", lore);
     }
-
-    @Override
-    public String getLegacyTranslationPath() {
-        return "command";
-    }
-
-    @NotNull
-    @Override
-    public ArrayList<ItemTag> getAppliedNBT(@NotNull CommandListData data) {
-
-        // Will end up returning this
-        ArrayList<ItemTag> ret = new ArrayList<>();
-
-        // But it contains only 1 tag: THIS
-        JsonArray array = new JsonArray();
-
-        // Add each command
-        for (CommandData cd : data.getCommands()) {
-
-            JsonObject object = new JsonObject();
-            object.addProperty("Command", cd.getCommand());
-            object.addProperty("Delay", cd.getDelay());
-            object.addProperty("Console", cd.isConsoleCommand());
-            object.addProperty("Op", cd.hasOpPerms());
-
-            // Include object
-            array.add(object);
-        }
-
-        // Add that tag in there
-        ret.add(new ItemTag(getNBTPath(), array.toString()));
-
-        // Thats it
-        return ret;
-    }
-
-    @Override
-    public void whenLoaded(@NotNull ReadMMOItem mmoitem) {
-
-        // Find the relevant tag
-        ArrayList<ItemTag> relevantTag = new ArrayList<>();
-
-        // Yes
-        if (mmoitem.getNBT().hasTag(getNBTPath()))
-            relevantTag.add(ItemTag.getTagAtPath(getNBTPath(), mmoitem.getNBT(), SupportedNBTTagValues.STRING));
-
-        // Attempt to bake data
-        CommandListData data = (CommandListData) getLoadedNBT(relevantTag);
-
-        // Valid?
-        if (data != null) {
-
-            // yup
-            mmoitem.setData(this, data);
-        }
-    }
-
-    @Nullable
-    @Override
-    public CommandListData getLoadedNBT(@NotNull ArrayList<ItemTag> storedTags) {
-
-        // Find relevant tag
-        ItemTag relevant = ItemTag.getTagAtPath(getNBTPath(), storedTags);
-
-        // Found it?
-        if (relevant != null) {
-
-            // Attempt to parse it
-            try {
-
-                // New data <3
-                CommandListData commands = new CommandListData();
-
-                // Parse array from it
-                JsonArray ar = new JsonParser().parse((String) relevant.getValue()).getAsJsonArray();
-
-                // Examine every element
-                for (JsonElement e : ar) {
-
-                    // Valid?
-                    if (e.isJsonObject()) {
-
-                        // Get Key
-                        JsonObject key = e.getAsJsonObject();
-
-                        // Interpret Command Data
-                        CommandData cd = new CommandData(
-                                key.get("Command").getAsString(),
-                                key.get("Delay").getAsDouble(),
-                                key.get("Console").getAsBoolean(),
-                                key.get("Op").getAsBoolean());
-
-                        // Register
-                        commands.add(cd);
-                    }
-                }
-                return commands;
-
-                // Needs updating
-            } catch (JsonSyntaxException | IllegalStateException exception) {
-                /*
-                 * OLD ITEM WHICH MUST BE UPDATED.
-                 */
-            }
-        }
-
-        return null;
-    }
+    */
 }

@@ -1,36 +1,14 @@
 package net.Indyuce.mmoitems.stat;
 
-import io.lumine.mythic.lib.UtilityMethods;
-import io.lumine.mythic.lib.api.item.ItemTag;
-import io.lumine.mythic.lib.api.item.SupportedNBTTagValues;
-import io.lumine.mythic.lib.api.util.AltChar;
-import net.Indyuce.mmoitems.ItemStats;
-import net.Indyuce.mmoitems.MMOItems;
-import net.Indyuce.mmoitems.api.CustomSound;
-import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
-import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
-import net.Indyuce.mmoitems.api.item.mmoitem.VolatileMMOItem;
-import net.Indyuce.mmoitems.gui.edition.EditionInventory;
-import net.Indyuce.mmoitems.stat.annotation.HasCategory;
-import net.Indyuce.mmoitems.stat.behaviour.GemStoneStat;
-import net.Indyuce.mmoitems.stat.behaviour.PlayerConsumable;
-import net.Indyuce.mmoitems.stat.data.SoundData;
-import net.Indyuce.mmoitems.stat.data.SoundListData;
-import net.Indyuce.mmoitems.stat.type.ItemStat;
-import net.Indyuce.mmoitems.util.MMOUtils;
-import org.apache.commons.lang.Validate;
-import org.bukkit.ChatColor;
-import org.bukkit.Material;
-import org.bukkit.Sound;
-import org.bukkit.configuration.ConfigurationSection;
-import org.bukkit.entity.Player;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import net.Indyuce.mmoitems.stat.type.StringStat;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+public class SoundStat extends StringStat {
+    public SoundStat(String id, String[] types) {
+        super("SOUND", null);
+    }
 
+
+/*
 @HasCategory(cat = "misc")
 public class CustomSounds extends ItemStat<SoundListData, SoundListData> implements GemStoneStat, PlayerConsumable {
     public CustomSounds() {
@@ -233,4 +211,5 @@ public class CustomSounds extends ItemStat<SoundListData, SoundListData> impleme
     void playDefaultSound(@NotNull Player player) {
         player.getWorld().playSound(player.getLocation(), Sound.ENTITY_GENERIC_EAT, 1, 1);
     }
+    */
 }

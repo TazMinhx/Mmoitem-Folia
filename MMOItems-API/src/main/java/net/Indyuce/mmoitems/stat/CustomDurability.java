@@ -3,7 +3,6 @@ package net.Indyuce.mmoitems.stat;
 import io.lumine.mythic.lib.api.item.ItemTag;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
-import net.Indyuce.mmoitems.stat.behaviour.InternalStat;
 import net.Indyuce.mmoitems.stat.data.DoubleData;
 import net.Indyuce.mmoitems.stat.type.DoubleStat;
 import org.bukkit.Material;
@@ -22,17 +21,19 @@ import org.jetbrains.annotations.NotNull;
  * @author indyuce
  */
 @HasCategory(cat = "durability")
-public class CustomDurability extends DoubleStat implements InternalStat {
-	public CustomDurability() {
-		super("DURABILITY", Material.SHEARS, "Custom Durability", new String[0], new String[]{"!block", "all"});
-	}
+public class CustomDurability extends DoubleStat {
+    public CustomDurability() {
+        super("DURABILITY", Material.SHEARS, "Custom Durability", "", new String[]{"!block", "all"});
 
-	@Override
-	public void whenApplied(@NotNull ItemStackBuilder item, @NotNull DoubleData data) {
-		int current = (int) data.getValue();
-		if (current != 0)
+        setInternal(true);
+    }
 
-			// Shortcut oui oui
-			item.addItemTag(new ItemTag(getNBTPath(), current));
-	}
+    @Override
+    public void whenApplied(@NotNull ItemStackBuilder item, @NotNull DoubleData data) {
+        int current = (int) data.getValue();
+        if (current != 0)
+
+            // Shortcut oui oui
+            item.addItemTag(new ItemTag(getNBTPath(), current));
+    }
 }

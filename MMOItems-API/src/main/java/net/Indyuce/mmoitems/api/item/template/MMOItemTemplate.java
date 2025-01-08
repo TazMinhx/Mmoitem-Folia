@@ -39,7 +39,7 @@ public class MMOItemTemplate implements ItemReference, PreloadedObject {
      */
     private final Map<ItemStat, RandomStatData> base = new HashMap<>();
 
-    public final Map<ItemStat<?, ?>, Model<?>> modernItemData = new HashMap<>();
+    public final Map<ItemStat<?>, Model<?>> modernItemData = new HashMap<>();
 
     @Nullable
     private NumericStatFormula modifierCapacity;
@@ -81,7 +81,7 @@ public class MMOItemTemplate implements ItemReference, PreloadedObject {
         for (String key : config.getConfigurationSection("base").getKeys(false))
             try {
                 final String id = UtilityMethods.enumName(key);
-                final ItemStat<?, ?> stat = MMOItems.plugin.getStats().get(id);
+                final ItemStat<?> stat = MMOItems.plugin.getStats().get(id);
                 Validate.notNull(stat, FriendlyFeedbackProvider.quickForConsole(FFPMMOItems.get(), "Could not find stat with ID '$i{0}$b'", id));
 
                 // Check for a block with alternative syntax

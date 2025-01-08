@@ -22,15 +22,10 @@ public class SkullTextureComponent extends SimpleComponent<Object> implements Mo
         super(profile);
     }
 
-    @Override
-    public SkullTextureComponent randomizeComponent(MMOItemBuilder builder) {
-        return this;
-    }
-
     public static class Type extends ComponentType<SkullTextureComponent, SkullTextureComponent> {
 
         @Override
-        public void editionUiFormat(LoreWrapper lore, SkullTextureComponent model) {
+        public void displayInEditor(LoreWrapper lore, SkullTextureComponent model) {
             lore.append("Texture Provided");
         }
 
@@ -46,6 +41,7 @@ public class SkullTextureComponent extends SimpleComponent<Object> implements Mo
             return new SkullTextureComponent(profile);
         }
 
+        @NotNull
         @Override
         public SkullTextureComponent fromJson(@NotNull JsonElement json) {
             JsonObject obj = json.getAsJsonObject();
@@ -66,14 +62,33 @@ public class SkullTextureComponent extends SimpleComponent<Object> implements Mo
             return map;
         }
 
+        @Override
+        public JsonElement toJson(@NotNull SkullTextureComponent component) {
+            if (component.getValue() == null) return null;
+
+            // we just need a reciprocal of versionWrapper#newProfile to extract important data
+            // for now, this stat is not mergeable so its not a concern.
+            throw new RuntimeException("skull texture does not support stat history");
+        }
+
+        @Override
+        public SkullTextureComponent generateEmptyComponent() {
+            return new SkullTextureComponent(null);
+        }
+
+        @Override
+        public SkullTextureComponent randomize(SkullTextureComponent model, MMOItemBuilder builder) {
+            return model;
+        }
+
         public static Builder init() {
             return new Type().new Builder();
         }
 
         public class Builder extends ComponentType<SkullTextureComponent, SkullTextureComponent>.Builder {
             public Builder() {
-                setActionLoreTags("Left click to input a skull texture.", "Right click to remove.");
-                setTerminal(true);
+                actionLoreTags("Left click to input a skull texture.", "Right click to remove.");
+                terminal(true);
             }
 
             public Type build() {

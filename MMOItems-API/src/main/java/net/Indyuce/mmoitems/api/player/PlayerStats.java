@@ -9,7 +9,7 @@ import io.lumine.mythic.lib.player.modifier.ModifierSource;
 import io.lumine.mythic.lib.player.modifier.ModifierType;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.player.inventory.EquippedItem;
-import net.Indyuce.mmoitems.stat.component.type.builtin.DoubleComponentType;
+import net.Indyuce.mmoitems.stat.component.type.builtin.NumberComponentType;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
 import org.jetbrains.annotations.NotNull;
 
@@ -29,12 +29,12 @@ public class PlayerStats {
         return playerData.getMMOPlayerData().getStatMap();
     }
 
-    public double getStat(@NotNull ItemStat<?, ?> stat) {
+    public double getStat(@NotNull ItemStat<?> stat) {
         return getMap().getStat(stat.getId());
     }
 
     @NotNull
-    public StatInstance getInstance(@NotNull ItemStat<?, ?> stat) {
+    public StatInstance getInstance(@NotNull ItemStat<?> stat) {
         return getMap().getInstance(stat.getId());
     }
 
@@ -53,7 +53,7 @@ public class PlayerStats {
     }
 
     public void updateStats() {
-        for (ItemStat<?, ?> stat : MMOItems.plugin.getStats().getNumericStats()) {
+        for (ItemStat<?> stat : MMOItems.plugin.getStats().getNumericStats()) {
 
             // Let MMOItems first add stat modifiers, and then update the stat instance
             StatInstance.ModifierPacket packet = getInstance(stat).newPacket();
@@ -75,8 +75,8 @@ public class PlayerStats {
                     final ModifierSource source = item.getCached().getType().getModifierSource();
 
                     // Apply hand weapon stat offset
-                    DoubleComponentType dctype;
-                    if (source.isWeapon() && (dctype = (DoubleComponentType) stat.getComponentType()).isAttackWeapon())
+                    NumberComponentType dctype;
+                    if (source.isWeapon() && (dctype = (NumberComponentType) stat.getComponentType()).isAttackWeapon())
                         value -= dctype.getWeaponOffset(playerData.getPlayer());
 
                     packet.addModifier(new StatModifier("MMOItem-" + index++, stat.getId(), value, ModifierType.FLAT, item.getSlot(), source));

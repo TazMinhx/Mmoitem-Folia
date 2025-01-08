@@ -6,6 +6,7 @@ import org.bukkit.potion.PotionEffectType;
 
 import java.util.Objects;
 
+@Deprecated
 public class PotionEffectData {
 	private final PotionEffectType type;
 	private final double duration;

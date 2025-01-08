@@ -16,7 +16,8 @@ import net.Indyuce.mmoitems.api.util.NumericStatFormula;
 import net.Indyuce.mmoitems.api.util.message.FFPMMOItems;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
 import net.Indyuce.mmoitems.input.LegacyItemInputHandler;
-import net.Indyuce.mmoitems.stat.component.type.builtin.DoubleComponentType;
+import net.Indyuce.mmoitems.stat.component.builtin.DoubleComponent;
+import net.Indyuce.mmoitems.stat.component.type.builtin.NumberComponentType;
 import net.Indyuce.mmoitems.stat.data.DoubleData;
 import net.Indyuce.mmoitems.stat.data.type.StatData;
 import net.Indyuce.mmoitems.stat.data.type.UpgradeInfo;
@@ -24,7 +25,6 @@ import net.Indyuce.mmoitems.util.MMOUtils;
 import org.apache.commons.lang.Validate;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
-import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.jetbrains.annotations.NotNull;
@@ -34,7 +34,7 @@ import java.text.DecimalFormat;
 import java.util.ArrayList;
 
 
-public class DoubleStat extends ItemStat<NumericStatFormula, DoubleData> implements Upgradable, Previewable<NumericStatFormula, DoubleData> {
+public class DoubleStat extends ItemStat<DoubleComponent> implements Upgradable, Previewable<NumericStatFormula, DoubleData> {
     private static final DecimalFormat DECIMAL_FORMAT = new DecimalFormat("0.####");
 
     public DoubleStat(String id, String[] types) {
@@ -52,12 +52,12 @@ public class DoubleStat extends ItemStat<NumericStatFormula, DoubleData> impleme
     public DoubleStat(String id, Material mat, String name, String lore, String[] types, boolean moreIsBetter) {
         super(id, types);
 
-        setComponentType(DoubleComponentType.numeric()
+        setComponentType(NumberComponentType.decimal()
                 .moreIsBetter(moreIsBetter)
                 //.setKey(id)
-                .setName(name)
-                .setIcon(mat)
-                .trimLore(lore)
+                .name(name)
+                .icon(mat)
+                .trimDescription(lore)
                 .build());
     }
 
@@ -106,26 +106,24 @@ public class DoubleStat extends ItemStat<NumericStatFormula, DoubleData> impleme
      */
     @Deprecated
     public boolean moreIsBetter() {
-        return ((DoubleComponentType) getComponentType()).moreIsBetter;
+        return ((NumberComponentType) getComponentType()).moreIsBetter;
+    }
+
+    @Nullable
+    @Override
+    public DoubleComponent read(ReadMMOItem mmoitem) {
+        double value = mmoitem.getNBT().getDouble(getNBTPath());
+
+        // TODO using NBTTags you cannot make a difference between no tag and == 0
+        // perhaps it will be possible to do that using persistentDataContainers
+        return value == 0 ? null : new DoubleComponent(value);
     }
 
     @Override
-    public NumericStatFormula whenInitialized(Object object) {
-
-        if (object instanceof Number)
-            return new NumericStatFormula(Double.parseDouble(object.toString()), 0, 0, 0);
-
-        if (object instanceof ConfigurationSection)
-            return new NumericStatFormula(object);
-
-        throw new IllegalArgumentException("Must specify a number or a config section");
-    }
-
-    @Override
-    public void whenApplied(@NotNull ItemStackBuilder item, @NotNull DoubleData data) {
+    public void write(ItemStackBuilder builder, @NotNull DoubleComponent component) {
 
         // Get Value
-        double value = data.getValue();
+        double value = component.getValue();
 
         // Cancel if it its NEGATIVE and this doesn't support negative stats.
         if (value < 0 && !handleNegativeStats()) {
@@ -136,10 +134,10 @@ public class DoubleStat extends ItemStat<NumericStatFormula, DoubleData> impleme
         double upgradeShift = 0;
 
         // Displaying upgrades?
-        if (UpgradeTemplate.isDisplayingUpgrades() && item.getMMOItem().getUpgradeLevel() != 0) {
+        if (UpgradeTemplate.isDisplayingUpgrades() && builder.getMMOItem().getUpgradeLevel() != 0) {
 
             // Get stat history
-            StatHistory hist = item.getMMOItem().getStatHistory(this);
+            StatHistory hist = builder.getMMOItem().getStatHistory(this);
             if (hist != null) {
 
                 // Get as if it had never been upgraded
@@ -151,12 +149,15 @@ public class DoubleStat extends ItemStat<NumericStatFormula, DoubleData> impleme
             }
         }
 
+        // TODO handle integer values
+        // TODO handle roman format for integer values
+
         // Display in lore
         if (value != 0 || upgradeShift != 0) {
             String loreInsert = formatPath(getId(), getGeneralStatFormat(), moreIsBetter(), value * multiplyWhenDisplaying());
             if (upgradeShift != 0)
                 loreInsert += UpgradeTemplate.getUpgradeChangeSuffix(plus(true, upgradeShift * multiplyWhenDisplaying()) + (MythicLib.plugin.getMMOConfig().decimals.format(upgradeShift * multiplyWhenDisplaying())), !isGood(upgradeShift * multiplyWhenDisplaying()));
-            item.getLore().insert(getPath(), loreInsert);
+            builder.getLore().insert(getPath(), loreInsert);
         }
 
         /*
@@ -165,8 +166,8 @@ public class DoubleStat extends ItemStat<NumericStatFormula, DoubleData> impleme
          * It is important that the tags are not excluded in getAppliedNBT() because the StatHistory does
          * need that blanc tag information to remember when an Item did not initially have any of a stat.
          */
-        if (data.getValue() != 0) {
-            item.addItemTag(getAppliedNBT(data));
+        if (component.getValue() != 0) {
+            builder.addItemTag(new ItemTag(getNBTPath(), component.getValue()));
         }
     }
 
@@ -256,20 +257,6 @@ public class DoubleStat extends ItemStat<NumericStatFormula, DoubleData> impleme
      */
     public boolean isGood(double amount) {
         return moreIsBetter() ? amount >= 0 : amount <= 0;
-    }
-
-    @Override
-    @NotNull
-    public ArrayList<ItemTag> getAppliedNBT(@NotNull DoubleData data) {
-
-        // Create Fresh
-        ArrayList<ItemTag> ret = new ArrayList<>();
-
-        // Add sole tag
-        ret.add(new ItemTag(getNBTPath(), data.getValue()));
-
-        // Return thay
-        return ret;
     }
 
     @Override

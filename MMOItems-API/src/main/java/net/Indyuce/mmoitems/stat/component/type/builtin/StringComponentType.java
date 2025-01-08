@@ -3,35 +3,46 @@ package net.Indyuce.mmoitems.stat.component.type.builtin;
 import io.lumine.mythic.lib.MythicLib;
 import io.lumine.mythic.lib.UtilityMethods;
 import io.lumine.mythic.lib.gson.JsonElement;
+import io.lumine.mythic.lib.gson.JsonPrimitive;
 import io.lumine.mythic.lib.skill.trigger.TriggerType;
 import io.lumine.mythic.lib.util.Lazy;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.ItemSet;
+import net.Indyuce.mmoitems.api.Type;
+import net.Indyuce.mmoitems.api.item.build.MMOItemBuilder;
+import net.Indyuce.mmoitems.stat.Enchants;
 import net.Indyuce.mmoitems.stat.component.LoreWrapper;
 import net.Indyuce.mmoitems.stat.component.builtin.StringComponent;
+import net.Indyuce.mmoitems.stat.component.model.builtin.StringModel;
 import net.Indyuce.mmoitems.stat.component.type.ComponentType;
 import net.Indyuce.mmoitems.util.HintedString;
+import net.Indyuce.mmoitems.util.MMOUtils;
 import org.apache.commons.lang.Validate;
+import org.bukkit.Particle;
+import org.bukkit.enchantments.Enchantment;
+import org.bukkit.potion.PotionEffectType;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.UUID;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
-public class StringComponentType extends ComponentType<StringComponent, StringComponent> {
+public class StringComponentType extends ComponentType<StringModel, StringComponent> {
 
-    private static final Lazy<List<HintedString>> TRIGGER_TYPE_NAMES = Lazy.of(() -> TriggerType.values().stream().map(tt -> new HintedString(tt.name())).collect(Collectors.toList()));
     private int maximumDisplayLength = -1;
+
     /**
      * This makes sure any input string (from user, config or item) is properly formatted.
      * This throws an exception otherwise.
      */
     @Nullable
     private Function<String, String> adaptor;
+
     /**
      * Only for user end interaction. This returns a collection of possible values the string
      * component can take at this instant in time. For instance, if this component corresponds
@@ -39,47 +50,152 @@ public class StringComponentType extends ComponentType<StringComponent, StringCo
      */
     @Nullable
     private Supplier<List<HintedString>> fetchCandidates;
+
     /**
      * Is this a string component with a fixed set of choices?
      */
     private boolean choice;
 
+    @Override
+    public StringComponent generateEmptyComponent() {
+        return new StringComponent("");
+    }
+
+    @Override
+    public void displayInEditor(LoreWrapper lore, StringModel model) {
+        String str;
+        if (maximumDisplayLength > 0)
+            str = model.getValue().length() > maximumDisplayLength ? model.getValue().substring(0, maximumDisplayLength) : model.getValue();
+        else str = model.getValue();
+
+        lore.append(str);
+    }
+
+    @Override
+    public StringModel fromConfig(@NotNull Object object) {
+        return new StringModel(adapt(object.toString()));
+    }
+
+    @Override
+    public Object inputToConfig(@NotNull String playerInput) {
+        // Adapting technically not needed, but increases the
+        // readability of config for the user after they input.
+        return adapt(playerInput);
+    }
+
     @NotNull
+    @Override
+    public StringComponent fromJson(@NotNull JsonElement json) {
+        // No adapting needed, should already have been done before.
+        return new StringComponent(json.getAsString());
+    }
+
+    private String adapt(@NotNull String input) {
+        return adaptor == null ? input : adaptor.apply(input);
+    }
+
+    @Override
+    public JsonElement toJson(@NotNull StringComponent component) {
+        // TODO rules. keep empty or null? etc
+        return component.getValue() == null ? null : new JsonPrimitive(component.getValue());
+    }
+
+    @Override
+    public StringComponent randomize(StringModel model, MMOItemBuilder builder) {
+        return new StringComponent(model.getValue());
+    }
+
+    //region Build
+
     public static StringComponentType.Builder init() {
         return new StringComponentType().new Builder();
     }
 
-    @NotNull
     public static StringComponentType.Builder skillHandler() {
         return new StringComponentType().new Builder().adaptor(input -> {
             input = UtilityMethods.enumName(input);
             MythicLib.plugin.getSkills().getHandlerOrThrow(input); // Validate
             return input;
-        })
-                // Add an option to provide a list of possible skill handlers?
-                // List might be very very long
-                ;
+        });
+        // TODO Add an option to provide a list of possible skill handlers? list might be long af
     }
 
-    @NotNull
-    public static StringComponentType.Builder triggerType() {
+    public static <M> StringComponentType.Builder fromEnum(@NotNull Function<String, M> valueSupplier,
+                                                           @NotNull Lazy<List<HintedString>> valuesSupplier) {
+
         return new StringComponentType().new Builder().adaptor(input -> {
-                    input = UtilityMethods.enumName(input);
-                    TriggerType.valueOf(input);
-                    return input;
-                })
-                .valueIndicator(TRIGGER_TYPE_NAMES)
-                ;
+            input = UtilityMethods.enumName(input);
+            valueSupplier.apply(input); // Ignore result, just trigger an error if necessary
+            Particle.valueOf(input);
+            return input;
+        }).valueIndicator(valuesSupplier);
     }
 
-    @NotNull
+    private static final Lazy<List<HintedString>> PARTICLE_NAMES = Lazy.of(() -> Arrays.stream(Particle.values()).map(tt -> new HintedString(tt.name())).collect(Collectors.toList()));
+
+    public static StringComponentType.Builder particleEnum() {
+        return fromEnum(Particle::valueOf, PARTICLE_NAMES);
+    }
+
+    private static final Lazy<List<HintedString>> TRIGGER_TYPE_NAMES = Lazy.of(() -> TriggerType.values().stream().map(tt -> new HintedString(tt.name())).collect(Collectors.toList()));
+
+    public static StringComponentType.Builder triggerType() {
+        return fromEnum(TriggerType::valueOf, TRIGGER_TYPE_NAMES);
+    }
+
+    private static final Lazy<List<HintedString>> ENCHANT_NAMES = Lazy.of(() -> Arrays.stream(PotionEffectType.values()).map(eff -> new HintedString(eff.getName())).collect(Collectors.toList()));
+
+    public static StringComponentType.Builder enchant() {
+        return new StringComponentType().new Builder().adaptor(input -> {
+            Enchantment found = Enchants.getEnchant(input);
+            if (found == null)
+                throw new IllegalArgumentException(String.format("Could not find enchant with ID '%s'", input));
+            return found.getKey().toString();
+        }).valueIndicator(() -> {
+            // Not as a Lazy as it can change with reloads, due to enchant plugins
+            List<HintedString> values = new ArrayList<>();
+            for (Enchantment enchant : Enchantment.values())
+                values.add(new HintedString(enchant.getKey().toString()));
+            return values;
+        });
+    }
+
+    private static final Lazy<List<HintedString>> POTION_EFECT_TYPE_NAMES = Lazy.of(() -> Arrays.stream(PotionEffectType.values()).map(eff -> new HintedString(eff.getName())).collect(Collectors.toList()));
+
+    public static StringComponentType.Builder potionEffectType() {
+        return fromEnum(MMOUtils::potionEffectTypeValueOf, POTION_EFECT_TYPE_NAMES);
+    }
+
+    public static StringComponentType.Builder uuid() {
+        return new StringComponentType().new Builder().adaptor(input -> {
+            UUID.fromString(input);
+            return input;
+        });
+    }
+
+    public static StringComponentType.Builder itemType() {
+        return new StringComponentType().new Builder().adaptor(input -> {
+            input = UtilityMethods.enumName(input);
+            if (MMOItems.plugin.getTypes().get(input) == null)
+                throw new IllegalArgumentException(String.format("Could not find item type with ID '%s'", input));
+            return input;
+        }).valueIndicator(() -> {
+            // Not as a Lazy as it can change with reloads
+            List<HintedString> values = new ArrayList<>();
+            for (Type type : MMOItems.plugin.getTypes().getAll())
+                values.add(new HintedString(type.getId(), type.getName()));
+            return values;
+        });
+    }
+
     public static StringComponentType.Builder itemSet() {
         return new StringComponentType().new Builder().adaptor(input -> {
             input = UtilityMethods.enumName(input);
             if (MMOItems.plugin.getSets().get(input) == null)
-                throw new IllegalArgumentException("Could not find item set with ID '%s'");
+                throw new IllegalArgumentException(String.format("Could not find item set with ID '%s'", input));
             return input;
         }).valueIndicator(() -> {
+            // Not as a Lazy as it can change with reloads
             List<HintedString> values = new ArrayList<>();
             for (ItemSet set : MMOItems.plugin.getSets().getAll())
                 values.add(new HintedString(set.getId(), set.getName()));
@@ -98,43 +214,14 @@ public class StringComponentType extends ComponentType<StringComponent, StringCo
             for (HintedString candidate : candidates)
                 if (candidate.getId().equals(input)) return input;
             // Candidate not found
-            throw new IllegalArgumentException(String.format("Choice '%' not found", input));
+            throw new IllegalArgumentException(String.format("Choice '%s' not found", input));
         }).valueIndicator(() -> candidates).enableChoices();
     }
 
-    @Override
-    public void editionUiFormat(LoreWrapper lore, StringComponent model) {
-        String str;
-        if (maximumDisplayLength > 0)
-            str = model.getValue().length() > maximumDisplayLength ? model.getValue().substring(0, maximumDisplayLength) : model.getValue();
-        else str = model.getValue();
-
-        lore.append(str);
-    }
-
-    @Override
-    public StringComponent fromConfig(@NotNull Object object) {
-        return new StringComponent(adapt(object.toString()));
-    }
-
-    @Override
-    public Object inputToConfig(@NotNull String playerInput) {
-        return adapt(playerInput);
-    }
-
-    @Override
-    public StringComponent fromJson(@NotNull JsonElement json) {
-        return fromConfig(json.getAsString());
-    }
-
-    private String adapt(@NotNull String input) {
-        return adaptor == null ? input : adaptor.apply(input);
-    }
-
-    public class Builder extends ComponentType<StringComponent, StringComponent>.Builder {
+    public class Builder extends ComponentType<StringModel, StringComponent>.Builder {
         Builder() {
-            setActionLoreTags("Left click to edit this string.", "Right click to remove this option.");
-            setTerminal(true);
+            actionLoreTags("Left click to edit this string.", "Right click to remove this option.");
+            terminal(true);
         }
 
         public Builder adaptor(@Nullable Function<String, String> adaptor) {
@@ -164,6 +251,8 @@ public class StringComponentType extends ComponentType<StringComponent, StringCo
             return (StringComponentType) super.build();
         }
     }
+
+    //endregion
 
     /*
 

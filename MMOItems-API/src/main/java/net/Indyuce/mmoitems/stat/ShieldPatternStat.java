@@ -10,6 +10,9 @@ import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
 import net.Indyuce.mmoitems.input.LegacyItemInputHandler;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
+import net.Indyuce.mmoitems.stat.component.builtin.ObjectComponent;
+import net.Indyuce.mmoitems.stat.component.type.ComponentType;
+import net.Indyuce.mmoitems.stat.component.type.builtin.ObjectComponentType;
 import net.Indyuce.mmoitems.stat.data.ShieldPatternData;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
 import org.apache.commons.lang.Validate;
@@ -32,162 +35,165 @@ import java.util.Optional;
 import java.util.Set;
 
 @HasCategory(cat = "item")
-public class ShieldPatternStat extends ItemStat<ShieldPatternData, ShieldPatternData> {
-	public ShieldPatternStat() {
-		super("SHIELD_PATTERN", Material.SHIELD, "Shield Pattern", new String[] { "The color & patterns", "of your shield." },
-				new String[0], Material.SHIELD);
-	}
+public class ShieldPatternStat extends ItemStat<ObjectComponent> {
+    public ShieldPatternStat() {
+        super("SHIELD_PATTERN", Material.SHIELD, "Shield Pattern", new String[]{"The color & patterns", "of your shield."},
+                new String[0], Material.SHIELD);
 
-	@Override
-	public ShieldPatternData whenInitialized(Object object) {
-		Validate.isTrue(object instanceof ConfigurationSection, "Must specify a config section");
-		ConfigurationSection config = (ConfigurationSection) object;
+        ComponentType<?, ?> layerComponentType = ObjectComponentType.init()
 
-		ShieldPatternData shieldPattern = new ShieldPatternData(
-				config.contains("color") ? DyeColor.valueOf(config.getString("color").toUpperCase().replace("-", "_").replace(" ", "_")) : null);
+                .build();
 
-		// Apply patterns
-		for (String key : config.getKeys(false))
-			if (!key.equalsIgnoreCase("color")) {
-				String format = config.getString(key + ".pattern").toUpperCase().replace("-", "_").replace(" ", "_");
-				PatternType type = PatternType.valueOf(format);
+        // Shield pattern is already saved in the item meta.
+        setItemMetaSaved(true);
 
-				format = config.getString(key + ".color").toUpperCase().replace("-", "_").replace(" ", "_");
-				DyeColor color = DyeColor.valueOf(format);
+        // TODO need a YAML syntax adapter
+    }
 
-				shieldPattern.add(new Pattern(color, type));
-			}
+    @Override
+    public ShieldPatternData whenInitialized(Object object) {
+        Validate.isTrue(object instanceof ConfigurationSection, "Must specify a config section");
+        ConfigurationSection config = (ConfigurationSection) object;
 
-		return shieldPattern;
-	}
+        ShieldPatternData shieldPattern = new ShieldPatternData(
+                config.contains("color") ? DyeColor.valueOf(config.getString("color").toUpperCase().replace("-", "_").replace(" ", "_")) : null);
 
-	@Override
-	public void whenApplied(@NotNull ItemStackBuilder item, @NotNull ShieldPatternData data) {
-		BlockStateMeta meta = (BlockStateMeta) item.getMeta();
-		Banner banner = (Banner) meta.getBlockState();
-		banner.setBaseColor(data.getBaseColor());
-		banner.setPatterns(data.getPatterns());
-		((BlockStateMeta) item.getMeta()).setBlockState(banner);
-		item.getMeta().addItemFlags(HidePotionEffects.ITEM_FLAG);
-	}
+        // Apply patterns
+        for (String key : config.getKeys(false))
+            if (!key.equalsIgnoreCase("color")) {
+                String format = config.getString(key + ".pattern").toUpperCase().replace("-", "_").replace(" ", "_");
+                PatternType type = PatternType.valueOf(format);
 
-	/**
-	 * This stat is saved not as a custom tag, but as the vanilla pattenrs themselves.
-	 * Alas this is an empty array
-	 */
-	@NotNull
-	@Override
-	public ArrayList<ItemTag> getAppliedNBT(@NotNull ShieldPatternData data) { return new ArrayList<>(); }
+                format = config.getString(key + ".color").toUpperCase().replace("-", "_").replace(" ", "_");
+                DyeColor color = DyeColor.valueOf(format);
 
-	@Deprecated
-	public void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent event) {
-		if (event.getAction() == InventoryAction.PICKUP_ALL)
-			new LegacyItemInputHandler(inv, ItemStats.SHIELD_PATTERN, 0).enable("Write in the chat the color of your shield.");
+                shieldPattern.add(new Pattern(color, type));
+            }
 
-		if (event.getAction() == InventoryAction.MOVE_TO_OTHER_INVENTORY) {
-			inv.getEditedSection().set("shield-pattern.color", null);
+        return shieldPattern;
+    }
 
-			inv.registerTemplateEdition();
-			inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + "Successfully reset the shield color.");
-		}
+    @Override
+    public void whenApplied(@NotNull ItemStackBuilder item, @NotNull ShieldPatternData data) {
+        BlockStateMeta meta = (BlockStateMeta) item.getMeta();
+        Banner banner = (Banner) meta.getBlockState();
+        banner.setBaseColor(data.getBaseColor());
+        banner.setPatterns(data.getPatterns());
+        ((BlockStateMeta) item.getMeta()).setBlockState(banner);
+        item.getMeta().addItemFlags(HidePotionEffects.ITEM_FLAG);
+    }
 
-		if (event.getAction() == InventoryAction.PICKUP_HALF)
-			new LegacyItemInputHandler(inv, ItemStats.SHIELD_PATTERN, 1).enable("Write in the chat the pattern you want to add.",
-					ChatColor.AQUA + "Format: [PATTERN_TYPE] [DYE_COLOR]");
+    @Deprecated
+    public void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent event) {
+        if (event.getAction() == InventoryAction.PICKUP_ALL)
+            new LegacyItemInputHandler(inv, ItemStats.SHIELD_PATTERN, 0).enable("Write in the chat the color of your shield.");
 
-		if (event.getAction() == InventoryAction.DROP_ONE_SLOT && inv.getEditedSection().contains("shield-pattern")) {
-			Set<String> set = inv.getEditedSection().getConfigurationSection("shield-pattern").getKeys(false);
-			String last = new ArrayList<>(set).get(set.size() - 1);
-			if (last.equalsIgnoreCase("color"))
-				return;
+        if (event.getAction() == InventoryAction.MOVE_TO_OTHER_INVENTORY) {
+            inv.getEditedSection().set("shield-pattern.color", null);
 
-			inv.getEditedSection().set("shield-pattern." + last, null);
-			inv.registerTemplateEdition();
-			inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + "Successfully removed the last pattern.");
-		}
-	}
+            inv.registerTemplateEdition();
+            inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + "Successfully reset the shield color.");
+        }
 
-	@Deprecated
-	public void whenInput(@NotNull EditionInventory inv, @NotNull String message, Object... info) {
-		int editedStatData = (int) info[0];
+        if (event.getAction() == InventoryAction.PICKUP_HALF)
+            new LegacyItemInputHandler(inv, ItemStats.SHIELD_PATTERN, 1).enable("Write in the chat the pattern you want to add.",
+                    ChatColor.AQUA + "Format: [PATTERN_TYPE] [DYE_COLOR]");
 
-		if (editedStatData == 1) {
-			String[] split = message.split(" ");
-			Validate.isTrue(split.length == 2, message + " is not a valid [PATTERN_TYPE] [DYE_COLOR].");
+        if (event.getAction() == InventoryAction.DROP_ONE_SLOT && inv.getEditedSection().contains("shield-pattern")) {
+            Set<String> set = inv.getEditedSection().getConfigurationSection("shield-pattern").getKeys(false);
+            String last = new ArrayList<>(set).get(set.size() - 1);
+            if (last.equalsIgnoreCase("color"))
+                return;
 
-			PatternType patternType = PatternType.valueOf(split[0].toUpperCase().replace("-", "_").replace(" ", "_"));
-			DyeColor dyeColor = DyeColor.valueOf(split[1].toUpperCase().replace("-", "_").replace(" ", "_"));
+            inv.getEditedSection().set("shield-pattern." + last, null);
+            inv.registerTemplateEdition();
+            inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + "Successfully removed the last pattern.");
+        }
+    }
 
-			int availableKey = getNextAvailableKey(inv.getEditedSection().getConfigurationSection("shield-pattern"));
-			Validate.isTrue(availableKey >= 0, "You can have more than 100 shield patterns on a single item.");
+    @Deprecated
+    public void whenInput(@NotNull EditionInventory inv, @NotNull String message, Object... info) {
+        int editedStatData = (int) info[0];
 
-			inv.getEditedSection().set("shield-pattern." + availableKey + ".pattern", patternType.name());
-			inv.getEditedSection().set("shield-pattern." + availableKey + ".color", dyeColor.name());
-			inv.registerTemplateEdition();
-			inv.getPlayer().sendMessage(
-					MMOItems.plugin.getPrefix() + UtilityMethods.caseOnWords(patternType.name().toLowerCase().replace("_", " ")) + " successfully added.");
-			return;
-		}
+        if (editedStatData == 1) {
+            String[] split = message.split(" ");
+            Validate.isTrue(split.length == 2, message + " is not a valid [PATTERN_TYPE] [DYE_COLOR].");
 
-		DyeColor color = DyeColor.valueOf(message.toUpperCase().replace("-", "_").replace(" ", "_"));
-		inv.getEditedSection().set("shield-pattern.color", color.name());
-		inv.registerTemplateEdition();
-		inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + "Shield color successfully changed.");
-	}
+            PatternType patternType = PatternType.valueOf(split[0].toUpperCase().replace("-", "_").replace(" ", "_"));
+            DyeColor dyeColor = DyeColor.valueOf(split[1].toUpperCase().replace("-", "_").replace(" ", "_"));
 
-	public void whenDisplayed(List<String> lore, Optional<ShieldPatternData> statData) {
+            int availableKey = generateNewKey(inv.getEditedSection().getConfigurationSection("shield-pattern"));
+            Validate.isTrue(availableKey >= 0, "You can have more than 100 shield patterns on a single item.");
 
-		if (statData.isPresent()) {
-			lore.add(ChatColor.GRAY + "Current Value:");
-			ShieldPatternData data =  statData.get();
-			lore.add(ChatColor.GRAY + "* Base Color: "
-					+ (data.getBaseColor() != null
-							? ChatColor.GREEN + UtilityMethods.caseOnWords(data.getBaseColor().name().toLowerCase().replace("_", " "))
-							: ChatColor.RED + "None"));
-			data.getPatterns().forEach(pattern -> lore.add(ChatColor.GRAY + "* " + ChatColor.GREEN + pattern.getPattern().name() + ChatColor.GRAY
-					+ " - " + ChatColor.GREEN + pattern.getColor().name()));
+            inv.getEditedSection().set("shield-pattern." + availableKey + ".pattern", patternType.name());
+            inv.getEditedSection().set("shield-pattern." + availableKey + ".color", dyeColor.name());
+            inv.registerTemplateEdition();
+            inv.getPlayer().sendMessage(
+                    MMOItems.plugin.getPrefix() + UtilityMethods.caseOnWords(patternType.name().toLowerCase().replace("_", " ")) + " successfully added.");
+            return;
+        }
 
-		} else
-			lore.add(ChatColor.GRAY + "Current Value: " + ChatColor.RED + "None");
+        DyeColor color = DyeColor.valueOf(message.toUpperCase().replace("-", "_").replace(" ", "_"));
+        inv.getEditedSection().set("shield-pattern.color", color.name());
+        inv.registerTemplateEdition();
+        inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + "Shield color successfully changed.");
+    }
 
-		lore.add("");
-		lore.add(ChatColor.YELLOW + AltChar.listDash + " Left Click to change the shield color.");
-		lore.add(ChatColor.YELLOW + AltChar.listDash + " Shift Left Click to reset the shield color.");
-		lore.add(ChatColor.YELLOW + AltChar.listDash + " Right Click to add a pattern.");
-		lore.add(ChatColor.YELLOW + AltChar.listDash + " Drop to remove the last pattern.");
-	}
+    public void whenDisplayed(List<String> lore, Optional<ShieldPatternData> statData) {
 
-	@Override
-	public void whenLoaded(@NotNull ReadMMOItem mmoitem) {
-		if (mmoitem.getNBT().getItem().getItemMeta() instanceof BlockStateMeta
-				&& ((BlockStateMeta) mmoitem.getNBT().getItem().getItemMeta()).hasBlockState()
-				&& ((BlockStateMeta) mmoitem.getNBT().getItem().getItemMeta()).getBlockState() instanceof Banner) {
-			Banner banner = (Banner) ((BlockStateMeta) mmoitem.getNBT().getItem().getItemMeta()).getBlockState();
+        if (statData.isPresent()) {
+            lore.add(ChatColor.GRAY + "Current Value:");
+            ShieldPatternData data = statData.get();
+            lore.add(ChatColor.GRAY + "* Base Color: "
+                    + (data.getBaseColor() != null
+                    ? ChatColor.GREEN + UtilityMethods.caseOnWords(data.getBaseColor().name().toLowerCase().replace("_", " "))
+                    : ChatColor.RED + "None"));
+            data.getPatterns().forEach(pattern -> lore.add(ChatColor.GRAY + "* " + ChatColor.GREEN + pattern.getPattern().name() + ChatColor.GRAY
+                    + " - " + ChatColor.GREEN + pattern.getColor().name()));
 
-			ShieldPatternData shieldPattern = new ShieldPatternData(banner.getBaseColor());
-			shieldPattern.addAll(banner.getPatterns());
-			mmoitem.setData(ItemStats.SHIELD_PATTERN, shieldPattern);
-		}
-	}
+        } else
+            lore.add(ChatColor.GRAY + "Current Value: " + ChatColor.RED + "None");
 
-	@NotNull
-	@Override
-	public ShieldPatternData getClearStatData() {
-		return new ShieldPatternData(DyeColor.YELLOW);
-	}
+        lore.add("");
+        lore.add(ChatColor.YELLOW + AltChar.listDash + " Left Click to change the shield color.");
+        lore.add(ChatColor.YELLOW + AltChar.listDash + " Shift Left Click to reset the shield color.");
+        lore.add(ChatColor.YELLOW + AltChar.listDash + " Right Click to add a pattern.");
+        lore.add(ChatColor.YELLOW + AltChar.listDash + " Drop to remove the last pattern.");
+    }
 
-	/**
-	 * This stat is saved not as a custom tag, but as the vanilla Pattern itself.
-	 * Alas this method returns null.
-	 */
-	@Nullable
-	@Override
-	public ShieldPatternData getLoadedNBT(@NotNull ArrayList<ItemTag> storedTags) { return null; }
+    @Override
+    public void whenLoaded(@NotNull ReadMMOItem mmoitem) {
+        if (mmoitem.getNBT().getItem().getItemMeta() instanceof BlockStateMeta
+                && ((BlockStateMeta) mmoitem.getNBT().getItem().getItemMeta()).hasBlockState()
+                && ((BlockStateMeta) mmoitem.getNBT().getItem().getItemMeta()).getBlockState() instanceof Banner) {
+            Banner banner = (Banner) ((BlockStateMeta) mmoitem.getNBT().getItem().getItemMeta()).getBlockState();
 
-	private int getNextAvailableKey(ConfigurationSection section) {
-		for (int j = 0; j < 100; j++)
-			if (!section.contains("" + j))
-				return j;
-		return -1;
-	}
+            ShieldPatternData shieldPattern = new ShieldPatternData(banner.getBaseColor());
+            shieldPattern.addAll(banner.getPatterns());
+            mmoitem.setData(ItemStats.SHIELD_PATTERN, shieldPattern);
+        }
+    }
+
+    @NotNull
+    @Override
+    public ShieldPatternData getClearStatData() {
+        return new ShieldPatternData(DyeColor.YELLOW);
+    }
+
+    /**
+     * This stat is saved not as a custom tag, but as the vanilla Pattern itself.
+     * Alas this method returns null.
+     */
+    @Nullable
+    @Override
+    public ShieldPatternData getLoadedNBT(@NotNull ArrayList<ItemTag> storedTags) {
+        return null;
+    }
+
+    private int generateNewKey(ConfigurationSection section) {
+        int counter = 0;
+        while (section.contains(String.valueOf(counter)))
+            counter++;
+        return -1;
+    }
 }

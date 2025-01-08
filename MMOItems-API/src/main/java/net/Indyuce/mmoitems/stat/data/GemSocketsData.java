@@ -21,6 +21,7 @@ import java.util.*;
  * When used as a {@link RandomStatData}, the 'gems' set is useless
  * because items do not come with gems applied to it when generated.
  */
+@Deprecated
 public class GemSocketsData implements StatData, Mergeable<GemSocketsData>, RandomStatData<GemSocketsData> {
     @NotNull
     private final List<GemstoneData> gems = new ArrayList<>();

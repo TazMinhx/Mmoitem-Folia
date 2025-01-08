@@ -181,7 +181,7 @@ public class ItemStats {
     AUTOSMELT = new BooleanStat("AUTOSMELT", Material.COAL, "Autosmelt", "When toggled on, your tool will automatically smelt mined ores.", new String[]{"tool"}).setCategory(StatCategories.TOOLS),
             BOUNCING_CRACK = new BooleanStat("BOUNCING_CRACK", Material.COBBLESTONE_WALL, "Bouncing Crack", "When toggled on, your tool will also break nearby blocks.", new String[]{"tool"}).setCategory(StatCategories.TOOLS),
             PICKAXE_POWER = new PickaxePower(),
-            CUSTOM_SOUNDS = new CustomSounds(),
+            //CUSTOM_SOUNDS = new CustomSounds(),
             //ELEMENTS = new Elements(),
             COMMANDS = new Commands(),
     //   STAFF_SPIRIT = new StaffSpiritStat(),
@@ -193,6 +193,7 @@ public class ItemStats {
             COMPATIBLE_IDS = new CompatibleIds(),
             COMPATIBLE_MATERIALS = new CompatibleMaterials(),
             GEM_SOCKETS = new GemSockets(),
+            GEM_STONES = new GemStonesStat(),
             RANDOM_UNSOCKET = new RandomUnsocket(),
     //todo CAN_UNSOCKET = new CanUnsocket(),
     REPAIR = new RepairPower(),
@@ -225,7 +226,6 @@ public class ItemStats {
     // Internal Stats
     SOULBOUND = new Soulbound(),
             CUSTOM_DURABILITY = new CustomDurability(),
-            STORED_TAGS = new StoredTags(),
             ITEM_LEVEL = new ItemLevel(),
             BROWSER_DISPLAY_IDX = new BrowserDisplayIDX();
 

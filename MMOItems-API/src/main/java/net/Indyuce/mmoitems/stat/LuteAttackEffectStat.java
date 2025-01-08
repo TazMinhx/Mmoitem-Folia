@@ -7,7 +7,7 @@ import net.Indyuce.mmoitems.api.interaction.weapon.untargeted.lute.*;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.behaviour.GemStoneStat;
-import net.Indyuce.mmoitems.stat.data.StringData;
+import net.Indyuce.mmoitems.stat.component.builtin.StringComponent;
 import net.Indyuce.mmoitems.stat.type.StringStat;
 import org.bukkit.Material;
 import org.jetbrains.annotations.NotNull;
@@ -27,10 +27,10 @@ public class LuteAttackEffectStat extends StringStat implements GemStoneStat {
     }
 
     @Override
-    public void whenApplied(@NotNull ItemStackBuilder item, @NotNull StringData data) {
-        LuteAttackEffect effect = LuteAttackEffect.valueOf(data.toString().toUpperCase().replace(" ", "_").replace("-", "_"));
-        item.addItemTag(new ItemTag("MMOITEMS_LUTE_ATTACK_EFFECT", effect.name()));
-        item.getLore().insert("lute-attack-effect", effect.getName());
+    public void write(ItemStackBuilder builder, @NotNull StringComponent component) {
+        LuteAttackEffect effect = LuteAttackEffect.valueOf(component.getValue().toUpperCase().replace(" ", "_").replace("-", "_"));
+        builder.addItemTag(new ItemTag("MMOITEMS_LUTE_ATTACK_EFFECT", effect.name()));
+        builder.getLore().insert(getPath(), effect.getName());
     }
 
     public enum LuteAttackEffect {

@@ -20,6 +20,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 
+@Deprecated
 public class ParticleData implements StatData, RandomStatData<ParticleData> {
 	private final ParticleType type;
 	private final Particle particle;

@@ -1,19 +1,12 @@
 package net.Indyuce.mmoitems.stat;
 
-import io.lumine.mythic.lib.UtilityMethods;
-import io.lumine.mythic.lib.api.item.ItemTag;
-import io.lumine.mythic.lib.api.item.SupportedNBTTagValues;
-import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
-import net.Indyuce.mmoitems.gui.edition.EditionInventory;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
+import net.Indyuce.mmoitems.stat.component.builtin.StringComponent;
 import net.Indyuce.mmoitems.stat.component.type.builtin.StringComponentType;
-import net.Indyuce.mmoitems.stat.data.StringData;
 import net.Indyuce.mmoitems.stat.type.StringStat;
 import org.bukkit.Material;
-import org.jetbrains.annotations.NotNull;
-
-import java.util.ArrayList;
+import org.jetbrains.annotations.Nullable;
 
 @HasCategory(cat = "abilities")
 public class ActionLeftClick extends StringStat {
@@ -24,41 +17,34 @@ public class ActionLeftClick extends StringStat {
         setAliases(LEGACY_ID);
 
         setComponentType(StringComponentType.skillHandler()
-                .setIcon(Material.COMMAND_BLOCK_MINECART)
-                .setName("Left Click Action")
-                .trimLore("ID of skill ran when left clicking. When used, The item will naturally apply item costs like mana, stamina, cooldown. This option overrides the script/skill provided by the item type.")
+                .icon(Material.COMMAND_BLOCK_MINECART)
+                .name("Left Click Action")
+                .trimDescription("ID of skill ran when left clicking. When used, The item will naturally apply item costs like mana, stamina, cooldown. This option overrides the script/skill provided by the item type.")
                 .build());
-    }
 
-    @Deprecated
-    public void whenInput(@NotNull EditionInventory inv, @NotNull String message, Object... info) {
-        throw new RuntimeException("not called");
-    }
-
-    @Override
-    public void whenApplied(@NotNull ItemStackBuilder item, @NotNull StringData data) {
-        item.addItemTag(new ItemTag(getNBTPath(), UtilityMethods.enumName(data.toString())));
-        // No lore insertion
+        setDisplayInLore(false);
     }
 
     public static final String LEGACY_ID = "STAFF_SPIRIT";
     public static final String LEGACY_PATH = "MMOITEMS_" + LEGACY_ID;
 
+    /**
+     * Implements backwards compatibility for the "staff spirit" old stat
+     * which got replaced by a more general stat "Left Click Script"
+     */
+    @Nullable
     @Override
-    @Deprecated
-    public void whenLoaded(@NotNull ReadMMOItem mmoitem) {
-        ArrayList<ItemTag> relevantTags = new ArrayList<>();
+    public StringComponent read(ReadMMOItem mmoitem) {
 
-        // New path
-        if (mmoitem.getNBT().hasTag(getNBTPath()))
-            relevantTags.add(ItemTag.getTagAtPath(getNBTPath(), mmoitem.getNBT(), SupportedNBTTagValues.STRING));
+        String match = mmoitem.getNBT().getString(getNBTPath());
+        if (match != null && !match.isEmpty())
+            return new StringComponent(match);
 
-        // Legacy path
-        if (mmoitem.getNBT().hasTag(LEGACY_PATH))
-            relevantTags.add(new ItemTag(getNBTPath(), ItemTag.getTagAtPath(LEGACY_PATH, mmoitem.getNBT(), SupportedNBTTagValues.STRING).getValue()));
+        match = mmoitem.getNBT().getString(LEGACY_PATH);
+        if (match != null && !match.isEmpty())
+            return new StringComponent(match);
 
-        StringData bakedData = getLoadedNBT(relevantTags);
-        if (bakedData != null) mmoitem.setData(this, bakedData);
+        return null;
     }
 }
 

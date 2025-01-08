@@ -20,7 +20,7 @@ public class StatCategory {
     /**
      * Just like stats
      */
-    private final List<ItemStat<?, ?>> statCache = new ArrayList<>();
+    private final List<ItemStat<?>> statCache = new ArrayList<>();
 
     public StatCategory(String id, String name, String loreTag) {
         this(id, name, loreTag, false);
@@ -58,7 +58,7 @@ public class StatCategory {
     }
 
     @NotNull
-    public List<ItemStat<?, ?>> getStatCache() {
+    public List<ItemStat<?>> getStatCache() {
         return statCache;
     }
 

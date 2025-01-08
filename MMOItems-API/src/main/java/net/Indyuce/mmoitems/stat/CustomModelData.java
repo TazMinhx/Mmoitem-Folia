@@ -1,83 +1,35 @@
 package net.Indyuce.mmoitems.stat;
 
-import io.lumine.mythic.lib.api.item.ItemTag;
-import io.lumine.mythic.lib.api.item.SupportedNBTTagValues;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
-import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
-import net.Indyuce.mmoitems.api.util.NumericStatFormula;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.behaviour.GemStoneStat;
-import net.Indyuce.mmoitems.stat.data.DoubleData;
-import net.Indyuce.mmoitems.stat.data.type.StatData;
-import net.Indyuce.mmoitems.stat.type.DoubleStat;
+import net.Indyuce.mmoitems.stat.component.builtin.IntegerComponent;
+import net.Indyuce.mmoitems.stat.component.type.builtin.NumberComponentType;
+import net.Indyuce.mmoitems.stat.type.IntegerStat;
 import org.bukkit.Material;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
-
-import java.util.ArrayList;
 
 @HasCategory(cat = "item")
-public class CustomModelData extends DoubleStat implements GemStoneStat {
-	public CustomModelData() {
-		super("CUSTOM_MODEL_DATA", Material.PAINTING, "Custom Model Data", new String[] { "Your 1.14+ model data." }, new String[] { "!block", "all" });
-	}
+public class CustomModelData extends IntegerStat implements GemStoneStat {
+    public CustomModelData() {
+        super("CUSTOM_MODEL_DATA", new String[]{"!block", "all"});
 
-	@Override
-	public void whenApplied(@NotNull ItemStackBuilder item, @NotNull DoubleData data) {
+        setComponentType(NumberComponentType.integer()
+                .icon(Material.PAINTING)
+                .name("Custom Model Data")
+                .trimDescription("The 1.14+ custom model data of your item.")
+                .build());
 
-		// Edit meta
-		item.getMeta().setCustomModelData((int) data.getValue());
+        setDisplayInLore(false);
 
-		// Apply Custom Model Data
-		item.addItemTag(getAppliedNBT(data));
-	}
+        setItemMetaSaved(true);
+    }
 
-	@Override
-	public void whenPreviewed(@NotNull ItemStackBuilder item, @NotNull DoubleData currentData, @NotNull NumericStatFormula templateData) throws IllegalArgumentException { whenApplied(item, currentData); }
+    @Override
+    public void write(ItemStackBuilder builder, @NotNull IntegerComponent component) {
+        if (component.getValue() == 0) return;
 
-	@NotNull
-	@Override public ArrayList<ItemTag> getAppliedNBT(@NotNull DoubleData data) {
-
-		// Make new ArrayList
-		ArrayList<ItemTag> ret = new ArrayList<>();
-
-		// Add Integer
-		ret.add(new ItemTag(getNBTPath(), (int) data.getValue()));
-
-		// Return thay
-		return ret;
-	}
-
-	@Override
-	public void whenLoaded(@NotNull ReadMMOItem mmoitem) {
-
-		// Get Relevant tags
-		ArrayList<ItemTag> relevantTags = new ArrayList<>();
-		if (mmoitem.getNBT().hasTag(getNBTPath()))
-			relevantTags.add(ItemTag.getTagAtPath(getNBTPath(), mmoitem.getNBT(), SupportedNBTTagValues.INTEGER));
-
-		// Attempt to build data
-		StatData data = getLoadedNBT(relevantTags);
-
-		// Success?
-		if (data != null) { mmoitem.setData(this, data);}
-	}
-
-	@Nullable
-	@Override
-	public DoubleData getLoadedNBT(@NotNull ArrayList<ItemTag> storedTags) {
-
-		// Find Tag
-		ItemTag cmd = ItemTag.getTagAtPath(getNBTPath(), storedTags);
-
-		// Found?
-		if (cmd != null) {
-
-			// Well thats it
-			return new DoubleData((Integer) cmd.getValue());
-		}
-
-		return null;
-
-	}
+        builder.getMeta().setCustomModelData(component.getValue());
+        writeIntToNbt(builder, component);
+    }
 }

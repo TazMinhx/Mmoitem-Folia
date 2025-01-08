@@ -1,28 +1,20 @@
 package net.Indyuce.mmoitems.stat;
 
 import io.lumine.mythic.lib.UtilityMethods;
-import io.lumine.mythic.lib.api.item.ItemTag;
-import io.lumine.mythic.lib.api.item.SupportedNBTTagValues;
 import io.lumine.mythic.lib.api.util.AltChar;
-import io.lumine.mythic.lib.gson.JsonElement;
-import io.lumine.mythic.lib.gson.JsonObject;
-import io.lumine.mythic.lib.gson.JsonParser;
-import io.lumine.mythic.lib.gson.JsonSyntaxException;
 import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.MMOItems;
-import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.api.util.NumericStatFormula;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
 import net.Indyuce.mmoitems.input.LegacyItemInputHandler;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
-import net.Indyuce.mmoitems.stat.data.PotionEffectData;
-import net.Indyuce.mmoitems.stat.data.PotionEffectListData;
+import net.Indyuce.mmoitems.stat.component.StatComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.ArrayComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.ObjectComponent;
 import net.Indyuce.mmoitems.stat.data.random.RandomPotionEffectData;
 import net.Indyuce.mmoitems.stat.data.random.RandomPotionEffectListData;
-import net.Indyuce.mmoitems.stat.data.type.StatData;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
-import net.Indyuce.mmoitems.util.MMOUtils;
 import org.apache.commons.lang.Validate;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -39,10 +31,18 @@ import java.util.Optional;
 import java.util.Set;
 
 @HasCategory(cat = "misc")
-public class PermanentEffects extends ItemStat<RandomPotionEffectListData, PotionEffectListData> {
+public class PermanentEffects extends ItemStat<ArrayComponent<ObjectComponent>> {
     public PermanentEffects() {
         super("PERM_EFFECTS", Material.POTION, "Permanent Effects", new String[]{"The potion effects your", "item grants to the holder."},
                 new String[]{"!miscellaneous", "!block", "all"});
+
+        setLegacyLanguagePath("perm-effect");
+    }
+
+    @Nullable
+    @Override
+    public StatComponent read(ReadMMOItem mmoitem) {
+        return readJsonFromNbt(mmoitem);
     }
 
     @Override
@@ -115,12 +115,7 @@ public class PermanentEffects extends ItemStat<RandomPotionEffectListData, Potio
         lore.add(ChatColor.YELLOW + AltChar.listDash + " Right click to remove the last effect.");
     }
 
-    @NotNull
-    @Override
-    public PotionEffectListData getClearStatData() {
-        return new PotionEffectListData();
-    }
-
+    /*
     @Override
     public void whenApplied(@NotNull ItemStackBuilder item, @NotNull PotionEffectListData data) {
         List<String> lore = new ArrayList<>();
@@ -135,82 +130,5 @@ public class PermanentEffects extends ItemStat<RandomPotionEffectListData, Potio
         // Yes
         item.addItemTag(getAppliedNBT(data));
     }
-
-    @Override
-    public String getLegacyTranslationPath() {
-        return "perm-effect";
-    }
-
-    @NotNull
-    @Override
-    public ArrayList<ItemTag> getAppliedNBT(@NotNull PotionEffectListData data) {
-
-        // Them tags
-        ArrayList<ItemTag> ret = new ArrayList<>();
-        JsonObject object = new JsonObject();
-
-        // For every registered effect
-        for (PotionEffectData effect : data.getEffects()) {
-
-            // Add Properies
-            object.addProperty(effect.getType().getName(), effect.getLevel());
-        }
-
-        // Add onto the list
-        ret.add(new ItemTag(getNBTPath(), object.toString()));
-
-        return ret;
-    }
-
-    @Override
-    public void whenLoaded(@NotNull ReadMMOItem mmoitem) {
-
-        // Find tags
-        ArrayList<ItemTag> rTag = new ArrayList<>();
-        if (mmoitem.getNBT().hasTag(getNBTPath()))
-            rTag.add(ItemTag.getTagAtPath(getNBTPath(), mmoitem.getNBT(), SupportedNBTTagValues.STRING));
-
-        // Build Data
-        StatData data = getLoadedNBT(rTag);
-
-        // Add data, if valid
-        if (data != null) {
-            mmoitem.setData(this, data);
-        }
-    }
-
-    @Nullable
-    @Override
-    public PotionEffectListData getLoadedNBT(@NotNull ArrayList<ItemTag> storedTags) {
-
-        // Find tag
-        ItemTag oTag = ItemTag.getTagAtPath(getNBTPath(), storedTags);
-
-        // Well
-        if (oTag != null) {
-
-            // Parse as Json
-            try {
-
-                // A new effect
-                PotionEffectListData effects = new PotionEffectListData();
-
-                JsonElement element = new JsonParser().parse((String) oTag.getValue());
-
-                element.getAsJsonObject().entrySet().forEach(entry ->
-                        effects.add(new PotionEffectData(PotionEffectType.getByName(entry.getKey()), entry.getValue().getAsInt())));
-
-                // Thats it
-                return effects;
-
-            } catch (JsonSyntaxException | IllegalStateException exception) {
-                /*
-                 * OLD ITEM WHICH MUST BE UPDATED.
-                 */
-            }
-        }
-
-        // Noep
-        return null;
-    }
+    */
 }

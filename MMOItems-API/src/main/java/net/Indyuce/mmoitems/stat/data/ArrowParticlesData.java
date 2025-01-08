@@ -6,6 +6,7 @@ import net.Indyuce.mmoitems.stat.data.random.RandomStatData;
 import net.Indyuce.mmoitems.stat.data.type.StatData;
 import org.bukkit.Particle;
 
+@Deprecated
 public class ArrowParticlesData implements StatData, RandomStatData<ArrowParticlesData> {
 	private final Particle particle;
 	private final int amount, red, green, blue;

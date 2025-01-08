@@ -6,6 +6,7 @@ import net.Indyuce.mmoitems.stat.data.type.StatData;
 import org.apache.commons.lang.Validate;
 import org.bukkit.Color;
 
+@Deprecated
 public class ColorData implements StatData, RandomStatData<ColorData> {
 	private final int red, green, blue;
 

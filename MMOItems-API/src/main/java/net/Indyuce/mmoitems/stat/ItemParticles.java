@@ -1,146 +1,68 @@
 package net.Indyuce.mmoitems.stat;
 
-import io.lumine.mythic.lib.UtilityMethods;
-import io.lumine.mythic.lib.api.item.ItemTag;
-import io.lumine.mythic.lib.api.item.SupportedNBTTagValues;
-import io.lumine.mythic.lib.gson.JsonParser;
-import io.lumine.mythic.lib.gson.JsonSyntaxException;
-import io.lumine.mythic.lib.version.VParticle;
-import net.Indyuce.mmoitems.MMOItems;
+import io.lumine.mythic.lib.util.Lazy;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
-import net.Indyuce.mmoitems.gui.edition.EditionInventory;
 import net.Indyuce.mmoitems.particle.api.ParticleType;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
-import net.Indyuce.mmoitems.stat.data.ParticleData;
-import net.Indyuce.mmoitems.stat.data.type.StatData;
+import net.Indyuce.mmoitems.stat.component.builtin.ObjectComponent;
+import net.Indyuce.mmoitems.stat.component.type.builtin.ObjectComponentType;
+import net.Indyuce.mmoitems.stat.component.type.builtin.StringComponentType;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
-import net.Indyuce.mmoitems.util.MMOUtils;
-import org.apache.commons.lang.Validate;
-import org.bukkit.ChatColor;
+import net.Indyuce.mmoitems.util.HintedString;
 import org.bukkit.Material;
-import org.bukkit.Particle;
-import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Collectors;
 
 @HasCategory(cat = "misc")
-public class ItemParticles extends ItemStat<ParticleData, ParticleData> {
-	public ItemParticles() {
-		super("ITEM_PARTICLES", Material.PINK_STAINED_GLASS, "Item Particles", new String[] { "The particles displayed when",
-				"holding/wearing your item.", "Please refer to the wiki for further info." }, new String[] { "all", "!block" });
-	}
+public class ItemParticles extends ItemStat<ObjectComponent> {
+    public ItemParticles() {
+        super("ITEM_PARTICLES", new String[]{"all", "!block"});
 
-	@Override
-	public ParticleData whenInitialized(Object object) {
-		Validate.isTrue(object instanceof ConfigurationSection, "Must specify a config section");
-		return new ParticleData((ConfigurationSection) object);
-	}
+        setComponentType(ObjectComponentType.init()
+                .addField("Particle", StringComponentType.particleEnum()
+                        .icon(Material.REDSTONE)
+                        .name("Particle")
+                        .trimDescription("The particle spawned. Examples: FLAME, SMOKE...")
+                        .build())
+                .addField("Type", StringComponentType.fromEnum(ParticleType::valueOf, PARTICLE_TYPE_NAMES)
+                        .icon(Material.COMMAND_BLOCK)
+                        .name("Particle Type")
+                        .trimDescription("Not the particle spawned, but the shape of the effect.")
+                        .build())
+                .addField("Color", ObjectComponentType.color()
+                        .icon(Material.RED_WOOL)
+                        .name("Color")
+                        .trimDescription("When using a colorable particle like REDSTONE, you also need to specify a particle color.")
+                        .build())
+                .addField("Modifiers", ObjectComponentType.init().build())
 
-	@Override
-	public void whenApplied(@NotNull ItemStackBuilder item, @NotNull ParticleData data) {
-		item.addItemTag(getAppliedNBT(data));
-	}
+                .icon(Material.PINK_STAINED_GLASS)
+                .name("Item Particle Effect")
+                .trimDescription("The particles displayed when holding or wearing your item. MMOItems has a predefined set of hard-coded particle effects for your items. If you want something more configurable, you can always recreate custom item particles effects using an ability on timer.")
+                .build());
 
-	@NotNull
-	@Override
-	public ArrayList<ItemTag> getAppliedNBT(@NotNull ParticleData data) {
+        setDisplayInLore(false);
 
-		// Ret
-		ArrayList<ItemTag> ret = new ArrayList<>();
+        // TODO keys: type, color{red,green,blue}, particle, <any other value wrt the type>
+        // TODO syntax adapting for the modifiers
+        // TODO add modifiers once MapComponent exists
+    }
 
-		// Yes
-		ret.add(new ItemTag(getNBTPath(), ((ParticleData) data).toJson().toString()));
+    private static final Lazy<List<HintedString>> PARTICLE_TYPE_NAMES = Lazy.of(() -> Arrays.stream(ParticleType.values()).map(tt -> new HintedString(tt.name())).collect(Collectors.toList()));
 
-		return ret;
-	}
+    @Override
+    public void write(ItemStackBuilder builder, @NotNull ObjectComponent component) {
+        writeJsonToNbt(builder, component);
+    }
 
-	@NotNull
-	@Override
-	public ParticleData getClearStatData() { return new ParticleData(ParticleType.AURA, VParticle.LARGE_EXPLOSION.get()); }
-
-	@Deprecated
-	public void whenInput(@NotNull EditionInventory inv, @NotNull String message, Object... info) {
-		String edited = (String) info[0];
-
-		String format = message.toUpperCase().replace("-", "_").replace(" ", "_");
-		if (edited.equals("particle-type")) {
-			ParticleType particleType = ParticleType.valueOf(format);
-
-			inv.getEditedSection().set("item-particles.type", particleType.name());
-			inv.registerTemplateEdition();
-			inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + "Particle type successfully set to " + ChatColor.GOLD
-					+ particleType.getDefaultName() + ChatColor.GRAY + ".");
-			return;
-		}
-
-		if (edited.equals("particle-color")) {
-			String[] split = message.split(" ");
-			int red = Integer.parseInt(split[0]), green = Integer.parseInt(split[1]), blue = Integer.parseInt(split[2]);
-
-			inv.getEditedSection().set("item-particles.color.red", red);
-			inv.getEditedSection().set("item-particles.color.green", green);
-			inv.getEditedSection().set("item-particles.color.blue", blue);
-			inv.registerTemplateEdition();
-			inv.getPlayer()
-					.sendMessage(MMOItems.plugin.getPrefix() + "Particle color successfully set to " + ChatColor.RED + ChatColor.BOLD + red
-							+ ChatColor.GRAY + " - " + ChatColor.GREEN + ChatColor.BOLD + green + ChatColor.GRAY + " - " + ChatColor.BLUE
-							+ ChatColor.BOLD + blue + ChatColor.GRAY + ".");
-			return;
-		}
-
-		if (edited.equals("particle")) {
-			Particle particle = Particle.valueOf(format);
-
-			inv.getEditedSection().set("item-particles.particle", particle.name());
-			inv.registerTemplateEdition();
-			inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + "Particle successfully set to " + ChatColor.GOLD
-					+ UtilityMethods.caseOnWords(particle.name().toLowerCase().replace("_", " ")) + ChatColor.GRAY + ".");
-			return;
-		}
-
-		double value = MMOUtils.parseDouble(message);
-
-		inv.getEditedSection().set("item-particles." + edited, value);
-		inv.registerTemplateEdition();
-		inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + ChatColor.GOLD + UtilityMethods.caseOnWords(edited.replace("-", " ")) + ChatColor.GRAY
-				+ " set to " + ChatColor.GOLD + value + ChatColor.GRAY + ".");
-	}
-
-	@Override
-	public void whenLoaded(@NotNull ReadMMOItem mmoitem) {
-
-		// Fetch the tags
-		ArrayList<ItemTag> tags = new ArrayList<>();
-		if (mmoitem.getNBT().hasTag(getNBTPath()))
-			tags.add(ItemTag.getTagAtPath(getNBTPath(), mmoitem.getNBT(), SupportedNBTTagValues.STRING));
-
-		// Generate
-		StatData data = getLoadedNBT(tags);
-
-		// Valid?
-		if (data != null) { mmoitem.setData(this, data); }
-	}
-
-	@Nullable
-	@Override
-	public ParticleData getLoadedNBT(@NotNull ArrayList<ItemTag> storedTags) {
-
-		ItemTag tagg = ItemTag.getTagAtPath(getNBTPath(), storedTags);
-		if (tagg != null) {
-			try {
-				return new ParticleData(new JsonParser().parse((String) tagg.getValue()).getAsJsonObject());
-
-			} catch (JsonSyntaxException|IllegalStateException exception) {
-
-				/*
-				 * OLD ITEM WHICH MUST BE UPDATED.
-				 */
-			}
-		}
-
-		return null;
-	}
+    @Nullable
+    @Override
+    public ObjectComponent read(ReadMMOItem mmoitem) {
+        return readJsonFromNbt(mmoitem);
+    }
 }

@@ -1,20 +1,16 @@
 package net.Indyuce.mmoitems.stat;
 
 import io.lumine.mythic.lib.UtilityMethods;
-import io.lumine.mythic.lib.api.item.ItemTag;
-import io.lumine.mythic.lib.api.item.SupportedNBTTagValues;
 import io.lumine.mythic.lib.api.util.AltChar;
-import io.lumine.mythic.lib.gson.JsonObject;
-import io.lumine.mythic.lib.gson.JsonParser;
-import io.lumine.mythic.lib.gson.JsonSyntaxException;
 import io.lumine.mythic.lib.version.VParticle;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
+import net.Indyuce.mmoitems.stat.component.StatComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.ObjectComponent;
 import net.Indyuce.mmoitems.stat.data.ArrowParticlesData;
-import net.Indyuce.mmoitems.stat.data.type.StatData;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
 import net.Indyuce.mmoitems.util.MMOUtils;
 import org.apache.commons.lang.Validate;
@@ -25,15 +21,16 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 @HasCategory(cat = "misc")
-public class ArrowParticles extends ItemStat<ArrowParticlesData, ArrowParticlesData> {
+public class ArrowParticles extends ItemStat<ObjectComponent> {
     public ArrowParticles() {
         super("ARROW_PARTICLES", Material.SPECTRAL_ARROW, "Arrow Particles",
-                new String[]{"Particles that display around", "the arrows your bow fires."}, new String[]{"bow", "crossbow"});
+                new String[]{"Particles that display around the arrows your bow fires."}, new String[]{"bow", "crossbow"});
+
+        // {particle, amount, offset, color{red, green blue}, speed}
     }
 
     @Override
@@ -53,79 +50,21 @@ public class ArrowParticles extends ItemStat<ArrowParticlesData, ArrowParticlesD
                 : new ArrowParticlesData(particle, amount, offset, config.getDouble("speed"));
     }
 
+    @Nullable
+    @Override
+    public StatComponent read(ReadMMOItem mmoitem) {
+        return readJsonFromNbt(mmoitem);
+    }
+
     @Override
     public void whenApplied(@NotNull ItemStackBuilder item, @NotNull ArrowParticlesData data) {
         item.addItemTag(getAppliedNBT(data));
     }
 
-    @NotNull
-    @Override
-    public ArrayList<ItemTag> getAppliedNBT(@NotNull ArrowParticlesData data) {
-        ArrayList<ItemTag> tags = new ArrayList<>();
-        tags.add(new ItemTag(getNBTPath(), data.toString()));
-        return tags;
-    }
-
-    @Override
-    public void whenLoaded(@NotNull ReadMMOItem mmoitem) {
-
-        // Get relvant tags
-        ArrayList<ItemTag> relevantTags = new ArrayList<>();
-        if (mmoitem.getNBT().hasTag(getNBTPath()))
-            relevantTags.add(ItemTag.getTagAtPath(getNBTPath(), mmoitem.getNBT(), SupportedNBTTagValues.STRING));
-
-        // Get Data
-        StatData data = getLoadedNBT(relevantTags);
-
-        // Valid?
-        if (data != null) {
-
-            // Set item stat
-            mmoitem.setData(this, data);
-        }
-    }
-
-    @Nullable
-    @Override
-    public ArrowParticlesData getLoadedNBT(@NotNull ArrayList<ItemTag> storedTags) {
-
-        // Get tag
-        ItemTag tagS = ItemTag.getTagAtPath(getNBTPath(), storedTags);
-
-        // Found?
-        if (tagS != null) {
-            try {
-                // Parse as Json Object
-                JsonObject json = new JsonParser().parse((String) tagS.getValue()).getAsJsonObject();
-
-                // Build
-                Particle particle = Particle.valueOf(json.get("Particle").getAsString());
-                int amount = json.get("Amount").getAsInt();
-                double offset = json.get("Offset").getAsDouble();
-
-                // Ist it colorable'
-                if (MMOUtils.isColorable(particle)) {
-
-                    // Return as colourable
-                    return new ArrowParticlesData(particle, amount, offset, json.get("Red").getAsInt(), json.get("Green").getAsInt(), json.get("Blue").getAsInt());
-
-                    // Not colourable
-                } else {
-
-                    // Return as speedy
-                    return new ArrowParticlesData(particle, amount, offset, json.get("Speed").getAsDouble());
-                }
-
-            } catch (JsonSyntaxException | IllegalStateException exception) {
-                /*
-                 * OLD ITEM WHICH MUST BE UPDATED.
-                 */
-            }
-        }
-
-        // Fail
-        return null;
-    }
+    // Particle
+    // Amount
+    // Offset
+    // Color{Red, Green, Blue} or Speed
 
     @Deprecated
     public void whenInput(@NotNull EditionInventory inv, @NotNull String message, Object... info) {

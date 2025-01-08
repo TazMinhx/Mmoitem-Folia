@@ -1,10 +1,7 @@
 package net.Indyuce.mmoitems.stat;
 
-import io.lumine.mythic.lib.api.item.ItemTag;
 import io.lumine.mythic.lib.api.item.NBTItem;
-import io.lumine.mythic.lib.api.item.SupportedNBTTagValues;
 import io.lumine.mythic.lib.gson.JsonParser;
-import io.lumine.mythic.lib.gson.JsonSyntaxException;
 import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
@@ -12,97 +9,76 @@ import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.api.player.RPGPlayer;
 import net.Indyuce.mmoitems.api.util.message.Message;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
-import net.Indyuce.mmoitems.stat.behaviour.InternalStat;
 import net.Indyuce.mmoitems.stat.behaviour.ItemRestriction;
-import net.Indyuce.mmoitems.stat.data.SoulboundData;
-import net.Indyuce.mmoitems.stat.data.random.RandomStatData;
-import net.Indyuce.mmoitems.stat.data.type.StatData;
+import net.Indyuce.mmoitems.stat.component.builtin.ObjectComponent;
+import net.Indyuce.mmoitems.stat.component.type.builtin.NumberComponentType;
+import net.Indyuce.mmoitems.stat.component.type.builtin.ObjectComponentType;
+import net.Indyuce.mmoitems.stat.component.type.builtin.StringComponentType;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
 import net.Indyuce.mmoitems.util.MMOUtils;
-import org.apache.commons.lang.NotImplementedException;
 import org.bukkit.ChatColor;
-import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.UUID;
 import java.util.regex.Pattern;
 
 @HasCategory(cat = "soulbound")
-public class Soulbound extends ItemStat<RandomStatData<SoulboundData>, SoulboundData> implements InternalStat, ItemRestriction {
-	public Soulbound() {
-		super("SOULBOUND", Material.ENDER_EYE, "Soulbound", new String[0], new String[0]);
-	}
+public class Soulbound extends ItemStat<ObjectComponent> implements ItemRestriction {
+    public Soulbound() {
+        super("SOULBOUND", null);
 
-	@Nullable
-	@Override
-	public RandomStatData<SoulboundData> whenInitialized(Object object) {
-		throw new RuntimeException("not supported");
-	}
+        setComponentType(ObjectComponentType.init()
+                .addField("UUID", StringComponentType.uuid().build())
+                .addField("Name", StringComponentType.init().build())
+                .addField("Level", NumberComponentType.decimal().build())
+                .build()
+        );
 
-	@Override
-	public void whenApplied(@NotNull ItemStackBuilder item, @NotNull SoulboundData data) {
-		item.addItemTag(getAppliedNBT(data));
+        setInternal(true);
+    }
 
-		// Lore stuff
-        String formattedLoreTag = Message.SOULBOUND_ITEM_LORE.getFormatted().replace("#player#", data.getName()).replace("#level#", MMOUtils.intToRoman(data.getLevel()));
-        item.getLore().insert("soulbound", formattedLoreTag.split(Pattern.quote("//")));
-	}
+    @Nullable
+    @Override
+    public ObjectComponent read(ReadMMOItem mmoitem) {
+        return readJsonFromNbt(mmoitem);
+    }
 
-	@NotNull
-	@Override
-	public ArrayList<ItemTag> getAppliedNBT(@NotNull SoulboundData data) {
-		ArrayList<ItemTag> a = new ArrayList<>();
-		a.add(new ItemTag(getNBTPath(), data.toJson().toString()));
-		return a;
-	}
+    @Override
+    public void write(ItemStackBuilder builder, @NotNull ObjectComponent component) {
+        writeJsonToNbt(builder, component);
 
-	@Override
-	public void whenLoaded(@NotNull ReadMMOItem mmoitem) {
-		ArrayList<ItemTag> rTags = new ArrayList<>();
-		if (mmoitem.getNBT().hasTag(getNBTPath()))
-			rTags.add(ItemTag.getTagAtPath(getNBTPath(), mmoitem.getNBT(), SupportedNBTTagValues.STRING));
-		StatData data = getLoadedNBT(rTags);
-		if (data != null) { mmoitem.setData(this, data);}
-	}
+        String name = component.get("Name").getAsString();
+        int level = component.get("Level").getAsInteger();
 
-	@Nullable
-	@Override
-	public SoulboundData getLoadedNBT(@NotNull ArrayList<ItemTag> storedTags) {
-		ItemTag tag = ItemTag.getTagAtPath(getNBTPath(), storedTags);
-		if (tag != null) {
-			try {
+        // Lore stuff
+        String formattedLoreTag = Message.SOULBOUND_ITEM_LORE.getFormatted()
+                .replace("#player#", name)
+                .replace("#level#", MMOUtils.intToRoman(level));
+        builder.getLore().insert("soulbound", formattedLoreTag.split(Pattern.quote("//")));
+    }
 
-				// Parse as Json
-				return new SoulboundData(new JsonParser().parse((String) tag.getValue()).getAsJsonObject());
+    /*
+    TODO default value
+    @NotNull
+    @Override
+    public SoulboundData getClearStatData() {
+        return new SoulboundData(UUID.fromString("df930b7b-a84d-4f76-90ac-33be6a5b6c88"), "gunging", 0);
+    }
+     */
 
-			} catch (JsonSyntaxException|IllegalStateException exception) {
-				/*
-				 * OLD ITEM WHICH MUST BE UPDATED.
-				 */
-			}
-		}
-		return null;
-	}
-
-	@NotNull
-	@Override
-	public SoulboundData getClearStatData() { return new SoulboundData(UUID.fromString("df930b7b-a84d-4f76-90ac-33be6a5b6c88"), "gunging", 0); }
-
-	@Override
-	public boolean canUse(RPGPlayer player, NBTItem item, boolean message) {
-		if (item.hasTag(ItemStats.SOULBOUND.getNBTPath()) && !item.getString(ItemStats.SOULBOUND.getNBTPath()).contains(player.getPlayer().getUniqueId().toString()) && !player.getPlayer().hasPermission("mmoitems.bypass.soulbound")) {
-			if (message) {
-				int level = new JsonParser().parse(item.getString(ItemStats.SOULBOUND.getNBTPath())).getAsJsonObject().get("Level").getAsInt();
-				Message.SOULBOUND_RESTRICTION.format(ChatColor.RED).send(player.getPlayer());
-				player.getPlayer().playSound(player.getPlayer().getLocation(), Sound.ENTITY_VILLAGER_NO, 1, 1.5f);
-				player.getPlayer()
-						.damage(MMOItems.plugin.getLanguage().soulboundBaseDamage + level * MMOItems.plugin.getLanguage().soulboundPerLvlDamage);
-			}
-			return false;
-		}
-		return true;
-	}
+    @Override
+    public boolean canUse(RPGPlayer player, NBTItem item, boolean message) {
+        if (item.hasTag(ItemStats.SOULBOUND.getNBTPath()) && !item.getString(ItemStats.SOULBOUND.getNBTPath()).contains(player.getPlayer().getUniqueId().toString()) && !player.getPlayer().hasPermission("mmoitems.bypass.soulbound")) {
+            if (message) {
+                int level = new JsonParser().parse(item.getString(ItemStats.SOULBOUND.getNBTPath())).getAsJsonObject().get("Level").getAsInt();
+                Message.SOULBOUND_RESTRICTION.format(ChatColor.RED).send(player.getPlayer());
+                player.getPlayer().playSound(player.getPlayer().getLocation(), Sound.ENTITY_VILLAGER_NO, 1, 1.5f);
+                player.getPlayer()
+                        .damage(MMOItems.plugin.getLanguage().soulboundBaseDamage + level * MMOItems.plugin.getLanguage().soulboundPerLvlDamage);
+            }
+            return false;
+        }
+        return true;
+    }
 }

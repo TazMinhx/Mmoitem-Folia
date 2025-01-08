@@ -75,7 +75,7 @@ public class Type implements CooldownObject, PreloadedObject {
     /**
      * Cached list of stats which can be applied onto an item with this type
      */
-    private List<ItemStat<?, ?>> statCache;
+    private List<ItemStat<?>> statCache;
 
     private final PostLoadAction postLoadAction = new PostLoadAction(config -> {
 
@@ -244,7 +244,7 @@ public class Type implements CooldownObject, PreloadedObject {
      *         specific item type. This list is precomputed when types are
      *         loaded and is a notable performance improvement.
      */
-    public List<ItemStat<?, ?>> getAvailableStats() {
+    public List<ItemStat<?>> getAvailableStats() {
         return statCache;
     }
 

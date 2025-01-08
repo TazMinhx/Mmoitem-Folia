@@ -24,7 +24,7 @@ import net.Indyuce.mmoitems.stat.behaviour.ItemRestriction;
 import net.Indyuce.mmoitems.stat.category.StatCategory;
 import net.Indyuce.mmoitems.stat.type.DoubleStat;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
-import net.Indyuce.mmoitems.stat.type.RequiredLevelStat;
+import net.Indyuce.mmoitems.stat.type.RequirementStat;
 import org.apache.commons.lang.Validate;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -159,7 +159,7 @@ public class HeroesHook implements RPGHandler, Listener, AttackHandler {
         }
     }
 
-    private static class RequiredSecondaryLevel extends RequiredLevelStat implements ItemRestriction {
+    private static class RequiredSecondaryLevel extends RequirementStat implements ItemRestriction {
         public RequiredSecondaryLevel() {
             super("SECONDARY_HERO_LEVEL", Material.EXPERIENCE_BOTTLE, "Secondary Hero Level",
                     "Secondary hero level requirement for your item.");

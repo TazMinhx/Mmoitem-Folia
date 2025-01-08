@@ -1,24 +1,20 @@
 package net.Indyuce.mmoitems.comp.enchants;
 
-import io.lumine.mythic.lib.api.item.ItemTag;
 import me.badbones69.crazyenchantments.Methods;
 import me.badbones69.crazyenchantments.api.CrazyEnchantments;
 import me.badbones69.crazyenchantments.api.objects.CEnchantment;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
-import net.Indyuce.mmoitems.stat.behaviour.InternalStat;
+import net.Indyuce.mmoitems.stat.component.builtin.SimpleComponent;
 import net.Indyuce.mmoitems.stat.component.type.builtin.VoidComponentType;
-import net.Indyuce.mmoitems.stat.data.random.RandomStatData;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.Map;
 
-public class CrazyEnchantsStat extends ItemStat<RandomStatData<CrazyEnchantsData>, CrazyEnchantsData> implements InternalStat {
+public class CrazyEnchantsStat extends ItemStat<SimpleComponent<Map<CEnchantment, Integer>>> {
 
     /**
      * CrazyEnchants has no NBTTag where it stores enchant data.
@@ -30,7 +26,16 @@ public class CrazyEnchantsStat extends ItemStat<RandomStatData<CrazyEnchantsData
     public CrazyEnchantsStat() {
         super("CRAZY_ENCHANTS", null);
 
-        setComponentType(VoidComponentType.get());
+        setComponentType(VoidComponentType.init().build());
+
+        setInternal(true);
+    }
+
+    @Nullable
+    @Override
+    public SimpleComponent<Map<CEnchantment, Integer>> read(ReadMMOItem mmoitem) {
+        Map<CEnchantment, Integer> enchants = CrazyEnchantments.getInstance().getEnchantments(mmoitem.getNBT().getItem());
+        return enchants == null || enchants.isEmpty() ? null : new SimpleComponent<>(enchants);
     }
 
     /**
@@ -38,43 +43,13 @@ public class CrazyEnchantsStat extends ItemStat<RandomStatData<CrazyEnchantsData
      * https://github.com/badbones69/Crazy-Enchantments/blob/v1.8/plugin/src/main/java/me/badbones69/crazyenchantments/api/CrazyEnchantments.java
      */
     @Override
-    public void whenApplied(@NotNull ItemStackBuilder item, @NotNull CrazyEnchantsData data) {
-        Map<CEnchantment, Integer> enchants = data.getEnchants();
+    public void write(ItemStackBuilder builder, @NotNull SimpleComponent<Map<CEnchantment, Integer>> component) {
+        Map<CEnchantment, Integer> enchants = component.getValue();
 
         for (Map.Entry<CEnchantment, Integer> entry : enchants.entrySet()) {
             CEnchantment enchantment = entry.getKey();
             int level = entry.getValue();
-            item.getLore().insert(0, Methods.color(enchantment.getColor() + enchantment.getCustomName() + " " + CrazyEnchantments.getInstance().convertLevelString(level)));
+            builder.getLore().insert(0, Methods.color(enchantment.getColor() + enchantment.getCustomName() + " " + CrazyEnchantments.getInstance().convertLevelString(level)));
         }
-    }
-
-    @Override
-    public void whenLoaded(@NotNull ReadMMOItem mmoitem) {
-        Map<CEnchantment, Integer> enchants = CrazyEnchantments.getInstance().getEnchantments(mmoitem.getNBT().getItem());
-        if (!enchants.isEmpty())
-            mmoitem.setData(this, new CrazyEnchantsData(enchants));
-    }
-
-    @Nullable
-    @Override
-    public RandomStatData<CrazyEnchantsData> whenInitialized(Object object) {
-        throw new RuntimeException("not supported");
-    }
-
-    @Nullable
-    @Override
-    public CrazyEnchantsData getLoadedNBT(@NotNull ArrayList<ItemTag> storedTags) {
-        return null;
-    }
-
-    @NotNull
-    @Override
-    public ArrayList<ItemTag> getAppliedNBT(@NotNull CrazyEnchantsData data) {
-        return new ArrayList<>();
-    }
-
-    @Override
-    public CrazyEnchantsData getClearStatData() {
-        return new CrazyEnchantsData(new HashMap<>());
     }
 }

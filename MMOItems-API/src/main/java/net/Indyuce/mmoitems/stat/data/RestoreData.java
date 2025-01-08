@@ -4,6 +4,7 @@ import net.Indyuce.mmoitems.stat.data.type.Mergeable;
 import net.Indyuce.mmoitems.stat.data.type.StatData;
 import org.jetbrains.annotations.NotNull;
 
+@Deprecated
 public class RestoreData implements StatData, Mergeable<RestoreData> {
     private double health, food, saturation;
 

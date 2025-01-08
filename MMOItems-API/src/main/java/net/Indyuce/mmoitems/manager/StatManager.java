@@ -16,7 +16,7 @@ import net.Indyuce.mmoitems.stat.behaviour.ItemRestriction;
 import net.Indyuce.mmoitems.stat.behaviour.PlayerConsumable;
 import net.Indyuce.mmoitems.stat.category.StatCategory;
 import net.Indyuce.mmoitems.stat.component.model.Model;
-import net.Indyuce.mmoitems.stat.component.type.builtin.DoubleComponentType;
+import net.Indyuce.mmoitems.stat.component.type.builtin.NumberComponentType;
 import net.Indyuce.mmoitems.stat.syntax.SyntaxAdapter;
 import net.Indyuce.mmoitems.stat.syntax.SyntaxAdapters;
 import net.Indyuce.mmoitems.stat.type.*;
@@ -36,7 +36,7 @@ import java.util.function.Function;
 import java.util.logging.Level;
 
 public class StatManager {
-    private final Map<String, ItemStat<?, ?>> stats = new LinkedHashMap<>();
+    private final Map<String, ItemStat<?>> stats = new LinkedHashMap<>();
     private final Map<String, StatCategory> categories = new HashMap<>();
 
     /**
@@ -45,7 +45,7 @@ public class StatManager {
      * IDs while being separated from the main ItemStat map.
      */
     @BackwardsCompatibility(version = "not_specified")
-    private final Map<String, ItemStat<?, ?>> legacyAliases = new HashMap<>();
+    private final Map<String, ItemStat<?>> legacyAliases = new HashMap<>();
 
     @BackwardsCompatibility(version = "6.10.1")
     private final Map<String, SyntaxAdapter> legacyConfigAdapters = new HashMap<>();
@@ -120,7 +120,7 @@ public class StatManager {
 
         // Load stat translation objects (nothing to do with stats)
         final ConfigurationSection statOptions = new ConfigFile("/language", "stats").getConfig();
-        for (ItemStat<?, ?> stat : getAll())
+        for (ItemStat<?> stat : getAll())
             try {
                 stat.readTranslationFile(statOptions);
             } catch (RuntimeException exception) {
@@ -153,7 +153,7 @@ public class StatManager {
     }
 
     @BackwardsCompatibility(version = "6.10.1")
-    public boolean alternativeSyntaxCheck(@NotNull Map<ItemStat<?, ?>, Model<?>> data,
+    public boolean alternativeSyntaxCheck(@NotNull Map<ItemStat<?>, Model<?>> data,
                                           @NotNull String configKey,
                                           @NotNull Function<String, Object> supplier) {
         final SyntaxAdapter adapter = legacyConfigAdapters.get(UtilityMethods.enumName(configKey).toLowerCase()); // Snake case
@@ -168,7 +168,7 @@ public class StatManager {
     }
 
     @NotNull
-    public Collection<ItemStat<?, ?>> getAll() {
+    public Collection<ItemStat<?>> getAll() {
         return stats.values();
     }
 
@@ -215,10 +215,10 @@ public class StatManager {
     }
 
     @Nullable
-    public ItemStat<?, ?> get(String id) {
+    public ItemStat<?> get(String id) {
 
         // Default registry
-        ItemStat<?, ?> stat = stats.get(id);
+        ItemStat<?> stat = stats.get(id);
         if (stat != null) return stat;
 
         // Numeric registry TODO remove this useless registry once elements are properly implemented
@@ -240,10 +240,16 @@ public class StatManager {
      *
      * @param stat The stat to register
      */
-    public void register(@NotNull ItemStat<?, ?> stat) {
+    public void register(@NotNull ItemStat<?> stat) {
 
         // Skip disabled stats.
         if (!stat.isEnabled()) return;
+
+        // TODO validate not null the stat component type once all are implemented
+        if (stat.getComponentType() == null) {
+            MMOItems.plugin.getLogger().log(Level.WARNING, "Skipped registration of stat " + stat.getName() + " as it has no component type");
+            return;
+        }
 
         // Register stat
         stats.compute(stat.getId(), (id, current) -> {
@@ -255,9 +261,7 @@ public class StatManager {
         for (String alias : stat.getAliases()) legacyAliases.put(alias, stat);
 
         // Use-case specific registries
-        if (stat.getComponentType() != null
-                && stat.getComponentType() instanceof DoubleComponentType
-                && ((DoubleComponentType) stat.getComponentType()).transfersFromGemstones())
+        if (stat.getComponentType() instanceof NumberComponentType && stat.getComponentType().transfersFromGemstones())
             numericStats.add((DoubleStat) stat);
         if (stat instanceof ItemRestriction) itemRestrictions.add((ItemRestriction) stat);
         if (stat instanceof ConsumableItemInteraction) consumableActions.add((ConsumableItemInteraction) stat);
@@ -270,10 +274,6 @@ public class StatManager {
         //if (stat.getCategory() == null)
         //    MMOItems.plugin.getLogger().log(Level.WARNING, "Registered stat " + stat.getName() + " with no category");
 
-        // TODO validate not null the stat component type once all are implemented
-        if (stat.getComponentType() == null)
-            MMOItems.plugin.getLogger().log(Level.WARNING, "Registered stat " + stat.getName() + " with no component type");
-
         /*
          * Cache stat for every type which may have this stat. Really important
          * otherwise the stat will NOT be used anywhere in the plugin. This
@@ -285,7 +285,7 @@ public class StatManager {
             if (stat.isCompatible(itemType)) itemType.getAvailableStats().add(stat);
     }
 
-    private void unregister(@NotNull ItemStat<?, ?> stat) {
+    private void unregister(@NotNull ItemStat<?> stat) {
 
         // Unregister from main stat registry
         stats.remove(stat.getId());
@@ -312,7 +312,7 @@ public class StatManager {
         Validate.notNull(name, "Cannot register a custom stat without a name");
         Validate.notNull(type, "Cannot register a custom stat without a type");
 
-        Class<? extends ItemStat<?, ?>> statClass;
+        Class<? extends ItemStat<?>> statClass;
         switch (type.toLowerCase()) {
             case "double":
                 statClass = DoubleStat.class;
@@ -339,7 +339,7 @@ public class StatManager {
 
         // Create a new stat instance
         try {
-            ItemStat<?, ?> stat = statClass.getConstructor(String.class, Material.class, String.class, String[].class, String[].class, Material[].class).newInstance(statId, Material.PAPER, name, lore, new String[]{"!miscellaneous", "!block", "all"}, new Material[0]);
+            ItemStat<?> stat = statClass.getConstructor(String.class, Material.class, String.class, String[].class, String[].class, Material[].class).newInstance(statId, Material.PAPER, name, lore, new String[]{"!miscellaneous", "!block", "all"}, new Material[0]);
             stat.setCategory(StatCategories.CUSTOM);
             register(stat);
         } catch (InstantiationException | IllegalAccessException | InvocationTargetException |
@@ -354,7 +354,7 @@ public class StatManager {
      */
     @Deprecated
     @SuppressWarnings("unused")
-    public void register(@Nullable String id, @NotNull ItemStat<?, ?> stat) {
+    public void register(@Nullable String id, @NotNull ItemStat<?> stat) {
         register(stat);
     }
 

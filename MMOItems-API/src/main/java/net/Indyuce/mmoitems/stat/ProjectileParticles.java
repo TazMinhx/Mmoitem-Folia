@@ -1,99 +1,72 @@
 package net.Indyuce.mmoitems.stat;
 
-import io.lumine.mythic.lib.UtilityMethods;
-import io.lumine.mythic.lib.api.item.ItemTag;
-import io.lumine.mythic.lib.api.item.SupportedNBTTagValues;
-import io.lumine.mythic.lib.api.util.AltChar;
-import io.lumine.mythic.lib.gson.JsonObject;
-import io.lumine.mythic.lib.gson.JsonParser;
-import io.lumine.mythic.lib.gson.JsonSyntaxException;
-import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
-import net.Indyuce.mmoitems.gui.edition.EditionInventory;
-import net.Indyuce.mmoitems.input.LegacyItemInputHandler;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
-import net.Indyuce.mmoitems.stat.data.ProjectileParticlesData;
-import net.Indyuce.mmoitems.stat.data.type.StatData;
+import net.Indyuce.mmoitems.stat.component.builtin.ObjectComponent;
+import net.Indyuce.mmoitems.stat.component.type.builtin.NumberComponentType;
+import net.Indyuce.mmoitems.stat.component.type.builtin.ObjectComponentType;
+import net.Indyuce.mmoitems.stat.component.type.builtin.StringComponentType;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
-import net.Indyuce.mmoitems.util.MMOUtils;
-import org.apache.commons.lang.Validate;
-import org.bukkit.ChatColor;
 import org.bukkit.Material;
-import org.bukkit.Particle;
-import org.bukkit.configuration.ConfigurationSection;
-import org.bukkit.event.inventory.InventoryAction;
-import org.bukkit.event.inventory.InventoryClickEvent;
 import org.jetbrains.annotations.NotNull;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import org.jetbrains.annotations.Nullable;
 
 /**
- * Projectile Particles are the particles fired in place of a projectile for certain weapons such as the Lute, Musket, or Whip [WIP]
+ * Projectile Particles are the particles fired in place of a projectile
+ * for certain weapons including Lutes and Muskets [WIP]
  *
  * @author Kasprr
+ * @see net.Indyuce.mmoitems.api.interaction.weapon.untargeted.Musket
+ * @see net.Indyuce.mmoitems.api.interaction.weapon.untargeted.Lute
+ * @deprecated Legacy hard-coded weapons including lutes and muskets are deprecated and marked for removal/replacement
  */
+@Deprecated(forRemoval = true, since = "7.0")
 @HasCategory(cat = "misc")
-public class ProjectileParticles extends ItemStat<ProjectileParticlesData, ProjectileParticlesData> {
+public class ProjectileParticles extends ItemStat<ObjectComponent> {
     public ProjectileParticles() {
         super("PROJECTILE_PARTICLES", Material.LIME_STAINED_GLASS, "Projectile Particles",
                 new String[]{"The projectile particle that your weapon shoots"}, new String[]{"lute"});
+
+        setComponentType(ObjectComponentType.init()
+                .addField("Particle", StringComponentType.particleEnum()
+                        .icon(Material.BLAZE_POWDER)
+                        .name("Particle")
+                        .trimDescription("Particle being spawned around the projectile")
+                        .build())
+                .addField("Red", NumberComponentType.integer()
+                        .icon(Material.RED_WOOL)
+                        .name("Red Color Value")
+                        .trimDescription("The red value of the particle color, in the case that it is colorable.").build())
+                .addField("Green", NumberComponentType.integer()
+                        .icon(Material.GREEN_WOOL)
+                        .name("Green Color Value")
+                        .trimDescription("The green value of the particle color, in the case that it is colorable.").build())
+                .addField("Blue", NumberComponentType.integer()
+                        .icon(Material.BLUE_WOOL)
+                        .name("Blue Color Value")
+                        .trimDescription("The blue value of the particle color, in the case that it is colorable.").build())
+
+                .icon(Material.LIME_STAINED_GLASS)
+                .name("Projectile Particles")
+                .trimDescription("Particles displayed around projectiles shot by this weapon.")
+                .build());
+
+        // TODO colored particle validation
     }
 
     @Override
-    public ProjectileParticlesData whenInitialized(Object object) {
-        Validate.isTrue(object instanceof ConfigurationSection, "Must specify a valid config section");
-        ConfigurationSection config = (ConfigurationSection) object;
-
-        Validate.isTrue(config.contains("particle"), "Could not find projectile particle");
-        Particle particle = Particle.valueOf(config.getString("particle").toUpperCase().replace("-", "_").replace(" ", ""));
-
-        return MMOUtils.isColorable(particle)
-                ? new ProjectileParticlesData(particle, config.getInt("color.red"), config.getInt("color.green"), config.getInt("color.blue"))
-                : new ProjectileParticlesData(particle);
+    public void write(ItemStackBuilder builder, @NotNull ObjectComponent component) {
+        writeJsonToNbt(builder, component);
     }
 
-    @Deprecated
-    public void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent event) {
-        if (event.getAction() == InventoryAction.PICKUP_HALF) {
-            inv.getEditedSection().set("projectile-particles", null);
-            inv.registerTemplateEdition();
-            inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + "Successfully removed the projectile particle.");
-        } else
-            new LegacyItemInputHandler(inv, this).enable("Write in the chat the particle you want along with the color if applicable.",
-                    ChatColor.AQUA + "Format: {Particle} {Color}",
-                    "All particles can be found here: https://hub.spigotmc.org/javadocs/spigot/org/bukkit/Particle.html");
-    }
-
-    @NotNull
+    @Nullable
     @Override
-    public ProjectileParticlesData getClearStatData() {
-        // Arbitrary choice
-        return new ProjectileParticlesData(Particle.FLAME);
+    public ObjectComponent read(ReadMMOItem mmoitem) {
+        return readJsonFromNbt(mmoitem);
     }
 
-    @Deprecated
-    public void whenDisplayed(List<String> lore, Optional<ProjectileParticlesData> statData) {
-        if (statData.isPresent()) {
-            final ProjectileParticlesData data = statData.get();
-            Particle particle = data.getParticle();
-
-            lore.add(ChatColor.GRAY + "Current Value: " + ChatColor.GREEN + particle);
-
-            if (MMOUtils.isColorable(particle)) {
-                String colorStr = particle == Particle.NOTE ? String.valueOf(data.getRed()) : data.getRed() + " " + data.getGreen() + " " + data.getBlue();
-                lore.add(ChatColor.GRAY + "Color: " + ChatColor.GREEN + colorStr);
-            }
-        } else
-            lore.add(ChatColor.GRAY + "Current Value: " + ChatColor.RED + "None");
-
-        lore.add("");
-        lore.add(ChatColor.YELLOW + AltChar.listDash + " Left click to change this value.");
-        lore.add(ChatColor.YELLOW + AltChar.listDash + " Right click to remove this value.");
-    }
-
+/*
     @Deprecated
     public void whenInput(@NotNull EditionInventory inv, @NotNull String message, Object... info) {
         String[] msg = message.replace(", ", " ").replace(",", " ").split(" ");
@@ -137,56 +110,5 @@ public class ProjectileParticles extends ItemStat<ProjectileParticlesData, Proje
                     + UtilityMethods.caseOnWords(particle.name().toLowerCase().replace("_", " ")));
         }
     }
-
-    @Override
-    public void whenApplied(@NotNull ItemStackBuilder item, @NotNull ProjectileParticlesData data) {
-        item.addItemTag(getAppliedNBT(data));
-    }
-
-    @NotNull
-    @Override
-    public ArrayList<ItemTag> getAppliedNBT(@NotNull ProjectileParticlesData data) {
-        ArrayList<ItemTag> tags = new ArrayList<>();
-        tags.add(new ItemTag(getNBTPath(), data.toString()));
-        return tags;
-    }
-
-    public void whenLoaded(@NotNull ReadMMOItem mmoItem) {
-        // Get tags
-        ArrayList<ItemTag> tags = new ArrayList<>();
-        if (mmoItem.getNBT().hasTag(getNBTPath()))
-            tags.add(ItemTag.getTagAtPath(getNBTPath(), mmoItem.getNBT(), SupportedNBTTagValues.STRING));
-
-        StatData data = getLoadedNBT(tags);
-
-        if (data != null) {
-            mmoItem.setData(this, data);
-        }
-    }
-
-    public ProjectileParticlesData getLoadedNBT(@NotNull ArrayList<ItemTag> storedTags) {
-        // Get tags
-        ItemTag tags = ItemTag.getTagAtPath(getNBTPath(), storedTags);
-
-        if (tags != null) {
-            try {
-                JsonObject json = new JsonParser().parse((String) tags.getValue()).getAsJsonObject();
-                Particle particle = Particle.valueOf(json.get("Particle").getAsString());
-
-                if (MMOUtils.isColorable(particle)) {
-                    return new ProjectileParticlesData(particle, json.get("Red").getAsInt(), json.get("Green").getAsInt(), json.get("Blue").getAsInt());
-                } else {
-                    return new ProjectileParticlesData(particle);
-                }
-
-            } catch (JsonSyntaxException e) {
-                e.printStackTrace();
-            }
-
-
-        }
-
-        return null;
-    }
-
+    */
 }

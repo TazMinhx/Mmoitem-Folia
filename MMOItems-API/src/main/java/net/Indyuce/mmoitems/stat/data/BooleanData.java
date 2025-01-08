@@ -2,6 +2,7 @@ package net.Indyuce.mmoitems.stat.data;
 
 import net.Indyuce.mmoitems.stat.data.type.StatData;
 
+@Deprecated
 public class BooleanData implements StatData {
 	private final boolean state;
 

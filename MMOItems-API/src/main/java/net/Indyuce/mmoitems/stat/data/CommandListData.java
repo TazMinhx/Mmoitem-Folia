@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
+@Deprecated
 public class CommandListData implements StatData, Mergeable<CommandListData>, RandomStatData<CommandListData> {
     @NotNull
     private final List<CommandData> commands = new ArrayList<>();

@@ -7,17 +7,17 @@ import net.Indyuce.mmocore.api.player.attribute.PlayerAttribute;
 import net.Indyuce.mmoitems.api.player.RPGPlayer;
 import net.Indyuce.mmoitems.api.util.message.Message;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
-import net.Indyuce.mmoitems.stat.type.RequiredLevelStat;
+import net.Indyuce.mmoitems.stat.type.RequirementStat;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 
 @HasCategory(cat = "mmocore_attributes")
-public class RequiredAttribute extends RequiredLevelStat {
+public class RequiredAttribute extends RequirementStat {
     private final PlayerAttribute attribute;
 
     public RequiredAttribute(PlayerAttribute attribute) {
-        super(UtilityMethods.enumName(attribute.getId()), Material.GRAY_DYE, attribute.getName() + " (MMOCore)",
+        super(UtilityMethods.enumName(attribute.getId()), Material.GRAY_DYE, "Required " + attribute.getName() + " (MMOCore)",
                 "Amount of " + attribute.getName() + " points the player needs to use the item.");
 
         this.attribute = attribute;

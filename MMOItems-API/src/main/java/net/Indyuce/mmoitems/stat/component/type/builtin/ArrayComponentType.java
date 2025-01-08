@@ -1,6 +1,8 @@
 package net.Indyuce.mmoitems.stat.component.type.builtin;
 
+import io.lumine.mythic.lib.gson.JsonArray;
 import io.lumine.mythic.lib.gson.JsonElement;
+import net.Indyuce.mmoitems.api.item.build.MMOItemBuilder;
 import net.Indyuce.mmoitems.stat.component.LoreWrapper;
 import net.Indyuce.mmoitems.stat.component.StatComponent;
 import net.Indyuce.mmoitems.stat.component.builtin.ArrayComponent;
@@ -26,7 +28,13 @@ public class ArrayComponentType<C extends StatComponent>
      */
     private ComponentType<?, C> subtype;
 
-    private boolean displayList;
+    private boolean fullUiDisplay;
+
+    /**
+     *
+     */
+    private boolean noExploration;
+
     private String listCountFormat = "Element Count: %s";
     private String listElementPrefix = "";
     private String emptyList = ChatColor.RED + "None";
@@ -44,10 +52,10 @@ public class ArrayComponentType<C extends StatComponent>
     }
 
     @Override
-    public void editionUiFormat(LoreWrapper lore, ArrayModel<C> model) {
+    public void displayInEditor(LoreWrapper lore, ArrayModel<C> model) {
 
-        // Display all the elements
-        if (displayList) {
+        // Display all the elements in clear in the UI
+        if (fullUiDisplay) {
 
             // Empty list
             List<Pair<String, Model<?>>> list = model.getKeyedSubmodels();
@@ -60,7 +68,7 @@ public class ArrayComponentType<C extends StatComponent>
             lore.releaseBuffer();
             for (Pair<String, Model<?>> submodel : list) {
                 lore.buffer(listElementPrefix);
-                ((ComponentType) subtype).editionUiFormat(lore, submodel.getValue()); // May throw casting errors
+                ((ComponentType) subtype).displayInEditor(lore, submodel.getValue()); // May throw casting errors
             }
         }
 
@@ -115,6 +123,7 @@ public class ArrayComponentType<C extends StatComponent>
     }
     */
 
+    @NotNull
     @Override
     public ArrayComponent<C> fromJson(@NotNull JsonElement json) {
         ArrayComponent<C> arr = new ArrayComponent<>();
@@ -124,6 +133,32 @@ public class ArrayComponentType<C extends StatComponent>
 
         return arr;
     }
+
+    @Override
+    public JsonElement toJson(@NotNull ArrayComponent<C> component) {
+        if (component.getComponents().isEmpty()) return null;
+
+        JsonArray array = new JsonArray();
+
+        for (C comp : component.getComponents()) {
+            JsonElement subelement = subtype.toJson(comp);
+            if (subelement != null) array.add(subelement);
+        }
+
+        return array;
+    }
+
+    @Override
+    public ArrayComponent<C> randomize(ArrayModel<C> model, MMOItemBuilder builder) {
+     return model.randomize(this, builder);
+    }
+
+    @Override
+    public ArrayComponent<C> generateEmptyComponent() {
+        return new ArrayComponent<>();
+    }
+
+    //region Build
 
     @NotNull
     public static <M extends Model<C>, T extends ComponentType<M, C>, C extends StatComponent> ArrayComponentType<C>.Builder arrayOf(T of) {
@@ -140,8 +175,13 @@ public class ArrayComponentType<C extends StatComponent>
             return this;
         }
 
-        public Builder uiDisplay(boolean val) {
-            ArrayComponentType.this.displayList = val;
+        public Builder fullUiDisplay(boolean val) {
+            ArrayComponentType.this.fullUiDisplay = val;
+            return this;
+        }
+
+        public Builder noExploration(boolean val) {
+            ArrayComponentType.this.noExploration = val;
             return this;
         }
 
@@ -158,4 +198,6 @@ public class ArrayComponentType<C extends StatComponent>
             return (ArrayComponentType<C>) super.build();
         }
     }
+
+    //endregion
 }

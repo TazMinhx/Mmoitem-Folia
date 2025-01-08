@@ -1,27 +1,20 @@
 package net.Indyuce.mmoitems.stat;
 
 import io.lumine.mythic.lib.UtilityMethods;
-import io.lumine.mythic.lib.api.item.ItemTag;
 import io.lumine.mythic.lib.util.annotation.BackwardsCompatibility;
-import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
-import net.Indyuce.mmoitems.stat.data.BooleanData;
+import net.Indyuce.mmoitems.stat.component.builtin.BooleanComponent;
 import net.Indyuce.mmoitems.stat.type.BooleanStat;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemFlag;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 
-/**
- * @deprecated Merge with other Hide- stats
- */
 @HasCategory(cat = "tooltip")
-@Deprecated
 public class HidePotionEffects extends BooleanStat {
     public HidePotionEffects() {
         super("HIDE_POTION_EFFECTS", Material.POTION, "Hide Additional Tooltips",
@@ -29,6 +22,8 @@ public class HidePotionEffects extends BooleanStat {
                 null);
 
         setCompatibleMaterials(Material.POTION, Material.SPLASH_POTION, Material.LINGERING_POTION, Material.TIPPED_ARROW);
+
+        setDisplayInLore(false);
     }
 
     @BackwardsCompatibility(version = "1.20.5")
@@ -37,33 +32,13 @@ public class HidePotionEffects extends BooleanStat {
             "HIDE_ADDITIONAL_TOOLTIP", "HIDE_POTION_EFFECTS");
 
     @Override
-    public void whenApplied(@NotNull ItemStackBuilder item, @NotNull BooleanData data) {
-        if (data.isEnabled()) item.getMeta().addItemFlags(ITEM_FLAG);
+    public void write(ItemStackBuilder builder, @NotNull BooleanComponent component) {
+        if (component.getValue()) builder.getMeta().addItemFlags(ITEM_FLAG);
     }
 
-    @Override
-    public void whenLoaded(@NotNull ReadMMOItem mmoitem) {
-        if (mmoitem.getNBT().getItem().getItemMeta().hasItemFlag(ITEM_FLAG))
-            mmoitem.setData(ItemStats.HIDE_POTION_EFFECTS, new BooleanData(true));
-    }
-
-    /**
-     * This stat is saved not as a custom tag, but as the vanilla HideFlag itself.
-     * Alas this is an empty array
-     */
-    @NotNull
-    @Override
-    public ArrayList<ItemTag> getAppliedNBT(@NotNull BooleanData data) {
-        return new ArrayList<>();
-    }
-
-    /**
-     * This stat is saved not as a custom tag, but as the vanilla HideFlag itself.
-     * Alas this method returns null.
-     */
     @Nullable
     @Override
-    public BooleanData getLoadedNBT(@NotNull ArrayList<ItemTag> storedTags) {
-        return null;
+    public BooleanComponent read(ReadMMOItem mmoitem) {
+        return mmoitem.getNBT().getItem().getItemMeta().hasItemFlag(ITEM_FLAG) ? new BooleanComponent(true) : null;
     }
 }

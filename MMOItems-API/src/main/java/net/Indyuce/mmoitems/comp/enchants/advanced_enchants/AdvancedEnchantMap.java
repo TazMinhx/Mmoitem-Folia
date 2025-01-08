@@ -6,6 +6,7 @@ import net.Indyuce.mmoitems.stat.data.type.StatData;
 import java.util.HashMap;
 import java.util.Map;
 
+@Deprecated
 public class AdvancedEnchantMap implements StatData {
     public final Map<String, Integer> enchants = new HashMap<>();
 

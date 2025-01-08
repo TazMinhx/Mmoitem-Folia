@@ -1,98 +1,56 @@
 package net.Indyuce.mmoitems.stat;
 
 import io.lumine.mythic.lib.MythicLib;
-import io.lumine.mythic.lib.api.item.ItemTag;
-import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.component.builtin.SkullTextureComponent;
-import net.Indyuce.mmoitems.stat.data.SkullTextureData;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
 import org.apache.commons.lang.Validate;
 import org.bukkit.Material;
-import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.SkullMeta;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.UUID;
-
 @HasCategory(cat = "item")
-public class SkullTextureStat extends ItemStat<SkullTextureData, SkullTextureData> {
+public class SkullTextureStat extends ItemStat<SkullTextureComponent> {
     public SkullTextureStat() {
         super("SKULL_TEXTURE", null);
 
         setComponentType(SkullTextureComponent.Type.init()
-                .setIcon(Material.PLAYER_HEAD)
-                .setName("Skull Texture")
-                .trimLore("Skull texture &nvalues &7can be found online on head databases. 1.20+ can also provide the texture URL directly, starting with `https://`")
+                .icon(Material.PLAYER_HEAD)
+                .name("Skull Texture")
+                .trimDescription("Skull texture &nvalues &7can be found online on head databases. 1.20+ can also provide the texture URL directly, starting with `https://`")
                 .build());
 
         setCompatibleMaterials(Material.PLAYER_HEAD);
+
+        // Skull texture is saved in the item meta
+        setItemMetaSaved(true);
     }
 
+    @Nullable
     @Override
-    public SkullTextureData whenInitialized(Object object) {
-        Validate.isTrue(object instanceof ConfigurationSection, "Must specify a config section");
-        ConfigurationSection config = (ConfigurationSection) object;
+    public SkullTextureComponent read(ReadMMOItem mmoitem) {
 
-        final String value = config.getString("value");
-        Validate.notNull(value, "Could not load skull texture value");
-
-        final String uuid = config.getString("uuid");
-        Validate.notNull(uuid, "Could not find skull texture UUID: re-enter your skull texture value and one will be selected randomly.");
-
-        final Object profile = MythicLib.plugin.getVersion().getWrapper().newProfile(UUID.fromString(uuid), value);
-        final SkullTextureData skullTexture = new SkullTextureData(profile);
-        return skullTexture;
-    }
-
-    @Override
-    public void whenApplied(@NotNull ItemStackBuilder item, @NotNull SkullTextureData data) {
-        if (item.getItemStack().getType() != Material.PLAYER_HEAD) return;
-
-        if (data.getGameProfile() != null)
-            MythicLib.plugin.getVersion().getWrapper().setProfile((SkullMeta) item.getMeta(), data.getGameProfile());
-    }
-
-    /**
-     * This stat is saved not as a custom tag, but as the vanilla HideFlag itself.
-     * Alas this is an empty array
-     */
-    @NotNull
-    @Override
-    public ArrayList<ItemTag> getAppliedNBT(@NotNull SkullTextureData data) {
-        return new ArrayList<>();
-    }
-
-    @Override
-    public void whenLoaded(@NotNull ReadMMOItem mmoitem) {
+        // TODO Better exception handling
         try {
-            // TODO better exception handling
             final ItemMeta meta = mmoitem.getNBT().getItem().getItemMeta();
             Validate.isTrue(meta instanceof SkullMeta, "Item is not a skull");
             final Object profile = MythicLib.plugin.getVersion().getWrapper().getProfile((SkullMeta) meta);
-            mmoitem.setData(ItemStats.SKULL_TEXTURE, new SkullTextureData(profile));
-        } catch (RuntimeException ignored) {
+            return new SkullTextureComponent(profile);
+
+        } catch (Exception ignored) {
+            return null;
         }
     }
 
-    /**
-     * This stat is saved not as a custom tag, but as the vanilla Head Texture itself.
-     * Alas this method returns null.
-     */
-    @Nullable
     @Override
-    public SkullTextureData getLoadedNBT(@NotNull ArrayList<ItemTag> storedTags) {
-        return null;
-    }
+    public void write(ItemStackBuilder builder, @NotNull SkullTextureComponent component) {
+        if (builder.getItemStack().getType() != Material.PLAYER_HEAD) return;
+        if (component.getValue() == null) return;
 
-    @NotNull
-    @Override
-    public SkullTextureData getClearStatData() {
-        return new SkullTextureData(null);
+        MythicLib.plugin.getVersion().getWrapper().setProfile((SkullMeta) builder.getMeta(), component.getValue());
     }
 }

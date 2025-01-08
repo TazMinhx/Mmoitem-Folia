@@ -16,7 +16,7 @@ import net.Indyuce.mmoitems.api.player.RPGPlayer;
 import net.Indyuce.mmoitems.api.util.message.Message;
 import net.Indyuce.mmoitems.stat.type.DoubleStat;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
-import net.Indyuce.mmoitems.stat.type.RequiredLevelStat;
+import net.Indyuce.mmoitems.stat.type.RequirementStat;
 import org.bukkit.*;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -138,7 +138,7 @@ public class AureliumSkillsHook implements RPGHandler, Listener {
         }
     }
 
-    public class RequiredProfessionStat extends RequiredLevelStat {
+    public class RequiredProfessionStat extends RequirementStat {
         private final Skill skill;
 
         public RequiredProfessionStat(Skills skill) {

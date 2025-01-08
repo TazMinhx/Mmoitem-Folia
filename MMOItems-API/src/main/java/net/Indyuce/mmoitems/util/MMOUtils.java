@@ -41,6 +41,14 @@ public class MMOUtils {
         return particle.getDataType() == Particle.DustOptions.class;
     }
 
+    public static PotionEffectType potionEffectTypeValueOf(String input) {
+        for (PotionEffectType candidate : PotionEffectType.values())
+            if (candidate.getName().equals(input))
+                return candidate;
+
+        throw new IllegalArgumentException(String.format("Could not find potion effect type with ID '%s'", input));
+    }
+
     public static List<String> trimString(int charactersPerLine, @NotNull String... inputs) {
         List<String> list = new ArrayList<>();
 

@@ -7,6 +7,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
 
+@Deprecated
 public class SoulboundData implements StatData {
     private final UUID uuid;
     private final String name;

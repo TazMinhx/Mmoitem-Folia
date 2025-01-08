@@ -1,26 +1,8 @@
 package net.Indyuce.mmoitems.gui.edition;
 
-import io.lumine.mythic.lib.UtilityMethods;
-import io.lumine.mythic.lib.api.util.AltChar;
-import net.Indyuce.mmoitems.ItemStats;
-import net.Indyuce.mmoitems.MMOItems;
-import net.Indyuce.mmoitems.api.CustomSound;
-import net.Indyuce.mmoitems.input.LegacyItemInputHandler;
-import net.Indyuce.mmoitems.api.item.template.MMOItemTemplate;
-import net.Indyuce.mmoitems.gui.Navigator;
-import net.Indyuce.mmoitems.util.MMOUtils;
-import org.bukkit.ChatColor;
-import org.bukkit.event.inventory.InventoryAction;
-import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.inventory.ItemFlag;
-import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.ItemMeta;
+// TODO
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
+/*
 @Deprecated
 public class SoundsEdition extends EditionInventory {
 	public static final Map<Integer, String> CORRESPONDING_SLOT = new HashMap<>();
@@ -103,4 +85,4 @@ public class SoundsEdition extends EditionInventory {
 			}
 		}
 	}
-}
+}*/

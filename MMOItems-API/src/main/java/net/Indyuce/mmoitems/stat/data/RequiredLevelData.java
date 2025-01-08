@@ -12,6 +12,7 @@ import net.Indyuce.mmoitems.MMOItems;
  * Used by the 'required level' item stat as well as the 'required profession'
  * stats for both MMOCore and AureliumSkills
  */
+@Deprecated
 public class RequiredLevelData extends DoubleData {
     public RequiredLevelData(double value) {
         super(value);

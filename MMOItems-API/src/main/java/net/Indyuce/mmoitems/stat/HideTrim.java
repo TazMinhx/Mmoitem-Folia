@@ -1,24 +1,16 @@
 package net.Indyuce.mmoitems.stat;
 
-import io.lumine.mythic.lib.api.item.ItemTag;
-import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.annotation.VersionDependant;
-import net.Indyuce.mmoitems.stat.data.BooleanData;
+import net.Indyuce.mmoitems.stat.component.builtin.BooleanComponent;
 import net.Indyuce.mmoitems.stat.type.BooleanStat;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemFlag;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-
-/**
- * @deprecated Merge with other Hide- stats
- */
-@Deprecated
 @VersionDependant(version = {1, 20})
 @HasCategory(cat = "tooltip")
 public class HideTrim extends BooleanStat {
@@ -26,36 +18,21 @@ public class HideTrim extends BooleanStat {
         super("HIDE_ARMOR_TRIM", Material.LEATHER_CHESTPLATE, "Hide Armor Trim",
                 "Hides armor trim from item lore.",
                 new String[]{"armor", "skin"});
+
+        // Item meta property for sure
+        setItemMetaSaved(true);
+
+        setDisplayInLore(false);
     }
 
     @Override
-    public void whenApplied(@NotNull ItemStackBuilder item, @NotNull BooleanData data) {
-        if (data.isEnabled()) item.getMeta().addItemFlags(ItemFlag.HIDE_ARMOR_TRIM);
+    public void write(ItemStackBuilder builder, @NotNull BooleanComponent component) {
+        if (component.getValue()) builder.getMeta().addItemFlags(ItemFlag.HIDE_ARMOR_TRIM);
     }
 
-    @Override
-    public void whenLoaded(@NotNull ReadMMOItem mmoitem) {
-        if (mmoitem.getNBT().getItem().getItemMeta().hasItemFlag(ItemFlag.HIDE_ARMOR_TRIM))
-            mmoitem.setData(ItemStats.HIDE_ARMOR_TRIM, new BooleanData(true));
-    }
-
-    /**
-     * This stat is saved not as a custom tag, but as the vanilla HideFlag itself.
-     * Alas this is an empty array
-     */
-    @NotNull
-    @Override
-    public ArrayList<ItemTag> getAppliedNBT(@NotNull BooleanData data) {
-        return new ArrayList<>();
-    }
-
-    /**
-     * This stat is saved not as a custom tag, but as the vanilla HideFlag itself.
-     * Alas this method returns null.
-     */
     @Nullable
     @Override
-    public BooleanData getLoadedNBT(@NotNull ArrayList<ItemTag> storedTags) {
-        return null;
+    public BooleanComponent read(ReadMMOItem mmoitem) {
+        return mmoitem.getNBT().getItem().getItemMeta().hasItemFlag(ItemFlag.HIDE_ARMOR_TRIM) ? new BooleanComponent(true) : null;
     }
 }

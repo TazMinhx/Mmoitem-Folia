@@ -1,30 +1,20 @@
 package net.Indyuce.mmoitems.comp.mmocore.stat;
 
 import net.Indyuce.mmocore.api.player.attribute.PlayerAttribute;
-import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
-import net.Indyuce.mmoitems.stat.data.DoubleData;
-import net.Indyuce.mmoitems.stat.type.DoubleStat;
+import net.Indyuce.mmoitems.stat.component.type.builtin.NumberComponentType;
+import net.Indyuce.mmoitems.stat.type.IntegerStat;
 import org.bukkit.Material;
-import org.jetbrains.annotations.NotNull;
 
 @HasCategory(cat = "mmocore_attributes")
-public class ExtraAttribute extends DoubleStat {
+public class ExtraAttribute extends IntegerStat {
     public ExtraAttribute(PlayerAttribute attribute) {
-        super("ADDITIONAL_" + attribute.getId().toUpperCase().replace("-", "_"), Material.LIME_DYE, "Additional " + attribute.getName() + " (MMOCore)",
-                "Amount of points in attribute " + attribute.getName() + " the player is provided when holding/wearing this item.",
-                new String[]{"!block", "all"});
-    }
+        super("ADDITIONAL_" + attribute.getId().toUpperCase().replace("-", "_"), new String[]{"!block", "all"});
 
-    @Override
-    @Deprecated
-    public void whenApplied(@NotNull ItemStackBuilder item, @NotNull DoubleData data) {
-
-        // Lore Management
-        int lvl = (int) Math.round(data.getValue());
-        item.getLore().insert(getPath(), DoubleStat.formatPath(getPath(), getGeneralStatFormat(), false, false, lvl));
-
-        // Insert NBT
-        item.addItemTag(getAppliedNBT(data));
+        setComponentType(NumberComponentType.integer()
+                .icon(Material.LIME_DYE)
+                .name(String.format("Additional %s (MMOCore)", attribute.getName()))
+                .trimDescription("Amount of points in attribute " + attribute.getName() + " the player is provided when holding/wearing this item.")
+                .build());
     }
 }

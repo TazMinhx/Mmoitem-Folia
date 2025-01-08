@@ -2,6 +2,7 @@ package net.Indyuce.mmoitems.stat.data;
 
 import org.bukkit.configuration.ConfigurationSection;
 
+@Deprecated
 public class SoundData {
 	private final String sound;
 	private final double volume, pitch;

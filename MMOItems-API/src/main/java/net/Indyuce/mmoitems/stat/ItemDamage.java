@@ -1,20 +1,17 @@
 package net.Indyuce.mmoitems.stat;
 
-import io.lumine.mythic.lib.api.item.ItemTag;
-import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.api.util.NumericStatFormula;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.behaviour.GemStoneStat;
+import net.Indyuce.mmoitems.stat.component.builtin.DoubleComponent;
 import net.Indyuce.mmoitems.stat.data.DoubleData;
 import net.Indyuce.mmoitems.stat.type.DoubleStat;
 import org.bukkit.Material;
 import org.bukkit.inventory.meta.Damageable;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-
-import java.util.ArrayList;
 
 /**
  * Item damage is the item's vanilla damage. This is not the item's current
@@ -29,52 +26,27 @@ import java.util.ArrayList;
 public class ItemDamage extends DoubleStat implements GemStoneStat {
     public ItemDamage() {
         super("ITEM_DAMAGE", Material.FISHING_ROD, "Base Item Damage", "Default item damage. This does &cNOT &7impact the item's max durability.");
+
+        setLegacyLanguagePath("durability");
+    }
+
+    @Nullable
+    @Override
+    public DoubleComponent read(ReadMMOItem mmoitem) {
+        if (!(mmoitem.getNBT().getItem().getItemMeta() instanceof Damageable)) return null;
+
+        final int dmg = ((Damageable) mmoitem.getNBT().getItem().getItemMeta()).getDamage();
+        return dmg > 0 ? new DoubleComponent(dmg) : null;
     }
 
     @Override
-    public void whenApplied(@NotNull ItemStackBuilder item, @NotNull DoubleData data) {
-        if (item.getMeta() instanceof Damageable) {
-            final int dmg = (int) data.getValue();
-            if (dmg > 0) ((Damageable) item.getMeta()).setDamage(dmg);
-        }
+    public void write(ItemStackBuilder builder, @NotNull DoubleComponent component) {
+        if (builder.getMeta() instanceof Damageable && component.getValue() > 0)
+            ((Damageable) builder.getMeta()).setDamage((int) component.getValue());
     }
 
     @Override
     public void whenPreviewed(@NotNull ItemStackBuilder item, @NotNull DoubleData currentData, @NotNull NumericStatFormula templateData) throws IllegalArgumentException {
-        whenApplied(item, currentData);
-    }
-
-    /**
-     * This stat is saved not as a custom tag, but as the vanilla HideFlag itself.
-     * Alas this is an empty array
-     */
-    @NotNull
-    @Override
-    public ArrayList<ItemTag> getAppliedNBT(@NotNull DoubleData data) {
-        return new ArrayList<>();
-    }
-
-    @Override
-    public void whenLoaded(@NotNull ReadMMOItem mmoitem) {
-        if (mmoitem.getNBT().getItem().getItemMeta() instanceof Damageable) {
-            final int dmg = ((Damageable) mmoitem.getNBT().getItem().getItemMeta()).getDamage();
-            if (dmg > 0) mmoitem.setData(ItemStats.ITEM_DAMAGE, new DoubleData(dmg));
-        }
-    }
-
-    /**
-     * This stat is saved not as a custom tag, but as the vanilla HideFlag itself.
-     * Alas this method returns null.
-     */
-    @Nullable
-    @Override
-    public DoubleData getLoadedNBT(@NotNull ArrayList<ItemTag> storedTags) {
-        return null;
-    }
-
-    @Override
-    public String getLegacyTranslationPath() {
-        // Should be useless
-        return "durability";
+        //TODO whenApplied(item, currentData);
     }
 }

@@ -40,28 +40,28 @@ public class ArmorTrimStat extends StringStat implements GemStoneStat {
         ComponentType<?, ?> trimMaterialSubtype = StringComponentType
                 .withChoices(Registry.TRIM_MATERIAL.stream().map(mat -> new HintedString(mat.getKey().toString())).collect(Collectors.toList()))
                 .adaptor(ArmorTrimStat::fixNamespacedKey)
-                .setIcon(Material.LEATHER_CHESTPLATE)
-                .setName("Trim Material")
-                .trimLore("Material to trim your armor with.")
+                .icon(Material.LEATHER_CHESTPLATE)
+                .name("Trim Material")
+                .trimDescription("Material to trim your armor with.")
                 .build();
 
         ComponentType<?, ?> trimPatternSubtype = StringComponentType
                 .withChoices(Registry.TRIM_PATTERN.stream().map(pattern -> new HintedString(pattern.getKey().toString())).collect(Collectors.toList()))
                 .adaptor(ArmorTrimStat::fixNamespacedKey)
-                .setIcon(Material.LEATHER_CHESTPLATE)
-                .setName("Trim Pattern")
-                .trimLore("Material to trim your armor with.")
+                .icon(Material.LEATHER_CHESTPLATE)
+                .name("Trim Pattern")
+                .trimDescription("Material to trim your armor with.")
                 .build();
 
-        setComponentType(ObjectComponentType.object()
+        setComponentType(ObjectComponentType.init()
                 .addField("material", trimMaterialSubtype)
                 .addField("pattern", trimPatternSubtype)
-                .setIcon(Material.LEATHER_CHESTPLATE)
-                .setName("Armor Trim")
-                .trimLore("Options for armor trim.")
+                .icon(Material.LEATHER_CHESTPLATE)
+                .name("Armor Trim")
+                .trimDescription("Options for armor trim.")
                 .build());
 
-        // TODO legacy config adapter from 'trim-material' and 'trim-pattern' instead.
+        // TODO syntax adapter from 'trim-material' and 'trim-pattern' instead.
     }
 
     public static String fixNamespacedKey(String str) {

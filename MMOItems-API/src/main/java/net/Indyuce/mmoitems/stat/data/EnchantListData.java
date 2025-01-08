@@ -14,6 +14,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 
+@Deprecated
 public class EnchantListData implements StatData, Mergeable<EnchantListData> {
     private final Map<Enchantment, Integer> enchants = new HashMap<>();
 

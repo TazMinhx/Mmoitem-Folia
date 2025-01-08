@@ -2,6 +2,8 @@ package net.Indyuce.mmoitems.stat.component.type.builtin;
 
 import io.lumine.mythic.lib.MythicLib;
 import io.lumine.mythic.lib.gson.JsonElement;
+import io.lumine.mythic.lib.gson.JsonPrimitive;
+import net.Indyuce.mmoitems.api.item.build.MMOItemBuilder;
 import net.Indyuce.mmoitems.stat.component.LoreWrapper;
 import net.Indyuce.mmoitems.stat.component.builtin.BooleanComponent;
 import net.Indyuce.mmoitems.stat.component.model.builtin.BooleanModel;
@@ -15,7 +17,7 @@ public class BooleanComponentType extends ComponentType<BooleanModel, BooleanCom
     public MergeMecanism mergeMecanism = MergeMecanism.OR;
 
     @Override
-    public void editionUiFormat(LoreWrapper lore, BooleanModel model) {
+    public void displayInEditor(LoreWrapper lore, BooleanModel model) {
         Boolean effectiveValue;
         if (model.getValue() != null) effectiveValue = model.getValue();
         else if (model.getChance() >= 1) effectiveValue = true;
@@ -39,25 +41,26 @@ public class BooleanComponentType extends ComponentType<BooleanModel, BooleanCom
         return probability / 100;
     }
 
+    @NotNull
     @Override
     public BooleanComponent fromJson(@NotNull JsonElement json) {
         return new BooleanComponent(json.getAsBoolean());
     }
 
-    @NotNull
-    public static Builder toggle() {
-        return new BooleanComponentType().new Builder();
+    @Override
+    public BooleanComponent generateEmptyComponent() {
+        return new BooleanComponent(false);
     }
 
-    public class Builder extends ComponentType<BooleanModel, BooleanComponent>.Builder {
-        Builder() {
-            setActionLoreTags("Left click to switch this value.", "Right click to choose a probability to have this option.");
-            setTerminal(true);
-        }
+    @Override
+    public JsonElement toJson(@NotNull BooleanComponent component) {
+        // TODO define rules. keep false, keep true etc?
+        return new JsonPrimitive(component.getValue());
+    }
 
-        public BooleanComponentType build() {
-            return (BooleanComponentType) super.build();
-        }
+    @Override
+    public BooleanComponent randomize(BooleanModel model, MMOItemBuilder builder) {
+        return model.randomize(this, builder);
     }
 
     public static enum MergeMecanism {
@@ -71,4 +74,22 @@ public class BooleanComponentType extends ComponentType<BooleanModel, BooleanCom
          */
         XOR,
     }
+
+    //region Build
+    @NotNull
+    public static Builder toggle() {
+        return new BooleanComponentType().new Builder();
+    }
+
+    public class Builder extends ComponentType<BooleanModel, BooleanComponent>.Builder {
+        Builder() {
+            actionLoreTags("Left click to switch this value.", "Right click to choose a probability to have this option.");
+            terminal(true);
+        }
+
+        public BooleanComponentType build() {
+            return (BooleanComponentType) super.build();
+        }
+    }
+    //endregion
 }

@@ -1,11 +1,15 @@
 package net.Indyuce.mmoitems.stat.component.type.builtin;
 
 import io.lumine.mythic.lib.gson.JsonElement;
+import io.lumine.mythic.lib.gson.JsonPrimitive;
 import io.lumine.mythic.lib.util.annotation.NotUsed;
+import net.Indyuce.mmoitems.api.item.build.MMOItemBuilder;
 import net.Indyuce.mmoitems.api.util.NumericStatFormula;
 import net.Indyuce.mmoitems.stat.component.LoreWrapper;
 import net.Indyuce.mmoitems.stat.component.builtin.DoubleComponent;
-import net.Indyuce.mmoitems.stat.component.model.builtin.DoubleModel;
+import net.Indyuce.mmoitems.stat.component.builtin.IntegerComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.NumberComponent;
+import net.Indyuce.mmoitems.stat.component.model.builtin.NumberModel;
 import net.Indyuce.mmoitems.stat.component.type.ComponentType;
 import org.apache.commons.lang.Validate;
 import org.bukkit.attribute.Attribute;
@@ -15,7 +19,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.text.DecimalFormat;
 
-public class DoubleComponentType extends ComponentType<DoubleModel, DoubleComponent> {
+public class NumberComponentType extends ComponentType<NumberModel, NumberComponent> {
 
     /**
      * Are higher values of this component better or worse? Debuff stats
@@ -24,11 +28,14 @@ public class DoubleComponentType extends ComponentType<DoubleModel, DoubleCompon
      */
     public boolean moreIsBetter = true;
 
+    public boolean loreDisplayPlus = true;
+
     /**
-     * Does this stat support negative stat values?
+     * Does this component support negative stat values?
      */
     @NotUsed
     public boolean negativeValues = true;
+
     public double multiplyConstant = 1;
 
     /**
@@ -42,15 +49,24 @@ public class DoubleComponentType extends ComponentType<DoubleModel, DoubleCompon
      * Otherwise, this prevents the overriding of ability modifiers.
      */
     public boolean keepZeroValues = false;
+
+    /**
+     * @see IntegerComponent
+     * @see DoubleComponent
+     * @see NumberComponent
+     */
     public boolean integerValue;
 
     /**
      * Should components be displayed using roman integer format.
      */
     public boolean useRoman = false;
+
     // TODO edit with config. if none specified, fetch from MythicLib
     public DecimalFormat decFormat = new DecimalFormat("0.####");
-    public DoubleComponentType.MergeMecanism mergeMecanism = DoubleComponentType.MergeMecanism.SUM;
+
+    public NumberComponentType.MergeMecanism mergeMecanism = NumberComponentType.MergeMecanism.SUM;
+
     private Attribute attribute;
 
     /**
@@ -63,27 +79,8 @@ public class DoubleComponentType extends ComponentType<DoubleModel, DoubleCompon
      */
     private boolean attackWeaponStat;
 
-    /**
-     * Proper stats should not transfer to items on gemstone application.
-     */
-    private boolean transferWithGemstones;
-
-    @NotNull
-    public static Builder numericInt() {
-        return new DoubleComponentType().new Builder().integer();
-    }
-
-    @NotNull
-    public static Builder numeric() {
-        return new DoubleComponentType().new Builder();
-    }
-
     public boolean isAttackWeapon() {
         return attackWeaponStat;
-    }
-
-    public boolean transfersFromGemstones() {
-        return transferWithGemstones;
     }
 
     /**
@@ -114,13 +111,14 @@ public class DoubleComponentType extends ComponentType<DoubleModel, DoubleCompon
         return new NumericStatFormula(playerInput).toBukkitConfigurationObject(keepZeroValues);
     }
 
+    @NotNull
     @Override
-    public DoubleComponent fromJson(@NotNull JsonElement json) {
-        return new DoubleComponent(json.getAsDouble());
+    public NumberComponent fromJson(@NotNull JsonElement json) {
+        return integerValue ? new IntegerComponent(json.getAsInt()) : new DoubleComponent(json.getAsDouble());
     }
 
     @Override
-    public void editionUiFormat(LoreWrapper lore, DoubleModel model) {
+    public void displayInEditor(LoreWrapper lore, NumberModel model) {
         NumericStatFormula formula = model.getFormula();
 
         // Uniform distribution
@@ -146,8 +144,24 @@ public class DoubleComponentType extends ComponentType<DoubleModel, DoubleCompon
     }
 
     @Override
-    public DoubleModel fromConfig(@NotNull Object configObject) {
-        return new DoubleModel(new NumericStatFormula(configObject));
+    public NumberModel fromConfig(@NotNull Object configObject) {
+        return new NumberModel(new NumericStatFormula(configObject));
+    }
+
+    @Override
+    public NumberComponent generateEmptyComponent() {
+        return integerValue ? new IntegerComponent(0) : new DoubleComponent(0);
+    }
+
+    @Override
+    public JsonElement toJson(@NotNull NumberComponent component) {
+        // TODO rules to keep 0, negative etc.
+        return new JsonPrimitive(component.numberValue());
+    }
+
+    @Override
+    public NumberComponent randomize(NumberModel model, MMOItemBuilder builder) {
+        return model.randomize(this, builder);
     }
 
     public static enum MergeMecanism {
@@ -159,56 +173,69 @@ public class DoubleComponentType extends ComponentType<DoubleModel, DoubleCompon
         SUM,
     }
 
-    public class Builder extends ComponentType<DoubleModel, DoubleComponent>.Builder {
+    //region Build
+
+    @NotNull
+    public static Builder integer() {
+        return new NumberComponentType().new Builder().integer();
+    }
+
+    @NotNull
+    public static Builder decimal() {
+        return new NumberComponentType().new Builder();
+    }
+
+    public class Builder extends ComponentType<NumberModel, NumberComponent>.Builder {
         Builder() {
-            setActionLoreTags("Left click to edit this number.", "Right click to remove this option.");
-            setTerminal(true);
+            actionLoreTags("Left click to edit this number.", "Right click to remove this option.");
+            terminal(true);
         }
 
         public Builder attribute(@Nullable Attribute attribute) {
-            DoubleComponentType.this.attribute = attribute;
+            NumberComponentType.this.attribute = attribute;
             return this;
         }
 
-        public Builder moreIsBetter(boolean val) {
-            DoubleComponentType.this.moreIsBetter = val;
+        public Builder moreIsBetter(boolean moreIsBetter) {
+            NumberComponentType.this.moreIsBetter = moreIsBetter;
             return this;
         }
 
-        public Builder transferWithGemstones(boolean val) {
-            DoubleComponentType.this.transferWithGemstones = val;
+        public Builder loreDisplayPlus(boolean loreDisplayPlus) {
+            NumberComponentType.this.loreDisplayPlus = loreDisplayPlus;
             return this;
         }
 
         public Builder integer() {
-            DoubleComponentType.this.integerValue = true;
+            NumberComponentType.this.integerValue = true;
             return this;
         }
 
-        public Builder multiplyWhenDisplayed(double coef) {
-            DoubleComponentType.this.multiplyConstant = coef;
+        public Builder multiplyWhenDisplayed(double multiplyConstant) {
+            NumberComponentType.this.multiplyConstant = multiplyConstant;
             return this;
         }
 
         public Builder keepZeroValues(boolean keepZeroValues) {
-            DoubleComponentType.this.keepZeroValues = keepZeroValues;
+            NumberComponentType.this.keepZeroValues = keepZeroValues;
             return this;
         }
 
-        public Builder useRoman() {
+        public Builder useRoman(boolean useRoman) {
             Validate.isTrue(integerValue, "Roman display is only available with integer stats");
-            DoubleComponentType.this.useRoman = true;
+            NumberComponentType.this.useRoman = useRoman;
             return this;
         }
 
         public Builder attackWeaponStat() {
             Validate.notNull(attribute, "Attribute must be set for attack weapon stats");
-            DoubleComponentType.this.attackWeaponStat = true;
+            NumberComponentType.this.attackWeaponStat = true;
             return this;
         }
 
-        public DoubleComponentType build() {
-            return (DoubleComponentType) super.build();
+        public NumberComponentType build() {
+            return (NumberComponentType) super.build();
         }
     }
+    //endregion
 }

@@ -1,10 +1,6 @@
 package net.Indyuce.mmoitems.stat;
 
-import io.lumine.mythic.lib.api.item.ItemTag;
 import io.lumine.mythic.lib.api.item.NBTItem;
-import io.lumine.mythic.lib.api.item.SupportedNBTTagValues;
-import io.lumine.mythic.lib.gson.JsonParser;
-import io.lumine.mythic.lib.gson.JsonSyntaxException;
 import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.Type;
@@ -13,7 +9,6 @@ import net.Indyuce.mmoitems.api.interaction.Consumable;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.LiveMMOItem;
 import net.Indyuce.mmoitems.api.item.mmoitem.MMOItem;
-import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.api.item.mmoitem.VolatileMMOItem;
 import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.Indyuce.mmoitems.api.util.message.Message;
@@ -22,7 +17,6 @@ import net.Indyuce.mmoitems.gui.edition.UpgradingEdition;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.behaviour.ConsumableItemInteraction;
 import net.Indyuce.mmoitems.stat.data.UpgradeData;
-import net.Indyuce.mmoitems.stat.data.type.StatData;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
 import net.Indyuce.mmoitems.util.MMOUtils;
 import org.apache.commons.lang.Validate;
@@ -35,9 +29,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.Random;
 
 @HasCategory(cat = "upgrading")
@@ -73,14 +65,6 @@ public class UpgradeStat extends ItemStat<UpgradeData, UpgradeData> implements C
         if (data.getMaxUpgrades() > 0)
             item.getLore().insert(getPath(),
                     getGeneralStatFormat().replace("{value}", String.valueOf(data.getMaxUpgrades())));
-    }
-
-    @NotNull
-    @Override
-    public ArrayList<ItemTag> getAppliedNBT(@NotNull UpgradeData data) {
-        ArrayList<ItemTag> ret = new ArrayList<>();
-        ret.add(new ItemTag(getNBTPath(), data.toString()));
-        return ret;
     }
 
     @Deprecated
@@ -138,44 +122,6 @@ public class UpgradeStat extends ItemStat<UpgradeData, UpgradeData> implements C
         inv.registerTemplateEdition();
         inv.getPlayer().sendMessage(
                 MMOItems.plugin.getPrefix() + "Upgrading template successfully changed to " + ChatColor.GOLD + message + ChatColor.GRAY + ".");
-    }
-
-    @Override
-    public void whenLoaded(@NotNull ReadMMOItem mmoitem) {
-
-        // Get Tags
-        ArrayList<ItemTag> tags = new ArrayList<>();
-        if (mmoitem.getNBT().hasTag(getNBTPath()))
-            tags.add(ItemTag.getTagAtPath(getNBTPath(), mmoitem.getNBT(), SupportedNBTTagValues.STRING));
-        StatData data = getLoadedNBT(tags);
-        if (data != null) {
-            mmoitem.setData(this, data);
-        }
-    }
-
-    @Nullable
-    @Override
-    public UpgradeData getLoadedNBT(@NotNull ArrayList<ItemTag> storedTags) {
-
-        // Gettag
-        ItemTag uTag = ItemTag.getTagAtPath(getNBTPath(), storedTags);
-
-        if (uTag != null) {
-
-            try {
-
-                // Cook Upgrade Data
-                return new UpgradeData(new JsonParser().parse((String) uTag.getValue()).getAsJsonObject());
-
-            } catch (JsonSyntaxException | IllegalStateException exception) {
-                /*
-                 * OLD ITEM WHICH MUST BE UPDATED.
-                 */
-            }
-        }
-
-        // Nope
-        return null;
     }
 
     @NotNull
