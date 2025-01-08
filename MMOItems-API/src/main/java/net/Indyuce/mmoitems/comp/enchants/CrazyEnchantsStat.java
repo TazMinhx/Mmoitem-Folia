@@ -26,9 +26,9 @@ public class CrazyEnchantsStat extends ItemStat<SimpleComponent<Map<CEnchantment
     public CrazyEnchantsStat() {
         super("CRAZY_ENCHANTS", null);
 
-        setComponentType(VoidComponentType.init().build());
-
-        setInternal(true);
+        setComponentType(VoidComponentType.init()
+                .internal(true)
+                .build());
     }
 
     @Nullable

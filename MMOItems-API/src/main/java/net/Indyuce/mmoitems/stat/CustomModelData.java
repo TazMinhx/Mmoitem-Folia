@@ -17,7 +17,7 @@ public class CustomModelData extends IntegerStat implements GemStoneStat {
         setComponentType(NumberComponentType.integer()
                 .icon(Material.PAINTING)
                 .name("Custom Model Data")
-                .trimDescription("The 1.14+ custom model data of your item.")
+                .trimdesc("The 1.14+ custom model data of your item.")
                 .build());
 
         setDisplayInLore(false);

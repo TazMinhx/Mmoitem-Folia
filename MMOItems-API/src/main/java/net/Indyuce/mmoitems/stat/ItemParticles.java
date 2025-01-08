@@ -24,26 +24,22 @@ public class ItemParticles extends ItemStat<ObjectComponent> {
         super("ITEM_PARTICLES", new String[]{"all", "!block"});
 
         setComponentType(ObjectComponentType.init()
-                .addField("Particle", StringComponentType.particleEnum()
-                        .icon(Material.REDSTONE)
-                        .name("Particle")
-                        .trimDescription("The particle spawned. Examples: FLAME, SMOKE...")
-                        .build())
+                .addField("Particle", StringComponentType.particleEnum().build())
                 .addField("Type", StringComponentType.fromEnum(ParticleType::valueOf, PARTICLE_TYPE_NAMES)
                         .icon(Material.COMMAND_BLOCK)
                         .name("Particle Type")
-                        .trimDescription("Not the particle spawned, but the shape of the effect.")
+                        .trimdesc("Not the particle spawned, but the shape of the effect.")
                         .build())
                 .addField("Color", ObjectComponentType.color()
                         .icon(Material.RED_WOOL)
                         .name("Color")
-                        .trimDescription("When using a colorable particle like REDSTONE, you also need to specify a particle color.")
+                        .trimdesc("When using a colorable particle like REDSTONE, you also need to specify a particle color.")
                         .build())
                 .addField("Modifiers", ObjectComponentType.init().build())
 
                 .icon(Material.PINK_STAINED_GLASS)
                 .name("Item Particle Effect")
-                .trimDescription("The particles displayed when holding or wearing your item. MMOItems has a predefined set of hard-coded particle effects for your items. If you want something more configurable, you can always recreate custom item particles effects using an ability on timer.")
+                .trimdesc("The particles displayed when holding or wearing your item. MMOItems has a predefined set of hard-coded particle effects for your items. If you want something more configurable, you can always recreate custom item particles effects using an ability on timer.")
                 .build());
 
         setDisplayInLore(false);

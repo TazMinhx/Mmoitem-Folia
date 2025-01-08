@@ -33,11 +33,10 @@ public class AdvancedEnchantsStat extends ItemStat<SimpleComponent<Map<String, I
         Validate.notNull(aePlugin, "Could not find plugin AdvancedEnchants");
         aeNamespace = new NamespacedKey(aePlugin, "ignored").getNamespace();
 
-        setInternal(true);
-
         // TODO make it possible to register stats from the UI directly.
 
         setComponentType(VoidComponentType.init()
+                .internal(true)
                 //.setIcon(Material.EXPERIENCE_BOTTLE)
                 //.setName("Advanced Enchants")
                 //.trimLore("The enchants from AdvancedEnchants to be applied to this item. Use the following format for inputs: '[internal_name] [level]'")

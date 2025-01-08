@@ -16,7 +16,7 @@ public class MaterialStat extends ItemStat<MaterialComponent> {
         setComponentType(MaterialComponent.Type.init()
                 .icon(org.bukkit.Material.GRASS_BLOCK)
                 .name("Item Material")
-                .trimDescription("The material of your item. This option determines quite a lot of properties of your item, like durability, interactions with blocks etc. Therefore, you should use a material that makes sense with your item use case.")
+                .trimdesc("The material of your item. This option determines quite a lot of properties of your item, like durability, interactions with blocks etc. Therefore, you should use a material that makes sense with your item use case.")
                 .build());
     }
 

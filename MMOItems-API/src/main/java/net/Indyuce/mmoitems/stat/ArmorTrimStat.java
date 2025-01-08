@@ -5,7 +5,6 @@ import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.annotation.VersionDependant;
 import net.Indyuce.mmoitems.stat.behaviour.GemStoneStat;
-import net.Indyuce.mmoitems.stat.component.type.ComponentType;
 import net.Indyuce.mmoitems.stat.component.type.builtin.ObjectComponentType;
 import net.Indyuce.mmoitems.stat.component.type.builtin.StringComponentType;
 import net.Indyuce.mmoitems.stat.data.StringData;
@@ -37,28 +36,24 @@ public class ArmorTrimStat extends StringStat implements GemStoneStat {
         if (!isEnabled()) return;
         // VERSION DEPENDENT CODE AHEAD!!
 
-        ComponentType<?, ?> trimMaterialSubtype = StringComponentType
-                .withChoices(Registry.TRIM_MATERIAL.stream().map(mat -> new HintedString(mat.getKey().toString())).collect(Collectors.toList()))
-                .adaptor(ArmorTrimStat::fixNamespacedKey)
-                .icon(Material.LEATHER_CHESTPLATE)
-                .name("Trim Material")
-                .trimDescription("Material to trim your armor with.")
-                .build();
-
-        ComponentType<?, ?> trimPatternSubtype = StringComponentType
-                .withChoices(Registry.TRIM_PATTERN.stream().map(pattern -> new HintedString(pattern.getKey().toString())).collect(Collectors.toList()))
-                .adaptor(ArmorTrimStat::fixNamespacedKey)
-                .icon(Material.LEATHER_CHESTPLATE)
-                .name("Trim Pattern")
-                .trimDescription("Material to trim your armor with.")
-                .build();
-
         setComponentType(ObjectComponentType.init()
-                .addField("material", trimMaterialSubtype)
-                .addField("pattern", trimPatternSubtype)
+                .addField("material", StringComponentType
+                        .withChoices(Registry.TRIM_MATERIAL.stream().map(mat -> new HintedString(mat.getKey().toString())).collect(Collectors.toList()))
+                        .adaptor(ArmorTrimStat::fixNamespacedKey)
+                        .icon(Material.LEATHER_CHESTPLATE)
+                        .name("Trim Material")
+                        .trimdesc("Material to trim your armor with.")
+                        .build())
+                .addField("pattern", StringComponentType
+                        .withChoices(Registry.TRIM_PATTERN.stream().map(pattern -> new HintedString(pattern.getKey().toString())).collect(Collectors.toList()))
+                        .adaptor(ArmorTrimStat::fixNamespacedKey)
+                        .icon(Material.LEATHER_CHESTPLATE)
+                        .name("Trim Pattern")
+                        .trimdesc("Material to trim your armor with.")
+                        .build())
                 .icon(Material.LEATHER_CHESTPLATE)
                 .name("Armor Trim")
-                .trimDescription("Options for armor trim.")
+                .trimdesc("Options for armor trim.")
                 .build());
 
         // TODO syntax adapter from 'trim-material' and 'trim-pattern' instead.

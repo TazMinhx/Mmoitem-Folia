@@ -13,7 +13,7 @@ public class ActionRightClick extends StringStat {
         setComponentType(StringComponentType.skillHandler()
                 .icon(Material.COMMAND_BLOCK_MINECART)
                 .name("Right Click Action")
-                .trimDescription("ID of skill ran when right clicking. When used, The item will naturally apply item costs like mana, stamina, cooldown. This option overrides the script/skill provided by the item type.")
+                .trimdesc("ID of skill ran when right clicking. When used, The item will naturally apply item costs like mana, stamina, cooldown. This option overrides the script/skill provided by the item type.")
                 .build());
 
         setDisplayInLore(false);

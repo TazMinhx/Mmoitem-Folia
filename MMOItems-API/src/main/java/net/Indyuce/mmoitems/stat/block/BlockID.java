@@ -18,7 +18,7 @@ public class BlockID extends DoubleStat {
         setComponentType(NumberComponentType.integer()
                 .icon(Material.STONE)
                 .name("Block ID")
-                .trimDescription("This value deterimnes what custom block will be placed on the ground.")
+                .trimdesc("This value deterimnes what custom block will be placed on the ground.")
                 .build());
     }
 
@@ -32,6 +32,6 @@ public class BlockID extends DoubleStat {
 
     @Override
     public void whenPreviewed(@NotNull ItemStackBuilder item, @NotNull DoubleData currentData, @NotNull NumericStatFormula templateData) throws IllegalArgumentException {
-        //TODO whenApplied(item, currentData);
+        previewPlaceholderTodo(item);
     }
 }

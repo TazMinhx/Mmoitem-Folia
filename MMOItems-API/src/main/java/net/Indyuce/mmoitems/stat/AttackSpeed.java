@@ -17,7 +17,7 @@ public class AttackSpeed extends DoubleStat {
                 //.setKey("ATTACK_SPEED")
                 .icon(Material.LIGHT_GRAY_DYE)
                 .name("Attack Speed")
-                .trimDescription("The speed at which you may attack with your weapon, in atks/sec.")
+                .trimdesc("The speed at which you may attack with your weapon, in atks/sec.")
                 .build());
     }
 }

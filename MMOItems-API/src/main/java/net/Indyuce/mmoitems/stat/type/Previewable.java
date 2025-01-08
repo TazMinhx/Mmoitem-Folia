@@ -10,10 +10,10 @@ import org.jetbrains.annotations.NotNull;
  * it is crafted (say, a double stat displays a range of the
  * values it can have) than when its crafted (where the double
  * stat displays the RNG result it got when crafted)
+ * <p>
+ * TODO generalize this via double components.
  *
  * @author Gunging
- *
- * // TODO generalize this via double components.
  */
 @Deprecated
 public interface Previewable<R extends RandomStatData<S>, S extends StatData> {
@@ -22,10 +22,9 @@ public interface Previewable<R extends RandomStatData<S>, S extends StatData> {
      * Literally a copy of {@link ItemStat#whenApplied(ItemStackBuilder, StatData)}
      * but that puts the 'preview lore' in instead of the actual stat lore.
      *
-     * @param item Item being built
-     * @param currentData Current Data of the item
+     * @param item         Item being built
+     * @param currentData  Current Data of the item
      * @param templateData Random Data of the item
-     *
      * @throws IllegalArgumentException If something go wrong
      */
     void whenPreviewed(@NotNull ItemStackBuilder item, @NotNull S currentData, @NotNull R templateData) throws IllegalArgumentException;

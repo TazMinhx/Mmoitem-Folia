@@ -22,7 +22,7 @@ public class ItemTypeRestriction extends ItemStat<ArrayComponent<StringComponent
         setComponentType(ArrayComponentType.arrayOf(StringComponentType.itemType().build())
                 .icon(Material.EMERALD)
                 .name("Item Type Restriction")
-                .trimDescription("This option defines the item types on which your gem can be applied.")
+                .trimdesc("This option defines the item types on which your gem can be applied.")
                 .build());
 
         setDisplayInLore(false);

@@ -18,6 +18,7 @@ import net.Indyuce.mmoitems.stat.component.type.ComponentType;
 import net.Indyuce.mmoitems.util.HintedString;
 import net.Indyuce.mmoitems.util.MMOUtils;
 import org.apache.commons.lang.Validate;
+import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.potion.PotionEffectType;
@@ -134,7 +135,13 @@ public class StringComponentType extends ComponentType<StringModel, StringCompon
     private static final Lazy<List<HintedString>> PARTICLE_NAMES = Lazy.of(() -> Arrays.stream(Particle.values()).map(tt -> new HintedString(tt.name())).collect(Collectors.toList()));
 
     public static StringComponentType.Builder particleEnum() {
-        return fromEnum(Particle::valueOf, PARTICLE_NAMES);
+        StringComponentType.Builder builder = fromEnum(Particle::valueOf, PARTICLE_NAMES);
+
+        builder.icon(Material.BLAZE_POWDER)
+                .name("Particle")
+                .trimdesc("The particle being spawned, such as FLAME, SMOKE...");
+
+        return builder;
     }
 
     private static final Lazy<List<HintedString>> TRIGGER_TYPE_NAMES = Lazy.of(() -> TriggerType.values().stream().map(tt -> new HintedString(tt.name())).collect(Collectors.toList()));

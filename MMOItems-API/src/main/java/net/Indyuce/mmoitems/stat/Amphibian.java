@@ -38,7 +38,7 @@ public class Amphibian extends StringStat implements ItemRestriction, GemStoneSt
         setComponentType(StringComponentType.withChoices(NORMAL, DRY, WET, DAMP, LAVA, MOLTEN, LIQUID, SUBMERGED)
                 .icon(Material.WATER_BUCKET)
                 .name("Amphibian Mode")
-                .trimDescription("May this item only be used in specific environments regarding liquids?")
+                .trimdesc("May this item only be used in specific environments regarding liquids?")
                 .build());
 
         // TODO make sure string stat with default choices have an empty component with default value

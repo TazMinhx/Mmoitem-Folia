@@ -26,34 +26,37 @@ public class Effects extends ItemStat<ArrayComponent<ObjectComponent>> implement
     public Effects() {
         super("EFFECTS", new String[]{"consumable"});
 
-        ComponentType<?, ?> potionEffectComponentType = ObjectComponentType.init()
+        setComponentType(ArrayComponentType.arrayOf(potionEffectComponentType())
+                .icon(Material.POTION)
+                .name("Applied Potion Effects")
+                .trimdesc("The potion effects the consumable grants when consumed.")
+                .build());
+
+        setLegacyLanguagePath("effect");
+    }
+
+    @Deprecated
+    public static ComponentType<?, ?> potionEffectComponentType() {
+        return ObjectComponentType.init()
                 .allowStringFormat(" ")
                 .addField("Type", StringComponentType.potionEffectType()
                         .icon(Material.POTION)
                         .name("Potion Effect Type")
-                        .trimDescription("What potion effect is actually being applied, like 'SPEED'").build())
+                        .trimdesc("What potion effect is actually being applied, like 'SPEED'").build())
                 .addField("Duration", NumberComponentType.decimal()
                         .icon(Material.CLOCK)
                         .name("Potion Effect Duration")
-                        .trimDescription("Duration of potion effect, in seconds").build())
+                        .trimdesc("Duration of potion effect, in seconds").build())
                 .addField("Level", NumberComponentType.integer()
                         .icon(Material.EXPERIENCE_BOTTLE)
                         .name("Potion Effect Level")
-                        .trimDescription("Minimum and default value is 0, maximum value is 255").build())
+                        .trimdesc("Minimum and default value is 0, maximum value is 255").build())
                 .inputable(true)
                 .icon(Material.POTION)
                 .name(m -> {
                     return "%potion_effect_name%";
                 })
                 .build();
-
-        setComponentType(ArrayComponentType.arrayOf(potionEffectComponentType)
-                .icon(Material.POTION)
-                .name("Applied Potion Effects")
-                .trimDescription("The potion effects the consumable grants when consumed.")
-                .build());
-
-        setLegacyLanguagePath("effect");
     }
 
     @Nullable

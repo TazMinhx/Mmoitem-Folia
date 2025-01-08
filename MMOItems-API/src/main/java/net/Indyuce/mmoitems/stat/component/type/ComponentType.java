@@ -34,6 +34,20 @@ public abstract class ComponentType<M extends Model<C>, C extends StatComponent>
      */
     private boolean terminal;
 
+    /**
+     * Internal stats can be used to store specific item data and cannot be
+     * edited in the item edition GUI since they only exist once the item is
+     * physically generated.
+     * <p>
+     * Internal stats have been generalized to components as some subcomponents
+     * of object-component-based stats are not editable in the UI. Some examples:
+     * - the 'gemstones' array part of the 'Gem Sockets' stats
+     * - the 'level' integer part of the Upgrade stat
+     * @see net.Indyuce.mmoitems.stat.UpgradeStat
+     * @see net.Indyuce.mmoitems.stat.GemSockets
+     */
+    private boolean internal;
+
     private boolean inputable;
 
     private Function<M, ItemStack> icon;
@@ -77,6 +91,10 @@ public abstract class ComponentType<M extends Model<C>, C extends StatComponent>
 
     public boolean transfersFromGemstones() {
         return transferWithGemstones;
+    }
+
+    public boolean isInternal() {
+        return internal;
     }
 
     /*
@@ -181,6 +199,11 @@ public abstract class ComponentType<M extends Model<C>, C extends StatComponent>
             return this;
         }
 
+        public Builder internal(boolean internal) {
+            ComponentType.this.internal = internal;
+            return this;
+        }
+
         public Builder inputable(boolean inputable) {
             ComponentType.this.inputable = inputable;
             return this;
@@ -217,10 +240,6 @@ public abstract class ComponentType<M extends Model<C>, C extends StatComponent>
             return this;
         }
 
-        public Builder description(@NotNull String... lore) {
-            return description(Arrays.asList(lore));
-        }
-
         public Builder description(@NotNull List<String> lore) {
             return description(ignored -> lore);
         }
@@ -230,11 +249,11 @@ public abstract class ComponentType<M extends Model<C>, C extends StatComponent>
             return this;
         }
 
-        public Builder trimDescription(@NotNull String lore) {
+        public Builder trimdesc(@NotNull String lore) {
             return description(MMOUtils.trimString(LORE_LINE_WIDTH, lore));
         }
 
-        public Builder trimDescription(@NotNull Function<M, String> loreSupplier) {
+        public Builder trimdesc(@NotNull Function<M, String> loreSupplier) {
             return description(obj -> MMOUtils.trimString(LORE_LINE_WIDTH, loreSupplier.apply(obj)));
         }
 

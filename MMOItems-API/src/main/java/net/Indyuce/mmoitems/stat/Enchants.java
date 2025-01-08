@@ -69,7 +69,7 @@ public class Enchants extends ItemStat<ArrayComponent<EnchantComponent>> impleme
         setComponentType(ArrayComponentType.arrayOf(enchantComponentType)
                 .icon(Material.ENCHANTED_BOOK)
                 .name("Enchantments")
-                .trimDescription("The item enchants.")
+                .trimdesc("The item enchants.")
                 .build());
 
         setItemMetaSaved(true);

@@ -193,7 +193,6 @@ public class ItemStats {
             COMPATIBLE_IDS = new CompatibleIds(),
             COMPATIBLE_MATERIALS = new CompatibleMaterials(),
             GEM_SOCKETS = new GemSockets(),
-            GEM_STONES = new GemStonesStat(),
             RANDOM_UNSOCKET = new RandomUnsocket(),
     //todo CAN_UNSOCKET = new CanUnsocket(),
     REPAIR = new RepairPower(),

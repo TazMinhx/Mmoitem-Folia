@@ -14,7 +14,7 @@ public class CompatibleTypes extends StringListStat {
         setComponentType(ArrayComponentType.arrayOf(StringComponentType.itemType().build())
                 .icon(Material.COMMAND_BLOCK)
                 .name("Compatible Types")
-                .trimDescription("The item types this skin is compatible with.")
+                .trimdesc("The item types this skin is compatible with.")
                 .build());
 
         setDisplayInLore(false);

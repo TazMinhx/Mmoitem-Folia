@@ -32,10 +32,9 @@ public class Soulbound extends ItemStat<ObjectComponent> implements ItemRestrict
                 .addField("UUID", StringComponentType.uuid().build())
                 .addField("Name", StringComponentType.init().build())
                 .addField("Level", NumberComponentType.decimal().build())
+                .internal(true)
                 .build()
         );
-
-        setInternal(true);
     }
 
     @Nullable

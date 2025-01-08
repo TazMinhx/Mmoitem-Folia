@@ -3,8 +3,10 @@ package net.Indyuce.mmoitems.stat;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
-import net.Indyuce.mmoitems.stat.component.builtin.ObjectComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.composite.GemstoneComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.composite.GemstonesComponent;
 import net.Indyuce.mmoitems.stat.component.type.builtin.ArrayComponentType;
+import net.Indyuce.mmoitems.stat.component.type.builtin.ObjectComponentType;
 import net.Indyuce.mmoitems.stat.component.type.builtin.StringComponentType;
 import net.Indyuce.mmoitems.stat.data.GemstoneData;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
@@ -16,28 +18,43 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * In live items, this stat corresponds to the list of empty sockets on an item
+ * contains two things: the list of empty sockets AND the list of applied gemstones.
+ * <p>
+ * It comes handy to keep both at the same place, because they are displayed at the
+ * same location inside the item lore. They are also very strongly dependent on each
+ * other, in any realistic scenario, it's hard to edit one without editing the other.
+ *
+ * @author Jules
+ */
 @HasCategory(cat = "gem_stones")
-public class GemSockets extends ItemStat<ObjectComponent> {
+public class GemSockets extends ItemStat<GemstonesComponent> {
     public GemSockets() {
-        super("GEM_SOCKETS", Material.EMERALD, "Gem Sockets", new String[]{"The amount of gem", "sockets your weapon has."},
-                new String[]{"!gem_stone", "equipment", "ornament"});
+        super("GEM_SOCKETS", new String[]{"!gem_stone", "equipment", "ornament"});
 
+        setComponentType(ObjectComponentType.init()
 
-        setComponentType(ArrayComponentType.arrayOf(StringComponentType.init().build())
+                // No description needed, the UI directly skips the object level.
+                .addField("Sockets", ArrayComponentType.arrayOf(StringComponentType.init().build()).build())
+
+                // Gemstones part. It is internal
+                .addField("Gemstones", ArrayComponentType.arrayOf(ObjectComponentType.init()
+                                .implementation(GemstoneComponent::new)
+                                .build())
+                        .internal(true)
+                        .build())
+
+                .implementation(GemstonesComponent::new)
                 .icon(Material.EMERALD)
-                .name("")
+                .name("Gem Sockets")
+                .trimdesc("The amount of gem sockets naturally present on your item.")
                 .build());
-
-        // in live items, this stat corresponds to the list of empty sockets on an item
-        // contains two things: the list of empty sockets AND the list of applied gem stones.
-        // it is practical to keep both at the same place, because they are displayed at the
-        // same location inside the item lore. they are also very strongly dependent on each
-        // other, in any realistic scenario it's hard to edit one without editing the other
     }
 
     @Nullable
     @Override
-    public ObjectComponent read(ReadMMOItem mmoitem) {
+    public GemstonesComponent read(ReadMMOItem mmoitem) {
         return readJsonFromNbt(mmoitem);
     }
 
@@ -62,7 +79,9 @@ public class GemSockets extends ItemStat<ObjectComponent> {
     }
 
     @Override
-    public void write(ItemStackBuilder builder, @NotNull ObjectComponent component) {
+    public void write(ItemStackBuilder builder, @NotNull GemstonesComponent component) {
+
+        // TODO finish rewrite
 
         writeJsonToNbt(builder, component);
 

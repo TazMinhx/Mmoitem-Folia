@@ -17,7 +17,7 @@ public class AttackDamage extends DoubleStat {
                 //.setKey("ATTACK_DAMAGE")
                 .icon(Material.IRON_SWORD)
                 .name("Attack Damage")
-                .trimDescription("The amount of damage dealt by melee or ranged weapon attacks.")
+                .trimdesc("The amount of damage dealt by melee or ranged weapon attacks.")
                 .build());
     }
 }

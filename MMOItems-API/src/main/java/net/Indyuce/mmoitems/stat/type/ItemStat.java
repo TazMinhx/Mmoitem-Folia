@@ -53,17 +53,12 @@ public abstract class ItemStat<C extends StatComponent> {
      */
     private boolean itemMetaSaved = true;
 
+    private boolean indirectNbtMapping = true;
+
     /**
      * @see #readTranslationFile(ConfigurationSection)
      */
     private String legacyLanguagePath;
-
-    /**
-     * Internal stats can be used to store specific item data and cannot be
-     * edited in the item edition GUI since they only exist once the item is
-     * physically generated.
-     */
-    private boolean internal;
 
     /**
      * Toggle this off to prevent this stat from displaying inside the item lore.
@@ -125,12 +120,8 @@ public abstract class ItemStat<C extends StatComponent> {
         }
     }
 
-    public void setInternal(boolean internal) {
-        this.internal = internal;
-    }
-
     public boolean isInternal() {
-        return internal;
+        return getComponentType().isInternal();
     }
 
     public void setDisplayInLore(boolean displayInLore) {
@@ -139,6 +130,14 @@ public abstract class ItemStat<C extends StatComponent> {
 
     public boolean displaysInLore() {
         return displayInLore;
+    }
+
+    public boolean isIndirectNbtMapping() {
+        return indirectNbtMapping;
+    }
+
+    public void setIndirectNbtMapping(boolean indirectNbtMapping) {
+        this.indirectNbtMapping = indirectNbtMapping;
     }
 
     public void setComponentType(ComponentType componentType) {
@@ -508,6 +507,11 @@ public abstract class ItemStat<C extends StatComponent> {
         }
 
         builder.addItemTag(new ItemTag(getNBTPath(), fullString.toString()));
+    }
+
+    @Deprecated
+    protected void previewPlaceholderTodo(ItemStackBuilder builder) {
+        builder.getLore().insert(getPath(), String.format("{preview_todo_%s}", getId().toLowerCase()));
     }
 
     //endregion

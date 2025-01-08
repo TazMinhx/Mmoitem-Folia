@@ -24,7 +24,7 @@ public class StringStat extends ItemStat<StringComponent> {
                 //.setKey(id)
                 .icon(mat)
                 .name(name)
-                .trimDescription(lore)
+                .trimdesc(lore)
                 .build());
     }
 
@@ -48,10 +48,14 @@ public class StringStat extends ItemStat<StringComponent> {
     public void write(ItemStackBuilder builder, @NotNull StringComponent component) {
 
         // Add NBT
-        builder.addItemTag(new ItemTag(getNBTPath(), component.getValue()));
+        writeStringToNbt(builder, component);
 
         // Display in lore
         if (displaysInLore())
             builder.getLore().insert(getPath(), getGeneralStatFormat().replace("{value}", component.getValue()));
+    }
+
+    protected void writeStringToNbt(ItemStackBuilder builder, StringComponent component) {
+        builder.addItemTag(new ItemTag(getNBTPath(), component.getValue()));
     }
 }

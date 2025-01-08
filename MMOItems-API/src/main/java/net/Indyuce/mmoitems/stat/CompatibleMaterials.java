@@ -19,7 +19,7 @@ public class CompatibleMaterials extends ItemStat<ArrayComponent<MaterialCompone
         setComponentType(ArrayComponentType.arrayOf(MaterialComponent.Type.init().build())
                 .icon(Material.COMMAND_BLOCK)
                 .name("Compatible Materials")
-                .trimDescription("The item materials this skin is compatible with.")
+                .trimdesc("The item materials this skin is compatible with.")
                 .build());
 
         // hard to display.

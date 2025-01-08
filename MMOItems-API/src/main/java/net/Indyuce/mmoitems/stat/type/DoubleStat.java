@@ -57,7 +57,7 @@ public class DoubleStat extends ItemStat<DoubleComponent> implements Upgradable,
                 //.setKey(id)
                 .name(name)
                 .icon(mat)
-                .trimDescription(lore)
+                .trimdesc(lore)
                 .build());
     }
 
@@ -222,6 +222,9 @@ public class DoubleStat extends ItemStat<DoubleComponent> implements Upgradable,
 
     @Override
     public void whenPreviewed(@NotNull ItemStackBuilder item, @NotNull DoubleData currentData, @NotNull NumericStatFormula templateData) throws IllegalArgumentException {
+
+        previewPlaceholderTodo(item);
+        /*
         Validate.isTrue(currentData instanceof DoubleData, "Current Data is not Double Data");
         Validate.isTrue(templateData instanceof NumericStatFormula, "Template Data is not Numeric Stat Formula");
 
@@ -245,6 +248,7 @@ public class DoubleStat extends ItemStat<DoubleComponent> implements Upgradable,
             final String builtRange = formatPath(getId(), getGeneralStatFormat(), moreIsBetter(), techMinimum * multiplyWhenDisplaying(), techMaximum * multiplyWhenDisplaying());
             item.getLore().insert(getPath(), builtRange);
         }
+         */
     }
 
     /**
@@ -324,6 +328,10 @@ public class DoubleStat extends ItemStat<DoubleComponent> implements Upgradable,
     @NotNull
     public DoubleData getClearStatData() {
         return new DoubleData(0D);
+    }
+
+    protected void writeDoubleToNbt(ItemStackBuilder builder, DoubleComponent component) {
+        builder.addItemTag(new ItemTag(getNBTPath(), component.getValue()));
     }
 
     @NotNull

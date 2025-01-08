@@ -14,7 +14,7 @@ public class ExtraAttribute extends IntegerStat {
         setComponentType(NumberComponentType.integer()
                 .icon(Material.LIME_DYE)
                 .name(String.format("Additional %s (MMOCore)", attribute.getName()))
-                .trimDescription("Amount of points in attribute " + attribute.getName() + " the player is provided when holding/wearing this item.")
+                .trimdesc("Amount of points in attribute " + attribute.getName() + " the player is provided when holding/wearing this item.")
                 .build());
     }
 }

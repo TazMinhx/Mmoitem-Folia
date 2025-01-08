@@ -24,7 +24,7 @@ public class CanBreak extends ItemStat<ArrayComponent<MaterialComponent>> {
         setComponentType(ArrayComponentType.arrayOf(MaterialComponent.Type.init().build())
                 .icon(Material.IRON_PICKAXE)
                 .name("Can Break?")
-                .trimDescription("The list of materials that this item can break. This restriction only applies to adventure mode.")
+                .trimdesc("The list of materials that this item can break. This restriction only applies to adventure mode.")
                 .build());
     }
 

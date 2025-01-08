@@ -33,7 +33,7 @@ public class Crafting extends ItemStat<VoidComponent> implements TemplateOption 
         setComponentType(VoidComponentType.init()
                 .icon(Material.CRAFTING_TABLE)
                 .name("Crafting Recipes")
-                .trimDescription("The crafting recipes of your item. Changing a recipe requires &o/mi reload recipes&7.")
+                .trimdesc("The crafting recipes of your item. Changing a recipe requires &o/mi reload recipes&7.")
                 .build());
     }
 

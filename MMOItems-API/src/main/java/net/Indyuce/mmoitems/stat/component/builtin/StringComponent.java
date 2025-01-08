@@ -22,4 +22,9 @@ public class StringComponent extends StatComponent {
         value = component.value;
     }
     */
+
+    @Override
+    public String toString() {
+        return String.valueOf(value);
+    }
 }

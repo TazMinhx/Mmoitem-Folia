@@ -15,6 +15,7 @@ import java.util.Collection;
 import java.util.function.BiConsumer;
 
 public class EnchantComponent extends ObjectComponent {
+    // TODO is this a string component of enchantment component
     private SimpleComponent<Enchantment> enchant;
     private IntegerComponent level;
 

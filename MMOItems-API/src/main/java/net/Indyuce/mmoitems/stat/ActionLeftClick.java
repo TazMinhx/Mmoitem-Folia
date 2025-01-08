@@ -19,7 +19,7 @@ public class ActionLeftClick extends StringStat {
         setComponentType(StringComponentType.skillHandler()
                 .icon(Material.COMMAND_BLOCK_MINECART)
                 .name("Left Click Action")
-                .trimDescription("ID of skill ran when left clicking. When used, The item will naturally apply item costs like mana, stamina, cooldown. This option overrides the script/skill provided by the item type.")
+                .trimdesc("ID of skill ran when left clicking. When used, The item will naturally apply item costs like mana, stamina, cooldown. This option overrides the script/skill provided by the item type.")
                 .build());
 
         setDisplayInLore(false);

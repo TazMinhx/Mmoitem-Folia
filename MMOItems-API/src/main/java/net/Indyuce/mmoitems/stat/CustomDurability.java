@@ -1,12 +1,9 @@
 package net.Indyuce.mmoitems.stat;
 
-import io.lumine.mythic.lib.api.item.ItemTag;
-import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
-import net.Indyuce.mmoitems.stat.data.DoubleData;
-import net.Indyuce.mmoitems.stat.type.DoubleStat;
+import net.Indyuce.mmoitems.stat.component.type.builtin.NumberComponentType;
+import net.Indyuce.mmoitems.stat.type.IntegerStat;
 import org.bukkit.Material;
-import org.jetbrains.annotations.NotNull;
 
 /**
  * Internal stat used to save the item's current custom durability.
@@ -21,19 +18,17 @@ import org.jetbrains.annotations.NotNull;
  * @author indyuce
  */
 @HasCategory(cat = "durability")
-public class CustomDurability extends DoubleStat {
+public class CustomDurability extends IntegerStat {
     public CustomDurability() {
-        super("DURABILITY", Material.SHEARS, "Custom Durability", "", new String[]{"!block", "all"});
+        super("DURABILITY", new String[]{"!block", "all"});
 
-        setInternal(true);
-    }
+        setComponentType(NumberComponentType.integer()
+                .internal(true)
+                .icon(Material.SHEARS)
+                .name("Custom Durability")
+                .trimdesc("Amount of custom durability your item has.")
+                .build());
 
-    @Override
-    public void whenApplied(@NotNull ItemStackBuilder item, @NotNull DoubleData data) {
-        int current = (int) data.getValue();
-        if (current != 0)
-
-            // Shortcut oui oui
-            item.addItemTag(new ItemTag(getNBTPath(), current));
+        setDisplayInLore(false);
     }
 }

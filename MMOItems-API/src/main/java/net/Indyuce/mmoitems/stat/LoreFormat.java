@@ -1,41 +1,28 @@
 package net.Indyuce.mmoitems.stat;
 
-import io.lumine.mythic.lib.api.item.ItemTag;
 import net.Indyuce.mmoitems.MMOItems;
-import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
-import net.Indyuce.mmoitems.gui.edition.EditionInventory;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.behaviour.GemStoneStat;
-import net.Indyuce.mmoitems.stat.data.StringData;
+import net.Indyuce.mmoitems.stat.component.type.builtin.StringComponentType;
 import net.Indyuce.mmoitems.stat.type.StringStat;
 import org.apache.commons.lang.Validate;
 import org.bukkit.Material;
-import org.jetbrains.annotations.NotNull;
 
 @HasCategory(cat = "tooltip")
 public class LoreFormat extends StringStat implements GemStoneStat {
     public LoreFormat() {
-        super("LORE_FORMAT",
-                Material.MAP,
-                "Lore Format",
-                "The lore format decides where each stat goes. Lore formats can be edited in the 'lore-formats' folder.",
-                null);
-    }
+        super("LORE_FORMAT", null);
 
-    @Override
-    public void whenApplied(@NotNull ItemStackBuilder item, @NotNull StringData data) {
-        String path = data.toString();
-        Validate.isTrue(MMOItems.plugin.getLore().hasFormat(path), "Could not find lore format with ID '" + path + "'");
+        setComponentType(StringComponentType.init()
+                .adaptor(input -> {
+                    Validate.isTrue(MMOItems.plugin.getLore().hasFormat(input), String.format("Couldn't find lore format with ID '%s'.", input));
+                    return input;
+                })
+                .icon(Material.MAP)
+                .name("Lore Format")
+                .trimdesc("The lore format decides where each stat goes. Lore formats can be edited in the 'lore-formats' folder.")
+                .build());
 
-        item.addItemTag(new ItemTag(getNBTPath(), path));
-    }
-
-    @Deprecated
-    public void whenInput(@NotNull EditionInventory inv, @NotNull String message, Object... info) {
-        Validate.isTrue(MMOItems.plugin.getLore().hasFormat(message), "Couldn't find lore format with ID '" + message + "'.");
-
-        inv.getEditedSection().set(getPath(), message);
-        inv.registerTemplateEdition();
-        inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + "Lore Format successfully changed to " + message + ".");
+        setDisplayInLore(false);
     }
 }

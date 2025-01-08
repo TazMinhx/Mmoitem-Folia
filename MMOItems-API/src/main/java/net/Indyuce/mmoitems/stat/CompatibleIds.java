@@ -20,7 +20,7 @@ public class CompatibleIds extends StringListStat {
                                 .build())
                 .icon(Material.COMMAND_BLOCK)
                 .name("Compatible Items")
-                .trimDescription("Provide here the IDs of items this skin should be compatible with. If empty, it is compatible with any item.")
+                .trimdesc("Provide here the IDs of items this skin should be compatible with. If empty, it is compatible with any item.")
                 .build());
 
         // lore tooltips? lol nah just hide it

@@ -20,7 +20,7 @@ public class PotionColor extends ItemStat<ColorComponent> {
         setComponentType(ObjectComponentType.color()
                 .name("Potion Color")
                 .icon(Material.POTION)
-                .trimDescription("The potion of your color. It is purely a cosmetic option and has no effect whatsoever on the potion effects.")
+                .trimdesc("The potion of your color. It is purely a cosmetic option and has no effect whatsoever on the potion effects.")
                 .build());
 
         setCompatibleMaterials(Material.POTION, Material.SPLASH_POTION, Material.LINGERING_POTION, Material.TIPPED_ARROW);

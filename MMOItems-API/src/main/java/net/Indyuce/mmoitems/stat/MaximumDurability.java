@@ -1,6 +1,5 @@
 package net.Indyuce.mmoitems.stat;
 
-import io.lumine.mythic.lib.api.item.ItemTag;
 import io.lumine.mythic.lib.api.item.NBTItem;
 import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
@@ -11,9 +10,10 @@ import net.Indyuce.mmoitems.api.util.message.Message;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.behaviour.GemStoneStat;
 import net.Indyuce.mmoitems.stat.behaviour.ItemRestriction;
+import net.Indyuce.mmoitems.stat.component.builtin.IntegerComponent;
 import net.Indyuce.mmoitems.stat.data.DoubleData;
 import net.Indyuce.mmoitems.stat.data.MaterialData;
-import net.Indyuce.mmoitems.stat.type.DoubleStat;
+import net.Indyuce.mmoitems.stat.type.IntegerStat;
 import net.Indyuce.mmoitems.stat.type.Upgradable;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -27,14 +27,11 @@ import org.jetbrains.annotations.NotNull;
  * @author indyuce
  */
 @HasCategory(cat = "durability")
-public class MaximumDurability extends DoubleStat implements ItemRestriction, GemStoneStat, Upgradable {
+public class MaximumDurability extends IntegerStat implements ItemRestriction, GemStoneStat, Upgradable {
     public MaximumDurability() {
-        super("MAX_DURABILITY", Material.SHEARS, "Maximum Custom Durability", new String[]{"The amount of uses before your", "item becomes unusable/breaks."}, new String[]{"!block", "all"});
-    }
-
-    @Override
-    public void whenPreviewed(@NotNull ItemStackBuilder item, @NotNull DoubleData currentData, @NotNull NumericStatFormula templateData) throws IllegalArgumentException {
-        whenApplied(item, currentData);
+        super("MAX_DURABILITY", Material.SHEARS, "Maximum Custom Durability",
+                "The amount of uses before your item becomes unusable/breaks.",
+                new String[]{"!block", "all"});
     }
 
     @Override
@@ -43,16 +40,21 @@ public class MaximumDurability extends DoubleStat implements ItemRestriction, Ge
     }
 
     @Override
-    public void whenApplied(@NotNull ItemStackBuilder item, @NotNull DoubleData data) {
+    public void write(ItemStackBuilder builder, @NotNull IntegerComponent component) {
 
-        int max = (int) data.getValue();
-        int current = item.getMMOItem().hasData(ItemStats.CUSTOM_DURABILITY) ? (int) ((DoubleData) item.getMMOItem().getData(ItemStats.CUSTOM_DURABILITY)).getValue() : max;
+        int maxDurability = component.getValue();
+        int currentDurability = builder.getMMOItem().hasData(ItemStats.CUSTOM_DURABILITY) ? (int) ((DoubleData) builder.getMMOItem().getData(ItemStats.CUSTOM_DURABILITY)).getValue() : maxDurability;
 
-        item.addItemTag(new ItemTag(getNBTPath(), max));
+        writeIntToNbt(builder, component);
 
         // Display durability in lore here.
-        String format = getGeneralStatFormat().replace("{max}", String.valueOf(max)).replace("{current}", String.valueOf(current));
-        item.getLore().insert("durability", format);
+        String format = getGeneralStatFormat().replace("{max}", String.valueOf(maxDurability)).replace("{current}", String.valueOf(currentDurability));
+        builder.getLore().insert("durability", format);
+    }
+
+    @Override
+    public void whenPreviewed(@NotNull ItemStackBuilder item, @NotNull DoubleData currentData, @NotNull NumericStatFormula templateData) throws IllegalArgumentException {
+        previewPlaceholderTodo(item);
     }
 
     @Override

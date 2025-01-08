@@ -30,26 +30,24 @@ public class ProjectileParticles extends ItemStat<ObjectComponent> {
 
         setComponentType(ObjectComponentType.init()
                 .addField("Particle", StringComponentType.particleEnum()
-                        .icon(Material.BLAZE_POWDER)
-                        .name("Particle")
-                        .trimDescription("Particle being spawned around the projectile")
+                        .trimdesc("Particle being spawned around the projectile")
                         .build())
                 .addField("Red", NumberComponentType.integer()
                         .icon(Material.RED_WOOL)
                         .name("Red Color Value")
-                        .trimDescription("The red value of the particle color, in the case that it is colorable.").build())
+                        .trimdesc("The red value of the particle color, in the case that it is colorable.").build())
                 .addField("Green", NumberComponentType.integer()
                         .icon(Material.GREEN_WOOL)
                         .name("Green Color Value")
-                        .trimDescription("The green value of the particle color, in the case that it is colorable.").build())
+                        .trimdesc("The green value of the particle color, in the case that it is colorable.").build())
                 .addField("Blue", NumberComponentType.integer()
                         .icon(Material.BLUE_WOOL)
                         .name("Blue Color Value")
-                        .trimDescription("The blue value of the particle color, in the case that it is colorable.").build())
+                        .trimdesc("The blue value of the particle color, in the case that it is colorable.").build())
 
                 .icon(Material.LIME_STAINED_GLASS)
                 .name("Projectile Particles")
-                .trimDescription("Particles displayed around projectiles shot by this weapon.")
+                .trimdesc("Particles displayed around projectiles shot by this weapon.")
                 .build());
 
         // TODO colored particle validation

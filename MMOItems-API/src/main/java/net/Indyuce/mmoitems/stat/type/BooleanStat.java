@@ -17,7 +17,7 @@ public class BooleanStat extends ItemStat<BooleanComponent> {
                 //.setKey(id)
                 .name(name)
                 .icon(mat)
-                .trimDescription(lore)
+                .trimdesc(lore)
                 .build());
     }
 
@@ -36,9 +36,13 @@ public class BooleanStat extends ItemStat<BooleanComponent> {
         if (!component.getValue()) return;
 
         // Add NBT
-        builder.addItemTag(new ItemTag(getNBTPath(), true));
+        writeBooleanToNbt(builder, component);
 
         // Display in lore
         if (displaysInLore()) builder.getLore().insert(getPath(), getGeneralStatFormat());
+    }
+
+    protected void writeBooleanToNbt(ItemStackBuilder builder, BooleanComponent component) {
+        builder.addItemTag(new ItemTag(getNBTPath(), component.getValue()));
     }
 }

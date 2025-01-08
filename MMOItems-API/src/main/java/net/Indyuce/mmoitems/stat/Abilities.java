@@ -76,7 +76,7 @@ public class Abilities extends ItemStat<ArrayComponent<ObjectComponent>> {
                 .actionLoreTags("Left click to edit abilities.", "Right click to remove all abilities.")
                 .icon(Material.FIRE_CHARGE)
                 .name("Abilities")
-                .trimDescription("Make your item cast amazing abilities to kill monsters or buff yourself. Abilities can be actively cast, set on a timer or triggered by specific world events. Custom abilities can be created using MythicLib, MythicMobs, Fabled...")
+                .trimdesc("Make your item cast amazing abilities to kill monsters or buff yourself. Abilities can be actively cast, set on a timer or triggered by specific world events. Custom abilities can be created using MythicLib, MythicMobs, Fabled...")
                 .build());
 
         // TODO config syntax adapter needed for the modifier part.

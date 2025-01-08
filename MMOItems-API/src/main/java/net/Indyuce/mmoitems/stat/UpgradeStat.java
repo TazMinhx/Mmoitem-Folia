@@ -9,13 +9,18 @@ import net.Indyuce.mmoitems.api.interaction.Consumable;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.LiveMMOItem;
 import net.Indyuce.mmoitems.api.item.mmoitem.MMOItem;
+import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.api.item.mmoitem.VolatileMMOItem;
 import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.Indyuce.mmoitems.api.util.message.Message;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
-import net.Indyuce.mmoitems.gui.edition.UpgradingEdition;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.behaviour.ConsumableItemInteraction;
+import net.Indyuce.mmoitems.stat.component.builtin.ObjectComponent;
+import net.Indyuce.mmoitems.stat.component.type.builtin.BooleanComponentType;
+import net.Indyuce.mmoitems.stat.component.type.builtin.NumberComponentType;
+import net.Indyuce.mmoitems.stat.component.type.builtin.ObjectComponentType;
+import net.Indyuce.mmoitems.stat.component.type.builtin.StringComponentType;
 import net.Indyuce.mmoitems.stat.data.UpgradeData;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
 import net.Indyuce.mmoitems.util.MMOUtils;
@@ -24,36 +29,92 @@ import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.Sound;
-import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
-import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Random;
 
 @HasCategory(cat = "upgrading")
-public class UpgradeStat extends ItemStat<UpgradeData, UpgradeData> implements ConsumableItemInteraction {
+public class UpgradeStat extends ItemStat<ObjectComponent> implements ConsumableItemInteraction {
     private static final Random RANDOM = new Random();
 
     public UpgradeStat() {
-        super("UPGRADE", Material.FLINT, "Item Upgrading",
-                new String[]{"Upgrading your item improves its", "current stats. It requires either a", "consumable or a specific crafting ",
-                        "station. Upgrading may sometimes &cfail&7..."},
-                new String[]{"equipment"});
+        super("UPGRADE", new String[]{"equipment"});
+
+        /*
+
+
+	public UpgradeData(ConfigurationSection section) {
+		destroy = section.getBoolean("destroy");
+		success = section.getDouble("success") / 100;
+	}
+
+        public UpgradeData(JsonObject object) {
+        destroy = object.get("Destroy").getAsBoolean();
+        level = object.get("Level").getAsInt();
+        success = object.get("Success").getAsDouble();
+        }
+
+
+         */
+
+        setComponentType(ObjectComponentType.init()
+                .addField("Template", StringComponentType.init()
+                        .icon(Material.ANVIL)
+                        .name("Upgrade Template")
+                        .trimdesc("The upgrade template dictates how stats are incremented/improved when the item is upgraded. You will find more information on the wiki for setting up upgrading templates.")
+                        .build())
+                .addField("Reference", StringComponentType.init()
+                        .icon(Material.NAME_TAG)
+                        .name("Upgrade Reference")
+                        .trimdesc("This option dictates ")
+                        .build())
+                .addField("Max", NumberComponentType.integer()
+                        .icon(Material.EXPERIENCE_BOTTLE)
+                        .name("Maximum Level")
+                        .trimdesc("The maximum upgrade count your item can undergo.")
+                        .build())
+                .addField("Min", NumberComponentType.integer()
+                        .icon(Material.EXPERIENCE_BOTTLE)
+                        .name("Minimum Level")
+                        .trimdesc("The minimum level your item will be able to reach when downgraded to, either when dying or by breaking. If none of these options is enabled, you can ignore this option.")
+                        .build())
+                .addField("Success", NumberComponentType.decimal()
+                        .icon(Material.EMERALD)
+                        .name("Success Chance")
+                        .trimdesc("The chance of a successful upgrade.")
+                        .build())
+                .addField("Workbench", BooleanComponentType.toggle()
+                        .icon(Material.CRAFTING_TABLE)
+                        .name("Workbench?")
+                        .trimdesc("Whether or not upgrades of this item can only be made through upgrading recipes of crafting stations.")
+                        .build())
+                .addField("Destroy", BooleanComponentType.toggle()
+                        .icon(Material.DAMAGED_ANVIL)
+                        .name("Destroy on fail?")
+                        .trimdesc("When toggled on, the item will be destroyed if upgrading fails.")
+                        .build())
+                .addField("Level", NumberComponentType.integer()
+                        .internal(true)
+                        .build())
+
+                .icon(Material.FLINT)
+                .name("Item Upgrading")
+                .trimdesc("Upgrading your item improves its current stats. It requires either a consumable or a specific crafting station.")
+                .build());
     }
 
+    @Nullable
     @Override
-    public UpgradeData whenInitialized(Object object) {
-        Validate.isTrue(object instanceof ConfigurationSection, "Must specify a config section");
-        return new UpgradeData((ConfigurationSection) object);
+    public ObjectComponent read(ReadMMOItem mmoitem) {
+        return readJsonFromNbt(mmoitem);
     }
 
     @Override
     public void whenApplied(@NotNull ItemStackBuilder item, @NotNull UpgradeData data) {
-        if (!(data instanceof UpgradeData)) {
-            return;
-        }
+        if (!(data instanceof UpgradeData)) return;
 
         // Show in lore
         item.addItemTag(getAppliedNBT(data));
@@ -65,18 +126,6 @@ public class UpgradeStat extends ItemStat<UpgradeData, UpgradeData> implements C
         if (data.getMaxUpgrades() > 0)
             item.getLore().insert(getPath(),
                     getGeneralStatFormat().replace("{value}", String.valueOf(data.getMaxUpgrades())));
-    }
-
-    @Deprecated
-    public void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent event) {
-        if (event.getAction() == InventoryAction.PICKUP_ALL)
-            new UpgradingEdition(inv.getNavigator(), inv.getEdited()).open();
-
-        if (event.getAction() == InventoryAction.PICKUP_HALF && inv.getEditedSection().contains("upgrade")) {
-            inv.getEditedSection().set("upgrade", null);
-            inv.registerTemplateEdition();
-            inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + "Successfully reset the upgrading setup.");
-        }
     }
 
     @Deprecated
@@ -122,12 +171,6 @@ public class UpgradeStat extends ItemStat<UpgradeData, UpgradeData> implements C
         inv.registerTemplateEdition();
         inv.getPlayer().sendMessage(
                 MMOItems.plugin.getPrefix() + "Upgrading template successfully changed to " + ChatColor.GOLD + message + ChatColor.GRAY + ".");
-    }
-
-    @NotNull
-    @Override
-    public UpgradeData getClearStatData() {
-        return new UpgradeData(null, null, false, false, 0, 0, 0D);
     }
 
     @Override

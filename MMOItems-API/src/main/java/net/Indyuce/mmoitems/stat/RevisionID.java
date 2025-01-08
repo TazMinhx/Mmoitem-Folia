@@ -26,7 +26,7 @@ public class RevisionID extends DoubleStat implements GemStoneStat {
         setComponentType(NumberComponentType.integer()
                 .icon(Material.ITEM_FRAME)
                 .name("Revision ID")
-                .trimDescription("The Revision ID is used to determine if an item is outdated or not. You should increase this whenever you make changes to your item!\n\nThe updater is smart and will apply changes to the base stats of the item, keeping gemstones, upgrades and external modifiers intact.")
+                .trimdesc("The Revision ID is used to determine if an item is outdated or not. You should increase this whenever you make changes to your item!\n\nThe updater is smart and will apply changes to the base stats of the item, keeping gemstones, upgrades and external modifiers intact.")
                 .build());
 
         setDisplayInLore(false);

@@ -1,31 +1,31 @@
 package net.Indyuce.mmoitems.stat;
 
-import io.lumine.mythic.lib.api.item.ItemTag;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.util.NumericStatFormula;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
+import net.Indyuce.mmoitems.stat.component.type.builtin.NumberComponentType;
 import net.Indyuce.mmoitems.stat.data.DoubleData;
-import net.Indyuce.mmoitems.stat.type.DoubleStat;
-import org.apache.commons.lang.Validate;
+import net.Indyuce.mmoitems.stat.type.IntegerStat;
 import org.bukkit.Material;
 import org.jetbrains.annotations.NotNull;
 
 @HasCategory(cat = "tools")
-public class PickaxePower extends DoubleStat {
+public class PickaxePower extends IntegerStat {
     public PickaxePower() {
-        super("PICKAXE_POWER", Material.IRON_PICKAXE, "Pickaxe Power", new String[]{"The breaking strength of the", "item when mining custom blocks."}, new String[]{"tool"});
-    }
+        super("PICKAXE_POWER", new String[]{"tool"});
 
-    @Override
-    public void whenApplied(@NotNull ItemStackBuilder item, @NotNull DoubleData data) {
-        int pickPower = (int) data.getValue();
-
-        item.addItemTag(new ItemTag("MMOITEMS_PICKAXE_POWER", pickPower));
-        item.getLore().insert("pickaxe-power", DoubleStat.formatPath(getPath(), getGeneralStatFormat(), true, false, pickPower));
+        setComponentType(NumberComponentType.integer()
+                .loreDisplayPlus(false)
+                .icon(Material.IRON_PICKAXE)
+                .name("Pickaxe Power")
+                .trimdesc("The breaking strength of the item when mining custom blocks.")
+                .build());
     }
 
     @Override
     public void whenPreviewed(@NotNull ItemStackBuilder item, @NotNull DoubleData currentData, @NotNull NumericStatFormula templateData) throws IllegalArgumentException {
+        previewPlaceholderTodo(item);
+        /*
         Validate.isTrue(currentData instanceof DoubleData, "Current Data is not Double Data");
         Validate.isTrue(templateData instanceof NumericStatFormula, "Template Data is not Numeric Stat Formula");
 
@@ -55,5 +55,6 @@ public class PickaxePower extends DoubleStat {
             String builtRange = DoubleStat.formatPath(getPath(), getGeneralStatFormat(), true, false, Math.floor(techMinimum), Math.floor(techMaximum));
             item.getLore().insert("pickaxe-power", builtRange);
         }
+        */
     }
 }

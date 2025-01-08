@@ -25,7 +25,7 @@ public class DyeColor extends ItemStat<ObjectComponent> {
         setComponentType(ObjectComponentType.color()
                 .icon(Material.RED_DYE)
                 .name("Dye Color")
-                .trimDescription("Sets the dye color of leather player armor and leather horse armor, in RGB (red, green, blue) format.")
+                .trimdesc("Sets the dye color of leather player armor and leather horse armor, in RGB (red, green, blue) format.")
                 .build());
 
         setCompatibleMaterials(Material.LEATHER_HELMET, Material.LEATHER_CHESTPLATE, Material.LEATHER_LEGGINGS, Material.LEATHER_BOOTS, Material.LEATHER_HORSE_ARMOR);

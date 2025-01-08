@@ -10,6 +10,7 @@ import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.behaviour.GemStoneStat;
+import net.Indyuce.mmoitems.stat.component.builtin.StringComponent;
 import net.Indyuce.mmoitems.stat.data.StringData;
 import net.Indyuce.mmoitems.stat.type.NameData;
 import net.Indyuce.mmoitems.stat.type.StatHistory;
@@ -29,17 +30,21 @@ public class DisplayName extends StringStat implements GemStoneStat {
         super("NAME", Material.NAME_TAG, "Display Name",
                 "The item display name.",
                 null);
+
+        // Has to load multiple NBTTags for backwards compatibility.
+        // TODO remove option, there are only a handful of stats that actually do that
+        setIndirectNbtMapping(true);
     }
 
     @Override
-    public void whenApplied(@NotNull ItemStackBuilder item, @NotNull StringData data) {
+    public void write(ItemStackBuilder builder, @NotNull StringComponent component) {
 
         // Make sure stat history exists
-        item.getMMOItem().computeStatHistory(this);
+        builder.getMMOItem().computeStatHistory(this);
 
-        final ItemTier tier = item.getMMOItem().getTier();
+        final ItemTier tier = builder.getMMOItem().getTier();
         final AdventureParser parser = MythicLib.plugin.getAdventureParser();
-        String format = data.toString();
+        String format = component.getValue();
 
         // Bake
         format = format.replace("<tier-name>", tier != null ? parser.stripColors(tier.getUnparsedName()) : "")
@@ -49,13 +54,13 @@ public class DisplayName extends StringStat implements GemStoneStat {
 
         // Is this upgradable?
         format = cropUpgrade(format);
-        if (item.getMMOItem().hasUpgradeTemplate())
-            format = appendUpgradeLevel(format, item.getMMOItem().getUpgradeLevel());
+        if (builder.getMMOItem().hasUpgradeTemplate())
+            format = appendUpgradeLevel(format, builder.getMMOItem().getUpgradeLevel());
 
-        item.getMeta().setDisplayName(format);
+        builder.getMeta().setDisplayName(format);
 
         // Add NBT
-        item.addItemTag(getAppliedNBT(data));
+        builder.addItemTag(getAppliedNBT(data));
     }
 
     @NotNull
@@ -161,10 +166,11 @@ public class DisplayName extends StringStat implements GemStoneStat {
                 .replace("+-", "-");
     }
 
+    /*
     /**
      * This is not saved as a custom NBT data, instead it is stored as the name of the item itself.
      * Alas this returns an empty list
-     */
+     *
     @NotNull
     @Override
     public ArrayList<ItemTag> getAppliedNBT(@NotNull StringData stringData) {
@@ -231,7 +237,7 @@ public class DisplayName extends StringStat implements GemStoneStat {
              *
              * If the player has renamed their item, this bare name will be somewhat
              * different, and this is where those changes are updated.
-             */
+             *
 
             @Nullable String itemName = null;
             if (stored) {
@@ -290,6 +296,7 @@ public class DisplayName extends StringStat implements GemStoneStat {
             }
         }
     }
+    */
 
     @Nullable
     @Override

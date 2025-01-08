@@ -1,44 +1,30 @@
 package net.Indyuce.mmoitems.stat;
 
 import io.lumine.mythic.lib.UtilityMethods;
-import io.lumine.mythic.lib.api.item.ItemTag;
 import net.Indyuce.mmoitems.MMOItems;
-import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
-import net.Indyuce.mmoitems.gui.edition.EditionInventory;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.behaviour.GemStoneStat;
-import net.Indyuce.mmoitems.stat.data.StringData;
+import net.Indyuce.mmoitems.stat.component.type.builtin.StringComponentType;
 import net.Indyuce.mmoitems.stat.type.StringStat;
-import net.Indyuce.mmoitems.tooltip.TooltipTexture;
 import org.apache.commons.lang.Validate;
 import org.bukkit.Material;
-import org.jetbrains.annotations.NotNull;
 
 @HasCategory(cat = "tooltip")
 public class TooltipStat extends StringStat implements GemStoneStat {
     public TooltipStat() {
-        super("TOOLTIP",
-                Material.BIRCH_SIGN,
-                "Tooltip",
-                "The identifier of the custom tooltip texture you'd like to use. Check the wiki for usage. Tooltips are setup in the 'tooltips.yml' file.",
-                new String[0]);
-    }
+        super("TOOLTIP", null);
 
-    @Override
-    public void whenApplied(@NotNull ItemStackBuilder item, @NotNull StringData data) {
-        final String format = UtilityMethods.enumName(data.toString());
-        final TooltipTexture texture = MMOItems.plugin.getLore().getTooltip(format);
-        Validate.notNull(texture, "Could not find tooltip with ID '" + format + "'");
-        item.addItemTag(new ItemTag(getNBTPath(), texture.getId()));
-    }
+        setComponentType(StringComponentType.init()
+                .adaptor(input -> {
+                    input = UtilityMethods.enumName(input);
+                    Validate.notNull(MMOItems.plugin.getLore().getTooltip(input), String.format("Could not find tooltip with ID '%s'", input));
+                    return input;
+                })
+                .icon(Material.BIRCH_SIGN)
+                .name("Tooltip ")
+                .trimdesc("The identifier of the custom tooltip texture you'd like to use. Please refer to the wiki for usage. Tooltips are setup in the 'tooltips.yml' file.")
+                .build());
 
-    @Deprecated
-    public void whenInput(@NotNull EditionInventory inv, @NotNull String message, Object... info) {
-        final String format = UtilityMethods.enumName(message);
-        Validate.isTrue(MMOItems.plugin.getLore().hasTooltip(format), "Couldn't find tooltip with ID '" + format + "'");
-
-        inv.getEditedSection().set(getPath(), format);
-        inv.registerTemplateEdition();
-        inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + "Tier successfully changed to " + format + ".");
+        setDisplayInLore(false);
     }
 }

@@ -47,6 +47,6 @@ public class ItemDamage extends DoubleStat implements GemStoneStat {
 
     @Override
     public void whenPreviewed(@NotNull ItemStackBuilder item, @NotNull DoubleData currentData, @NotNull NumericStatFormula templateData) throws IllegalArgumentException {
-        //TODO whenApplied(item, currentData);
+        previewPlaceholderTodo(item);
     }
 }

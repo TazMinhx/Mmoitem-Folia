@@ -21,7 +21,7 @@ public class SkullTextureStat extends ItemStat<SkullTextureComponent> {
         setComponentType(SkullTextureComponent.Type.init()
                 .icon(Material.PLAYER_HEAD)
                 .name("Skull Texture")
-                .trimDescription("Skull texture &nvalues &7can be found online on head databases. 1.20+ can also provide the texture URL directly, starting with `https://`")
+                .trimdesc("Skull texture &nvalues &7can be found online on head databases. 1.20+ can also provide the texture URL directly, starting with `https://`")
                 .build());
 
         setCompatibleMaterials(Material.PLAYER_HEAD);

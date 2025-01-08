@@ -27,6 +27,7 @@ import java.util.Arrays;
  * @author Gunging
  */
 @Deprecated
+// TODO template option to not need a GUI for that. this can be handled by components
 public class RevisionInventory extends EditionInventory {
 
     static ItemStack name;

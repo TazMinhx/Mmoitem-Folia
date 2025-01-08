@@ -1,26 +1,14 @@
 package net.Indyuce.mmoitems.stat;
 
-import io.lumine.mythic.lib.api.item.ItemTag;
-import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
-import net.Indyuce.mmoitems.stat.data.DoubleData;
-import net.Indyuce.mmoitems.stat.type.DoubleStat;
+import net.Indyuce.mmoitems.stat.type.IntegerStat;
 import org.bukkit.Material;
-import org.jetbrains.annotations.NotNull;
 
 @HasCategory(cat = "consumables")
-public class MaxConsume extends DoubleStat {
+public class MaxConsume extends IntegerStat {
     public MaxConsume() {
-        super("MAX_CONSUME", Material.BLAZE_POWDER, "Max Consume", new String[]{"Max amount of usage before", "item disappears."}, new String[]{"consumable"});
-    }
-
-    @Override
-    public void whenApplied(@NotNull ItemStackBuilder item, @NotNull DoubleData data) {
-        int left = (int) data.getValue();
-
-        item.addItemTag(new ItemTag(getNBTPath(), left));
-
-        String format = getGeneralStatFormat().replace("{value}", String.valueOf(left));
-        item.getLore().insert(getPath(), format);
+        super("MAX_CONSUME", Material.BLAZE_POWDER, "Max Consume",
+                "The maximum amount of times the item can be used before item desintegrating.",
+                new String[]{"consumable"});
     }
 }

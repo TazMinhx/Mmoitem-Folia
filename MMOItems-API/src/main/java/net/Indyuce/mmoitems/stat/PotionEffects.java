@@ -1,143 +1,53 @@
 package net.Indyuce.mmoitems.stat;
 
-import io.lumine.mythic.lib.UtilityMethods;
-import io.lumine.mythic.lib.api.util.AltChar;
-import io.lumine.mythic.lib.util.Lazy;
-import net.Indyuce.mmoitems.ItemStats;
-import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
-import net.Indyuce.mmoitems.api.util.NumericStatFormula;
-import net.Indyuce.mmoitems.gui.edition.EditionInventory;
-import net.Indyuce.mmoitems.input.LegacyItemInputHandler;
-import net.Indyuce.mmoitems.particle.api.ParticleType;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
-import net.Indyuce.mmoitems.stat.data.PotionEffectData;
-import net.Indyuce.mmoitems.stat.data.PotionEffectListData;
-import net.Indyuce.mmoitems.stat.data.random.RandomPotionEffectData;
-import net.Indyuce.mmoitems.stat.data.random.RandomPotionEffectListData;
+import net.Indyuce.mmoitems.stat.component.builtin.ArrayComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.composite.PotionEffectComponent;
+import net.Indyuce.mmoitems.stat.component.type.builtin.ArrayComponentType;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
-import net.Indyuce.mmoitems.util.HintedString;
-import net.Indyuce.mmoitems.util.MMOUtils;
-import org.apache.commons.lang.Validate;
-import org.bukkit.ChatColor;
 import org.bukkit.Material;
-import org.bukkit.event.inventory.InventoryAction;
-import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.meta.PotionMeta;
 import org.bukkit.potion.PotionEffect;
-import org.bukkit.potion.PotionEffectType;
 import org.jetbrains.annotations.NotNull;
-
-import java.util.*;
-import java.util.stream.Collectors;
+import org.jetbrains.annotations.Nullable;
 
 @HasCategory(cat = "consumables")
-public class PotionEffects extends ItemStat<RandomPotionEffectListData, PotionEffectListData> {
-	public PotionEffects() {
-		super("POTION_EFFECT", Material.POTION, "Potion Effects", new String[] { "The effects of your potion.", "(May have an impact on color).", "Does NOT support tipped arrows." },
-				new String[0], Material.POTION, Material.SPLASH_POTION, Material.LINGERING_POTION);
+public class PotionEffects extends ItemStat<ArrayComponent<PotionEffectComponent>> {
+    public PotionEffects() {
+        super("POTION_EFFECT", null);
 
-		// Saved in the item meta
-		setItemMetaSaved(true);
-	}
+        setComponentType(ArrayComponentType.arrayOf(Effects.potionEffectComponentType())
+                .icon(Material.POTION)
+                .name("Potion Effects")
+                .trimdesc("The effects given to the player when drinking the potion. This is a fully vanilla behaviour; changing the potion effects will result in a change of the apparent potion color. This option does not support effects applied to tipped arrows.")
+                .build());
 
-	@Deprecated
-	public void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent event) {
-		if (event.getAction() == InventoryAction.PICKUP_ALL)
-			new LegacyItemInputHandler(inv, ItemStats.POTION_EFFECTS).enable("Write in the chat the potion effect you want to add.",
-					ChatColor.AQUA + "Format: {Effect Name} {Duration} {Amplifier}",
-					ChatColor.AQUA + "Other Format: {Effect Name}|{Duration Numeric Formula}|{Amplifier Numeric Formula}");
+        // Saved in the item meta
+        setItemMetaSaved(true);
 
-		if (event.getAction() == InventoryAction.PICKUP_HALF && inv.getEditedSection().contains("potion-effect")) {
-			Set<String> set = inv.getEditedSection().getConfigurationSection("potion-effect").getKeys(false);
-			String last = new ArrayList<>(set).get(set.size() - 1);
-			inv.getEditedSection().set("potion-effect." + last, null);
-			if (set.size() <= 1)
-				inv.getEditedSection().set("potion-effect", null);
-			inv.registerTemplateEdition();
-			inv.getPlayer()
-					.sendMessage(MMOItems.plugin.getPrefix() + "Successfully removed " + ChatColor.GOLD + formatName(last) + ChatColor.GRAY + ".");
-		}
-	}
+        setCompatibleMaterials(Material.POTION, Material.SPLASH_POTION, Material.LINGERING_POTION);
+    }
 
-	@Deprecated
-	public void whenInput(@NotNull EditionInventory inv, @NotNull String message, Object... info) {
-		if (message.contains("|")) {
-			String[] split = message.split("\\|");
+    @Nullable
+    @Override
+    public ArrayComponent<PotionEffectComponent> read(ReadMMOItem mmoitem) {
+        if (!(mmoitem.getNBT().getItem().getItemMeta() instanceof PotionMeta)) return null;
 
-			PotionEffectType effect = PotionEffectType.getByName(split[0].replace("-", "_"));
-			Validate.notNull(effect, split[0] + " is not a valid potion effect. All potion effects can be found here: "
-					+ "https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/potion/PotionEffectType.html");
+        // Read all custom potion effects
+        ArrayComponent<PotionEffectComponent> arrayComponent = new ArrayComponent<>();
+        for (PotionEffect effect : ((PotionMeta) mmoitem.getNBT().getItem().getItemMeta()).getCustomEffects())
+            arrayComponent.getComponents().add(new PotionEffectComponent(effect));
 
-			NumericStatFormula duration = new NumericStatFormula(split[1]), amplifier = new NumericStatFormula(split[2]);
-			duration.fillConfigurationSection(inv.getEditedSection(), "potion-effect." + effect.getName() + ".duration");
-			amplifier.fillConfigurationSection(inv.getEditedSection(), "potion-effect." + effect.getName() + ".amplifier");
-			inv.registerTemplateEdition();
-			inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + ChatColor.GOLD + formatName(effect) + ChatColor.GRAY + " successfully added.");
-			return;
-		}
+        return arrayComponent.getComponents().isEmpty() ? null : arrayComponent;
+    }
 
-		String[] split = message.split(" ");
-		Validate.isTrue(split.length == 3,
-				message + " is not a valid {Effect Name} {Duration} {Amplifier}. Example: 'FAST_DIGGING 30 3' stands for Haste 3 for 30 seconds.");
+    @Override
+    public void write(ItemStackBuilder builder, @NotNull ArrayComponent<PotionEffectComponent> component) {
+        if (!builder.getItemStack().getType().name().contains("POTION")) return;
 
-		PotionEffectType effect = PotionEffectType.getByName(split[0].replace("-", "_"));
-		Validate.notNull(effect, split[0] + " is not a valid potion effect. All potion effects can be found here: "
-				+ "https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/potion/PotionEffectType.html");
-
-		double duration = MMOUtils.parseDouble(split[1]);
-		int amplifier = (int) MMOUtils.parseDouble(split[2]);
-
-		inv.getEditedSection().set("potion-effect." + effect.getName() + ".duration", duration);
-		inv.getEditedSection().set("potion-effect." + effect.getName() + ".amplifier", amplifier);
-		inv.registerTemplateEdition();
-		inv.getPlayer().sendMessage(
-				MMOItems.plugin.getPrefix() + ChatColor.GOLD + formatName(effect) + " " + amplifier + ChatColor.GRAY + " successfully added.");
-	}
-
-	private String formatName(PotionEffectType effect) {
-		return formatName(effect.getName());
-	}
-
-	private String formatName(String input) {
-		return UtilityMethods.caseOnWords(input.replace("_", " ").toLowerCase());
-	}
-
-	public void whenDisplayed(List<String> lore, Optional<RandomPotionEffectListData> statData) {
-
-		if (statData.isPresent()) {
-			lore.add(ChatColor.GRAY + "Current Value:");
-			RandomPotionEffectListData data = statData.get();
-			for (RandomPotionEffectData effect : data.getEffects())
-				lore.add(ChatColor.GRAY + "* " + ChatColor.GREEN + UtilityMethods.caseOnWords(effect.getType().getName().toLowerCase().replace("_", " "))
-						+ " " + effect.getAmplifier().toString() + " " + ChatColor.GRAY + "(" + ChatColor.GREEN + effect.getDuration().toString()
-						+ ChatColor.GRAY + "s)");
-		} else
-			lore.add(ChatColor.GRAY + "Current Value: " + ChatColor.RED + "None");
-
-		lore.add("");
-		lore.add(ChatColor.YELLOW + AltChar.listDash + " Click to add an effect.");
-		lore.add(ChatColor.YELLOW + AltChar.listDash + " Right click to remove the last effect.");
-	}
-
-	@Override
-	public void whenApplied(@NotNull ItemStackBuilder item, @NotNull PotionEffectListData data) {
-		if (item.getItemStack().getType().name().contains("POTION"))
-			for (PotionEffectData effect : data.getEffects())
-				((PotionMeta) item.getMeta()).addCustomEffect(effect.toEffect(), false);
-	}
-
-	@Override
-	public void whenLoaded(@NotNull ReadMMOItem mmoitem) {
-		if (!(mmoitem.getNBT().getItem().getItemMeta() instanceof PotionMeta))
-			return;
-
-		// Read all custom potion effects
-		PotionEffectListData list = new PotionEffectListData();
-		for (PotionEffect effect : ((PotionMeta) mmoitem.getNBT().getItem().getItemMeta()).getCustomEffects())
-			list.add(new PotionEffectData(effect));
-
-		mmoitem.setData(this, list);
-	}
+        for (PotionEffectComponent effect : component.getComponents())
+            ((PotionMeta) builder.getMeta()).addCustomEffect(effect.toBukkit(), false);
+    }
 }

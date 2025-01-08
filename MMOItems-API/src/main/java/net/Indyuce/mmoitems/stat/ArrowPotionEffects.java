@@ -46,7 +46,7 @@ public class ArrowPotionEffects extends ItemStat<ArrayComponent<ObjectComponent>
         setComponentType(ArrayComponentType.arrayOf(potionEffect)
                 .icon(Material.TIPPED_ARROW)
                 .name("Arrow Potion Effects")
-                .trimDescription("The effects to be applied when entities are shot by this bow")
+                .trimdesc("The effects to be applied when entities are shot by this bow")
                 .build());
     }
 

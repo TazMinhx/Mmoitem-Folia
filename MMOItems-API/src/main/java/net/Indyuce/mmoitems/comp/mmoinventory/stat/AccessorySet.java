@@ -14,8 +14,9 @@ public class AccessorySet extends StringStat implements GemStoneStat {
         setComponentType(StringComponentType.init()
                 .icon(Material.OAK_SIGN)
                 .name("Accessory Set (MMOInventory)")
-                .trimDescription("MMOInventory features slots (marked with slot restriction 'unique') which allow the player to only equip one accessory per set. Sets are defined as items with the same accessory set ID. This option can be used to edit the accessory set ID. Leave it empty to ignore.")
-                .displayInLore(false)
+                .trimdesc("MMOInventory features slots (marked with slot restriction 'unique') which allow the player to only equip one accessory per set. Sets are defined as items with the same accessory set ID. This option can be used to edit the accessory set ID. Leave it empty to ignore.")
                 .build());
+
+        setDisplayInLore(false);
     }
 }
