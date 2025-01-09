@@ -38,7 +38,7 @@ public class Effects extends ItemStat<ArrayComponent<ObjectComponent>> implement
     @Deprecated
     public static ComponentType<?, ?> potionEffectComponentType() {
         return ObjectComponentType.init()
-                .allowStringFormat(" ")
+                .stringSeparatedStringFormat(" ")
                 .addField("Type", StringComponentType.potionEffectType()
                         .icon(Material.POTION)
                         .name("Potion Effect Type")

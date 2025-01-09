@@ -5,16 +5,14 @@ import net.Indyuce.mmoitems.api.item.build.MMOItemBuilder;
 import net.Indyuce.mmoitems.stat.component.LoreWrapper;
 import net.Indyuce.mmoitems.stat.component.builtin.VoidComponent;
 import net.Indyuce.mmoitems.stat.component.type.ComponentType;
-import org.bukkit.ChatColor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 public class VoidComponentType extends ComponentType<VoidComponent, VoidComponent> {
-    private static final String UI_NO_VAL = ChatColor.RED + "No Input";
 
     @Override
     public void displayInEditor(LoreWrapper lore, VoidComponent model) {
-        lore.append(UI_NO_VAL);
+        lore.clearBuffer();
     }
 
     @Override
@@ -58,7 +56,6 @@ public class VoidComponentType extends ComponentType<VoidComponent, VoidComponen
 
     public class Builder extends ComponentType<VoidComponent, VoidComponent>.Builder {
         Builder() {
-            terminal(true);
         }
 
         @NotNull

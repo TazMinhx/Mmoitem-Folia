@@ -1,4 +1,4 @@
-package net.Indyuce.mmoitems.stat.component.builtin.composite;
+package net.Indyuce.mmoitems.stat.component.builtin.api;
 
 import net.Indyuce.mmoitems.stat.component.StatComponent;
 import net.Indyuce.mmoitems.stat.component.builtin.ObjectComponent;
@@ -9,7 +9,9 @@ import java.util.Collection;
 import java.util.List;
 import java.util.function.BiConsumer;
 
-public class GemstoneComponent extends ObjectComponent {
+@Deprecated
+public class CommandComponent extends ObjectComponent {
+
     @Override
     public void set(@NotNull String key, @NotNull StatComponent component) {
 
@@ -31,7 +33,4 @@ public class GemstoneComponent extends ObjectComponent {
     public Collection<String> getComponentKeys() {
         return List.of();
     }
-    // TODO
-
 }
-

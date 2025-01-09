@@ -1,5 +1,6 @@
-package net.Indyuce.mmoitems.stat.component.builtin.composite;
+package net.Indyuce.mmoitems.stat.component.builtin.api;
 
+import net.Indyuce.mmoitems.stat.annotation.InvalidComponentKeyException;
 import net.Indyuce.mmoitems.stat.component.StatComponent;
 import net.Indyuce.mmoitems.stat.component.builtin.DoubleComponent;
 import net.Indyuce.mmoitems.stat.component.builtin.ObjectComponent;
@@ -14,6 +15,10 @@ import java.util.function.BiConsumer;
 public class ColorComponent extends ObjectComponent {
     private DoubleComponent red, green, blue;
 
+    private static final String RED = "Red";
+    private static final String GREEN = "Green";
+    private static final String BLUE = "Blue";
+
     public ColorComponent(Color color) {
         red = new DoubleComponent(color.getRed());
         green = new DoubleComponent(color.getGreen());
@@ -23,17 +28,17 @@ public class ColorComponent extends ObjectComponent {
     @Override
     public void set(@NotNull String key, @NotNull StatComponent component) {
         switch (key) {
-            case "red":
+            case RED:
                 red = (DoubleComponent) component;
-                break;
-            case "green":
+                return;
+            case GREEN:
                 green = (DoubleComponent) component;
-                break;
-            case "blue":
+                return;
+            case BLUE:
                 blue = (DoubleComponent) component;
-                break;
+                return;
             default:
-                throw new IllegalArgumentException("Illegal key");
+                throw new InvalidComponentKeyException(this, key);
         }
     }
 
@@ -41,28 +46,28 @@ public class ColorComponent extends ObjectComponent {
     @Override
     public StatComponent get(@NotNull String key) {
         switch (key) {
-            case "red":
+            case RED:
                 return red;
-            case "green":
+            case GREEN:
                 return green;
-            case "blue":
+            case BLUE:
                 return blue;
             default:
-                throw new IllegalArgumentException("Illegal key");
+                throw new InvalidComponentKeyException(this, key);
         }
     }
 
     @Override
     public void forEachComponent(@NotNull BiConsumer<String, StatComponent> action) {
-        action.accept("red", red);
-        action.accept("green", red);
-        action.accept("blue", red);
+        if (red != null) action.accept(RED, red);
+        if (red != null) action.accept(GREEN, red);
+        if (red != null) action.accept(BLUE, red);
     }
 
     @NotNull
     @Override
     public Collection<String> getComponentKeys() {
-        return List.of("red", "green", "blue");
+        return List.of(RED, GREEN, BLUE);
     }
 
     public Color toColor() {

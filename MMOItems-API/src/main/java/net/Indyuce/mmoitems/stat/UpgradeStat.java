@@ -16,7 +16,7 @@ import net.Indyuce.mmoitems.api.util.message.Message;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.behaviour.ConsumableItemInteraction;
-import net.Indyuce.mmoitems.stat.component.builtin.ObjectComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.api.UpgradeComponent;
 import net.Indyuce.mmoitems.stat.component.type.builtin.BooleanComponentType;
 import net.Indyuce.mmoitems.stat.component.type.builtin.NumberComponentType;
 import net.Indyuce.mmoitems.stat.component.type.builtin.ObjectComponentType;
@@ -37,7 +37,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Random;
 
 @HasCategory(cat = "upgrading")
-public class UpgradeStat extends ItemStat<ObjectComponent> implements ConsumableItemInteraction {
+public class UpgradeStat extends ItemStat<UpgradeComponent> implements ConsumableItemInteraction {
     private static final Random RANDOM = new Random();
 
     public UpgradeStat() {
@@ -61,6 +61,7 @@ public class UpgradeStat extends ItemStat<ObjectComponent> implements Consumable
          */
 
         setComponentType(ObjectComponentType.init()
+                .implementation(UpgradeComponent::new)
                 .addField("Template", StringComponentType.init()
                         .icon(Material.ANVIL)
                         .name("Upgrade Template")
@@ -108,24 +109,23 @@ public class UpgradeStat extends ItemStat<ObjectComponent> implements Consumable
 
     @Nullable
     @Override
-    public ObjectComponent read(ReadMMOItem mmoitem) {
+    public UpgradeComponent read(ReadMMOItem mmoitem) {
         return readJsonFromNbt(mmoitem);
     }
 
     @Override
-    public void whenApplied(@NotNull ItemStackBuilder item, @NotNull UpgradeData data) {
-        if (!(data instanceof UpgradeData)) return;
+    public void write(ItemStackBuilder builder, @NotNull UpgradeComponent component) {
 
-        // Show in lore
-        item.addItemTag(getAppliedNBT(data));
+        // Write to NBT
+        writeJsonToNbt(builder, component);
 
         // Special placeholder
-        item.getLore().registerPlaceholder("upgrade_level", String.valueOf(data.getLevel()));
+        builder.getLore().registerPlaceholder("upgrade_level", String.valueOf(component.getLevel()));
 
-        // Show in lore
-        if (data.getMaxUpgrades() > 0)
-            item.getLore().insert(getPath(),
-                    getGeneralStatFormat().replace("{value}", String.valueOf(data.getMaxUpgrades())));
+        // Write to lore
+        if (component.getMaxUpgrades() > 0)
+            builder.getLore().insert(getPath(),
+                    getGeneralStatFormat().replace("{value}", String.valueOf(component.getMaxUpgrades())));
     }
 
     @Deprecated

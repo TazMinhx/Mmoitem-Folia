@@ -9,14 +9,17 @@ import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.Type;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
+import net.Indyuce.mmoitems.api.item.template.MMOItemTemplate;
 import net.Indyuce.mmoitems.stat.annotation.VersionDependant;
 import net.Indyuce.mmoitems.stat.category.StatCategory;
 import net.Indyuce.mmoitems.stat.component.StatComponent;
 import net.Indyuce.mmoitems.stat.component.builtin.ArrayComponent;
 import net.Indyuce.mmoitems.stat.component.builtin.StringComponent;
+import net.Indyuce.mmoitems.stat.component.model.Model;
 import net.Indyuce.mmoitems.stat.component.type.ComponentType;
 import net.Indyuce.mmoitems.stat.data.random.RandomStatData;
 import net.Indyuce.mmoitems.stat.data.type.StatData;
+import net.Indyuce.mmoitems.stat.yaml.SyntaxAdapter;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.inventory.ItemStack;
@@ -52,8 +55,6 @@ public abstract class ItemStat<C extends StatComponent> {
      * is formed, but stat history still keeps track of it.
      */
     private boolean itemMetaSaved = true;
-
-    private boolean indirectNbtMapping = true;
 
     /**
      * @see #readTranslationFile(ConfigurationSection)
@@ -132,14 +133,6 @@ public abstract class ItemStat<C extends StatComponent> {
         return displayInLore;
     }
 
-    public boolean isIndirectNbtMapping() {
-        return indirectNbtMapping;
-    }
-
-    public void setIndirectNbtMapping(boolean indirectNbtMapping) {
-        this.indirectNbtMapping = indirectNbtMapping;
-    }
-
     public void setComponentType(ComponentType componentType) {
         this.componentType = (ComponentType<?, StatComponent>) componentType;
 
@@ -164,6 +157,10 @@ public abstract class ItemStat<C extends StatComponent> {
     public ItemStat<C> setCompatibleMaterials(@Nullable List<Material> compatibleMaterials) {
         this.compatibleMaterials = compatibleMaterials;
         return this;
+    }
+
+    public void registerAlternateYAMLSyntax(@NotNull SyntaxAdapter adapter) {
+        MMOItems.plugin.getStats().registerYAMLSyntaxAdapter(adapter);
     }
 
     /**
@@ -490,7 +487,7 @@ public abstract class ItemStat<C extends StatComponent> {
 
         String[] split = format.split(separator);
         ArrayComponent<StringComponent> array = new ArrayComponent<>();
-        for (String s : split) array.getComponents().add(new StringComponent(s));
+        for (String s : split) array.asList().add(new StringComponent(s));
         return array;
     }
 
@@ -500,7 +497,7 @@ public abstract class ItemStat<C extends StatComponent> {
         boolean notEmpty = false;
         StringBuilder fullString = new StringBuilder();
 
-        for (StringComponent subcomp : component.getComponents()) {
+        for (StringComponent subcomp : component.asList()) {
             fullString.append(subcomp.getValue());
             if (notEmpty) fullString.append(separator);
             else notEmpty = true;
@@ -515,4 +512,12 @@ public abstract class ItemStat<C extends StatComponent> {
     }
 
     //endregion
+
+    /**
+     * @see SyntaxAdapter
+     */
+    protected static void readModelFromConfig(@NotNull ItemStat<?> stat, @NotNull MMOItemTemplate template, @NotNull Object configObject) {
+        Model<?> model = stat.getComponentType().fromConfig(configObject);
+        if (model != null) template.getModels().put(stat, model);
+    }
 }

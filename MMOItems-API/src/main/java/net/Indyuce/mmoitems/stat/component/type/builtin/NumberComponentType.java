@@ -189,6 +189,7 @@ public class NumberComponentType extends ComponentType<NumberModel, NumberCompon
         Builder() {
             actionLoreTags("Left click to edit this number.", "Right click to remove this option.");
             terminal(true);
+            inputable(true);
         }
 
         public Builder attribute(@Nullable Attribute attribute) {

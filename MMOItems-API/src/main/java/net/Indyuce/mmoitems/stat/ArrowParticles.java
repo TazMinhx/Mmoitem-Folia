@@ -12,14 +12,16 @@ import org.bukkit.Material;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * @see net.Indyuce.mmoitems.api.interaction.projectile.ArrowParticles
+ */
 @HasCategory(cat = "misc")
 public class ArrowParticles extends ItemStat<ObjectComponent> {
     public ArrowParticles() {
         super("ARROW_PARTICLES", new String[]{"bow", "crossbow"});
 
-        // {Particle, Amount, Offset, Red, Green Blue, Speed}
-
-        // TODO could have been used a Color component but we can't for backwards compatibility. sucks!
+        // Could have used a Color component, but we can't for backwards compatibility
+        // TODO change component to match syntax, hardcore ArrowParticleComponent and make other syntax valid too
 
         // TODO syntax adapter, color.red, color.green, color.blue. rest is fine
 
@@ -39,10 +41,10 @@ public class ArrowParticles extends ItemStat<ObjectComponent> {
                 .addField("Speed", NumberComponentType.decimal()
                         .icon(Material.LIGHT_GRAY_DYE)
                         .name("Speed")
-                        .trimdesc("How much particles will fly away from their initial spawn location. Set to 0 to have the particles stationnary. You should first try a low value like 0.05-0.1.")
+                        .trimdesc("How much particles will fly away from their initial spawn location. Set to 0 to have the particles stationary. You should first try a low value like 0.05-0.1.")
                         .build())
 
-                // Color value components
+                // Color value Components
                 .addField("Red", NumberComponentType.integer()
                         .icon(Material.RED_WOOL)
                         .name("Red Color Value")

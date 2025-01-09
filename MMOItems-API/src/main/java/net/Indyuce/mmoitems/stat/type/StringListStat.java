@@ -23,13 +23,13 @@ public class StringListStat extends ItemStat<ArrayComponent<StringComponent>> {
     public void write(ItemStackBuilder builder, @NotNull ArrayComponent<StringComponent> component) {
 
         // Empty stuff
-        if (component.getComponents().isEmpty()) return;
+        if (component.asList().isEmpty()) return;
 
         if (displaysInLore()) {
             boolean notEmpty = false;
             StringBuilder joined = new StringBuilder();
 
-            for (StringComponent subcomp : component.getComponents()) {
+            for (StringComponent subcomp : component.asList()) {
                 joined.append(subcomp.getValue());
                 if (notEmpty) joined.append(", ");
                 else notEmpty = true;

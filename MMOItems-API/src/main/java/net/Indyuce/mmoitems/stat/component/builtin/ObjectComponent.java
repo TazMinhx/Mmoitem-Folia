@@ -24,6 +24,11 @@ public abstract class ObjectComponent extends StatComponent {
     @Nullable
     public abstract StatComponent get(@NotNull String key);
 
+    /**
+     * Only triggers on non-null and non-empty components inside the object.
+     *
+     * @param action Action to perform on every subcomponent
+     */
     public abstract void forEachComponent(@NotNull BiConsumer<String, StatComponent> action);
 
     @NotNull

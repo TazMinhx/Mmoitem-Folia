@@ -38,7 +38,7 @@ public class ArrowPotionEffects extends ItemStat<ArrayComponent<ObjectComponent>
                 .addField("duration", NumberComponentType.decimal()
                         .icon(Material.CLOCK)
                         .name("Effect Duration").build())
-                .allowStringFormat(" ")
+                .stringSeparatedStringFormat(" ")
                 .icon(Material.TIPPED_ARROW)
                 .name("Potion Effect")
                 .build();
@@ -62,7 +62,7 @@ public class ArrowPotionEffects extends ItemStat<ArrayComponent<ObjectComponent>
 
         String permEffectFormat = getGeneralStatFormat();
 
-        for (ObjectComponent effect : component.getComponents()) {
+        for (ObjectComponent effect : component.asList()) {
             PotionEffectType type = PotionEffectType.getByName(effect.get("type").getAsString());
             int level = effect.get("level").getAsInteger();
             double duration = effect.get("duration").getAsDouble();

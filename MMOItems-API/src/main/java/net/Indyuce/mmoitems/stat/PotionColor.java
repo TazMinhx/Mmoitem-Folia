@@ -3,7 +3,7 @@ package net.Indyuce.mmoitems.stat;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
-import net.Indyuce.mmoitems.stat.component.builtin.composite.ColorComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.api.ColorComponent;
 import net.Indyuce.mmoitems.stat.component.type.builtin.ObjectComponentType;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
 import org.bukkit.Color;

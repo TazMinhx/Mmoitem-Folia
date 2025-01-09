@@ -86,7 +86,6 @@ public class NBTTags extends StringListStat {
 	 * Unlike other StringLists, this adds every content of the array as a different tag rather than as a JsonArray compound.
 	 */
 	@NotNull
-	@Override
 	public ArrayList<ItemTag> getAppliedNBT(@NotNull StringListData data) {
 
 

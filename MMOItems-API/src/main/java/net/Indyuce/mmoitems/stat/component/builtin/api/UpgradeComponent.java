@@ -1,4 +1,4 @@
-package net.Indyuce.mmoitems.stat.component.builtin.composite;
+package net.Indyuce.mmoitems.stat.component.builtin.api;
 
 import net.Indyuce.mmoitems.stat.component.StatComponent;
 import net.Indyuce.mmoitems.stat.component.builtin.ObjectComponent;
@@ -10,7 +10,15 @@ import java.util.List;
 import java.util.function.BiConsumer;
 
 @Deprecated
-public class CommandComponent extends ObjectComponent {
+public class UpgradeComponent extends ObjectComponent {
+
+    public int getLevel() {
+        return 0;
+    }
+
+    public int getMaxUpgrades() {
+        return 0;
+    }
 
     @Override
     public void set(@NotNull String key, @NotNull StatComponent component) {

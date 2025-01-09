@@ -21,7 +21,7 @@ import org.jetbrains.annotations.Nullable;
  * @see net.Indyuce.mmoitems.api.interaction.weapon.untargeted.Lute
  * @deprecated Legacy hard-coded weapons including lutes and muskets are deprecated and marked for removal/replacement
  */
-@Deprecated(forRemoval = true, since = "7.0")
+@Deprecated(since = "7.0")
 @HasCategory(cat = "misc")
 public class ProjectileParticles extends ItemStat<ObjectComponent> {
     public ProjectileParticles() {

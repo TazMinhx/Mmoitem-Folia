@@ -85,7 +85,7 @@ public class ItemEdition extends EditionInventory {
             return new ArrayList<>(getEdited().getType().getAvailableStats()).stream()
                     .filter(stat -> stat.getComponentType() != null) // TODO remove this line.
                     .filter(stat -> stat.hasValidMaterial(getCachedItem()) && !stat.isInternal())
-                    .map(stat -> new Entry(stat.getId().toLowerCase(), stat.getCategory(), stat.getComponentType(), template.modernItemData.get(stat)))
+                    .map(stat -> new Entry(stat.getId().toLowerCase(), stat.getCategory(), stat.getComponentType(), template.getModels().get(stat)))
                     .collect(Collectors.toList());
 
         // TODO abstraction over objects, arrays and dicts
@@ -101,7 +101,7 @@ public class ItemEdition extends EditionInventory {
             AtomicInteger counter = new AtomicInteger();
             ComponentType subtype = ((ArrayComponentType<?>) topmost.ctype).getSubType();
             return topmost.model == null ? new ArrayList<>() :
-                    ((ArrayModel<?>) topmost.model).getKeyedSubmodels().stream()
+                    ((ArrayModel<?>) topmost.model).getKeyedModels().stream()
                             .map(submodel -> new Entry(String.valueOf(counter.getAndIncrement()), null, subtype, submodel.getValue()))
                             .collect(Collectors.toList());
             //  return ((ArrayComponentType) topmost.ctype).get
@@ -242,7 +242,7 @@ public class ItemEdition extends EditionInventory {
             }
 
             ctype = stat.getComponentType();
-            model = template.modernItemData.get(stat);
+            model = template.getModels().get(stat);
             key = stat.getId().toLowerCase();
 
         } else {

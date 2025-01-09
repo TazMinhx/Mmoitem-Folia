@@ -8,6 +8,7 @@ import org.apache.commons.lang.Validate;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+//TODO define isEmpty()
 public abstract class StatComponent {
 
     @Nullable
@@ -16,6 +17,8 @@ public abstract class StatComponent {
     }
 
     public String getAsString() {
+        // Same return value as #toString() but casting will throw an error
+        // if it's not a string, which is expected behaviour.
         return ((StringComponent) this).getValue();
     }
 

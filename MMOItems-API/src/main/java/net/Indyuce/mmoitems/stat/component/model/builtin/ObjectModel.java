@@ -13,22 +13,22 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class ObjectModel implements Model<ObjectComponent> {
-    private final Map<String, Model<?>> components = new HashMap<>();
+    private final Map<String, Model<?>> models = new HashMap<>();
 
-    public Map<String, Model<?>> getComponents() {
-        return components;
+    public Map<String, Model<?>> getModels() {
+        return models;
     }
 
     @Nullable
     @Override
     public Model<?> getModel(@NotNull String key) {
-        return components.get(key);
+        return models.get(key);
     }
 
     public ObjectComponent randomize(ObjectComponentType componentType, MMOItemBuilder builder) {
         ObjectComponentImpl comp = new ObjectComponentImpl();
 
-        for (Map.Entry<String, Model<?>> entry : components.entrySet()) {
+        for (Map.Entry<String, Model<?>> entry : models.entrySet()) {
             ComponentType subtype = componentType.getChildType(entry.getKey());
             comp.set(entry.getKey(), subtype.randomize(entry.getValue(), builder));
         }

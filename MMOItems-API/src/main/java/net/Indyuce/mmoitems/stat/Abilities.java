@@ -61,7 +61,7 @@ public class Abilities extends ItemStat<ArrayComponent<ObjectComponent>> {
                     Model<?> modifierMap = obj.getModel("modifiers");
                     if (modifierMap != null) {
                         ObjectModel asModel = (ObjectModel) modifierMap;
-                        asModel.getComponents().forEach((key, comp) -> {
+                        asModel.getModels().forEach((key, comp) -> {
                             lore.add("");
                             lore.add("* " + key + ": " + ((NumberModel) comp).getFormula().toString());
                         });
@@ -71,6 +71,8 @@ public class Abilities extends ItemStat<ArrayComponent<ObjectComponent>> {
                 })
                 //.setFlattened(true)
                 .build();
+
+        // TODO ui display rules
 
         setComponentType(ArrayComponentType.arrayOf(abilityType)
                 .actionLoreTags("Left click to edit abilities.", "Right click to remove all abilities.")
@@ -129,7 +131,7 @@ public class Abilities extends ItemStat<ArrayComponent<ObjectComponent>> {
     }
 
     /*
-    TODO write to lore
+    TODO lore display rules
     @Override
     public void whenApplied(@NotNull ItemStackBuilder item, @NotNull AbilityListData data) {
         final List<String> abilityLore = new ArrayList<>();

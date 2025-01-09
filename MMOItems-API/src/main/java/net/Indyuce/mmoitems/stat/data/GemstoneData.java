@@ -10,6 +10,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
 
+@Deprecated
 @SuppressWarnings("unused")
 public class GemstoneData {
     private final String name;

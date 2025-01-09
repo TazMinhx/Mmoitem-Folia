@@ -3,230 +3,231 @@ package net.Indyuce.mmoitems;
 import io.lumine.mythic.lib.version.VMaterial;
 import net.Indyuce.mmoitems.stat.*;
 import net.Indyuce.mmoitems.stat.block.*;
+import net.Indyuce.mmoitems.stat.component.builtin.*;
+import net.Indyuce.mmoitems.stat.component.builtin.api.*;
 import net.Indyuce.mmoitems.stat.type.*;
 import org.bukkit.Material;
 
 /**
- * A central file for the plugin since new stats are added ALL the time.
- * It is also much safer to initialize class objects OUTSIDE of the field type class.
+ * A central file for all hard-coded item stats and options.
  */
 @SuppressWarnings("unused")
 public class ItemStats {
 
     // Main Item Stats
-    public static final ItemStat
-            REVISION_ID = new RevisionID(),
-            MATERIAL = new MaterialStat(),
-            SKULL_TEXTURE = new SkullTextureStat(),
-            ITEM_DAMAGE = new ItemDamage(),
-            CUSTOM_MODEL_DATA = new CustomModelData(),
-            MAX_DURABILITY = new MaximumDurability(),
-            MAX_ITEM_DAMAGE = new MaxItemDamage(),
-            WILL_BREAK = new LostWhenBroken(),
-            NAME = new DisplayName(),
-            LORE = new Lore(),
-            NBT_TAGS = new NBTTags(),
-            MAX_STACK_SIZE = new MaxStackSize(),
-            CAN_BREAK = new CanBreak(),
-            LORE_FORMAT = new LoreFormat(),
-            TOOLTIP = new TooltipStat(),
+    public static final ItemStat<DoubleComponent> REVISION_ID = new RevisionID();
+    public static final ItemStat<MaterialComponent> MATERIAL = new MaterialStat();
+    public static final ItemStat<SkullTextureComponent> SKULL_TEXTURE = new SkullTextureStat();
+    public static final ItemStat<DoubleComponent> ITEM_DAMAGE = new ItemDamage();
+    public static final ItemStat<IntegerComponent> CUSTOM_MODEL_DATA = new CustomModelData();
+    public static final ItemStat<IntegerComponent> MAX_DURABILITY = new MaximumDurability();
+    public static final ItemStat<IntegerComponent> MAX_ITEM_DAMAGE = new MaxItemDamage();
+    public static final ItemStat<BooleanComponent> WILL_BREAK = new LostWhenBroken();
+    public static final ItemStat<StringComponent> NAME = new DisplayName();
+    public static final ItemStat<ArrayComponent<StringComponent>> LORE = new Lore();
+    public static final ItemStat<ArrayComponent<StringComponent>> NBT_TAGS = new NBTTags();
+    public static final ItemStat<IntegerComponent> MAX_STACK_SIZE = new MaxStackSize();
+    public static final ItemStat<ArrayComponent<MaterialComponent>> CAN_BREAK = new CanBreak();
+    public static final ItemStat<StringComponent> LORE_FORMAT = new LoreFormat();
+    public static final ItemStat<StringComponent> TOOLTIP = new TooltipStat();
 
     // Block Specific Stats
-    BLOCK_ID = new BlockID(),
-            REQUIRED_POWER = new RequiredPower(),
-            REQUIRE_POWER_TO_BREAK = new RequirePowerToBreak(),
-            MIN_XP = new MinXP(),
-            MAX_XP = new MaxXP(),
-            GEN_TEMPLATE = new GenTemplate(),
+    public static final ItemStat<DoubleComponent> BLOCK_ID = new BlockID();
+    public static final ItemStat<DoubleComponent> REQUIRED_POWER = new RequiredPower();
+    public static final ItemStat<BooleanComponent> REQUIRE_POWER_TO_BREAK = new RequirePowerToBreak();
+    public static final ItemStat<DoubleComponent> MIN_XP = new MinXP();
+    public static final ItemStat<DoubleComponent> MAX_XP = new MaxXP();
+    public static final ItemStat<StringComponent> GEN_TEMPLATE = new GenTemplate();
 
-    // Misc Stats
-    DISPLAYED_TYPE = new DisplayedType(),
-            ENCHANTS = new Enchants(),
-            HIDE_ENCHANTS = new HideEnchants(),
-            PERMISSION = new Permission(),
-            ITEM_PARTICLES = new ItemParticles(),
-            ARROW_PARTICLES = new ArrowParticles(),
-            PROJECTILE_PARTICLES = new ProjectileParticles(),
+    public static final ItemStat<StringComponent> DISPLAYED_TYPE = new DisplayedType();
+    public static final ItemStat ENCHANTS = new Enchants();
+    public static final ItemStat<BooleanComponent> HIDE_ENCHANTS = new HideEnchants();
+    public static final ItemStat<ArrayComponent<StringComponent>> PERMISSION = new Permission();
+    public static final ItemStat<ObjectComponent> ITEM_PARTICLES = new ItemParticles();
+    public static final ItemStat<ObjectComponent> ARROW_PARTICLES = new ArrowParticles();
+    public static final ItemStat<ObjectComponent> PROJECTILE_PARTICLES = new ProjectileParticles();
 
     // Disable Interaction Stats
-    DISABLE_INTERACTION = new DisableStat("INTERACTION", VMaterial.GRASS_BLOCK.get(), "Disable Interaction", "Disable any unwanted interaction: block placement, item use...", new String[]{"!block", "all"}),
-            DISABLE_CRAFTING = new DisableStat("CRAFTING", Material.CRAFTING_TABLE, "Disable Crafting", "Players can't use this item while crafting.", null),
-            DISABLE_SMELTING = new DisableStat("SMELTING", Material.FURNACE, "Disable Smelting", "Players can't use this item in furnaces.", null),
-            DISABLE_SMITHING = new DisableStat("SMITHING", Material.DAMAGED_ANVIL, "Disable Smithing", "Players can't smith this item in smithing tables.", null),
-            DISABLE_ENCHANTING = new DisableStat("ENCHANTING", Material.ENCHANTING_TABLE, "Disable Enchanting", "Players can't enchant this item.", new String[]{"!block", "all"}),
-            DISABLE_REPAIRING = new DisableStat("REPAIRING", Material.ANVIL, "Disable Repairing", "Players can't use this item in anvils.", new String[]{"!block", "all"}),
-            DISABLE_ARROW_SHOOTING = new DisableStat("ARROW_SHOOTING", Material.ARROW, "Disable Arrow Shooting", "Players can't shoot this item using a bow.", null).setCompatibleMaterials(Material.ARROW),
-            DISABLE_DROP = new DisableStat("DROPING", Material.LAVA_BUCKET, "Disable Item Dropping", "Disables the dropping of this item!", null),
-            DISABLE_ARROW_CONSUMPTION = new DisableStat("ARROW_CONSUMPTION", Material.ARROW, "Disable Arrow Consumption", "Disable arrow requirement and consumption.", new String[]{"crossbow"}),
+    public static final ItemStat DISABLE_INTERACTION = new DisableStat("INTERACTION", VMaterial.GRASS_BLOCK.get(), "Disable Interaction", "Disable any unwanted interaction: block placement, item use...", new String[]{"!block", "all"});
+    public static final ItemStat DISABLE_CRAFTING = new DisableStat("CRAFTING", Material.CRAFTING_TABLE, "Disable Crafting", "Players can't use this item while crafting.", null);
+    public static final ItemStat DISABLE_SMELTING = new DisableStat("SMELTING", Material.FURNACE, "Disable Smelting", "Players can't use this item in furnaces.", null);
+    public static final ItemStat DISABLE_SMITHING = new DisableStat("SMITHING", Material.DAMAGED_ANVIL, "Disable Smithing", "Players can't smith this item in smithing tables.", null);
+    public static final ItemStat DISABLE_ENCHANTING = new DisableStat("ENCHANTING", Material.ENCHANTING_TABLE, "Disable Enchanting", "Players can't enchant this item.", new String[]{"!block", "all"});
+    public static final ItemStat DISABLE_REPAIRING = new DisableStat("REPAIRING", Material.ANVIL, "Disable Repairing", "Players can't use this item in anvils.", new String[]{"!block", "all"});
+    public static final ItemStat DISABLE_ARROW_SHOOTING = new DisableStat("ARROW_SHOOTING", Material.ARROW, "Disable Arrow Shooting", "Players can't shoot this item using a bow.", null).setCompatibleMaterials(Material.ARROW);
+    public static final ItemStat DISABLE_DROP = new DisableStat("DROPING", Material.LAVA_BUCKET, "Disable Item Dropping", "Disables the dropping of this item!", null);
+    public static final ItemStat DISABLE_ARROW_CONSUMPTION = new DisableStat("ARROW_CONSUMPTION", Material.ARROW, "Disable Arrow Consumption", "Disable arrow requirement and consumption.", new String[]{"crossbow"});
 
-    // Special item interactions/skills
-    LEFT_CLICK_SCRIPT = new ActionLeftClick(),
-            RIGHT_CLICK_SCRIPT = new ActionRightClick(),
-            DISABLE_ATTACK_PASSIVE = new DisableStat("ATTACK_PASSIVE", Material.BARRIER, "Disable On-Hit Effect", "Disables on-hit effects granted by the item type.", new String[]{"weapon"}),
+    public static final ItemStat// Special item interactions/skills
+            LEFT_CLICK_SCRIPT = new ActionLeftClick();
+    public static final ItemStat RIGHT_CLICK_SCRIPT = new ActionRightClick();
+    public static final ItemStat DISABLE_ATTACK_PASSIVE = new DisableStat("ATTACK_PASSIVE", Material.BARRIER, "Disable On-Hit Effect", "Disables on-hit effects granted by the item type.", new String[]{"weapon"});
 
-    // RPG Stats
-    REQUIRED_LEVEL = new RequiredLevel(),
-            REQUIRED_CLASS = new RequiredClass(),
-            ATTACK_DAMAGE = new AttackDamage(),
-            ATTACK_SPEED = new AttackSpeed(),
-            CRITICAL_STRIKE_CHANCE = new DoubleStat("CRITICAL_STRIKE_CHANCE", Material.NETHER_STAR, "Critical Strike Chance", "Critical Strikes deal more damage, in % chance.", new String[]{"!miscellaneous", "!block", "all"}).setCategory(StatCategories.OFFENSE),
-            CRITICAL_STRIKE_POWER = new DoubleStat("CRITICAL_STRIKE_POWER", Material.NETHER_STAR, "Critical Strike Power", new String[]{"The extra damage weapon crits deals.", "(Stacks with default value)", "In %."}, new String[]{"!miscellaneous", "!block", "all"}).setCategory(StatCategories.OFFENSE),
-            SKILL_CRITICAL_STRIKE_CHANCE = new DoubleStat("SKILL_CRITICAL_STRIKE_CHANCE", Material.NETHER_STAR, "Skill Critical Strike Chance", new String[]{"Increases the chance of dealing skill crits (in %)."}, new String[]{"!miscellaneous", "!block", "all"}).setCategory(StatCategories.OFFENSE),
-            SKILL_CRITICAL_STRIKE_POWER = new DoubleStat("SKILL_CRITICAL_STRIKE_POWER", Material.NETHER_STAR, "Skill Critical Strike Power", new String[]{"Extra damage dealt (in %) by skill crits.", "(Stacks with default value)", "In %."}, new String[]{"!miscellaneous", "!block", "all"}).setCategory(StatCategories.OFFENSE),
-            BLOCK_POWER = new DoubleStat("BLOCK_POWER", Material.IRON_HELMET, "Block Power", new String[]{"The % of the damage your", "armor/shield can block.", "Default: 25%"}, new String[]{"!miscellaneous", "!block", "all"}).setCategory(StatCategories.OFFENSE),
-            BLOCK_RATING = new DoubleStat("BLOCK_RATING", Material.IRON_HELMET, "Block Rating", new String[]{"The chance your piece of armor", "has to block any entity attack."}, new String[]{"!miscellaneous", "!block", "all"}).setCategory(StatCategories.OFFENSE),
-            BLOCK_COOLDOWN_REDUCTION = new DoubleStat("BLOCK_COOLDOWN_REDUCTION", Material.IRON_HELMET, "Block Cooldown Reduction", new String[]{"Reduces the blocking cooldown (%)."}, new String[]{"!miscellaneous", "!block", "all"}).setCategory(StatCategories.OFFENSE),
-            DODGE_RATING = new DoubleStat("DODGE_RATING", Material.FEATHER, "Dodge Rating", new String[]{"The chance to dodge an attack.", "Dodging completely negates", "the attack damage."}, new String[]{"!miscellaneous", "!block", "all"}).setCategory(StatCategories.OFFENSE),
-            DODGE_COOLDOWN_REDUCTION = new DoubleStat("DODGE_COOLDOWN_REDUCTION", Material.FEATHER, "Dodge Cooldown Reduction", new String[]{"Reduces the dodging cooldown (%)."}, new String[]{"!miscellaneous", "!block", "all"}).setCategory(StatCategories.OFFENSE),
-            PARRY_RATING = new DoubleStat("PARRY_RATING", Material.BUCKET, "Parry Rating", new String[]{"The chance to parry an attack.", "Parrying negates the damage", "and knocks the attacker back."}, new String[]{"!miscellaneous", "!block", "all"}).setCategory(StatCategories.OFFENSE),
-            PARRY_COOLDOWN_REDUCTION = new DoubleStat("PARRY_COOLDOWN_REDUCTION", Material.BUCKET, "Parry Cooldown Reduction", new String[]{"Reduces the parrying cooldown (%)."}, new String[]{"!miscellaneous", "!block", "all"}).setCategory(StatCategories.OFFENSE),
-            COOLDOWN_REDUCTION = new DoubleStat("COOLDOWN_REDUCTION", Material.BOOK, "Cooldown Reduction", new String[]{"Reduces cooldowns of item and player skills (%)."}).setCategory(StatCategories.OFFENSE),
-            RANGE = new DoubleStat("RANGE", Material.STICK, "Range", new String[]{"The range of your item attacks."}, new String[]{"staff", "whip", "wand", "musket", "gem_stone"}).setCategory(StatCategories.RANGED_WEAPONS),
-            MANA_COST = new ManaCost(),
-            STAMINA_COST = new DoubleStat("STAMINA_COST", Material.LIGHT_GRAY_DYE, "Stamina Cost", new String[]{"Stamina spent by your weapon to be used."}, new String[]{"weapon"}).setCategory(StatCategories.USE_COST),
-            ARROW_VELOCITY = new DoubleStat("ARROW_VELOCITY", Material.ARROW, "Arrow Velocity", new String[]{"Determines how far your", "weapon can shoot.", "Default: 1.0"}, new String[]{"gem_stone", "bow", "crossbow"}).setCategory(StatCategories.RANGED_WEAPONS),
-            ARROW_POTION_EFFECTS = new ArrowPotionEffects(),
-            PVE_DAMAGE = new DoubleStat("PVE_DAMAGE", Material.PORKCHOP, "PvE Damage", new String[]{"Additional damage against", "non human entities in %."}, new String[]{"equipment", "gem_stone"}).setCategory(StatCategories.OFFENSE),
-            PVP_DAMAGE = new DoubleStat("PVP_DAMAGE", Material.SKELETON_SKULL, "PvP Damage", new String[]{"Additional damage", "against players in %."}, new String[]{"equipment", "gem_stone"}).setCategory(StatCategories.OFFENSE),
-            BLUNT_POWER = new DoubleStat("BLUNT_POWER", Material.IRON_AXE, "Blunt Power", new String[]{"The radius of the AoE attack.", "If set to 2.0, enemies within 2 blocks", "around your target will take damage.", "&9This stat only applies to Blunt weapons."}, new String[]{"weapon", "gem_stone"}).setCategory(StatCategories.DAMAGE_MITIGATION),
-            BLUNT_RATING = new DoubleStat("BLUNT_RATING", Material.BRICK, "Blunt Rating", new String[]{"The force of the blunt attack.", "If set to 50%, enemies hit by the attack", "will take 50% of the initial damage.", "&9This stat only applies to Blunt weapons."}, new String[]{"weapon", "gem_stone"}).setCategory(StatCategories.DAMAGE_MITIGATION),
-            WEAPON_DAMAGE = new DoubleStat("WEAPON_DAMAGE", Material.IRON_SWORD, "Weapon Damage", new String[]{"Additional on-hit weapon damage in %."}).setCategory(StatCategories.DAMAGE_MITIGATION),
-            SKILL_DAMAGE = new DoubleStat("SKILL_DAMAGE", Material.BOOK, "Skill Damage", new String[]{"Additional ability damage in %."}).setCategory(StatCategories.DAMAGE_MITIGATION),
-            PROJECTILE_DAMAGE = new DoubleStat("PROJECTILE_DAMAGE", Material.ARROW, "Projectile Damage", new String[]{"Additional skill/weapon projectile damage."}).setCategory(StatCategories.DAMAGE_MITIGATION),
-            MAGIC_DAMAGE = new DoubleStat("MAGIC_DAMAGE", Material.MAGMA_CREAM, "Magic Damage", new String[]{"Additional magic skill damage in %."}).setCategory(StatCategories.DAMAGE_MITIGATION),
-            PHYSICAL_DAMAGE = new DoubleStat("PHYSICAL_DAMAGE", Material.IRON_AXE, "Physical Damage", new String[]{"Additional skill/weapon physical damage."}).setCategory(StatCategories.DAMAGE_MITIGATION),
-            DEFENSE = new DoubleStat("DEFENSE", Material.SHIELD, "Defense", new String[]{"Reduces damage from any source.", "Formula can be set in MMOLib Config."}).setCategory(StatCategories.DAMAGE_MITIGATION),
-            DAMAGE_REDUCTION = new DoubleStat("DAMAGE_REDUCTION", Material.IRON_CHESTPLATE, "Damage Reduction", new String[]{"Reduces damage from any source.", "In %."}).setCategory(StatCategories.DAMAGE_MITIGATION),
-            FALL_DAMAGE_REDUCTION = new DoubleStat("FALL_DAMAGE_REDUCTION", Material.FEATHER, "Fall Damage Reduction", new String[]{"Reduces fall damage.", "In %."}).setCategory(StatCategories.DAMAGE_MITIGATION),
-            PROJECTILE_DAMAGE_REDUCTION = new DoubleStat("PROJECTILE_DAMAGE_REDUCTION", Material.SNOWBALL, "Projectile Damage Reduction", new String[]{"Reduces projectile damage.", "In %."}).setCategory(StatCategories.DAMAGE_MITIGATION),
-            PHYSICAL_DAMAGE_REDUCTION = new DoubleStat("PHYSICAL_DAMAGE_REDUCTION", Material.LEATHER_CHESTPLATE, "Physical Damage Reduction", new String[]{"Reduces physical damage.", "In %."}).setCategory(StatCategories.DAMAGE_MITIGATION),
-            FIRE_DAMAGE_REDUCTION = new DoubleStat("FIRE_DAMAGE_REDUCTION", Material.BLAZE_POWDER, "Fire Damage Reduction", new String[]{"Reduces fire damage.", "In %."}).setCategory(StatCategories.DAMAGE_MITIGATION),
-            MAGIC_DAMAGE_REDUCTION = new DoubleStat("MAGIC_DAMAGE_REDUCTION", Material.POTION, "Magic Damage Reduction", new String[]{"Reduce magic damage dealt by potions.", "In %."}).setCategory(StatCategories.DAMAGE_MITIGATION),
-            PVE_DAMAGE_REDUCTION = new DoubleStat("PVE_DAMAGE_REDUCTION", Material.PORKCHOP, "PvE Damage Reduction", new String[]{"Reduces damage dealt by mobs.", "In %."}).setCategory(StatCategories.DAMAGE_MITIGATION),
-            PVP_DAMAGE_REDUCTION = new DoubleStat("PVP_DAMAGE_REDUCTION", Material.SKELETON_SKULL, "PvP Damage Reduction", new String[]{"Reduces damage dealt by players", "In %."}).setCategory(StatCategories.DAMAGE_MITIGATION),
-            UNDEAD_DAMAGE = new DoubleStat("UNDEAD_DAMAGE", Material.SKELETON_SKULL, "Undead Damage", new String[]{"Deals additional damage to undead.", "In %."}).setCategory(StatCategories.OFFENSE),
-            LIFESTEAL = new DoubleStat("LIFESTEAL", Material.REDSTONE, "Lifesteal", new String[]{"Percentage of damage you gain back as", "health when inflicting weapon damage."}).setCategory(StatCategories.OFFENSE),
-            SPELL_VAMPIRISM = new DoubleStat("SPELL_VAMPIRISM", Material.REDSTONE, "Spell Vampirism", new String[]{"Percentage of damage you gain back as", "health when inflicting skill damage."}).setCategory(StatCategories.OFFENSE),
+    public static final ItemStat// RPG Stats
+            REQUIRED_LEVEL = new RequiredLevel();
+    public static final ItemStat REQUIRED_CLASS = new RequiredClass();
+    public static final ItemStat ATTACK_DAMAGE = new AttackDamage();
+    public static final ItemStat ATTACK_SPEED = new AttackSpeed();
+    public static final ItemStat CRITICAL_STRIKE_CHANCE = new DoubleStat("CRITICAL_STRIKE_CHANCE", Material.NETHER_STAR, "Critical Strike Chance", "Critical Strikes deal more damage, in % chance.", new String[]{"!miscellaneous", "!block", "all"}).setCategory(StatCategories.OFFENSE);
+    public static final ItemStat CRITICAL_STRIKE_POWER = new DoubleStat("CRITICAL_STRIKE_POWER", Material.NETHER_STAR, "Critical Strike Power", new String[]{"The extra damage weapon crits deals.", "(Stacks with default value)", "In %."}, new String[]{"!miscellaneous", "!block", "all"}).setCategory(StatCategories.OFFENSE);
+    public static final ItemStat SKILL_CRITICAL_STRIKE_CHANCE = new DoubleStat("SKILL_CRITICAL_STRIKE_CHANCE", Material.NETHER_STAR, "Skill Critical Strike Chance", new String[]{"Increases the chance of dealing skill crits (in %)."}, new String[]{"!miscellaneous", "!block", "all"}).setCategory(StatCategories.OFFENSE);
+    public static final ItemStat SKILL_CRITICAL_STRIKE_POWER = new DoubleStat("SKILL_CRITICAL_STRIKE_POWER", Material.NETHER_STAR, "Skill Critical Strike Power", new String[]{"Extra damage dealt (in %) by skill crits.", "(Stacks with default value)", "In %."}, new String[]{"!miscellaneous", "!block", "all"}).setCategory(StatCategories.OFFENSE);
+    public static final ItemStat BLOCK_POWER = new DoubleStat("BLOCK_POWER", Material.IRON_HELMET, "Block Power", new String[]{"The % of the damage your", "armor/shield can block.", "Default: 25%"}, new String[]{"!miscellaneous", "!block", "all"}).setCategory(StatCategories.OFFENSE);
+    public static final ItemStat BLOCK_RATING = new DoubleStat("BLOCK_RATING", Material.IRON_HELMET, "Block Rating", new String[]{"The chance your piece of armor", "has to block any entity attack."}, new String[]{"!miscellaneous", "!block", "all"}).setCategory(StatCategories.OFFENSE);
+    public static final ItemStat BLOCK_COOLDOWN_REDUCTION = new DoubleStat("BLOCK_COOLDOWN_REDUCTION", Material.IRON_HELMET, "Block Cooldown Reduction", new String[]{"Reduces the blocking cooldown (%)."}, new String[]{"!miscellaneous", "!block", "all"}).setCategory(StatCategories.OFFENSE);
+    public static final ItemStat DODGE_RATING = new DoubleStat("DODGE_RATING", Material.FEATHER, "Dodge Rating", new String[]{"The chance to dodge an attack.", "Dodging completely negates", "the attack damage."}, new String[]{"!miscellaneous", "!block", "all"}).setCategory(StatCategories.OFFENSE);
+    public static final ItemStat DODGE_COOLDOWN_REDUCTION = new DoubleStat("DODGE_COOLDOWN_REDUCTION", Material.FEATHER, "Dodge Cooldown Reduction", new String[]{"Reduces the dodging cooldown (%)."}, new String[]{"!miscellaneous", "!block", "all"}).setCategory(StatCategories.OFFENSE);
+    public static final ItemStat PARRY_RATING = new DoubleStat("PARRY_RATING", Material.BUCKET, "Parry Rating", new String[]{"The chance to parry an attack.", "Parrying negates the damage", "and knocks the attacker back."}, new String[]{"!miscellaneous", "!block", "all"}).setCategory(StatCategories.OFFENSE);
+    public static final ItemStat PARRY_COOLDOWN_REDUCTION = new DoubleStat("PARRY_COOLDOWN_REDUCTION", Material.BUCKET, "Parry Cooldown Reduction", new String[]{"Reduces the parrying cooldown (%)."}, new String[]{"!miscellaneous", "!block", "all"}).setCategory(StatCategories.OFFENSE);
+    public static final ItemStat COOLDOWN_REDUCTION = new DoubleStat("COOLDOWN_REDUCTION", Material.BOOK, "Cooldown Reduction", new String[]{"Reduces cooldowns of item and player skills (%)."}).setCategory(StatCategories.OFFENSE);
+    public static final ItemStat RANGE = new DoubleStat("RANGE", Material.STICK, "Range", new String[]{"The range of your item attacks."}, new String[]{"staff", "whip", "wand", "musket", "gem_stone"}).setCategory(StatCategories.RANGED_WEAPONS);
+    public static final ItemStat MANA_COST = new ManaCost();
+    public static final ItemStat STAMINA_COST = new DoubleStat("STAMINA_COST", Material.LIGHT_GRAY_DYE, "Stamina Cost", new String[]{"Stamina spent by your weapon to be used."}, new String[]{"weapon"}).setCategory(StatCategories.USE_COST);
+    public static final ItemStat ARROW_VELOCITY = new DoubleStat("ARROW_VELOCITY", Material.ARROW, "Arrow Velocity", new String[]{"Determines how far your", "weapon can shoot.", "Default: 1.0"}, new String[]{"gem_stone", "bow", "crossbow"}).setCategory(StatCategories.RANGED_WEAPONS);
+    public static final ItemStat ARROW_POTION_EFFECTS = new ArrowPotionEffects();
+    public static final ItemStat PVE_DAMAGE = new DoubleStat("PVE_DAMAGE", Material.PORKCHOP, "PvE Damage", new String[]{"Additional damage against", "non human entities in %."}, new String[]{"equipment", "gem_stone"}).setCategory(StatCategories.OFFENSE);
+    public static final ItemStat PVP_DAMAGE = new DoubleStat("PVP_DAMAGE", Material.SKELETON_SKULL, "PvP Damage", new String[]{"Additional damage", "against players in %."}, new String[]{"equipment", "gem_stone"}).setCategory(StatCategories.OFFENSE);
+    public static final ItemStat BLUNT_POWER = new DoubleStat("BLUNT_POWER", Material.IRON_AXE, "Blunt Power", new String[]{"The radius of the AoE attack.", "If set to 2.0, enemies within 2 blocks", "around your target will take damage.", "&9This stat only applies to Blunt weapons."}, new String[]{"weapon", "gem_stone"}).setCategory(StatCategories.DAMAGE_MITIGATION);
+    public static final ItemStat BLUNT_RATING = new DoubleStat("BLUNT_RATING", Material.BRICK, "Blunt Rating", new String[]{"The force of the blunt attack.", "If set to 50%, enemies hit by the attack", "will take 50% of the initial damage.", "&9This stat only applies to Blunt weapons."}, new String[]{"weapon", "gem_stone"}).setCategory(StatCategories.DAMAGE_MITIGATION);
+    public static final ItemStat WEAPON_DAMAGE = new DoubleStat("WEAPON_DAMAGE", Material.IRON_SWORD, "Weapon Damage", new String[]{"Additional on-hit weapon damage in %."}).setCategory(StatCategories.DAMAGE_MITIGATION);
+    public static final ItemStat SKILL_DAMAGE = new DoubleStat("SKILL_DAMAGE", Material.BOOK, "Skill Damage", new String[]{"Additional ability damage in %."}).setCategory(StatCategories.DAMAGE_MITIGATION);
+    public static final ItemStat PROJECTILE_DAMAGE = new DoubleStat("PROJECTILE_DAMAGE", Material.ARROW, "Projectile Damage", new String[]{"Additional skill/weapon projectile damage."}).setCategory(StatCategories.DAMAGE_MITIGATION);
+    public static final ItemStat MAGIC_DAMAGE = new DoubleStat("MAGIC_DAMAGE", Material.MAGMA_CREAM, "Magic Damage", new String[]{"Additional magic skill damage in %."}).setCategory(StatCategories.DAMAGE_MITIGATION);
+    public static final ItemStat PHYSICAL_DAMAGE = new DoubleStat("PHYSICAL_DAMAGE", Material.IRON_AXE, "Physical Damage", new String[]{"Additional skill/weapon physical damage."}).setCategory(StatCategories.DAMAGE_MITIGATION);
+    public static final ItemStat DEFENSE = new DoubleStat("DEFENSE", Material.SHIELD, "Defense", new String[]{"Reduces damage from any source.", "Formula can be set in MMOLib Config."}).setCategory(StatCategories.DAMAGE_MITIGATION);
+    public static final ItemStat DAMAGE_REDUCTION = new DoubleStat("DAMAGE_REDUCTION", Material.IRON_CHESTPLATE, "Damage Reduction", new String[]{"Reduces damage from any source.", "In %."}).setCategory(StatCategories.DAMAGE_MITIGATION);
+    public static final ItemStat FALL_DAMAGE_REDUCTION = new DoubleStat("FALL_DAMAGE_REDUCTION", Material.FEATHER, "Fall Damage Reduction", new String[]{"Reduces fall damage.", "In %."}).setCategory(StatCategories.DAMAGE_MITIGATION);
+    public static final ItemStat PROJECTILE_DAMAGE_REDUCTION = new DoubleStat("PROJECTILE_DAMAGE_REDUCTION", Material.SNOWBALL, "Projectile Damage Reduction", new String[]{"Reduces projectile damage.", "In %."}).setCategory(StatCategories.DAMAGE_MITIGATION);
+    public static final ItemStat PHYSICAL_DAMAGE_REDUCTION = new DoubleStat("PHYSICAL_DAMAGE_REDUCTION", Material.LEATHER_CHESTPLATE, "Physical Damage Reduction", new String[]{"Reduces physical damage.", "In %."}).setCategory(StatCategories.DAMAGE_MITIGATION);
+    public static final ItemStat FIRE_DAMAGE_REDUCTION = new DoubleStat("FIRE_DAMAGE_REDUCTION", Material.BLAZE_POWDER, "Fire Damage Reduction", new String[]{"Reduces fire damage.", "In %."}).setCategory(StatCategories.DAMAGE_MITIGATION);
+    public static final ItemStat MAGIC_DAMAGE_REDUCTION = new DoubleStat("MAGIC_DAMAGE_REDUCTION", Material.POTION, "Magic Damage Reduction", new String[]{"Reduce magic damage dealt by potions.", "In %."}).setCategory(StatCategories.DAMAGE_MITIGATION);
+    public static final ItemStat PVE_DAMAGE_REDUCTION = new DoubleStat("PVE_DAMAGE_REDUCTION", Material.PORKCHOP, "PvE Damage Reduction", new String[]{"Reduces damage dealt by mobs.", "In %."}).setCategory(StatCategories.DAMAGE_MITIGATION);
+    public static final ItemStat PVP_DAMAGE_REDUCTION = new DoubleStat("PVP_DAMAGE_REDUCTION", Material.SKELETON_SKULL, "PvP Damage Reduction", new String[]{"Reduces damage dealt by players", "In %."}).setCategory(StatCategories.DAMAGE_MITIGATION);
+    public static final ItemStat UNDEAD_DAMAGE = new DoubleStat("UNDEAD_DAMAGE", Material.SKELETON_SKULL, "Undead Damage", new String[]{"Deals additional damage to undead.", "In %."}).setCategory(StatCategories.OFFENSE);
+    public static final ItemStat LIFESTEAL = new DoubleStat("LIFESTEAL", Material.REDSTONE, "Lifesteal", new String[]{"Percentage of damage you gain back as", "health when inflicting weapon damage."}).setCategory(StatCategories.OFFENSE);
+    public static final ItemStat SPELL_VAMPIRISM = new DoubleStat("SPELL_VAMPIRISM", Material.REDSTONE, "Spell Vampirism", new String[]{"Percentage of damage you gain back as", "health when inflicting skill damage."}).setCategory(StatCategories.OFFENSE);
 
-    // Extra Stats
-    UNBREAKABLE = new Unbreakable(),
-            TIER = new ItemTierStat(),
-            SET = new ItemSetStat(),
-            ARMOR = new Armor(),
-            ARMOR_TOUGHNESS = new ArmorToughness(),
-            MAX_HEALTH = new MaxHealth(),
-            UNSTACKABLE = new Unstackable(),
-            MAX_MANA = new DoubleStat("MAX_MANA", Material.LAPIS_LAZULI, "Max Mana", new String[]{"Adds mana to your max mana bar."}).setCategory(StatCategories.MISC_STATS),
-            KNOCKBACK_RESISTANCE = new KnockbackResistance(),
-            MOVEMENT_SPEED = new MovementSpeed(),
-            TWO_HANDED = new BooleanStat("TWO_HANDED", Material.IRON_INGOT, "Two Handed", "If set to true, players will be significantly slower (emcumbered) when holding two items, one being Two Handed.", new String[]{"handheld"}).setCategory(StatCategories.MISC),
-            REQUIRED_BIOMES = new RequiredBiomes(),
-            DROP_ON_DEATH = new DisableDeathDrop(),
-            HIDE_DURABILITY_BAR = new HideDurabilityBar(),
+    public static final ItemStat// Extra Stats
+            UNBREAKABLE = new Unbreakable();
+    public static final ItemStat TIER = new ItemTierStat();
+    public static final ItemStat SET = new ItemSetStat();
+    public static final ItemStat ARMOR = new Armor();
+    public static final ItemStat ARMOR_TOUGHNESS = new ArmorToughness();
+    public static final ItemStat MAX_HEALTH = new MaxHealth();
+    public static final ItemStat UNSTACKABLE = new Unstackable();
+    public static final ItemStat MAX_MANA = new DoubleStat("MAX_MANA", Material.LAPIS_LAZULI, "Max Mana", new String[]{"Adds mana to your max mana bar."}).setCategory(StatCategories.MISC_STATS);
+    public static final ItemStat KNOCKBACK_RESISTANCE = new KnockbackResistance();
+    public static final ItemStat MOVEMENT_SPEED = new MovementSpeed();
+    public static final ItemStat TWO_HANDED = new BooleanStat("TWO_HANDED", Material.IRON_INGOT, "Two Handed", "If set to true, players will be significantly slower (emcumbered) when holding two items, one being Two Handed.", new String[]{"handheld"}).setCategory(StatCategories.MISC);
+    public static final ItemStat REQUIRED_BIOMES = new RequiredBiomes();
+    public static final ItemStat DROP_ON_DEATH = new DisableDeathDrop();
+    public static final ItemStat HIDE_DURABILITY_BAR = new HideDurabilityBar();
 
-    // Extra Attributes (1.20.2+)
-    MAX_ABSORPTION = new MaxAbsorption(),
-            BLOCK_BREAK_SPEED = new BlockBreakSpeed(),
-            BLOCK_INTERACTION_RANGE = new BlockInteractionRange(),
-            ENTITY_INTERACTION_RANGE = new EntityInteractionRange(),
-            FALL_DAMAGE_MULTIPLIER = new FallDamageMultiplier(),
-            GRAVITY = new Gravity(),
-            JUMP_STRENGTH = new JumpStrength(),
-            SAFE_FALL_DISTANCE = new SafeFallDistance(),
-            SCALE = new Scale(),
-            STEP_HEIGHT = new StepHeight(),
-            BURNING_TIME = new BurningTime(),
-            EXPLOSION_KNOCKBACK_RESISTANCE = new ExplosionKnockbackResistance(),
-            MINING_EFFICIENCY = new MiningEfficiency(),
-            MOVEMENT_EFFICIENCY = new MovementEfficiency(),
-            OXYGEN_BONUS = new OxygenBonus(),
-            SNEAKING_SPEED = new SneakingSpeed(),
-            SUBMERGED_MINING_SPEED = new SubmergedMiningSpeed(),
-            SWEEPING_DAMAGE_RATIO = new SweepingDamageRatio(),
-            WATER_MOVEMENT_EFFICIENCY = new WaterMovementEfficiency(),
+    public static final ItemStat// Extra Attributes (1.20.2+)
+            MAX_ABSORPTION = new MaxAbsorption();
+    public static final ItemStat BLOCK_BREAK_SPEED = new BlockBreakSpeed();
+    public static final ItemStat BLOCK_INTERACTION_RANGE = new BlockInteractionRange();
+    public static final ItemStat ENTITY_INTERACTION_RANGE = new EntityInteractionRange();
+    public static final ItemStat FALL_DAMAGE_MULTIPLIER = new FallDamageMultiplier();
+    public static final ItemStat GRAVITY = new Gravity();
+    public static final ItemStat JUMP_STRENGTH = new JumpStrength();
+    public static final ItemStat SAFE_FALL_DISTANCE = new SafeFallDistance();
+    public static final ItemStat SCALE = new Scale();
+    public static final ItemStat STEP_HEIGHT = new StepHeight();
+    public static final ItemStat BURNING_TIME = new BurningTime();
+    public static final ItemStat EXPLOSION_KNOCKBACK_RESISTANCE = new ExplosionKnockbackResistance();
+    public static final ItemStat MINING_EFFICIENCY = new MiningEfficiency();
+    public static final ItemStat MOVEMENT_EFFICIENCY = new MovementEfficiency();
+    public static final ItemStat OXYGEN_BONUS = new OxygenBonus();
+    public static final ItemStat SNEAKING_SPEED = new SneakingSpeed();
+    public static final ItemStat SUBMERGED_MINING_SPEED = new SubmergedMiningSpeed();
+    public static final ItemStat SWEEPING_DAMAGE_RATIO = new SweepingDamageRatio();
+    public static final ItemStat WATER_MOVEMENT_EFFICIENCY = new WaterMovementEfficiency();
 
-    // Permanent Effects
-    PERM_EFFECTS = new PermanentEffects(),
-            GRANTED_PERMISSIONS = new GrantedPermissions(),
+    public static final ItemStat// Permanent Effects
+            PERM_EFFECTS = new PermanentEffects();
+    public static final ItemStat GRANTED_PERMISSIONS = new GrantedPermissions();
 
-    // Consumable Stats
-    RESTORE_HEALTH = new RestoreHealth(),
-            RESTORE_FOOD = new RestoreFood(),
-            RESTORE_SATURATION = new RestoreSaturation(),
-            RESTORE_MANA = new RestoreMana(),
-            RESTORE_STAMINA = new RestoreStamina(),
-            CAN_IDENTIFY = new CanIdentify(),
-            CAN_DECONSTRUCT = new CanDeconstruct(),
-            CAN_DESKIN = new CanDeskin(),
-            EFFECTS = new Effects(),
-            SOULBINDING_CHANCE = new SoulbindingChance(),
-            SOULBOUND_BREAK_CHANCE = new SoulbindingBreakChance(),
-            SOULBOUND_LEVEL = new SoulboundLevel(),
-    //  AUTO_SOULBIND = new BooleanStat("AUTO_SOULBIND", VersionMaterial.ENDER_EYE.toMaterial(), "Auto-Soulbind", new String[]{"Automatically soulbinds this item to", "a player when he acquires it."}, new String[]{"!consumable", "all"}),
-    ITEM_COOLDOWN = new DoubleStat("ITEM_COOLDOWN", Material.COOKED_CHICKEN, "Item Cooldown", new String[]{"This cooldown applies for consumables", "as well as for item commands."}, new String[]{"!armor", "!gem_stone", "!block", "all"}).setCategory(StatCategories.ABILITIES),
-            COOLDOWN_REFERENCE = new StringStat("COOLDOWN_REFERENCE", Material.CHICKEN, "Cooldown Reference", "Two items with the same cooldown reference will share their cooldowns. This is useful for health or mana pots for example.", new String[]{"!armor", "!gem_stone", "!block", "all"}).setCategory(StatCategories.ABILITIES),
-            VANILLA_EATING_ANIMATION = new VanillaEatingAnimation(),
-            GEM_COLOR = new GemColor(),
-            GEM_UPGRADE_SCALING = new GemUpgradeScaling(),
-            ITEM_TYPE_RESTRICTION = new ItemTypeRestriction(),
-            MAX_CONSUME = new MaxConsume(),
-            SUCCESS_RATE = new SuccessRate(),
+    public static final ItemStat// Consumable Stats
+            RESTORE_HEALTH = new RestoreHealth();
+    public static final ItemStat RESTORE_FOOD = new RestoreFood();
+    public static final ItemStat RESTORE_SATURATION = new RestoreSaturation();
+    public static final ItemStat RESTORE_MANA = new RestoreMana();
+    public static final ItemStat RESTORE_STAMINA = new RestoreStamina();
+    public static final ItemStat CAN_IDENTIFY = new CanIdentify();
+    public static final ItemStat CAN_DECONSTRUCT = new CanDeconstruct();
+    public static final ItemStat CAN_DESKIN = new CanDeskin();
+    public static final ItemStat EFFECTS = new Effects();
+    public static final ItemStat SOULBINDING_CHANCE = new SoulbindingChance();
+    public static final ItemStat SOULBOUND_BREAK_CHANCE = new SoulbindingBreakChance();
+    public static final ItemStat SOULBOUND_LEVEL = new SoulboundLevel();
+    public static final ItemStat//  AUTO_SOULBIND = new BooleanStat("AUTO_SOULBIND", VersionMaterial.ENDER_EYE.toMaterial(), "Auto-Soulbind", new String[]{"Automatically soulbinds this item to", "a player when he acquires it."}, new String[]{"!consumable", "all"}),
+            ITEM_COOLDOWN = new DoubleStat("ITEM_COOLDOWN", Material.COOKED_CHICKEN, "Item Cooldown", new String[]{"This cooldown applies for consumables", "as well as for item commands."}, new String[]{"!armor", "!gem_stone", "!block", "all"}).setCategory(StatCategories.ABILITIES);
+    public static final ItemStat COOLDOWN_REFERENCE = new StringStat("COOLDOWN_REFERENCE", Material.CHICKEN, "Cooldown Reference", "Two items with the same cooldown reference will share their cooldowns. This is useful for health or mana pots for example.", new String[]{"!armor", "!gem_stone", "!block", "all"}).setCategory(StatCategories.ABILITIES);
+    public static final ItemStat VANILLA_EATING_ANIMATION = new VanillaEatingAnimation();
+    public static final ItemStat GEM_COLOR = new GemColor();
+    public static final ItemStat GEM_UPGRADE_SCALING = new GemUpgradeScaling();
+    public static final ItemStat ITEM_TYPE_RESTRICTION = new ItemTypeRestriction();
+    public static final ItemStat MAX_CONSUME = new MaxConsume();
+    public static final ItemStat SUCCESS_RATE = new SuccessRate();
 
-    // Crafting Stats
-    CRAFTING = new Crafting(),
-            CRAFT_PERMISSION = new CraftingPermission(),
+    public static final ItemStat// Crafting Stats
+            CRAFTING = new Crafting();
+    public static final ItemStat CRAFT_PERMISSION = new CraftingPermission();
     //CRAFT_AMOUNT = new DoubleStat("CRAFTED_AMOUNT", Material.WOODEN_AXE, "Crafted Amount", new String[]{"The stack count for", "this item when crafted."}, new String[0]),
 
-    // Unique Stats
-    AUTOSMELT = new BooleanStat("AUTOSMELT", Material.COAL, "Autosmelt", "When toggled on, your tool will automatically smelt mined ores.", new String[]{"tool"}).setCategory(StatCategories.TOOLS),
-            BOUNCING_CRACK = new BooleanStat("BOUNCING_CRACK", Material.COBBLESTONE_WALL, "Bouncing Crack", "When toggled on, your tool will also break nearby blocks.", new String[]{"tool"}).setCategory(StatCategories.TOOLS),
-            PICKAXE_POWER = new PickaxePower(),
-            //CUSTOM_SOUNDS = new CustomSounds(),
+    public static final ItemStat// Unique Stats
+            AUTOSMELT = new BooleanStat("AUTOSMELT", Material.COAL, "Autosmelt", "When toggled on, your tool will automatically smelt mined ores.", new String[]{"tool"}).setCategory(StatCategories.TOOLS);
+    public static final ItemStat BOUNCING_CRACK = new BooleanStat("BOUNCING_CRACK", Material.COBBLESTONE_WALL, "Bouncing Crack", "When toggled on, your tool will also break nearby blocks.", new String[]{"tool"}).setCategory(StatCategories.TOOLS);
+    public static final ItemStat PICKAXE_POWER = new PickaxePower();
+    public static final ItemStat//CUSTOM_SOUNDS = new CustomSounds(),
             //ELEMENTS = new Elements(),
-            COMMANDS = new Commands(),
+            COMMANDS = new Commands();
     //   STAFF_SPIRIT = new StaffSpiritStat(),
-    LUTE_ATTACK_SOUND = new LuteAttackSoundStat(),
-            LUTE_ATTACK_EFFECT = new LuteAttackEffectStat(),
-            NOTE_WEIGHT = new DoubleStat("NOTE_WEIGHT", Material.MUSIC_DISC_MALL, "Note Weight", new String[]{"Defines how the projectile cast", "by your lute tilts downwards."}, new String[]{"lute"}).setCategory(StatCategories.RANGED_WEAPONS),
-            REMOVE_ON_CRAFT = new BooleanStat("REMOVE_ON_CRAFT", Material.GLASS_BOTTLE, "Remove on Craft", "If the item should be completely removed when used in a recipe, or if it should become an empty bottle or bucket.", null).setCompatibleMaterials(Material.POTION, Material.SPLASH_POTION, Material.LINGERING_POTION, Material.MILK_BUCKET, Material.LAVA_BUCKET, Material.WATER_BUCKET).setCategory(StatCategories.MISC),
-            COMPATIBLE_TYPES = new CompatibleTypes(),
-            COMPATIBLE_IDS = new CompatibleIds(),
-            COMPATIBLE_MATERIALS = new CompatibleMaterials(),
-            GEM_SOCKETS = new GemSockets(),
-            RANDOM_UNSOCKET = new RandomUnsocket(),
+    public static final ItemStat<StringComponent> LUTE_ATTACK_SOUND = new LuteAttackSoundStat();
+    public static final ItemStat<StringComponent> LUTE_ATTACK_EFFECT = new LuteAttackEffectStat();
+    public static final ItemStat<DoubleComponent> NOTE_WEIGHT = new DoubleStat("NOTE_WEIGHT", Material.MUSIC_DISC_MALL, "Note Weight", new String[]{"Defines how the projectile cast", "by your lute tilts downwards."}, new String[]{"lute"}).setCategory(StatCategories.RANGED_WEAPONS);
+    public static final ItemStat<BooleanComponent> REMOVE_ON_CRAFT = new BooleanStat("REMOVE_ON_CRAFT", Material.GLASS_BOTTLE, "Remove on Craft", "If the item should be completely removed when used in a recipe, or if it should become an empty bottle or bucket.", null).setCompatibleMaterials(Material.POTION, Material.SPLASH_POTION, Material.LINGERING_POTION, Material.MILK_BUCKET, Material.LAVA_BUCKET, Material.WATER_BUCKET).setCategory(StatCategories.MISC);
+    public static final ItemStat<ArrayComponent<StringComponent>> COMPATIBLE_TYPES = new CompatibleTypes();
+    public static final ItemStat<ArrayComponent<StringComponent>> COMPATIBLE_IDS = new CompatibleIds();
+    public static final ItemStat<ArrayComponent<MaterialComponent>> COMPATIBLE_MATERIALS = new CompatibleMaterials();
+    public static final ItemStat<GemstonesComponent> GEM_SOCKETS = new GemSockets();
+    public static final ItemStat<DoubleComponent> RANDOM_UNSOCKET = new RandomUnsocket();
     //todo CAN_UNSOCKET = new CanUnsocket(),
-    REPAIR = new RepairPower(),
-            REPAIR_PERCENT = new RepairPowerPercent(),
-            REPAIR_TYPE = new RepairReference(),
-            INEDIBLE = new BooleanStat("INEDIBLE", Material.POISONOUS_POTATO, "Inedible", "Makes it impossible to right-click consume this consumable.", new String[]{"consumable"}).setCategory(StatCategories.CONSUMABLES),
-            DISABLE_RIGHT_CLICK_CONSUME = new DisableStat("RIGHT_CLICK_CONSUME", Material.BAKED_POTATO, "Infinite Consume", "Players will be able to right-click this consumable and benefit from its effects, but it won't be consumed.", new String[]{"consumable"}).setCategory(StatCategories.CONSUMABLES),
-            KNOCKBACK = new DoubleStat("KNOCKBACK", Material.IRON_HORSE_ARMOR, "Knockback", new String[]{"Using this musket will knock", "the user back if positive."}, new String[]{"musket", "gem_stone"}).setCategory(StatCategories.RANGED_WEAPONS),
-            RECOIL = new DoubleStat("RECOIL", Material.IRON_HORSE_ARMOR, "Recoil", new String[]{"Corresponds to the shooting innacuracy."}, new String[]{"musket", "gem_stone"}).setCategory(StatCategories.RANGED_WEAPONS),
-            HANDWORN = new BooleanStat("HANDWORN", Material.STRING, "Handworn", "This item can be held along with a two-handed weapon in the other hand, bypassing the encumbered debuff.", new String[]{"catalyst", "off_catalyst", "main_catalyst"}).setCategory(StatCategories.MISC),
-            AMPHIBIAN = new Amphibian(),
+    public static final ItemStat<DoubleComponent> REPAIR = new RepairPower();
+    public static final ItemStat<DoubleComponent> REPAIR_PERCENT = new RepairPowerPercent();
+    public static final ItemStat<StringComponent> REPAIR_TYPE = new RepairReference();
+    public static final ItemStat<BooleanComponent> INEDIBLE = new BooleanStat("INEDIBLE", Material.POISONOUS_POTATO, "Inedible", "Makes it impossible to right-click consume this consumable.", new String[]{"consumable"}).setCategory(StatCategories.CONSUMABLES);
+    public static final ItemStat<BooleanComponent> DISABLE_RIGHT_CLICK_CONSUME = new DisableStat("RIGHT_CLICK_CONSUME", Material.BAKED_POTATO, "Infinite Consume", "Players will be able to right-click this consumable and benefit from its effects, but it won't be consumed.", new String[]{"consumable"}).setCategory(StatCategories.CONSUMABLES);
+    public static final ItemStat<DoubleComponent> KNOCKBACK = new DoubleStat("KNOCKBACK", Material.IRON_HORSE_ARMOR, "Knockback", new String[]{"Using this musket will knock", "the user back if positive."}, new String[]{"musket", "gem_stone"}).setCategory(StatCategories.RANGED_WEAPONS);
+    public static final ItemStat<DoubleComponent> RECOIL = new DoubleStat("RECOIL", Material.IRON_HORSE_ARMOR, "Recoil", new String[]{"Corresponds to the shooting innacuracy."}, new String[]{"musket", "gem_stone"}).setCategory(StatCategories.RANGED_WEAPONS);
+    public static final ItemStat<BooleanComponent> HANDWORN = new BooleanStat("HANDWORN", Material.STRING, "Handworn", "This item can be held along with a two-handed weapon in the other hand, bypassing the encumbered debuff.", new String[]{"catalyst", "off_catalyst", "main_catalyst"}).setCategory(StatCategories.MISC);
+    public static final ItemStat<StringComponent> AMPHIBIAN = new Amphibian();
 
     // Abilities & Upgrading
-    ABILITIES = new Abilities(),
-            UPGRADE = new UpgradeStat(),
-            DOWNGRADE_ON_BREAK = new BooleanStat("BREAK_DOWNGRADE", Material.DAMAGED_ANVIL, "Downgrade when Broken", "If this item's durability reaches 0, it will be fully repaired but also downgraded by one level. &cIt will only break if it cannot be downgraded further.\n&7Requires to define an &6Upgrade Template.\n&7Required to define &6Custom Durability", new String[]{"equipment"}).setCategory(StatCategories.UPGRADING),
-            DOWNGRADE_ON_DEATH = new BooleanStat("DEATH_DOWNGRADE", Material.DAMAGED_ANVIL, "Downgrade on Death", "If the wearer of this item dies, it may downgrade (based on &6Death Downgrade Chance &7stat).\nRequired to define an &6Upgrade Template.\nRequires keep-inventory gamerule. ", new String[]{"equipment"}).setCategory(StatCategories.UPGRADING),
-            DOWNGRADE_ON_DEATH_CHANCE = new DoubleStat("DEATH_DOWNGRADE_CHANCE", Material.SKELETON_SKULL, "Death Downgrade Chance", "Probability that an item with &cDowngrade on Death &7will be downgraded when the player dies.\n\n Exceeding 100% will for sure downgrade one item, and roll again to downgrade another (with the excess probability). The same item won't be downgraded twice.", new String[]{"equipment"}, false).setCategory(StatCategories.UPGRADING),
+    public static final ItemStat<ArrayComponent<ObjectComponent>> ABILITIES = new Abilities();
+    public static final ItemStat<UpgradeComponent> UPGRADE = new UpgradeStat();
+    public static final ItemStat<BooleanComponent> DOWNGRADE_ON_BREAK = new BooleanStat("BREAK_DOWNGRADE", Material.DAMAGED_ANVIL, "Downgrade when Broken", "If this item's durability reaches 0, it will be fully repaired but also downgraded by one level. &cIt will only break if it cannot be downgraded further.\n&7Requires to define an &6Upgrade Template.\n&7Required to define &6Custom Durability", new String[]{"equipment"}).setCategory(StatCategories.UPGRADING);
+    public static final ItemStat<BooleanComponent> DOWNGRADE_ON_DEATH = new BooleanStat("DEATH_DOWNGRADE", Material.DAMAGED_ANVIL, "Downgrade on Death", "If the wearer of this item dies, it may downgrade (based on &6Death Downgrade Chance &7stat).\nRequired to define an &6Upgrade Template.\nRequires keep-inventory gamerule. ", new String[]{"equipment"}).setCategory(StatCategories.UPGRADING);
+    public static final ItemStat<DoubleComponent> DOWNGRADE_ON_DEATH_CHANCE = new DoubleStat("DEATH_DOWNGRADE_CHANCE", Material.SKELETON_SKULL, "Death Downgrade Chance", "Probability that an item with &cDowngrade on Death &7will be downgraded when the player dies.\n\n Exceeding 100% will for sure downgrade one item, and roll again to downgrade another (with the excess probability). The same item won't be downgraded twice.", new String[]{"equipment"}, false).setCategory(StatCategories.UPGRADING);
 
     // Unique Item Stats
-    DYE_COLOR = new DyeColor(),
-            HIDE_DYE = new HideDye(),
-            ARMOR_TRIM = new ArmorTrimStat(),
-            HIDE_ARMOR_TRIM = new HideTrim(),
-            POTION_EFFECTS = new PotionEffects(),
-            POTION_COLOR = new PotionColor(),
-            SHIELD_PATTERN = new ShieldPatternStat(),
-            HIDE_POTION_EFFECTS = new HidePotionEffects(),
+    public static final ItemStat<ObjectComponent> DYE_COLOR = new DyeColor();
+    public static final ItemStat<BooleanComponent> HIDE_DYE = new HideDye();
+    public static final ItemStat<ObjectComponent> ARMOR_TRIM = new ArmorTrimStat();
+    public static final ItemStat<BooleanComponent> HIDE_ARMOR_TRIM = new HideTrim();
+    public static final ItemStat<ArrayComponent<PotionEffectComponent>> POTION_EFFECTS = new PotionEffects();
+    public static final ItemStat<ColorComponent> POTION_COLOR = new PotionColor();
+    public static final ItemStat<ShieldStyleComponent> SHIELD_PATTERN = new ShieldPatternStat();
+    public static final ItemStat<BooleanComponent> HIDE_POTION_EFFECTS = new HidePotionEffects();
 
     // Internal Stats
-    SOULBOUND = new Soulbound(),
-            CUSTOM_DURABILITY = new CustomDurability(),
-            ITEM_LEVEL = new ItemLevel(),
-            BROWSER_DISPLAY_IDX = new BrowserDisplayIDX();
+    public static final ItemStat<ArrayComponent<StringComponent>> NAME_PREFIXES = new DisplayNamePrefixes();
+    public static final ItemStat<ArrayComponent<StringComponent>> NAME_SUFFIXES = new DisplayNameSuffixes();
+    public static final ItemStat<ObjectComponent> SOULBOUND = new Soulbound();
+    public static final ItemStat<IntegerComponent> CUSTOM_DURABILITY = new CustomDurability();
+    public static final ItemStat<IntegerComponent> ITEM_LEVEL = new ItemLevel();
+    public static final ItemStat<DoubleComponent> BROWSER_DISPLAY_IDX = new BrowserDisplayIDX();
 
     /**
      * @see ItemDamage
@@ -234,5 +235,5 @@ public class ItemStats {
      * @deprecated
      */
     @Deprecated
-    public static final ItemStat DURABILITY = ITEM_DAMAGE;
+    public static final ItemStat<DoubleComponent> DURABILITY = ITEM_DAMAGE;
 }

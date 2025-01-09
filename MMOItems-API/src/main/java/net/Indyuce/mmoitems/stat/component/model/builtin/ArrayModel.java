@@ -15,30 +15,30 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 public class ArrayModel<C extends StatComponent> implements Model<ArrayComponent<C>> {
-    private final List<Pair<String, Model<?>>> submodels = new ArrayList<>();
+    private final List<Pair<String, Model<?>>> models = new ArrayList<>();
 
-    public List<Pair<String, Model<?>>> getKeyedSubmodels() {
-        return submodels;
+    public List<Pair<String, Model<?>>> getKeyedModels() {
+        return models;
     }
 
-    public List<Model<?>> getSubmodels() {
-        return submodels.stream().map(Pair::getValue).collect(Collectors.toList());
+    public List<Model<?>> getModels() {
+        return models.stream().map(Pair::getValue).collect(Collectors.toList());
     }
 
     @Nullable
     @Override
     public Model<?> getModel(@NotNull String key) {
         int index = Integer.parseInt(key); // Return exception if keying is wrong
-        Pair<String, Model<?>> found = submodels.get(index);
+        Pair<String, Model<?>> found = models.get(index);
         return found == null ? null : found.getValue();
     }
 
     public ArrayComponent<C> randomize(ArrayComponentType<C> componentType, MMOItemBuilder builder) {
         ArrayComponent<C> randomized = new ArrayComponent<>();
 
-        for (Pair<String, Model<?>> submodel : submodels) {
+        for (Pair<String, Model<?>> submodel : models) {
             C c = (C) ((ComponentType) componentType.getSubType()).randomize(submodel.getValue(), builder);
-            randomized.getComponents().add(c);
+            randomized.asList().add(c);
         }
 
         // allow for some sort of syntax to pick a random number of elements from the list

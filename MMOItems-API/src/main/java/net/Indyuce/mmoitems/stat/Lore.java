@@ -40,7 +40,7 @@ public class Lore extends StringListStat implements GemStoneStat {
 
         // Insert in lore
         List<String> toList = new ArrayList<>();
-        for (StringComponent subcomp : component.getComponents())
+        for (StringComponent subcomp : component.asList())
             toList.add(subcomp.toString());
         builder.getLore().insert("lore", toList);
     }

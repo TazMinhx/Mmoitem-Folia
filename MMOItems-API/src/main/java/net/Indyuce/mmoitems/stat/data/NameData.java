@@ -1,7 +1,6 @@
-package net.Indyuce.mmoitems.stat.type;
+package net.Indyuce.mmoitems.stat.data;
 
 import io.lumine.mythic.lib.api.item.ItemTag;
-import net.Indyuce.mmoitems.stat.data.StringData;
 import net.Indyuce.mmoitems.stat.data.type.Mergeable;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

@@ -8,6 +8,7 @@ import net.Indyuce.mmoitems.stat.component.builtin.ObjectComponent;
 import net.Indyuce.mmoitems.stat.component.builtin.ObjectComponentImpl;
 import net.Indyuce.mmoitems.stat.component.model.builtin.ObjectModel;
 import net.Indyuce.mmoitems.stat.component.type.ComponentType;
+import net.Indyuce.mmoitems.stat.yaml.SyntaxAdapter;
 import net.Indyuce.mmoitems.util.Pair;
 import org.apache.commons.lang.Validate;
 import org.bukkit.Material;
@@ -24,6 +25,13 @@ public class ObjectComponentType extends ComponentType<ObjectModel, ObjectCompon
     private Supplier<ObjectModel> modelInstanciator = ObjectModel::new;
 
     private String stringFormatSeparatorPattern;
+
+    /**
+     * There are some stats
+     *
+     * @see SyntaxAdapter
+     */
+    private boolean syntacticShortcut;
 
     /*
     @Override
@@ -99,7 +107,7 @@ public class ObjectComponentType extends ComponentType<ObjectModel, ObjectCompon
             int counter = 0;
             for (Map.Entry<String, ComponentType<?, ?>> entry : fields.entrySet()) {
                 String sub = split[counter++];
-                comp.getComponents().put(entry.getKey(), entry.getValue().fromConfig(sub));
+                comp.getModels().put(entry.getKey(), entry.getValue().fromConfig(sub));
             }
 
             return comp;
@@ -118,7 +126,7 @@ public class ObjectComponentType extends ComponentType<ObjectModel, ObjectCompon
             if (sub == null) continue;
 
             // TODO object validation
-            comp.getComponents().put(entry.getKey(), entry.getValue().fromConfig(sub));
+            comp.getModels().put(entry.getKey(), entry.getValue().fromConfig(sub));
         }
 
         return comp;
@@ -181,7 +189,7 @@ public class ObjectComponentType extends ComponentType<ObjectModel, ObjectCompon
                 .addField("Red", NumberComponentType.integer().icon(Material.RED_WOOL).name("Red").build())
                 .addField("Green", NumberComponentType.integer().icon(Material.GREEN_WOOL).name("Green").build())
                 .addField("Blue", NumberComponentType.integer().icon(Material.BLUE_WOOL).name("Blue").build())
-                .allowStringFormat(" ");
+                .stringSeparatedStringFormat(" ");
     }
 
     public class Builder extends ComponentType<ObjectModel, ObjectComponent>.Builder {
@@ -199,7 +207,7 @@ public class ObjectComponentType extends ComponentType<ObjectModel, ObjectCompon
             return this;
         }
 
-        public Builder allowStringFormat(String separatorPattern) {
+        public Builder stringSeparatedStringFormat(String separatorPattern) {
             Validate.notNull(separatorPattern, "Separator cannot be null");
             stringFormatSeparatorPattern = separatorPattern;
             return this;

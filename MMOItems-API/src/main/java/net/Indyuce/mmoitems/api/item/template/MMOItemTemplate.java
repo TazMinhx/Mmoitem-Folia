@@ -34,12 +34,7 @@ public class MMOItemTemplate implements ItemReference, PreloadedObject {
     private final String id;
     private final int revId;
 
-    /**
-     * Base item data
-     */
-    private final Map<ItemStat, RandomStatData> base = new HashMap<>();
-
-    public final Map<ItemStat<?>, Model<?>> modernItemData = new HashMap<>();
+    private final Map<ItemStat<?>, Model<?>> models = new HashMap<>();
 
     @Nullable
     private NumericStatFormula modifierCapacity;
@@ -85,21 +80,14 @@ public class MMOItemTemplate implements ItemReference, PreloadedObject {
                 Validate.notNull(stat, FriendlyFeedbackProvider.quickForConsole(FFPMMOItems.get(), "Could not find stat with ID '$i{0}$b'", id));
 
                 // Check for a block with alternative syntax
-                boolean alternativeSyntax = MMOItems.plugin.getStats().alternativeSyntaxCheck(modernItemData, key, config::get);
+                boolean alternativeSyntax = MMOItems.plugin.getStats().checkAlternateYAMLSyntax(MMOItemTemplate.this, key, config::get);
                 if (alternativeSyntax) continue;
 
-                // Modern code
-                if (stat.getComponentType() != null) {
-                    Model<?> model = stat.getComponentType().fromConfig(config.get("base." + key));
-                    modernItemData.put(stat, model);
-                    continue;
-                }
+                // Load a model
+                Model<?> model = stat.getComponentType().fromConfig(config.get("base." + key));
+                models.put(stat, model);
 
-                // TODO remove deprecated code after statdatas are gone
-                RandomStatData<?> data = stat.whenInitialized(config.get("base." + key));
-                if (data != null) base.put(stat, data);
-
-            } catch (IllegalArgumentException exception) {
+            } catch (RuntimeException exception) {
 
                 // Log
                 ffp.log(FriendlyFeedbackCategory.INFORMATION, "Could not load base item data '$f{0}$b': {1}", key, exception.getMessage());
@@ -147,9 +135,14 @@ public class MMOItemTemplate implements ItemReference, PreloadedObject {
         return postLoadAction;
     }
 
-    @NotNull
+    @Deprecated
     public Map<ItemStat, RandomStatData> getBaseItemData() {
-        return base;
+        return new HashMap<>();
+    }
+
+    @NotNull
+    public Map<ItemStat<?>, Model<?>> getModels() {
+        return models;
     }
 
     @Nullable

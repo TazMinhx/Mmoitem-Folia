@@ -38,8 +38,8 @@ public class CanBreak extends ItemStat<ArrayComponent<MaterialComponent>> {
     public void write(ItemStackBuilder builder, @NotNull ArrayComponent<MaterialComponent> component) {
 
         // Convert to list of materials
-        List<Material> materials = new ArrayList<>(component.getComponents().size());
-        for (MaterialComponent subcomp : component.getComponents())
+        List<Material> materials = new ArrayList<>(component.asList().size());
+        for (MaterialComponent subcomp : component.asList())
             materials.add(subcomp.getMaterial());
 
         builder.addFutureAction(nbt -> nbt.setCanMine(materials)); // Register to item meta

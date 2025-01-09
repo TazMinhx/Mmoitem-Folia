@@ -10,6 +10,7 @@ import net.Indyuce.mmoitems.api.UpgradeTemplate;
 import net.Indyuce.mmoitems.api.item.ItemReference;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.util.MMOItemReforger;
+import net.Indyuce.mmoitems.stat.component.StatComponent;
 import net.Indyuce.mmoitems.stat.data.*;
 import net.Indyuce.mmoitems.stat.data.type.Mergeable;
 import net.Indyuce.mmoitems.stat.data.type.StatData;
@@ -36,6 +37,8 @@ public class MMOItem implements ItemReference {
      */
     @NotNull
     private final Map<ItemStat, StatData> stats = new HashMap<>();
+
+    public final Map<ItemStat<?>, StatComponent> components = new HashMap<>();
 
     /**
      * Constructor used to generate an ItemStack based on some stat data
@@ -80,6 +83,12 @@ public class MMOItem implements ItemReference {
             else sHistory.registerExternalData(data);
             setData(stat, sHistory.recalculate(getUpgradeLevel()));
         } else setData(stat, data);
+    }
+
+    @Nullable
+    public <C extends StatComponent> C getComponent(@NotNull ItemStat<C> stat) {
+        StatComponent found = components.get(stat);
+        return found == null ? null : (C) found;
     }
 
     public void setData(@NotNull ItemStat stat, @NotNull StatData data) {

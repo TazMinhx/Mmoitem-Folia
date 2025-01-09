@@ -4,7 +4,7 @@ import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.component.builtin.ArrayComponent;
-import net.Indyuce.mmoitems.stat.component.builtin.composite.PotionEffectComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.api.PotionEffectComponent;
 import net.Indyuce.mmoitems.stat.component.type.builtin.ArrayComponentType;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
 import org.bukkit.Material;
@@ -38,16 +38,16 @@ public class PotionEffects extends ItemStat<ArrayComponent<PotionEffectComponent
         // Read all custom potion effects
         ArrayComponent<PotionEffectComponent> arrayComponent = new ArrayComponent<>();
         for (PotionEffect effect : ((PotionMeta) mmoitem.getNBT().getItem().getItemMeta()).getCustomEffects())
-            arrayComponent.getComponents().add(new PotionEffectComponent(effect));
+            arrayComponent.asList().add(new PotionEffectComponent(effect));
 
-        return arrayComponent.getComponents().isEmpty() ? null : arrayComponent;
+        return arrayComponent.asList().isEmpty() ? null : arrayComponent;
     }
 
     @Override
     public void write(ItemStackBuilder builder, @NotNull ArrayComponent<PotionEffectComponent> component) {
         if (!builder.getItemStack().getType().name().contains("POTION")) return;
 
-        for (PotionEffectComponent effect : component.getComponents())
+        for (PotionEffectComponent effect : component.asList())
             ((PotionMeta) builder.getMeta()).addCustomEffect(effect.toBukkit(), false);
     }
 }

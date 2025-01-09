@@ -1,134 +1,59 @@
 package net.Indyuce.mmoitems.stat;
 
-import io.lumine.mythic.lib.UtilityMethods;
-import io.lumine.mythic.lib.api.util.AltChar;
-import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.MMOItems;
+import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
-import net.Indyuce.mmoitems.api.util.NumericStatFormula;
-import net.Indyuce.mmoitems.gui.edition.EditionInventory;
-import net.Indyuce.mmoitems.input.LegacyItemInputHandler;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
-import net.Indyuce.mmoitems.stat.component.StatComponent;
 import net.Indyuce.mmoitems.stat.component.builtin.ArrayComponent;
-import net.Indyuce.mmoitems.stat.component.builtin.ObjectComponent;
-import net.Indyuce.mmoitems.stat.data.random.RandomPotionEffectData;
-import net.Indyuce.mmoitems.stat.data.random.RandomPotionEffectListData;
+import net.Indyuce.mmoitems.stat.component.builtin.api.PotionEffectComponent;
+import net.Indyuce.mmoitems.stat.component.type.builtin.ArrayComponentType;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
-import org.apache.commons.lang.Validate;
-import org.bukkit.ChatColor;
+import net.Indyuce.mmoitems.util.MMOUtils;
 import org.bukkit.Material;
-import org.bukkit.configuration.ConfigurationSection;
-import org.bukkit.event.inventory.InventoryAction;
-import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.potion.PotionEffectType;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
-import java.util.Set;
 
 @HasCategory(cat = "misc")
-public class PermanentEffects extends ItemStat<ArrayComponent<ObjectComponent>> {
+public class PermanentEffects extends ItemStat<ArrayComponent<PotionEffectComponent>> {
     public PermanentEffects() {
-        super("PERM_EFFECTS", Material.POTION, "Permanent Effects", new String[]{"The potion effects your", "item grants to the holder."},
-                new String[]{"!miscellaneous", "!block", "all"});
+        super("PERM_EFFECTS", new String[]{"!miscellaneous", "!block", "all"});
+
+        setComponentType(ArrayComponentType.arrayOf(Effects.potionEffectComponentType())
+                .icon(Material.POTION)
+                .name("Permanent Effects")
+                .trimdesc("Permanent potion effects granted as long as the item is handheld/worn/equipped.")
+                .build());
 
         setLegacyLanguagePath("perm-effect");
+
+        // TODO dictionary needed with key
+
+        // TODO syntax adapting required
     }
 
     @Nullable
     @Override
-    public StatComponent read(ReadMMOItem mmoitem) {
+    public ArrayComponent<PotionEffectComponent> read(ReadMMOItem mmoitem) {
         return readJsonFromNbt(mmoitem);
     }
 
     @Override
-    public RandomPotionEffectListData whenInitialized(Object object) {
-        Validate.isTrue(object instanceof ConfigurationSection, "Must specify a config section");
-        ConfigurationSection config = (ConfigurationSection) object;
-
-        RandomPotionEffectListData effects = new RandomPotionEffectListData();
-
-        for (String effect : config.getKeys(false)) {
-            PotionEffectType type = PotionEffectType.getByName(effect.toUpperCase().replace("-", "_").replace(" ", "_"));
-            Validate.notNull(type, "Could not find potion effect type named '" + effect + "'");
-            effects.add(new RandomPotionEffectData(type, new NumericStatFormula(config.get(effect))));
-        }
-
-        return effects;
-    }
-
-    @Deprecated
-    public void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent event) {
-        if (event.getAction() == InventoryAction.PICKUP_ALL)
-            new LegacyItemInputHandler(inv, ItemStats.PERM_EFFECTS).enable("Write in the chat the permanent potion effect you want to add.",
-                    ChatColor.AQUA + "Format: {Effect Name} {Amplifier Numeric Formula}");
-
-        if (event.getAction() == InventoryAction.PICKUP_HALF) {
-            if (inv.getEditedSection().contains("perm-effects")) {
-                Set<String> set = inv.getEditedSection().getConfigurationSection("perm-effects").getKeys(false);
-                String last = new ArrayList<>(set).get(set.size() - 1);
-                inv.getEditedSection().set("perm-effects." + last, null);
-                if (set.size() <= 1)
-                    inv.getEditedSection().set("perm-effects", null);
-                inv.registerTemplateEdition();
-                inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + "Successfully removed " + last.substring(0, 1).toUpperCase()
-                        + last.substring(1).toLowerCase() + ".");
-            }
-        }
-    }
-
-    @Deprecated
-    public void whenInput(@NotNull EditionInventory inv, @NotNull String message, Object... info) {
-        String[] split = message.split(" ");
-        Validate.isTrue(split.length >= 2, "Use this format: {Effect Name} {Effect Amplifier Numeric Formula}. Example: 'speed 1 0.3' "
-                + "stands for Speed 1, plus 0.3 level per item level (rounded up to lower int)");
-
-        PotionEffectType effect = PotionEffectType.getByName(split[0].replace("-", "_"));
-        Validate.notNull(effect, split[0] + " is not a valid potion effect. All potion effects can be found here: "
-                + "https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/potion/PotionEffectType.html");
-
-        NumericStatFormula formula = new NumericStatFormula(message.substring(message.indexOf(" ") + 1));
-        formula.fillConfigurationSection(inv.getEditedSection(), "perm-effects." + effect.getName());
-        inv.registerTemplateEdition();
-        inv.getPlayer().sendMessage(
-                MMOItems.plugin.getPrefix() + ChatColor.GOLD + effect.getName() + " " + formula + ChatColor.GRAY + " successfully added.");
-    }
-
-    @Deprecated
-    public void whenDisplayed(List<String> lore, Optional<RandomPotionEffectListData> statData) {
-        if (statData.isPresent()) {
-            lore.add(ChatColor.GRAY + "Current Value:");
-            RandomPotionEffectListData data = statData.get();
-            for (RandomPotionEffectData effect : data.getEffects())
-                lore.add(ChatColor.GRAY + "* " + ChatColor.GREEN + UtilityMethods.caseOnWords(effect.getType().getName().replace("_", " ").toLowerCase())
-                        + " " + effect.getAmplifier().toString());
-
-        } else
-            lore.add(ChatColor.GRAY + "Current Value: " + ChatColor.RED + "None");
-
-        lore.add("");
-        lore.add(ChatColor.YELLOW + AltChar.listDash + " Click to add an effect.");
-        lore.add(ChatColor.YELLOW + AltChar.listDash + " Right click to remove the last effect.");
-    }
-
-    /*
-    @Override
-    public void whenApplied(@NotNull ItemStackBuilder item, @NotNull PotionEffectListData data) {
+    public void write(ItemStackBuilder builder, @NotNull ArrayComponent<PotionEffectComponent> component) {
         List<String> lore = new ArrayList<>();
 
         String permEffectFormat = getGeneralStatFormat();
-        data.getEffects().forEach(effect -> lore.add(permEffectFormat
-                .replace("{effect}", MMOItems.plugin.getLanguage().getPotionEffectName(effect.getType())
-                        + " " + MMOUtils.intToRoman(effect.getLevel()))));
+        for (PotionEffectComponent effect : component.asList()) {
+            lore.add(permEffectFormat
+                    .replace("{effect}", MMOItems.plugin.getLanguage().getPotionEffectName(effect.getType())
+                            + " " + MMOUtils.intToRoman(effect.getLevel())));
+        }
 
-        item.getLore().insert("perm-effects", lore);
+        builder.getLore().insert("perm-effects", lore);
 
-        // Yes
-        item.addItemTag(getAppliedNBT(data));
+        // Add to NBT
+        writeJsonToNbt(builder, component);
     }
-    */
 }

@@ -1,8 +1,8 @@
-package net.Indyuce.mmoitems.stat.component.builtin.composite;
+package net.Indyuce.mmoitems.stat.component.builtin.api;
 
+import net.Indyuce.mmoitems.stat.annotation.InvalidComponentKeyException;
 import net.Indyuce.mmoitems.stat.component.StatComponent;
 import net.Indyuce.mmoitems.stat.component.builtin.ObjectComponent;
-import org.bukkit.potion.PotionEffect;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -10,27 +10,38 @@ import java.util.Collection;
 import java.util.List;
 import java.util.function.BiConsumer;
 
-public class PotionEffectComponent extends ObjectComponent {
-    // TODO
+public class TemplateClass extends ObjectComponent {
+    private static final String SOME_KEY = "SomeKey";
+    private static final String SOME_OTHER_KEY = "SomeOtherKey";
+    private static final String LAST_KEY = "LastKey";
 
-    public PotionEffectComponent(PotionEffect bukkit) {
+    //region API
 
-    }
+
+    //endregion
+
+    //region ObjectComponent Interface
 
     @Override
     public void set(@NotNull String key, @NotNull StatComponent component) {
-        throw new RuntimeException("not implemented");
+        switch (key) {
+            default:
+                throw new InvalidComponentKeyException(this, key);
+        }
     }
 
     @Nullable
     @Override
     public StatComponent get(@NotNull String key) {
-        throw new RuntimeException("not implemented");
+        switch (key) {
+            default:
+                throw new InvalidComponentKeyException(this, key);
+        }
     }
 
     @Override
     public void forEachComponent(@NotNull BiConsumer<String, StatComponent> action) {
-        throw new RuntimeException("not implemented");
+
     }
 
     @NotNull
@@ -39,7 +50,5 @@ public class PotionEffectComponent extends ObjectComponent {
         return List.of();
     }
 
-    public PotionEffect toBukkit() {
-        throw new RuntimeException("not implemented");
-    }
+    //endregion
 }

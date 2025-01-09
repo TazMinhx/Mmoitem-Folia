@@ -33,7 +33,7 @@ public class RequiredClass extends StringListStat implements ItemRestriction, Ge
 
     @Override
     public boolean canUse(RPGPlayer player, NBTItem item, boolean message) {
-        String requiredClass = item.getString(ItemStats.REQUIRED_CLASS.getNBTPath());
+        String requiredClass = item.getString(getNBTPath());
         if (!requiredClass.equals("") && !hasRightClass(player, requiredClass) && !player.getPlayer().hasPermission("mmoitems.bypass.class")) {
             if (message) {
                 Message.WRONG_CLASS.format(ChatColor.RED).send(player.getPlayer());

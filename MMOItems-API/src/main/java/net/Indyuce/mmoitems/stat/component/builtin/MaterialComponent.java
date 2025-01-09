@@ -86,6 +86,7 @@ public class MaterialComponent extends StatComponent implements Model<MaterialCo
             public Builder() {
                 actionLoreTags("Left click to edit the material.", "Right click to reset to default.");
                 terminal(true);
+                inputable(true);
             }
 
             public Type build() {

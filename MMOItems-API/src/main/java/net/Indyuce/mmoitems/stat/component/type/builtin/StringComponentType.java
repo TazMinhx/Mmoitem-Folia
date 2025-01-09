@@ -229,6 +229,7 @@ public class StringComponentType extends ComponentType<StringModel, StringCompon
         Builder() {
             actionLoreTags("Left click to edit this string.", "Right click to remove this option.");
             terminal(true);
+            inputable(true);
         }
 
         public Builder adaptor(@Nullable Function<String, String> adaptor) {

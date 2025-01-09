@@ -1,56 +1,54 @@
 package net.Indyuce.mmoitems.stat;
 
 import io.lumine.mythic.lib.MythicLib;
-import io.lumine.mythic.lib.api.item.ItemTag;
-import io.lumine.mythic.lib.api.item.SupportedNBTTagValues;
 import io.lumine.mythic.lib.comp.adventure.AdventureParser;
+import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.ItemTier;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.behaviour.GemStoneStat;
+import net.Indyuce.mmoitems.stat.component.builtin.ArrayComponent;
 import net.Indyuce.mmoitems.stat.component.builtin.StringComponent;
-import net.Indyuce.mmoitems.stat.data.StringData;
-import net.Indyuce.mmoitems.stat.type.NameData;
-import net.Indyuce.mmoitems.stat.type.StatHistory;
+import net.Indyuce.mmoitems.stat.component.type.builtin.StringComponentType;
 import net.Indyuce.mmoitems.stat.type.StringStat;
-import org.apache.commons.lang.Validate;
-import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-
-import java.util.ArrayList;
 
 @HasCategory(cat = "tooltip")
 public class DisplayName extends StringStat implements GemStoneStat {
 
     public DisplayName() {
-        super("NAME", Material.NAME_TAG, "Display Name",
-                "The item display name.",
-                null);
+        super("NAME", null);
 
-        // Has to load multiple NBTTags for backwards compatibility.
-        // TODO remove option, there are only a handful of stats that actually do that
-        setIndirectNbtMapping(true);
+        setComponentType(StringComponentType.init()
+                .icon(Material.NAME_TAG)
+                .name("Display Name")
+                .trimdesc("The item display name.")
+                .build());
     }
 
     @Override
     public void write(ItemStackBuilder builder, @NotNull StringComponent component) {
 
         // Make sure stat history exists
+        // TODO remove?
         builder.getMMOItem().computeStatHistory(this);
+
+        // Get prefixes and suffixes
+        ArrayComponent<StringComponent> prefixes = builder.getMMOItem().getComponent(ItemStats.NAME_PREFIXES);
+        ArrayComponent<StringComponent> suffixes = builder.getMMOItem().getComponent(ItemStats.NAME_SUFFIXES);
 
         final ItemTier tier = builder.getMMOItem().getTier();
         final AdventureParser parser = MythicLib.plugin.getAdventureParser();
-        String format = component.getValue();
+        String format = bakeName(component, prefixes, suffixes);
 
-        // Bake
+        // Some built-in placeholders
         format = format.replace("<tier-name>", tier != null ? parser.stripColors(tier.getUnparsedName()) : "")
                 .replace("<tier-color>", tier != null ? parser.lastColor(tier.getUnparsedName(), true) : "&f")
                 .replace("<tier-color-cleaned>", tier != null ? parser.lastColor(tier.getUnparsedName(), false) : "");
-
 
         // Is this upgradable?
         format = cropUpgrade(format);
@@ -60,7 +58,34 @@ public class DisplayName extends StringStat implements GemStoneStat {
         builder.getMeta().setDisplayName(format);
 
         // Add NBT
-        builder.addItemTag(getAppliedNBT(data));
+        writeStringToNbt(builder, component);
+    }
+
+    @NotNull
+    private String bakeName(
+            @NotNull StringComponent mainName,
+            @Nullable ArrayComponent<StringComponent> prefixes,
+            @Nullable ArrayComponent<StringComponent> suffixes
+    ) {
+        StringBuilder sb = new StringBuilder();
+
+        // Append prefixes
+        if (prefixes != null) for (StringComponent prefix : prefixes) {
+            if (!sb.isEmpty()) sb.append(' ');
+            sb.append(prefix);
+        }
+
+        // Append main name
+        if (!sb.isEmpty()) sb.append(' ');
+        sb.append(mainName.getValue());
+
+        // Append suffixes
+        if (suffixes != null) for (StringComponent suffix : suffixes) {
+            if (!sb.isEmpty()) sb.append(' ');
+            sb.append(suffix);
+        }
+
+        return sb.toString();
     }
 
     @NotNull
@@ -126,23 +151,23 @@ public class DisplayName extends StringStat implements GemStoneStat {
             format = beforePrefix + afterPrefix;
         }
 
-				/*/ Bake old indices for removal
-				ArrayList<String> oldSuffixii = new ArrayList<>(); boolean negativity = false;
-				if (upgradeLevel < 0) { upgradeLevel = -upgradeLevel; negativity = true; }
-				for (int i = upgradeLevel + 3; i >= 1; i--) {
-					if (negativity) {
-						oldSuffixii.add(levelPrefix(suffix, -i));
-					} else {
-						oldSuffixii.add(levelPrefix(suffix, i)); } }
-				for (String str : oldSuffixii) {
+        /*/ Bake old indices for removal
+        ArrayList<String> oldSuffixii = new ArrayList<>(); boolean negativity = false;
+        if (upgradeLevel < 0) { upgradeLevel = -upgradeLevel; negativity = true; }
+        for (int i = upgradeLevel + 3; i >= 1; i--) {
+            if (negativity) {
+                oldSuffixii.add(levelPrefix(suffix, -i));
+            } else {
+                oldSuffixii.add(levelPrefix(suffix, i)); } }
+        for (String str : oldSuffixii) {
 
-					//MMOItems.getConsole().sendMessage("Found " + str);
+            //MMOItems.getConsole().sendMessage("Found " + str);
 
-					// Remove the one with color parsed from the current name
-					format = format.replace(str, "");
+            // Remove the one with color parsed from the current name
+            format = format.replace(str, "");
 
-					//MMOItems.getConsole().sendMessage("Edited " + format);
-				} //*/
+            //MMOItems.getConsole().sendMessage("Edited " + format);
+        } //*/
 
         //MMOItems.getConsole().sendMessage("Final " + format);
 
@@ -166,30 +191,14 @@ public class DisplayName extends StringStat implements GemStoneStat {
                 .replace("+-", "-");
     }
 
-    /*
-    /**
-     * This is not saved as a custom NBT data, instead it is stored as the name of the item itself.
-     * Alas this returns an empty list
-     *
-    @NotNull
+    @Nullable
     @Override
-    public ArrayList<ItemTag> getAppliedNBT(@NotNull StringData stringData) {
-        Validate.isTrue(stringData instanceof NameData, "Data is not name data");
-        NameData data = (NameData) stringData;
+    public StringComponent read(ReadMMOItem mmoitem) {
+        return super.read(mmoitem);
 
-        ArrayList<ItemTag> tags = new ArrayList<>();
+        /*
 
-        // Append those
-        tags.add(new ItemTag(getNBTPath(), data.getMainName()));
-        if (data.hasPrefixes()) tags.add(data.compressPrefixes(getNBTPath() + "_PRE"));
-        if (data.hasSuffixes()) tags.add(data.compressSuffixes(getNBTPath() + "_SUF"));
-
-        return tags;
-    }
-
-    @Override
-    public void whenLoaded(@NotNull ReadMMOItem mmoitem) {
-
+        TODO allow for name edition etc etc.
         // Get tags
         ArrayList<ItemTag> relevantTags = new ArrayList<>();
         boolean stored = false;
@@ -294,44 +303,6 @@ public class DisplayName extends StringStat implements GemStoneStat {
                     }
                 }
             }
-        }
-    }
-    */
-
-    @Nullable
-    @Override
-    public StringData getLoadedNBT(@NotNull ArrayList<ItemTag> storedTags) {
-
-        // You got a double right
-        ItemTag tg = ItemTag.getTagAtPath(getNBTPath(), storedTags);
-
-        // Found righ
-        if (tg != null) {
-
-            // Get number
-            String value = (String) tg.getValue();
-
-            // That's it
-            NameData nd = new NameData(value);
-
-            nd.readPrefixes(ItemTag.getTagAtPath(getNBTPath() + "_PRE", storedTags));
-            nd.readSuffixes(ItemTag.getTagAtPath(getNBTPath() + "_SUF", storedTags));
-
-            return nd;
-        }
-
-        // Fail
-        return null;
-    }
-
-    @NotNull
-    @Override
-    public StringData getClearStatData() {
-        return new NameData(null);
-    }
-
-    @Override
-    public StringData whenInitialized(Object object) {
-        return new NameData(object.toString());
+        }*/
     }
 }

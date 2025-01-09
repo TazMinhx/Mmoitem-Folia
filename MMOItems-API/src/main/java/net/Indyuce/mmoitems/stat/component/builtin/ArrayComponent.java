@@ -5,10 +5,12 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
+import java.util.Spliterator;
 import java.util.function.Consumer;
 
-public class ArrayComponent<C extends StatComponent> extends StatComponent {
+public class ArrayComponent<C extends StatComponent> extends StatComponent implements Iterable<C> {
     private final List<C> components = new ArrayList<>();
 
     @Nullable
@@ -16,13 +18,25 @@ public class ArrayComponent<C extends StatComponent> extends StatComponent {
         return components.get(index);
     }
 
-    public void forEachComponent(Consumer<C> action) {
+    @NotNull
+    public List<C> asList() {
+        return components;
+    }
+
+    @NotNull
+    @Override
+    public Iterator<C> iterator() {
+        return components.iterator();
+    }
+
+    @Override
+    public void forEach(Consumer<? super C> action) {
         for (C component : components)
             action.accept(component);
     }
 
-    @NotNull
-    public List<C> getComponents() {
-        return components;
+    @Override
+    public Spliterator<C> spliterator() {
+        return components.spliterator();
     }
 }

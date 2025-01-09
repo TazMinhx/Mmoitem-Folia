@@ -22,7 +22,7 @@ public class ArrayComponentType<C extends StatComponent>
         extends ComponentType<ArrayModel<C>, ArrayComponent<C>> {
 
     /**
-     * The component type that you can find inside your array.
+     * The component type that you can find inside the array.
      * This must be specified for MMOItems to parse tags containing
      * arrays of arbitrary types into component objects.
      */
@@ -58,7 +58,7 @@ public class ArrayComponentType<C extends StatComponent>
         if (fullUiDisplay) {
 
             // Empty list
-            List<Pair<String, Model<?>>> list = model.getKeyedSubmodels();
+            List<Pair<String, Model<?>>> list = model.getKeyedModels();
             if (list.isEmpty()) {
                 lore.append(emptyList);
                 return;
@@ -75,7 +75,7 @@ public class ArrayComponentType<C extends StatComponent>
         // Simply print number of elements
         else {
             lore.clearBuffer();
-            lore.append(String.format(listCountFormat, model.getKeyedSubmodels().size()));
+            lore.append(String.format(listCountFormat, model.getKeyedModels().size()));
         }
     }
 
@@ -89,7 +89,7 @@ public class ArrayComponentType<C extends StatComponent>
             for (String key : ((ConfigurationSection) object).getKeys(false)) {
                 Object value = ((ConfigurationSection) object).get(key);
                 Validate.notNull(value, "Null value while constructing array model");
-                model.getKeyedSubmodels().add(Pair.of(key, subtype.fromConfig(value)));
+                model.getKeyedModels().add(Pair.of(key, subtype.fromConfig(value)));
             }
 
             return model;
@@ -101,7 +101,7 @@ public class ArrayComponentType<C extends StatComponent>
 
             int counter = 0;
             for (Object element : (List<?>) object)
-                model.getKeyedSubmodels().add(Pair.of(String.valueOf(counter++), subtype.fromConfig(element)));
+                model.getKeyedModels().add(Pair.of(String.valueOf(counter++), subtype.fromConfig(element)));
 
             return model;
         }
@@ -129,18 +129,18 @@ public class ArrayComponentType<C extends StatComponent>
         ArrayComponent<C> arr = new ArrayComponent<>();
 
         for (JsonElement el : json.getAsJsonArray())
-            arr.getComponents().add(subtype.fromJson(el));
+            arr.asList().add(subtype.fromJson(el));
 
         return arr;
     }
 
     @Override
     public JsonElement toJson(@NotNull ArrayComponent<C> component) {
-        if (component.getComponents().isEmpty()) return null;
+        if (component.asList().isEmpty()) return null;
 
         JsonArray array = new JsonArray();
 
-        for (C comp : component.getComponents()) {
+        for (C comp : component.asList()) {
             JsonElement subelement = subtype.toJson(comp);
             if (subelement != null) array.add(subelement);
         }
@@ -150,7 +150,7 @@ public class ArrayComponentType<C extends StatComponent>
 
     @Override
     public ArrayComponent<C> randomize(ArrayModel<C> model, MMOItemBuilder builder) {
-     return model.randomize(this, builder);
+        return model.randomize(this, builder);
     }
 
     @Override

@@ -8,8 +8,8 @@ import net.Indyuce.mmoitems.stat.data.type.StatData;
  * are the first instances called when loading gen templates from config files.
  *
  * @author cympe
- * @deprecated TODO replace using RandomComponent's
  */
+@Deprecated
 public interface RandomStatData<S extends StatData> {
 
     /**

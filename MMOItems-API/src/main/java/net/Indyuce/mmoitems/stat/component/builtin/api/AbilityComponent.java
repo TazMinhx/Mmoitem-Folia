@@ -1,4 +1,4 @@
-package net.Indyuce.mmoitems.stat.component.builtin.composite;
+package net.Indyuce.mmoitems.stat.component.builtin.api;
 
 import net.Indyuce.mmoitems.skill.RegisteredSkill;
 import net.Indyuce.mmoitems.stat.component.StatComponent;

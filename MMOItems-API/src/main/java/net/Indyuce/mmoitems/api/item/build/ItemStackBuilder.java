@@ -46,6 +46,8 @@ public class ItemStackBuilder {
     private final List<ItemTag> tags = new ArrayList<>();
 
     /**
+     * TODO nothing wrong with this impl?
+     *
      * @deprecated Temp fix before MI7
      */
     @Deprecated

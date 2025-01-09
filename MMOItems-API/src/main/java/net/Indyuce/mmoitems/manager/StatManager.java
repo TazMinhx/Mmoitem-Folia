@@ -9,16 +9,15 @@ import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.StatCategories;
 import net.Indyuce.mmoitems.api.ConfigFile;
 import net.Indyuce.mmoitems.api.Type;
+import net.Indyuce.mmoitems.api.item.template.MMOItemTemplate;
 import net.Indyuce.mmoitems.stat.ElementalStat;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.behaviour.ConsumableItemInteraction;
 import net.Indyuce.mmoitems.stat.behaviour.ItemRestriction;
 import net.Indyuce.mmoitems.stat.behaviour.PlayerConsumable;
 import net.Indyuce.mmoitems.stat.category.StatCategory;
-import net.Indyuce.mmoitems.stat.component.model.Model;
 import net.Indyuce.mmoitems.stat.component.type.builtin.NumberComponentType;
-import net.Indyuce.mmoitems.stat.syntax.SyntaxAdapter;
-import net.Indyuce.mmoitems.stat.syntax.SyntaxAdapters;
+import net.Indyuce.mmoitems.stat.yaml.SyntaxAdapter;
 import net.Indyuce.mmoitems.stat.type.*;
 import net.Indyuce.mmoitems.util.ElementStatType;
 import org.apache.commons.lang.Validate;
@@ -48,7 +47,7 @@ public class StatManager {
     private final Map<String, ItemStat<?>> legacyAliases = new HashMap<>();
 
     @BackwardsCompatibility(version = "6.10.1")
-    private final Map<String, SyntaxAdapter> legacyConfigAdapters = new HashMap<>();
+    private final Map<String, SyntaxAdapter> yamlSyntaxAdapters = new HashMap<>();
 
     /*
      * These lists are sets of stats collected when the stats are registered for
@@ -68,9 +67,6 @@ public class StatManager {
 
         // Builtin categories
         forEachField(StatCategories.class, StatCategory.class, this::registerCategory, "Couldn't register category called '%s': %s");
-
-        // Load builtin config adapters
-        forEachField(SyntaxAdapters.class, SyntaxAdapter.class, this::registerSyntaxAdapter, "Internal error '%s': %s");
 
         // Load builtin stats
         forEachField(ItemStats.class, ItemStat.class, this::register, "Couldn't register stat called '%s': %s");
@@ -148,17 +144,17 @@ public class StatManager {
         categories.put(category.getId(), category);
     }
 
-    public void registerSyntaxAdapter(@NotNull SyntaxAdapter adapter) {
-        legacyConfigAdapters.put(adapter.getKey(), adapter);
+    public void registerYAMLSyntaxAdapter(@NotNull SyntaxAdapter adapter) {
+        yamlSyntaxAdapters.put(adapter.getKey(), adapter);
     }
 
     @BackwardsCompatibility(version = "6.10.1")
-    public boolean alternativeSyntaxCheck(@NotNull Map<ItemStat<?>, Model<?>> data,
-                                          @NotNull String configKey,
-                                          @NotNull Function<String, Object> supplier) {
-        final SyntaxAdapter adapter = legacyConfigAdapters.get(UtilityMethods.enumName(configKey).toLowerCase()); // Snake case
+    public boolean checkAlternateYAMLSyntax(@NotNull MMOItemTemplate template,
+                                            @NotNull String configKey,
+                                            @NotNull Function<String, Object> supplier) {
+        final SyntaxAdapter adapter = yamlSyntaxAdapters.get(UtilityMethods.enumName(configKey).toLowerCase()); // Snake case
         final boolean result = adapter != null;
-        if (result) adapter.adapt(data, supplier.apply(configKey));
+        if (result) adapter.adapt(template, supplier.apply(configKey));
         return result;
     }
 

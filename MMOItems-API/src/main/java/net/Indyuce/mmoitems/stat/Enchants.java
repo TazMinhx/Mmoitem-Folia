@@ -1,8 +1,5 @@
 package net.Indyuce.mmoitems.stat;
 
-import io.lumine.mythic.lib.UtilityMethods;
-import io.lumine.mythic.lib.api.item.ItemTag;
-import io.lumine.mythic.lib.api.util.AltChar;
 import io.lumine.mythic.lib.api.util.ui.FriendlyFeedbackCategory;
 import io.lumine.mythic.lib.api.util.ui.FriendlyFeedbackProvider;
 import io.lumine.mythic.lib.api.util.ui.PlusMinusPercent;
@@ -12,41 +9,36 @@ import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.MMOItem;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
-import net.Indyuce.mmoitems.api.util.NumericStatFormula;
 import net.Indyuce.mmoitems.api.util.message.FFPMMOItems;
 import net.Indyuce.mmoitems.comp.enchants.EnchantPlugin;
-import net.Indyuce.mmoitems.gui.edition.EditionInventory;
-import net.Indyuce.mmoitems.input.LegacyItemInputHandler;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.component.builtin.ArrayComponent;
-import net.Indyuce.mmoitems.stat.component.builtin.ObjectComponent;
-import net.Indyuce.mmoitems.stat.component.builtin.composite.EnchantComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.api.EnchantComponent;
 import net.Indyuce.mmoitems.stat.component.type.ComponentType;
 import net.Indyuce.mmoitems.stat.component.type.builtin.ArrayComponentType;
 import net.Indyuce.mmoitems.stat.component.type.builtin.NumberComponentType;
 import net.Indyuce.mmoitems.stat.component.type.builtin.ObjectComponentType;
 import net.Indyuce.mmoitems.stat.component.type.builtin.StringComponentType;
 import net.Indyuce.mmoitems.stat.data.EnchantListData;
-import net.Indyuce.mmoitems.stat.data.random.RandomEnchantListData;
 import net.Indyuce.mmoitems.stat.data.type.StatData;
 import net.Indyuce.mmoitems.stat.data.type.UpgradeInfo;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
 import net.Indyuce.mmoitems.stat.type.StatHistory;
 import net.Indyuce.mmoitems.stat.type.Upgradable;
 import org.apache.commons.lang.Validate;
-import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.enchantments.Enchantment;
-import org.bukkit.event.inventory.InventoryAction;
-import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.EnchantmentStorageMeta;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Set;
 
 @HasCategory(cat = "item")
 public class Enchants extends ItemStat<ArrayComponent<EnchantComponent>> implements Upgradable {
@@ -54,7 +46,7 @@ public class Enchants extends ItemStat<ArrayComponent<EnchantComponent>> impleme
         super("ENCHANTS", Material.ENCHANTED_BOOK, "Enchantments", new String[]{"The item enchants."}, new String[0]);
 
         ComponentType<?, ?> enchantComponentType = ObjectComponentType.init()
-                .allowStringFormat(" ")
+                .stringSeparatedStringFormat(" ")
                 .implementation(EnchantComponent::new)
                 .addField("Enchant", StringComponentType.enchant().build())
                 .addField("Level", NumberComponentType.integer().build())
@@ -72,57 +64,9 @@ public class Enchants extends ItemStat<ArrayComponent<EnchantComponent>> impleme
                 .trimdesc("The item enchants.")
                 .build());
 
+        // TODO ui display rules
+
         setItemMetaSaved(true);
-    }
-
-    public void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent event) {
-        if (event.getAction() == InventoryAction.PICKUP_ALL)
-            new LegacyItemInputHandler(inv, ItemStats.ENCHANTS).enable("Write in the chat the enchant you want to add.",
-                    ChatColor.AQUA + "Format: {Enchant Name} {Enchant Level Numeric Formula}");
-
-        if (event.getAction() == InventoryAction.PICKUP_HALF) {
-            if (inv.getEditedSection().contains("enchants")) {
-                Set<String> set = inv.getEditedSection().getConfigurationSection("enchants").getKeys(false);
-                String last = Arrays.asList(set.toArray(new String[0])).get(set.size() - 1);
-                inv.getEditedSection().set("enchants." + last, null);
-                if (set.size() <= 1)
-                    inv.getEditedSection().set("enchants", null);
-                inv.registerTemplateEdition();
-                inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + "Successfully removed " + last.substring(0, 1).toUpperCase()
-                        + last.substring(1).toLowerCase().replace("_", " ") + ".");
-            }
-        }
-    }
-
-    @Deprecated
-    public void whenInput(@NotNull EditionInventory inv, @NotNull String message, Object... info) {
-        final String[] split = message.split(" ");
-
-        final Enchantment enchant = getEnchant(split[0]);
-        Validate.notNull(enchant, split[0]
-                + " is not a valid enchantment! All enchants can be found here: https://hub.spigotmc.org/javadocs/spigot/org/bukkit/enchantments/Enchantment.html");
-        final NumericStatFormula formula = split.length > 1 ? new NumericStatFormula(message.substring(message.indexOf(" ") + 1))
-                : new NumericStatFormula(1, 0, 0, 0);
-
-        formula.fillConfigurationSection(inv.getEditedSection(), "enchants." + enchant.getKey().getKey());
-        inv.registerTemplateEdition();
-        inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + enchant.getKey().getKey() + " " + formula + " successfully added.");
-    }
-
-    public void whenDisplayed(List<String> lore, Optional<RandomEnchantListData> statData) {
-
-        if (statData.isPresent()) {
-            lore.add(ChatColor.GRAY + "Current Value:");
-            RandomEnchantListData data = statData.get();
-            data.getEnchants().forEach(enchant -> lore.add(ChatColor.GRAY + "* " + UtilityMethods.caseOnWords(enchant.getKey().getKey().replace("_", " "))
-                    + " " + data.getLevel(enchant).toString()));
-
-        } else
-            lore.add(ChatColor.GRAY + "Current Value: " + ChatColor.RED + "None");
-
-        lore.add("");
-        lore.add(ChatColor.YELLOW + AltChar.listDash + " Click to add an enchant.");
-        lore.add(ChatColor.YELLOW + AltChar.listDash + " Right click to remove the last enchant.");
     }
 
     @Nullable
@@ -131,7 +75,6 @@ public class Enchants extends ItemStat<ArrayComponent<EnchantComponent>> impleme
 
         // Create enchant data from this items' enchantments
         ArrayComponent<EnchantComponent> enchants = new ArrayComponent<>();
-        EnchantListData enchants = new EnchantListData();
 
         // Get the Item Meta
         ItemStack item = mmoitem.getNBT().getItem();
@@ -143,9 +86,7 @@ public class Enchants extends ItemStat<ArrayComponent<EnchantComponent>> impleme
 
                 // For each enchantment, in the usual way
                 for (Enchantment enchant : itemMeta.getEnchants().keySet()) {
-
-                    // Add Level
-                    enchants.addEnchant(enchant, itemMeta.getEnchantLevel(enchant));
+                    enchants.asList().add(new EnchantComponent(enchant, itemMeta.getEnchantLevel(enchant)));
                 }
 
                 // For each enchantment 'stored' in the item
@@ -155,14 +96,13 @@ public class Enchants extends ItemStat<ArrayComponent<EnchantComponent>> impleme
                     for (Enchantment enchant : ((EnchantmentStorageMeta) itemMeta).getStoredEnchants().keySet()) {
 
                         // Add Level
-                        enchants.addEnchant(enchant, ((EnchantmentStorageMeta) itemMeta).getStoredEnchantLevel(enchant));
+                        enchants.asList().add(new EnchantComponent(enchant, ((EnchantmentStorageMeta) itemMeta).getStoredEnchantLevel(enchant)));
                     }
                 }
             }
         }
 
-        // Recognize the Stat Data
-        mmoitem.setData(ItemStats.ENCHANTS, enchants);
+        return enchants.asList().isEmpty() ? null : enchants;
 
         /*
         TODO this code is fucking garbage
@@ -224,68 +164,12 @@ public class Enchants extends ItemStat<ArrayComponent<EnchantComponent>> impleme
         return eld;
     }
 
-
-    /**
-     * Since GemStones shall be removable, the enchantments must also be stored.
-     */
-    @Nullable
     @Override
-    public EnchantListData getLoadedNBT(@NotNull ArrayList<ItemTag> storedTags) {
+    public void write(ItemStackBuilder builder, @NotNull ArrayComponent<EnchantComponent> component) {
 
-        // Find tag
-        ItemTag enchantTag = ItemTag.getTagAtPath(getNBTPath(), storedTags);
-
-        // Found?
-        if (enchantTag != null) {
-
-            // Must be thay string list shit
-            ArrayList<String> enchants = ItemTag.getStringListFromTag(enchantTag);
-
-            // New
-            EnchantListData data = new EnchantListData();
-
-            // Examine each
-            for (String str : enchants) {
-
-                // Split
-                String[] split = str.split(" ");
-                if (split.length >= 2) {
-
-                    // Find
-                    String enchantment = split[0];
-                    String level = split[1];
-
-                    // Get Namespaced
-                    Enchantment ench = null;
-                    try {
-                        ench = getEnchant(enchantment);
-                    } catch (Exception ignored) {
-                    }
-
-                    // Parse Integer
-                    Integer lvl = SilentNumbers.IntegerParse(level);
-
-                    // Worked?
-                    if (ench != null && lvl != null) {
-
-                        // Add
-                        data.addEnchant(ench, lvl);
-                    }
-                }
-            }
-
-            // Thats it
-            return data;
-        }
-
-        return null;
-    }
-
-    @Override
-    public void write(ItemStackBuilder builder, @NotNull ArrayComponent<ObjectComponent> component) {
-
-        for (Enchantment enchant : enchants.getEnchants()) {
-            int lvl = enchants.getLevel(enchant);
+        for (EnchantComponent enchantComponent : component.asList()) {
+            int lvl = enchantComponent.getLevel();
+            Enchantment enchant = enchantComponent.getEnchant();
 
             // If it's an enchanted item, has to be registered as a stored enchant instead
             if (builder.getItemStack().getType() == Material.ENCHANTED_BOOK) {
@@ -309,26 +193,6 @@ public class Enchants extends ItemStat<ArrayComponent<EnchantComponent>> impleme
         }
 
         writeJsonToNbt(builder, component);
-    }
-
-    /**
-     * Since GemStones shall be removable, the enchantments must also be stored.
-     */
-    @NotNull
-    @Override
-    public ArrayList<ItemTag> getAppliedNBT(@NotNull EnchantListData data) {
-        ArrayList<ItemTag> ret = new ArrayList<>();
-
-        // Add enchantment pair data
-        ArrayList<String> enchantments = new ArrayList<>();
-        for (Enchantment enchantment : data.getEnchants()) {
-            enchantments.add(enchantment.getKey().getKey() + " " + data.getLevel(enchantment));
-        }
-
-        // Add that one tag
-        ret.add(ItemTag.fromStringList(getNBTPath(), enchantments));
-
-        return ret;
     }
 
     @NotNull

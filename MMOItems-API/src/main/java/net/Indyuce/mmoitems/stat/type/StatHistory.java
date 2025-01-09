@@ -11,6 +11,7 @@ import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.item.mmoitem.MMOItem;
 import net.Indyuce.mmoitems.api.util.message.FFPMMOItems;
+import net.Indyuce.mmoitems.item.LiveItemEditor;
 import net.Indyuce.mmoitems.stat.data.EnchantListData;
 import net.Indyuce.mmoitems.stat.data.GemSocketsData;
 import net.Indyuce.mmoitems.stat.data.GemstoneData;
@@ -37,6 +38,8 @@ public class StatHistory {
     private final ItemStat itemStat;
     private StatData originalData;
     private MMOItem parent;
+
+    private LiveItemEditor liveItemEditor;
 
     private HashMap<UUID, StatData> perModifierBonus = new HashMap<>();
     private ArrayList<StatData> perExternalData = new ArrayList<>();
@@ -85,6 +88,7 @@ public class StatHistory {
          * Its an important assumption in several methods
          * like Enchants.separateEnchantments()
          */
+        // TODO enchantments.
         if (getOriginalData() instanceof EnchantListData) {
             if (((EnchantListData) getOriginalData()).getEnchants().size() != 0) {
                 //CLR//MMOItems.log("\u00a7a -+- \u00a77Found Enchantments, \u00a7cnot clear. \u00a78{\u00a77" + getItemStat().getId() + "\u00a78}");
@@ -278,6 +282,7 @@ public class StatHistory {
     public void purgeGemstones() {
 
         // No socket history can be found => clear all gems
+        // TODO invent a gem stone UUID cache in the MMOItem class.
         GemSocketsData data = (GemSocketsData) getMMOItem().getData(ItemStats.GEM_SOCKETS);
         if (data == null) {
             perGemstoneData.clear();
