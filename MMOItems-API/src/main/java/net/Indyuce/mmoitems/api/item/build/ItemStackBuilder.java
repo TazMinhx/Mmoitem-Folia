@@ -11,9 +11,10 @@ import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.event.GenerateLoreEvent;
 import net.Indyuce.mmoitems.api.event.ItemBuildEvent;
 import net.Indyuce.mmoitems.api.item.mmoitem.MMOItem;
+import net.Indyuce.mmoitems.stat.component.builtin.MaterialComponent;
 import net.Indyuce.mmoitems.stat.data.MaterialData;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
-import net.Indyuce.mmoitems.stat.type.StatHistory;
+import net.Indyuce.mmoitems.stat.history.StatHistory;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -64,7 +65,8 @@ public class ItemStackBuilder {
         this.mmoitem = mmoitem;
 
         // Generates a new ItemStack of the specified material (Specified in the Material stat, or a DIAMOND_SWORD if missing).
-        item = new ItemStack(mmoitem.hasData(ItemStats.MATERIAL) ? ((MaterialData) mmoitem.getData(ItemStats.MATERIAL)).getMaterial() : Material.DIAMOND_SWORD);
+        MaterialComponent materialComponent = mmoitem.getComponent(ItemStats.MATERIAL);
+        item = new ItemStack(materialComponent != null ? materialComponent.getMaterial() : Material.DIAMOND_SWORD);
 
         // Gets a lore builder, which will be used to apply the chosen lore format (Choose with the lore format stat, or the default one if unspecified)
         lore = new LoreBuilder(mmoitem);
@@ -146,7 +148,7 @@ public class ItemStackBuilder {
          * Enchantment data must never be clear and lack history. This is
          * the basis for when an item is 'old'
          */
-        builtMMOItem.computeData(ItemStats.ENCHANTS);
+        builtMMOItem.computeComponent(ItemStats.ENCHANTS);
         builtMMOItem.computeStatHistory(ItemStats.ENCHANTS);
         //GEM// else {MMOItems.log("\u00a73 -?- \u00a77Apparently found enchantment data \u00a7b" + (mmoitem.getData(ItemStats.ENCHANTS) == null ? "null" : ((EnchantListData) mmoitem.getData(ItemStats.ENCHANTS)).getEnchants().size())); }
 
@@ -155,7 +157,7 @@ public class ItemStackBuilder {
          * through non-MMOItems supported sources, the name can be changed in
          * an anvil, so the very original name must be saved.
          */
-        builtMMOItem.computeData(ItemStats.NAME);
+        builtMMOItem.computeComponent(ItemStats.NAME);
         builtMMOItem.computeStatHistory(ItemStats.NAME);
 
         // For every stat within this item
@@ -176,7 +178,7 @@ public class ItemStackBuilder {
 
                     // Recalculate
                     //GEM//MMOItems.log(" \u00a73-\u00a7a- \u00a77ItemStack Building Recalculation \u00a73-\u00a7a-\u00a73-\u00a7a-\u00a73-\u00a7a-\u00a73-\u00a7a-");
-                    builtMMOItem.setData(stat, s.recalculate(l));
+                    builtMMOItem.setComponent(stat, s.recalculate(l));
 
                     // Add to NBT, if the gemstones were not purged
                     if (!s.isEmpty()) {

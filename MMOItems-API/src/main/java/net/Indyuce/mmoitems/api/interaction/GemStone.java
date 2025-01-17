@@ -10,13 +10,13 @@ import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.Indyuce.mmoitems.api.util.message.Message;
 import net.Indyuce.mmoitems.stat.Enchants;
 import net.Indyuce.mmoitems.stat.GemUpgradeScaling;
-import net.Indyuce.mmoitems.stat.data.GemSocketsData;
-import net.Indyuce.mmoitems.stat.data.GemstoneData;
+import net.Indyuce.mmoitems.stat.behaviour.GemStoneStat;
+import net.Indyuce.mmoitems.stat.component.builtin.composite.GemstoneComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.composite.GemstonesComponent;
 import net.Indyuce.mmoitems.stat.data.type.Mergeable;
 import net.Indyuce.mmoitems.stat.data.type.StatData;
-import net.Indyuce.mmoitems.stat.behaviour.GemStoneStat;
+import net.Indyuce.mmoitems.stat.history.StatHistory;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
-import net.Indyuce.mmoitems.stat.type.StatHistory;
 import net.Indyuce.mmoitems.util.MMOUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
@@ -51,15 +51,13 @@ public class GemStone extends UseItem {
     @NotNull
     public ApplyResult applyOntoItem(@NotNull MMOItem targetMMO, @NotNull Type targetType, @NotNull String itemName, boolean buildStack, boolean silent) {
 
-        if (!targetMMO.hasData(ItemStats.GEM_SOCKETS))
-            return new ApplyResult(ResultType.NONE);
+        // Safecheck
+        GemstonesComponent sockets = targetMMO.getComponent(ItemStats.GEM_SOCKETS);
+        if (sockets == null) return new ApplyResult(ResultType.NONE);
 
         String gemType = getNBTItem().getString(ItemStats.GEM_COLOR.getNBTPath());
-
-        GemSocketsData sockets = (GemSocketsData) targetMMO.getData(ItemStats.GEM_SOCKETS);
-        String foundSocketColor = sockets.getEmptySocket(gemType);
-        if (foundSocketColor == null)
-            return new ApplyResult(ResultType.NONE);
+        String foundSocketColor = sockets.findEmptySocket(gemType, false);
+        if (foundSocketColor == null) return new ApplyResult(ResultType.NONE);
 
         // Checks if the gem supports the item type, or the item set, or a weapon
         String appliableTypes = getNBTItem().getString(ItemStats.ITEM_TYPE_RESTRICTION.getNBTPath());
@@ -96,21 +94,21 @@ public class GemStone extends UseItem {
          * permanent effects. also REGISTER gemstone in the item gemstone list.
          */
         LiveMMOItem gemMMOItem = new LiveMMOItem(getNBTItem());
-        GemstoneData gemData = new GemstoneData(gemMMOItem, foundSocketColor);
+        GemstoneComponent gemData = new GemstoneComponent(gemMMOItem, foundSocketColor);
 
         /*
          * Now must apply the gem sockets data to the Stat History and then recalculate.
          * Gotta, however, find the correct StatData to which apply it to.
          */
-        StatHistory gemStory = targetMMO.computeStatHistory(ItemStats.GEM_SOCKETS);
-        findEmptySocket(gemStory, gemType, gemData);
-        targetMMO.setData(ItemStats.GEM_SOCKETS, gemStory.recalculate(targetMMO.getUpgradeLevel()));
+        StatHistory<GemstonesComponent> gemStory = targetMMO.computeStatHistory(ItemStats.GEM_SOCKETS);
+        applyThroughStatHistory(gemStory, gemType, gemData);
+        targetMMO.setComponent(ItemStats.GEM_SOCKETS, gemStory.recalculate(targetMMO.getUpgradeLevel()));
 
         /*
          * Get the item's level, important for the GemScalingStat
          */
         Integer levelIdentified = null;
-        final String scaling = gemMMOItem.hasData(ItemStats.GEM_UPGRADE_SCALING) ? gemMMOItem.getData(ItemStats.GEM_UPGRADE_SCALING).toString() : GemUpgradeScaling.defaultValue;
+        final String scaling = gemMMOItem.hasData(ItemStats.GEM_UPGRADE_SCALING) ? gemMMOItem.getData(ItemStats.GEM_UPGRADE_SCALING).toString() : GemUpgradeScaling.DEFAULT_VALUE;
         switch (scaling) {
             case "HISTORIC":
                 levelIdentified = 0;
@@ -129,7 +127,7 @@ public class GemStone extends UseItem {
 
             final StatData data = gemMMOItem.getData(stat);
             if (data instanceof Mergeable)
-                targetMMO.mergeData(stat, data, gemData.getHistoricUUID());
+                targetMMO.mergeData(stat, data, gemData.getUniqueId());
         }
 
         if (!silent) {
@@ -143,28 +141,23 @@ public class GemStone extends UseItem {
             return new ApplyResult(targetMMO, ResultType.SUCCESS);
     }
 
-    private void findEmptySocket(StatHistory socketHistory, String gemType, GemstoneData gemstone) {
+    private void applyThroughStatHistory(StatHistory<GemstonesComponent> socketHistory, String gemType, GemstoneComponent gemstone) {
 
         // Og data
-        GemSocketsData data = ((GemSocketsData) socketHistory.getOriginalData());
-        if (data.apply(gemType, gemstone)) return;
+        GemstonesComponent ogData = socketHistory.getOriginalData();
+        if (ogData.applyGemstone(gemType, gemstone)) return;
 
         // Modifiers
-        for (UUID modifierId : socketHistory.getAllModifiers()) {
-            data = (GemSocketsData) socketHistory.getModifiersBonus(modifierId);
-            if (data.apply(gemType, gemstone)) return;
-        }
+        for (UUID modifierId : socketHistory.getAllModifiers())
+            if (socketHistory.getModifiersBonus(modifierId).applyGemstone(gemType, gemstone)) return;
 
         // External
-        for (StatData untypedData : socketHistory.getExternalData()) {
-            data = (GemSocketsData) untypedData;
-            if (data.apply(gemType, gemstone)) return;
-        }
+        for (GemstonesComponent comp : socketHistory.getExternalData())
+            if (comp.applyGemstone(gemType, gemstone)) return;
 
         // Gems
         for (UUID gemId : socketHistory.getAllGemstones()) {
-            data = (GemSocketsData) socketHistory.getGemstoneData(gemId);
-            if (data.apply(gemType, gemstone)) return;
+            if (socketHistory.getGemstoneData(gemId).applyGemstone(gemType, gemstone)) return;
         }
 
         throw new RuntimeException("MMOItem contains available socket but not its socket stat history");

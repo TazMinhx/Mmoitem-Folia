@@ -1,8 +1,9 @@
-package net.Indyuce.mmoitems.stat.type;
+package net.Indyuce.mmoitems.stat.type.extra;
 
 import net.Indyuce.mmoitems.api.item.mmoitem.MMOItem;
 import net.Indyuce.mmoitems.stat.data.type.StatData;
 import net.Indyuce.mmoitems.stat.data.type.UpgradeInfo;
+import net.Indyuce.mmoitems.stat.history.StatHistory;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -16,6 +17,7 @@ import org.jetbrains.annotations.Nullable;
  *  TODO add abilities so that ability damage, effect duration etc. can
  *  increase as well when upgrading an item.
  */
+@Deprecated
 public interface Upgradable {
 
 	/**

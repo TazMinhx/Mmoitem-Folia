@@ -22,7 +22,7 @@ public class ObjectComponentType extends ComponentType<ObjectModel, ObjectCompon
     private final Map<String, ComponentType<?, ?>> fields = new LinkedHashMap<>();
 
     private Supplier<ObjectComponent> componentInstanciator = ObjectComponentImpl::new;
-    private Supplier<ObjectModel> modelInstanciator = ObjectModel::new;
+    //private Supplier<ObjectModel> modelInstanciator = ObjectModel::new;
 
     private String stringFormatSeparatorPattern;
 
@@ -135,12 +135,14 @@ public class ObjectComponentType extends ComponentType<ObjectModel, ObjectCompon
     @NotNull
     @Override
     public ObjectComponent fromJson(@NotNull JsonElement json) {
-        ObjectComponent obj = new ObjectComponentImpl();
+        ObjectComponent obj = generateEmptyComponent();
+
         for (Map.Entry<String, JsonElement> entry : json.getAsJsonObject().entrySet()) {
             ComponentType<?, ?> subComponentType = fields.get(entry.getKey());
             // TODO adapt JSON format
             obj.set(entry.getKey(), subComponentType.fromJson(entry.getValue()));
         }
+
         return obj;
     }
 
@@ -152,12 +154,9 @@ public class ObjectComponentType extends ComponentType<ObjectModel, ObjectCompon
 
     @Override
     public ObjectComponent generateEmptyComponent() {
-        ObjectComponent comp = new ObjectComponentImpl();
-
-        for (Map.Entry<String, ComponentType<?, ?>> entry : fields.entrySet())
-            comp.set(entry.getKey(), entry.getValue().generateEmptyComponent());
-
-        return comp;
+        //for (Map.Entry<String, ComponentType<?, ?>> entry : fields.entrySet())
+        //    comp.set(entry.getKey(), entry.getValue().generateEmptyComponent());
+        return componentInstanciator == null ? new ObjectComponentImpl() : componentInstanciator.get();
     }
 
     @Override

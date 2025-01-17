@@ -14,7 +14,6 @@ import net.Indyuce.mmoitems.gui.Navigator;
 import net.Indyuce.mmoitems.gui.PluginInventory;
 import net.Indyuce.mmoitems.stat.component.StatComponent;
 import net.Indyuce.mmoitems.stat.component.model.Model;
-import net.Indyuce.mmoitems.stat.data.random.RandomStatData;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
 import org.apache.commons.lang.Validate;
 import org.bukkit.Bukkit;

@@ -8,13 +8,17 @@ import org.apache.commons.lang.Validate;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-//TODO define isEmpty()
+//TODO define isEmpty()?
 public abstract class StatComponent {
 
     @Nullable
     public StatComponent get(@NotNull String key) {
         throw new TerminalComponentException(this);
     }
+
+    public abstract boolean isEmpty();
+
+    public abstract StatComponent clone();
 
     public String getAsString() {
         // Same return value as #toString() but casting will throw an error
@@ -44,5 +48,10 @@ public abstract class StatComponent {
         }
 
         return current.get(split[n]);
+    }
+
+    @Nullable
+    public static <C extends StatComponent> C clone(@Nullable C component) {
+        return component == null ? null : (C) component.clone();
     }
 }

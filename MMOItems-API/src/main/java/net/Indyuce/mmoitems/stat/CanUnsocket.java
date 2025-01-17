@@ -11,8 +11,8 @@ import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.Indyuce.mmoitems.api.util.message.Message;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.behaviour.ConsumableItemInteraction;
-import net.Indyuce.mmoitems.stat.data.GemSocketsData;
-import net.Indyuce.mmoitems.stat.data.GemstoneData;
+import net.Indyuce.mmoitems.stat.component.builtin.composite.GemstoneComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.composite.GemstonesComponent;
 import net.Indyuce.mmoitems.stat.type.BooleanStat;
 import net.Indyuce.mmoitems.util.MMOUtils;
 import net.Indyuce.mmoitems.util.Pair;
@@ -55,8 +55,8 @@ public class CanUnsocket extends BooleanStat implements ConsumableItemInteractio
         if (!mmo.hasData(ItemStats.GEM_SOCKETS)) {
             return false;
         }
-        GemSocketsData mmoGems = (GemSocketsData) mmo.getData(ItemStats.GEM_SOCKETS);
-        if (mmoGems == null || mmoGems.getGemstones().size() == 0) {
+        GemstonesComponent mmoGems = mmo.getComponent(ItemStats.GEM_SOCKETS);
+        if (mmoGems == null || mmoGems.getGemstones().isEmpty()) {
             return false;
         }
         Player player = playerData.getPlayer();
@@ -67,7 +67,7 @@ public class CanUnsocket extends BooleanStat implements ConsumableItemInteractio
          * Cancel if no gem could be extracted.
          */
         mmo = new LiveMMOItem(target);
-        final List<Pair<GemstoneData, MMOItem>> mmoGemStones = mmo.extractGemstones();
+        final List<Pair<GemstoneComponent, MMOItem>> mmoGemStones = mmo.extractGemstones();
         if (mmoGemStones.isEmpty()) {
             Message.RANDOM_UNSOCKET_GEM_TOO_OLD.format(ChatColor.YELLOW, "#item#", MMOUtils.getDisplayName(event.getCurrentItem())).send(player);
             return false;

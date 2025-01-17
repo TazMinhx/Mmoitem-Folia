@@ -1,4 +1,4 @@
-package net.Indyuce.mmoitems.stat.component.builtin.api;
+package net.Indyuce.mmoitems.stat.component.builtin.composite;
 
 import net.Indyuce.mmoitems.stat.annotation.InvalidComponentKeyException;
 import net.Indyuce.mmoitems.stat.component.StatComponent;
@@ -48,6 +48,15 @@ public class TemplateClass extends ObjectComponent {
     @Override
     public Collection<String> getComponentKeys() {
         return List.of();
+    }
+
+    @Override
+    public StatComponent clone() {
+        AbilityComponent clone = new AbilityComponent();
+
+
+
+        return clone;
     }
 
     //endregion

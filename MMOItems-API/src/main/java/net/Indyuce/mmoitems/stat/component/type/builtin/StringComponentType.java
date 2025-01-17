@@ -60,7 +60,7 @@ public class StringComponentType extends ComponentType<StringModel, StringCompon
 
     @Override
     public StringComponent generateEmptyComponent() {
-        return new StringComponent("");
+        return new StringComponent();
     }
 
     @Override

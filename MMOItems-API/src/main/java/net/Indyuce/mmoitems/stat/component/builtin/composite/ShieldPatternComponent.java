@@ -106,5 +106,15 @@ public class ShieldPatternComponent extends ObjectComponent {
         return List.of(DYE_COLOR, PATTERN_TYPE);
     }
 
+    @Override
+    public StatComponent clone() {
+        ShieldPatternComponent clone = new ShieldPatternComponent();
+
+        clone.dyeColor = StatComponent.clone(dyeColor);
+        clone.patternType = StatComponent.clone(patternType);
+
+        return clone;
+    }
+
     //endregion
 }

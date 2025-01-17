@@ -2,10 +2,9 @@ package net.Indyuce.mmoitems.listener.reforging;
 
 import net.Indyuce.mmoitems.api.event.MMOItemReforgeEvent;
 import net.Indyuce.mmoitems.stat.component.model.Model;
-import net.Indyuce.mmoitems.stat.data.random.RandomStatData;
 import net.Indyuce.mmoitems.stat.data.random.UpdatableRandomStatData;
 import net.Indyuce.mmoitems.stat.data.type.StatData;
-import net.Indyuce.mmoitems.stat.type.StatHistory;
+import net.Indyuce.mmoitems.stat.history.StatHistory;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 

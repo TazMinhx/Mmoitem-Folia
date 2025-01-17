@@ -12,19 +12,16 @@ import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.api.util.message.FFPMMOItems;
 import net.Indyuce.mmoitems.comp.enchants.EnchantPlugin;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
-import net.Indyuce.mmoitems.stat.component.builtin.ArrayComponent;
-import net.Indyuce.mmoitems.stat.component.builtin.composite.EnchantComponent;
-import net.Indyuce.mmoitems.stat.component.type.ComponentType;
-import net.Indyuce.mmoitems.stat.component.type.builtin.ArrayComponentType;
+import net.Indyuce.mmoitems.stat.component.builtin.IntegerComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.composite.EnchantMapComponent;
+import net.Indyuce.mmoitems.stat.component.type.builtin.MapComponentType;
 import net.Indyuce.mmoitems.stat.component.type.builtin.NumberComponentType;
-import net.Indyuce.mmoitems.stat.component.type.builtin.ObjectComponentType;
-import net.Indyuce.mmoitems.stat.component.type.builtin.StringComponentType;
 import net.Indyuce.mmoitems.stat.data.EnchantListData;
 import net.Indyuce.mmoitems.stat.data.type.StatData;
 import net.Indyuce.mmoitems.stat.data.type.UpgradeInfo;
+import net.Indyuce.mmoitems.stat.history.StatHistory;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
-import net.Indyuce.mmoitems.stat.type.StatHistory;
-import net.Indyuce.mmoitems.stat.type.Upgradable;
+import net.Indyuce.mmoitems.stat.type.extra.Upgradable;
 import org.apache.commons.lang.Validate;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -35,16 +32,14 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 @HasCategory(cat = "item")
-public class Enchants extends ItemStat<ArrayComponent<EnchantComponent>> implements Upgradable {
+public class Enchants extends ItemStat<EnchantMapComponent> implements Upgradable {
     public Enchants() {
-        super("ENCHANTS", Material.ENCHANTED_BOOK, "Enchantments", new String[]{"The item enchants."}, new String[0]);
+        super("ENCHANTS", null);
 
+        /*
         ComponentType<?, ?> enchantComponentType = ObjectComponentType.init()
                 .stringSeparatedStringFormat(" ")
                 .implementation(EnchantComponent::new)
@@ -57,8 +52,10 @@ public class Enchants extends ItemStat<ArrayComponent<EnchantComponent>> impleme
                 })
                 .inputable(true)
                 .build();
+         */
 
-        setComponentType(ArrayComponentType.arrayOf(enchantComponentType)
+        setComponentType(MapComponentType.mapOf(NumberComponentType.integer().build())
+                .implementation(EnchantMapComponent::new)
                 .icon(Material.ENCHANTED_BOOK)
                 .name("Enchantments")
                 .trimdesc("The item enchants.")
@@ -71,10 +68,10 @@ public class Enchants extends ItemStat<ArrayComponent<EnchantComponent>> impleme
 
     @Nullable
     @Override
-    public ArrayComponent<EnchantComponent> read(ReadMMOItem mmoitem) {
+    public EnchantMapComponent read(ReadMMOItem mmoitem) {
 
         // Create enchant data from this items' enchantments
-        ArrayComponent<EnchantComponent> enchants = new ArrayComponent<>();
+        EnchantMapComponent enchants = new EnchantMapComponent();
 
         // Get the Item Meta
         ItemStack item = mmoitem.getNBT().getItem();
@@ -85,24 +82,24 @@ public class Enchants extends ItemStat<ArrayComponent<EnchantComponent>> impleme
             if (itemMeta != null) {
 
                 // For each enchantment, in the usual way
-                for (Enchantment enchant : itemMeta.getEnchants().keySet()) {
-                    enchants.asList().add(new EnchantComponent(enchant, itemMeta.getEnchantLevel(enchant)));
+                for (Map.Entry<Enchantment, Integer> entry : itemMeta.getEnchants().entrySet()) {
+                    enchants.asMap().put(entry.getKey().toString(), new IntegerComponent(entry.getValue()));
                 }
 
                 // For each enchantment 'stored' in the item
                 if (itemMeta instanceof EnchantmentStorageMeta) {
 
                     // For each enchantment
-                    for (Enchantment enchant : ((EnchantmentStorageMeta) itemMeta).getStoredEnchants().keySet()) {
+                    for (Map.Entry<Enchantment, Integer> entry : ((EnchantmentStorageMeta) itemMeta).getStoredEnchants().entrySet()) {
 
                         // Add Level
-                        enchants.asList().add(new EnchantComponent(enchant, ((EnchantmentStorageMeta) itemMeta).getStoredEnchantLevel(enchant)));
+                        enchants.asMap().put(entry.getKey().toString(), new IntegerComponent(entry.getValue()));
                     }
                 }
             }
         }
 
-        return enchants.asList().isEmpty() ? null : enchants;
+        return enchants.asMap().isEmpty() ? null : enchants;
 
         /*
         TODO this code is fucking garbage
@@ -139,37 +136,26 @@ public class Enchants extends ItemStat<ArrayComponent<EnchantComponent>> impleme
      * @return Enchantments of this extracted as a list of enchants data.
      */
     @NotNull
-    public static EnchantListData fromVanilla(@Nullable ItemStack source) {
-
-        // List
-        EnchantListData eld = new EnchantListData();
-
-        // Null is clear
-        if (source == null) {
-            return eld;
-        }
+    public static EnchantMapComponent fromVanilla(@Nullable ItemStack source) {
+        EnchantMapComponent eld = new EnchantMapComponent();
+        if (source == null) return eld;
 
         // For each enchants
-        for (Enchantment e : source.getEnchantments().keySet()) {
-
-            // Get level
-            int l = source.getEnchantmentLevel(e);
-
-            // Add if significant
-            if (l != 0) {
-                eld.addEnchant(e, l);
-            }
+        for (Map.Entry<Enchantment, Integer> entry : source.getEnchantments().entrySet()) {
+            int l = entry.getValue();
+            if (l != 0) eld.setLevel(entry.getKey(), l);
         }
 
         return eld;
     }
 
     @Override
-    public void write(ItemStackBuilder builder, @NotNull ArrayComponent<EnchantComponent> component) {
+    public void write(ItemStackBuilder builder, @NotNull EnchantMapComponent component) {
 
-        for (EnchantComponent enchantComponent : component.asList()) {
-            int lvl = enchantComponent.getLevel();
-            Enchantment enchant = enchantComponent.getEnchant();
+        for (Map.Entry<String, IntegerComponent> entry : component.asMap().entrySet()) {
+            int lvl = entry.getValue().getValue();
+            Enchantment enchant = Enchants.getEnchant(entry.getKey());
+            Validate.notNull(enchant, String.format("Could not find enchant with ID '%s'", entry.getKey()));
 
             // If it's an enchanted item, has to be registered as a stored enchant instead
             if (builder.getItemStack().getType() == Material.ENCHANTED_BOOK) {
@@ -288,18 +274,18 @@ public class Enchants extends ItemStat<ArrayComponent<EnchantComponent>> impleme
     public static void separateEnchantments(@NotNull MMOItem mmoitem) {
 
         // Cancellation because the player could not have done so HMMM
-        if (mmoitem.hasData(ItemStats.DISABLE_REPAIRING) && mmoitem.hasData(ItemStats.DISABLE_ENCHANTING)) {
+        if (mmoitem.hasComponent(ItemStats.DISABLE_REPAIRING) && mmoitem.hasComponent(ItemStats.DISABLE_ENCHANTING))
             return;
-        }
+
         boolean additiveMerge = MMOItems.plugin.getConfig().getBoolean("stat-merging.additive-enchantments", false);
         //SENCH//MMOItems.log(" \u00a79>\u00a73>\u00a77 Separating Enchantments");
 
         // Does it have enchantment data?
-        if (mmoitem.hasData(ItemStats.ENCHANTS)) {
+        if (mmoitem.hasComponent(ItemStats.ENCHANTS)) {
 
             // Get that data
-            EnchantListData data = (EnchantListData) mmoitem.getData(ItemStats.ENCHANTS);
-            StatHistory hist = mmoitem.computeStatHistory(ItemStats.ENCHANTS);
+            EnchantMapComponent data = mmoitem.getComponent(ItemStats.ENCHANTS);
+            StatHistory<EnchantMapComponent> hist = mmoitem.computeStatHistory(ItemStats.ENCHANTS);
 
             //SENCH//MMOItems.log(" \u00a7b:\u00a73:\u00a79: \u00a77Early Analysis: \u00a73o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o");
             //SENCH//MMOItems.log("  \u00a73=\u00a7b> \u00a77Active:");
@@ -315,7 +301,7 @@ public class Enchants extends ItemStat<ArrayComponent<EnchantComponent>> impleme
 
             // All right, whats the expected enchantment levels?
             //HSY//MMOItems.log(" \u00a73-\u00a7a- \u00a77Enchantment Separation Recalculation \u00a73-\u00a7a-\u00a73-\u00a7a-\u00a73-\u00a7a-\u00a73-\u00a7a-");
-            EnchantListData expected = (EnchantListData) hist.recalculate(mmoitem.getUpgradeLevel());
+            EnchantMapComponent expected = hist.recalculate(mmoitem.getUpgradeLevel());
 
             // Gather a list of extraneous enchantments
             HashMap<Enchantment, Integer> discrepancies = new HashMap<>();
@@ -349,13 +335,13 @@ public class Enchants extends ItemStat<ArrayComponent<EnchantComponent>> impleme
             }
 
             // It has been extracted
-            if (discrepancies.size() > 0) {
+            if (!discrepancies.isEmpty()) {
                 // Generate enchantment list with offsets
-                EnchantListData extraneous = new EnchantListData();
+                EnchantMapComponent extraneous = new EnchantMapComponent();
                 for (Enchantment e : discrepancies.keySet()) {
                     //SENCH//MMOItems.log("\u00a77 Discrepancy of \u00a7f" + discrepancies.get(e) + " \u00a77 -- in \u00a7b" + e.getName() );
 
-                    extraneous.addEnchant(e, discrepancies.get(e));
+                    extraneous.setLevel(e, discrepancies.get(e));
                 }
 
                 // Register extraneous

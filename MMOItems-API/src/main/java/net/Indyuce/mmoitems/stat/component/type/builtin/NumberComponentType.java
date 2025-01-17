@@ -166,10 +166,22 @@ public class NumberComponentType extends ComponentType<NumberModel, NumberCompon
 
     public static enum MergeMecanism {
 
+        /**
+         * Used for numeric (level, profession, exp...) requirements.
+         * Sum could work too but this one makes the most sense
+         *
+         * TODO fix config option 'stat-merging.additive-levels'
+         */
         HIGHEST,
 
+        /**
+         * Not used atm
+         */
         LOWEST,
 
+        /**
+         * Used for all numeric stats
+         */
         SUM,
     }
 
@@ -190,6 +202,13 @@ public class NumberComponentType extends ComponentType<NumberModel, NumberCompon
             actionLoreTags("Left click to edit this number.", "Right click to remove this option.");
             terminal(true);
             inputable(true);
+        }
+
+        public Builder mergeMethod(@NotNull MergeMecanism method) {
+            Validate.notNull(method, "Merge method cannot be null");
+
+            NumberComponentType.this.mergeMecanism = method;
+            return this;
         }
 
         public Builder attribute(@Nullable Attribute attribute) {

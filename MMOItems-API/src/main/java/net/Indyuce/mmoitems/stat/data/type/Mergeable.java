@@ -1,7 +1,7 @@
 package net.Indyuce.mmoitems.stat.data.type;
 
-import net.Indyuce.mmoitems.stat.type.StatHistory;
-import net.Indyuce.mmoitems.stat.type.Upgradable;
+import net.Indyuce.mmoitems.stat.history.StatHistory;
+import net.Indyuce.mmoitems.stat.type.extra.Upgradable;
 import org.jetbrains.annotations.NotNull;
 
 /**

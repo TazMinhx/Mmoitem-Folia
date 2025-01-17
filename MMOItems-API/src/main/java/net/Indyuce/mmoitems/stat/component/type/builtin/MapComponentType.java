@@ -1,6 +1,8 @@
 package net.Indyuce.mmoitems.stat.component.type.builtin;
 
+import dev.aurelium.slate.util.Validate;
 import io.lumine.mythic.lib.gson.JsonElement;
+import io.lumine.mythic.lib.gson.JsonObject;
 import net.Indyuce.mmoitems.api.item.build.MMOItemBuilder;
 import net.Indyuce.mmoitems.stat.component.LoreWrapper;
 import net.Indyuce.mmoitems.stat.component.StatComponent;
@@ -8,16 +10,18 @@ import net.Indyuce.mmoitems.stat.component.builtin.MapComponent;
 import net.Indyuce.mmoitems.stat.component.model.Model;
 import net.Indyuce.mmoitems.stat.component.model.builtin.MapModel;
 import net.Indyuce.mmoitems.stat.component.type.ComponentType;
+import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.function.Supplier;
 
 /**
  * A dynamic map with key validation if necessary. Objects are structures with
  * a set number of fields, maps can contain any field. This comes handy for
  * modifier maps (abilities) or even enchant maps.
  */
-public class MapComponentType<C extends StatComponent>
-        extends ComponentType<MapModel<C>, MapComponent<C>> {
+public class MapComponentType<C extends StatComponent> extends ComponentType<MapModel<C>, MapComponent<C>> {
 
     /**
      * The component type that you can find inside the map.
@@ -26,46 +30,77 @@ public class MapComponentType<C extends StatComponent>
      */
     private ComponentType<?, C> subtype;
 
+    private Supplier<MapComponent> componentInstanciator = MapComponent::new;
+
     public ComponentType<?, C> getSubtype() {
         return subtype;
     }
 
     @Override
     public void displayInEditor(LoreWrapper lore, MapModel<C> model) {
-
+        //TODO
+        lore.append("MAP{..}");
     }
 
     @Override
     public MapModel<C> fromConfig(@NotNull Object object) {
-        return null;
+
+        // From config section
+        if (object instanceof ConfigurationSection) {
+            MapModel<C> model = new MapModel<>();
+
+            ConfigurationSection config = (ConfigurationSection) object;
+            for (String key : config.getKeys(false))
+                model.getModels().put(key, subtype.fromConfig(config.get(key)));
+
+            return model;
+        }
+
+        // Invalid format
+        else throw new IllegalArgumentException("Must be a configuration section");
     }
 
     @Nullable
     @Override
     public Object inputToConfig(@NotNull String playerInput) {
-        return null;
+        throw new RuntimeException("Cannot directly input maps");
     }
 
     @NotNull
     @Override
     public MapComponent<C> fromJson(@NotNull JsonElement json) {
-        return null;
+        MapComponent<C> map = generateEmptyComponent();
+
+        // Parse json object as map
+        JsonObject obj = json.getAsJsonObject();
+        for (String key : obj.keySet())
+            map.asMap().put(key, getSubtype().fromJson(obj.get(key)));
+
+        return map;
     }
 
     @Nullable
     @Override
     public JsonElement toJson(@NotNull MapComponent<C> component) {
-        return null;
+        JsonObject object = new JsonObject();
+
+        component.asMap().forEach((key, val) -> object.add(key, subtype.toJson(val)));
+
+        return object;
     }
 
     @Override
     public MapComponent<C> generateEmptyComponent() {
-        return null;
+        return new MapComponent<>();
     }
 
     @Override
     public MapComponent<C> randomize(MapModel<C> model, MMOItemBuilder builder) {
-        return null;
+        MapComponent<C> comp = generateEmptyComponent();
+
+        model.getModels().forEach((key, submodel) -> comp.asMap().put(key, (C) ((ComponentType) subtype).randomize(submodel, builder)));
+
+        return comp;
     }
 
     //region Build
@@ -84,8 +119,15 @@ public class MapComponentType<C extends StatComponent>
             return this;
         }
 
+        public Builder implementation(Supplier<MapComponent> componentInstanciator) {
+            MapComponentType.this.componentInstanciator = componentInstanciator;
+            return this;
+        }
+
         @NotNull
         public MapComponentType<C> build() {
+            Validate.notNull(subtype, "Subtype cannot be null");
+
             return (MapComponentType<C>) super.build();
         }
     }

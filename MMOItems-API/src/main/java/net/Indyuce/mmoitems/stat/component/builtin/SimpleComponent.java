@@ -2,7 +2,9 @@ package net.Indyuce.mmoitems.stat.component.builtin;
 
 import net.Indyuce.mmoitems.stat.component.StatComponent;
 
-// TODO abstraction for simple components?
+/**
+ * Simple components are components with no component types.
+ */
 public class SimpleComponent<T> extends StatComponent {
     private T value;
 
@@ -16,5 +18,16 @@ public class SimpleComponent<T> extends StatComponent {
 
     public void setValue(T value) {
         this.value = value;
+    }
+
+    @Override
+    public boolean isEmpty() {
+        return value == null;
+    }
+
+    @Override
+    public StatComponent clone() {
+        // Does not support cloning. Non deterministic behaviour
+        return this;
     }
 }

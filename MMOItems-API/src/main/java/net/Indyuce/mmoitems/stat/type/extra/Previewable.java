@@ -1,8 +1,9 @@
-package net.Indyuce.mmoitems.stat.type;
+package net.Indyuce.mmoitems.stat.type.extra;
 
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.stat.data.random.RandomStatData;
 import net.Indyuce.mmoitems.stat.data.type.StatData;
+import net.Indyuce.mmoitems.stat.type.ItemStat;
 import org.jetbrains.annotations.NotNull;
 
 /**

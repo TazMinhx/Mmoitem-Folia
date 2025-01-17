@@ -1,5 +1,7 @@
 package net.Indyuce.mmoitems.stat.data.type;
 
+import net.Indyuce.mmoitems.stat.history.StatHistory;
+
 /**
  * <code>StatData</code> by itself is just a number, a boolean, an object...
  * <p>
@@ -11,7 +13,7 @@ package net.Indyuce.mmoitems.stat.data.type;
  * an item.
  *
  * @author jules
- * @see {@link net.Indyuce.mmoitems.stat.type.StatHistory}
+ * @see {@link StatHistory}
  */
 public interface StatData {
 

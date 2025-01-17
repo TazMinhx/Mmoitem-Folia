@@ -1,5 +1,6 @@
 package net.Indyuce.mmoitems.stat;
 
+import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
@@ -106,5 +107,11 @@ public class GemSockets extends ItemStat<GemstonesComponent> {
             lore.add(emptyGemSocketFormat.replace("{name}", emptySocket.toString()));
 
         builder.getLore().insert("gem-stones", lore);
+    }
+
+    @NotNull
+    public static String getUncoloredGemSlot() {
+        String s = MMOItems.plugin.getConfig().getString("gem-sockets.uncolored");
+        return s == null ? "Uncolored" : s;
     }
 }

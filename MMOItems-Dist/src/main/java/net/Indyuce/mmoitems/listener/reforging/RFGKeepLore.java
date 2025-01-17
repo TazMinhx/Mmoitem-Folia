@@ -1,10 +1,11 @@
 package net.Indyuce.mmoitems.listener.reforging;
 
 import net.Indyuce.mmoitems.ItemStats;
-import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.event.MMOItemReforgeEvent;
+import net.Indyuce.mmoitems.stat.component.builtin.ArrayComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.StringComponent;
 import net.Indyuce.mmoitems.stat.data.StringListData;
-import net.Indyuce.mmoitems.stat.type.StatHistory;
+import net.Indyuce.mmoitems.stat.history.StatHistory;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.jetbrains.annotations.NotNull;
@@ -28,14 +29,14 @@ public class RFGKeepLore  implements Listener {
         //RFG// MMOItems.log("§8Reforge §4EFG§7 Keeping Lore");
 
         // No lore I sleep
-        StringListData loreData = (StringListData) event.getOldMMOItem().getData(ItemStats.LORE);
-        if (loreData == null) { return; }
+        ArrayComponent<StringComponent> loreData = event.getOldMMOItem().getComponent(ItemStats.LORE);
+        if (loreData == null) return;
 
         // Get lore of the item wth
-        ArrayList<String> extraLore = extractLore(loreData.getList(), event.getOptions().getKeepCase());
+        ArrayList<String> extraLore = extractLore(loreData.asList(), event.getOptions().getKeepCase());
 
         // No entries? snooze
-        if (extraLore.size() == 0) { return; }
+        if (extraLore.isEmpty()) return;
 
         // All right set it as the original in the Stat History
         StatHistory hist = event.getNewMMOItem().computeStatHistory(ItemStats.LORE);
@@ -57,19 +58,19 @@ public class RFGKeepLore  implements Listener {
      *
      * @return The lines which were successfully kept
      */
-    @NotNull ArrayList<String> extractLore(@NotNull List<String> lore, @NotNull String keepCase) {
+    @NotNull ArrayList<String> extractLore(@NotNull List<StringComponent> lore, @NotNull String keepCase) {
 
         //UPGRD//MMOItems.log(" \u00a7d> \u00a77Keeping Lore");
         ArrayList<String> ret = new ArrayList<>();
 
         // Examine every element
-        for (String str : lore) {
+        for (StringComponent str : lore) {
             //UPGRD//MMOItems.log(" \u00a7d>\u00a7c-\u00a7e- \u00a77Line:\u00a7f " + str);
 
             // Does it start with the promised...?
-            if (str.startsWith(keepCase)) {
+            if (str.getValue().startsWith(keepCase)) {
                 //UPGRD//MMOItems.log(" \u00a72>\u00a7a-\u00a7e- \u00a77Kept");
-                ret.add(str); }
+                ret.add(str.getValue()); }
         }
 
         //UPGRD//MMOItems.log(" \u00a7d> \u00a77Result");

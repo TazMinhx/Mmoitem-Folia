@@ -18,12 +18,26 @@ import org.jetbrains.annotations.Nullable;
 public class MaterialComponent extends StatComponent implements Model<MaterialComponent> {
     private Material mat;
 
+    public MaterialComponent() {
+
+    }
+
     public MaterialComponent(@Nullable Material mat) {
         this.mat = mat;
     }
 
     public Material getMaterial() {
         return mat;
+    }
+
+    @Override
+    public boolean isEmpty() {
+        return mat == null;
+    }
+
+    @Override
+    public StatComponent clone() {
+        return new MaterialComponent(mat);
     }
 
     /*

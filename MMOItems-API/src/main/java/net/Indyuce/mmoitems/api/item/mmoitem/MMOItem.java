@@ -1,7 +1,6 @@
 package net.Indyuce.mmoitems.api.item.mmoitem;
 
 import io.lumine.mythic.lib.api.item.NBTItem;
-import io.lumine.mythic.lib.api.util.ui.SilentNumbers;
 import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.ItemTier;
@@ -12,12 +11,14 @@ import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.util.MMOItemReforger;
 import net.Indyuce.mmoitems.stat.component.StatComponent;
 import net.Indyuce.mmoitems.stat.component.builtin.StringComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.composite.GemstoneComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.composite.GemstonesComponent;
 import net.Indyuce.mmoitems.stat.component.builtin.composite.UpgradeComponent;
-import net.Indyuce.mmoitems.stat.data.*;
+import net.Indyuce.mmoitems.stat.data.DoubleData;
 import net.Indyuce.mmoitems.stat.data.type.Mergeable;
 import net.Indyuce.mmoitems.stat.data.type.StatData;
+import net.Indyuce.mmoitems.stat.history.StatHistory;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
-import net.Indyuce.mmoitems.stat.type.StatHistory;
 import net.Indyuce.mmoitems.tooltip.TooltipTexture;
 import net.Indyuce.mmoitems.util.Pair;
 import org.apache.commons.lang.Validate;
@@ -63,6 +64,14 @@ public class MMOItem implements ItemReference {
         return id;
     }
 
+    /**
+     * @return Collection of all item stats which have some data on this mmoitem
+     */
+    @NotNull
+    public Set<ItemStat<?>> getStats() {
+        return components.keySet();
+    }
+
     @Nullable
     public <C extends StatComponent> C getComponent(@NotNull ItemStat<C> stat) {
         StatComponent found = components.get(stat);
@@ -78,12 +87,14 @@ public class MMOItem implements ItemReference {
         return (C) components.put(stat, component);
     }
 
-    /**
-     * @return Collection of all item stats which have some data on this mmoitem
-     */
-    @NotNull
-    public Set<ItemStat<?>> getStats() {
-        return components.keySet();
+    @Nullable
+    public <C extends StatComponent> C computeComponent(@NotNull ItemStat<C> stat) {
+        return (C) components.computeIfAbsent(stat, ItemStat::generateEmptyComponent);
+    }
+
+    public <C extends StatComponent> void mergeComponentInto(@NotNull ItemStat<C> stat, @NotNull C component, @Nullable UUID associatedGemStone) {
+
+
     }
 
     //region Deprecated
@@ -100,6 +111,8 @@ public class MMOItem implements ItemReference {
     @Deprecated
     public void mergeData(@NotNull ItemStat stat, @NotNull StatData data, @Nullable UUID associatedGemStone) {
 
+        /*
+        TODO
         // Merge if possible, otherwise write over
         if (data instanceof Mergeable) {
 
@@ -109,6 +122,7 @@ public class MMOItem implements ItemReference {
             else sHistory.registerExternalData(data);
             setData(stat, sHistory.recalculate(getUpgradeLevel()));
         } else setData(stat, data);
+         */
     }
 
     @Deprecated
@@ -130,11 +144,6 @@ public class MMOItem implements ItemReference {
     public StatData getData(@NotNull ItemStat stat) {
         //TODO remove usage
         return null;
-    }
-
-    @Deprecated
-    public StatData computeData(@NotNull ItemStat<?> stat) {
-        throw new RuntimeException("to be removed");
     }
 
     @Deprecated
@@ -182,19 +191,19 @@ public class MMOItem implements ItemReference {
      * removal of gem stones in the future. This is where that is remembered.
      */
     @NotNull
-    private final Map<ItemStat<?>, StatHistory> mergeableStatHistory = new HashMap<>();
+    private final Map<ItemStat<?>, StatHistory<?>> mergeableStatHistory = new HashMap<>();
 
     public boolean hasStatHistory(@NotNull ItemStat<?> stat) {
         return stat instanceof Mergeable && mergeableStatHistory.containsKey(stat);
     }
 
     @Nullable
-    public StatHistory getStatHistory(@NotNull ItemStat<?> stat) {
+    public <C extends StatComponent> StatHistory<C> getStatHistory(@NotNull ItemStat<C> stat) {
 
         // TODO refactor
         if (stat.equals(ItemStats.ENCHANTS)) return computeStatHistory(stat);
 
-        return mergeableStatHistory.get(stat);
+        return (StatHistory<C>) mergeableStatHistory.get(stat);
     }
 
     /**
@@ -204,11 +213,11 @@ public class MMOItem implements ItemReference {
      * which gem, and its bonuses due to upgrades.
      */
     @NotNull
-    public StatHistory computeStatHistory(@NotNull ItemStat<?> stat) {
-        return mergeableStatHistory.computeIfAbsent(stat, itemStat -> {
-            final StatData currentData = computeData(itemStat);
-            Validate.isTrue(currentData instanceof Mergeable, "Stat " + itemStat.getId() + " is not mergeable");
-            return new StatHistory(this, itemStat, currentData);
+    public <C extends StatComponent> StatHistory<C> computeStatHistory(@NotNull ItemStat<C> stat) {
+        return (StatHistory<C>) mergeableStatHistory.computeIfAbsent(stat, ignore -> {
+            final C currentData = computeComponent(stat);
+            //Validate.isTrue(currentData instanceof Mergeable, "Stat " + itemStat.getId() + " is not mergeable");
+            return new StatHistory<>(this, stat, currentData);
         });
     }
 
@@ -258,7 +267,7 @@ public class MMOItem implements ItemReference {
     public int getDamage() {
 
         // Does it use MMO Durability?
-        int maxDurability = hasData(ItemStats.MAX_DURABILITY) ? SilentNumbers.round(((DoubleData) getData(ItemStats.MAX_DURABILITY)).getValue()) : -1;
+        int maxDurability = hasComponent(ItemStats.MAX_DURABILITY) ? getComponent(ItemStats.MAX_DURABILITY).getValue() : -1;
 
         if (maxDurability > 0) {
 
@@ -266,7 +275,7 @@ public class MMOItem implements ItemReference {
             NBTItem nbtItem = newBuilder().buildNBT();
 
             // Durability
-            int durability = hasData(ItemStats.CUSTOM_DURABILITY) ? SilentNumbers.round(((DoubleData) getData(ItemStats.CUSTOM_DURABILITY)).getValue()) : maxDurability;
+            int durability = hasComponent(ItemStats.CUSTOM_DURABILITY) ? getComponent(ItemStats.CUSTOM_DURABILITY).getValue() : maxDurability;
 
             // Damage is the difference between max and current durability
             return maxDurability - durability;
@@ -274,7 +283,7 @@ public class MMOItem implements ItemReference {
         } else {
 
             // Use vanilla durability
-            return hasData(ItemStats.ITEM_DAMAGE) ? SilentNumbers.round(((DoubleData) getData(ItemStats.ITEM_DAMAGE)).getValue()) : 0;
+            return hasComponent(ItemStats.ITEM_DAMAGE) ? getComponent(ItemStats.ITEM_DAMAGE).getValue() : 0;
         }
     }
 
@@ -288,10 +297,10 @@ public class MMOItem implements ItemReference {
     public void setDamage(int damage) {
 
         // Too powerful
-        if (hasData(ItemStats.UNBREAKABLE)) return;
+        if (hasComponent(ItemStats.UNBREAKABLE)) return;
 
         // Does it use MMO Durability?
-        int maxDurability = hasData(ItemStats.MAX_DURABILITY) ? SilentNumbers.round(((DoubleData) getData(ItemStats.MAX_DURABILITY)).getValue()) : -1;
+        int maxDurability = hasComponent(ItemStats.MAX_DURABILITY) ? getComponent(ItemStats.MAX_DURABILITY).getValue() : -1;
 
         if (maxDurability > 0) {
 
@@ -302,7 +311,7 @@ public class MMOItem implements ItemReference {
             setData(ItemStats.CUSTOM_DURABILITY, new DoubleData(maxDurability - damage));
 
             // Scale damage
-            Material mat = hasData(ItemStats.MATERIAL) ? ((MaterialData) getData(ItemStats.MATERIAL)).getMaterial() : Material.GOLD_INGOT;
+            Material mat = hasComponent(ItemStats.MATERIAL) ? Objects.requireNonNull(getComponent(ItemStats.MATERIAL).getMaterial(), "Internal error") : Material.GOLD_INGOT;
             double multiplier = ((double) damage) * ((double) mat.getMaxDurability()) / ((double) maxDurability);
             if (multiplier == 0) return;
 
@@ -375,16 +384,16 @@ public class MMOItem implements ItemReference {
     }
 
     @NotNull
-    public List<GemstoneData> getGemstones() {
-        final StatData data = getData(ItemStats.GEM_SOCKETS);
-        return data == null ? new ArrayList<>() : ((GemSocketsData) data).getGems();
+    public List<GemstoneComponent> getGemstones() {
+        final GemstonesComponent data = getComponent(ItemStats.GEM_SOCKETS);
+        return data == null ? new ArrayList<>() : data.getGemstones();
     }
 
     /**
      * @see #getGemstones()
      */
     @Deprecated
-    public Set<GemstoneData> getGemStones() {
+    public Set<GemstoneComponent> getGemStones() {
         return new HashSet<>(getGemstones());
     }
     //endregion
@@ -402,16 +411,16 @@ public class MMOItem implements ItemReference {
      * @return The list of GemStones contained here.
      */
     @NotNull
-    public List<Pair<GemstoneData, MMOItem>> extractGemstones() {
+    public List<Pair<GemstoneComponent, MMOItem>> extractGemstones() {
 
         // Found?
-        final @Nullable GemSocketsData thisSocketsData = (GemSocketsData) getData(ItemStats.GEM_SOCKETS);
+        final @Nullable GemstonesComponent thisSocketsData = getComponent(ItemStats.GEM_SOCKETS);
         if (thisSocketsData == null) return new ArrayList<>();
 
         // Find restored items
-        final List<Pair<GemstoneData, MMOItem>> pairs = new ArrayList<>();
-        for (GemstoneData gem : thisSocketsData.getGemstones()) {
-            final MMOItem restored = MMOItems.plugin.getMMOItem(MMOItems.plugin.getTypes().get(gem.getMMOItemType()), gem.getMMOItemID());
+        final List<Pair<GemstoneComponent, MMOItem>> pairs = new ArrayList<>();
+        for (GemstoneComponent gem : thisSocketsData.getGemstones()) {
+            final MMOItem restored = MMOItems.plugin.getMMOItem(MMOItems.plugin.getTypes().get(gem.getItemType()), gem.getItemId());
             if (restored != null) pairs.add(Pair.of(gem, restored));
         }
 
@@ -420,9 +429,9 @@ public class MMOItem implements ItemReference {
 
         // Identify actual stats
         for (StatHistory hist : mergeableStatHistory.values())
-            for (Pair<GemstoneData, MMOItem> gem : pairs) {
-                final StatData historicGemData = hist.getGemstoneData(gem.getKey().getHistoricUUID());
-                if (historicGemData != null) gem.getValue().setData(hist.getItemStat(), historicGemData);
+            for (Pair<GemstoneComponent, MMOItem> gem : pairs) {
+                final StatComponent historicGemData = hist.getGemstoneData(gem.getKey().getUniqueId());
+                if (historicGemData != null) gem.getValue().setComponent(hist.getItemStat(), historicGemData);
             }
 
         return pairs;
@@ -430,7 +439,7 @@ public class MMOItem implements ItemReference {
 
     /**
      * Extracts a single gemstone. Note that this only builds the original Gemstone MMOItem, and if you
-     * wish to actually remove the GemStone, you must do so through {@link #removeGemStone(UUID, String)}
+     * wish to actually remove the GemStone, you must do so through {@link #removeGemstone(UUID, String)}
      *
      * @param gem Gemstone that you believe is in here
      * @return The gemstone as it was when inserted, or <code>null</code>
@@ -438,9 +447,9 @@ public class MMOItem implements ItemReference {
      * @see #extractGemstones() More optimized method for extracting all gemstones at the same time.
      */
     @Nullable
-    public MMOItem extractGemstone(@NotNull GemstoneData gem) {
+    public MMOItem extractGemstone(@NotNull GemstoneComponent gem) {
 
-        final MMOItem restored = MMOItems.plugin.getMMOItem(MMOItems.plugin.getTypes().get(gem.getMMOItemType()), gem.getMMOItemID());
+        final MMOItem restored = MMOItems.plugin.getMMOItem(MMOItems.plugin.getTypes().get(gem.getItemType()), gem.getItemId());
         if (restored == null) return null;
 
         // If RevID updating, no need to identify stats
@@ -448,8 +457,8 @@ public class MMOItem implements ItemReference {
 
         // Identify actual stats
         for (StatHistory hist : mergeableStatHistory.values()) {
-            final StatData historicGemData = hist.getGemstoneData(gem.getHistoricUUID());
-            if (historicGemData != null) restored.setData(hist.getItemStat(), historicGemData);
+            final StatComponent historicGemData = hist.getGemstoneData(gem.getUniqueId());
+            if (historicGemData != null) restored.setComponent(hist.getItemStat(), historicGemData);
         }
 
         return restored;
@@ -461,14 +470,13 @@ public class MMOItem implements ItemReference {
      * @param gemUUID UUID of gem to remove
      * @param color   Color of the gem socket to restore. {@code null} to not restore socket.
      */
-    @SuppressWarnings("ConstantConditions")
-    public void removeGemStone(@NotNull UUID gemUUID, @Nullable String color) {
+    public void removeGemstone(@NotNull UUID gemUUID, @Nullable String color) {
 
         // Get gemstone data
         if (!hasData(ItemStats.GEM_SOCKETS)) return;
 
         //GEM//MMOItems.log("\u00a7b-\u00a78-\u00a79-\u00a77 Extracting \u00a7e" + gemUUID.toString());
-        StatHistory gemStory = computeStatHistory(ItemStats.GEM_SOCKETS);
+        StatHistory<GemstonesComponent> gemStory = computeStatHistory(ItemStats.GEM_SOCKETS);
 
         /*
          * We must only find the StatData where this gem resides,
@@ -476,19 +484,19 @@ public class MMOItem implements ItemReference {
          * will purge themselves from extraneous gems (that are
          * no longer registered onto the GEM_SOCKETS history).
          */
-        if (((GemSocketsData) gemStory.getOriginalData()).removeGem(gemUUID, color)) return;
+        if (gemStory.getOriginalData().removeGem(gemUUID, color)) return;
 
         // Attempt gems
         for (UUID gemDataUUID : gemStory.getAllGemstones())
-            if (((GemSocketsData) gemStory.getGemstoneData(gemDataUUID)).removeGem(gemUUID, color)) return;
+            if (gemStory.getGemstoneData(gemDataUUID).removeGem(gemUUID, color)) return;
 
         // Attempt externals
-        for (StatData externalData : gemStory.getExternalData())
-            if (((GemSocketsData) externalData).removeGem(gemUUID, color)) return;
+        for (GemstonesComponent externalData : gemStory.getExternalData())
+            if (externalData.removeGem(gemUUID, color)) return;
 
         // Attempt gems
         for (UUID gemDataUUID : gemStory.getAllModifiers())
-            if (((GemSocketsData) gemStory.getModifiersBonus(gemDataUUID)).removeGem(gemUUID, color)) return;
+            if (gemStory.getModifiersBonus(gemDataUUID).removeGem(gemUUID, color)) return;
     }
     //endregion
 }

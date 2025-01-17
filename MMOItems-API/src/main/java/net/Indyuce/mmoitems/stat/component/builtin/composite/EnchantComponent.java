@@ -15,6 +15,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.function.BiConsumer;
 
+@Deprecated
 public class EnchantComponent extends ObjectComponent {
     private StringComponent enchant;
     private IntegerComponent level;
@@ -91,6 +92,17 @@ public class EnchantComponent extends ObjectComponent {
     @Override
     public Collection<String> getComponentKeys() {
         return Arrays.asList("enchant", "level");
+    }
+
+
+    @Override
+    public StatComponent clone() {
+        EnchantComponent clone = new EnchantComponent();
+
+        clone.enchant = StatComponent.clone(enchant);
+        clone.level = StatComponent.clone(level);
+
+        return clone;
     }
 
     //endregion

@@ -1,4 +1,4 @@
-package net.Indyuce.mmoitems.stat.type;
+package net.Indyuce.mmoitems.stat.type.extra;
 
 /**
  * Some stats are just options related to the template and not the item
@@ -8,6 +8,7 @@ package net.Indyuce.mmoitems.stat.type;
  * They can be edited just like a regular stat, but don't need to be loaded
  * from the item when checking its NBT.
  */
+@Deprecated
 public interface TemplateOption {
 
 }

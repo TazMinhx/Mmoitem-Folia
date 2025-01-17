@@ -33,4 +33,10 @@ public abstract class ObjectComponent extends StatComponent {
 
     @NotNull
     public abstract Collection<String> getComponentKeys();
+
+    @Override
+    public boolean isEmpty() {
+        // By principle, objects are never empty
+        return false;
+    }
 }

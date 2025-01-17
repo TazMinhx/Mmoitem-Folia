@@ -54,5 +54,10 @@ public class NameComponent extends ObjectComponent {
         return List.of();
     }
 
+    @Override
+    public StatComponent clone() {
+        return null;
+    }
+
     //endregion
 }

@@ -8,18 +8,19 @@ import net.Indyuce.mmoitems.api.event.MMOItemReforgeEvent;
 import net.Indyuce.mmoitems.api.item.mmoitem.LiveMMOItem;
 import net.Indyuce.mmoitems.api.item.mmoitem.MMOItem;
 import net.Indyuce.mmoitems.api.util.MMOItemReforger;
-import net.Indyuce.mmoitems.stat.data.EnchantListData;
-import net.Indyuce.mmoitems.stat.data.GemSocketsData;
-import net.Indyuce.mmoitems.stat.data.GemstoneData;
-import net.Indyuce.mmoitems.stat.data.type.Mergeable;
-import net.Indyuce.mmoitems.stat.data.type.StatData;
 import net.Indyuce.mmoitems.stat.behaviour.GemStoneStat;
+import net.Indyuce.mmoitems.stat.component.StatComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.StringComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.composite.GemstoneComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.composite.GemstonesComponent;
+import net.Indyuce.mmoitems.stat.data.GemSocketsData;
+import net.Indyuce.mmoitems.stat.history.StatHistory;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
-import net.Indyuce.mmoitems.stat.type.StatHistory;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 
 import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Prevents gems from being lost when reforging.
@@ -32,20 +33,22 @@ public class RFGKeepGems implements Listener {
 
     @EventHandler
     public void onReforge(MMOItemReforgeEvent event) {
-        if (!event.getOptions().shouldKeepGemStones()) { return; }
+        if (!event.getOptions().shouldKeepGemStones()) {
+            return;
+        }
         //RFG// MMOItems.log("§8Reforge §4EFG§7 Keeping Gems");
 
         // Get those gems
-        GemSocketsData oldGemstoneData = (GemSocketsData) event.getOldMMOItem().getData(ItemStats.GEM_SOCKETS);
+        GemstonesComponent oldGemstoneData = event.getOldMMOItem().getComponent(ItemStats.GEM_SOCKETS);
 
         // No gems? why are we here
-        if (oldGemstoneData == null) { return; }
+        if (oldGemstoneData == null) return;
 
         // Get those gems
-        GemSocketsData newGemstoneData = (GemSocketsData) event.getNewMMOItem().getData(ItemStats.GEM_SOCKETS);
+        GemstonesComponent newGemstoneData = event.getNewMMOItem().getComponent(ItemStats.GEM_SOCKETS);
 
         //RFG//MMOItems.log(" \u00a7a@ \u00a77Applying Gemstones");
-        ArrayList<GemstoneData> lostGems = new ArrayList<>();
+        ArrayList<GemstoneComponent> lostGems = new ArrayList<>();
 
         // If it has an upgrade template defined, just remember the level
         if (newGemstoneData != null) {
@@ -54,16 +57,16 @@ public class RFGKeepGems implements Listener {
             //RFG//MMOItems.log("  \u00a7a* \u00a77Existing Data Detected\u00a7a " + oldGemstoneData.toString());
 
             // Get those damn empty sockets
-            ArrayList<GemstoneData> transferredGems = new ArrayList<>();
-            ArrayList<String> availableSockets = new ArrayList<>(newGemstoneData.getEmptySlots());
-            ArrayList<GemstoneData> oldSockets = new ArrayList<>(oldGemstoneData.getGemstones());
+            ArrayList<GemstoneComponent> transferredGems = new ArrayList<>();
+            List<StringComponent> availableSockets = newGemstoneData.getSockets();
+            List<GemstoneComponent> oldSockets = oldGemstoneData.getGemstones();
 
             // Remaining
-            for (GemstoneData oldSocketedGem : oldSockets) {
+            for (GemstoneComponent oldSocketedGem : oldSockets) {
                 //RFG//MMOItems.log("  \u00a7a*\u00a7e* \u00a77Fitting \u00a7f" + oldSocketedGem.getHistoricUUID().toString() + "\u00a77 '" + oldSocketedGem.getName() + "\u00a7'");
 
                 // No more if no more sockets left
-                if (availableSockets.size() == 0) {
+                if (availableSockets.isEmpty()) {
                     //RFG//MMOItems.log(" \u00a7a  +\u00a7c+ \u00a77No More Sockets");
 
                     // This gemstone could not be inserted, it is thus lost
@@ -75,11 +78,15 @@ public class RFGKeepGems implements Listener {
 
                     // Get colour, uncolored if Unknown
                     String colour = oldSocketedGem.getSocketColor();
-                    if (colour == null) { colour = GemSocketsData.getUncoloredGemSlot(); }
+                    if (colour == null) {
+                        colour = GemSocketsData.getUncoloredGemSlot();
+                    }
                     String newColorToInsertInto = null;
 
                     // Does the gem data have an available socket?
-                    for (String slot : availableSockets) { if (slot.equals(GemSocketsData.getUncoloredGemSlot()) || colour.equals(slot)) { newColorToInsertInto = slot; } }
+                    for (StringComponent slot : availableSockets)
+                        if (slot.getValue().equals(GemSocketsData.getUncoloredGemSlot()) || slot.getValue().equals(colour))
+                            newColorToInsertInto = slot.getValue();
 
                     // Existed?
                     if (newColorToInsertInto != null) {
@@ -93,7 +100,8 @@ public class RFGKeepGems implements Listener {
 
                             // Include as lost gem
                             lostGems.add(oldSocketedGem);
-                            continue; }
+                            continue;
+                        }
 
                         // Reforge gemstone
                         MMOItemReforger gemReforge = new MMOItemReforger(restoredGem.newBuilder().build());
@@ -119,7 +127,7 @@ public class RFGKeepGems implements Listener {
 
                         // Whatever
                         LiveMMOItem gemResult = new LiveMMOItem(gemReforge.getResult());
-                        GemstoneData reforgedGemData = new GemstoneData(gemResult, newColorToInsertInto, oldSocketedGem.getHistoricUUID());
+                        GemstoneComponent reforgedGemData = new GemstoneComponent(gemResult, newColorToInsertInto, oldSocketedGem.getUniqueId());
                         reforgedGemData.setLevel(oldSocketedGem.getLevel());
 
                         // Remove, we have succeeded
@@ -135,69 +143,76 @@ public class RFGKeepGems implements Listener {
                             if (!(stat instanceof GemStoneStat)) {
 
                                 // Get the stat data
-                                StatData data = gemResult.getData(stat);
+                                StatComponent data = gemResult.getComponent(stat);
 
                                 // If the data is MERGEABLE
-                                if (data instanceof Mergeable) {
 
-                                    // Just ignore that lol
-                                    if (data instanceof EnchantListData && data.isEmpty()) { continue; }
+                                // Just ignore that lol
+                                // TODO why keep this??????
+                                //if (data instanceof EnchantListData && data.isEmpty())  continue;
 
-                                    //RFG//MMOItems.log("\u00a79>>> \u00a77Gem-Merging \u00a7c" + stat.getNBTPath() + "\u00a7e" + data.toString() + "\u00a78 " + reforgedGemData.getHistoricUUID().toString());
+                                //RFG//MMOItems.log("\u00a79>>> \u00a77Gem-Merging \u00a7c" + stat.getNBTPath() + "\u00a7e" + data.toString() + "\u00a78 " + reforgedGemData.getHistoricUUID().toString());
 
-                                    /*
-                                     * The gem data is registered directly into the history (emphasis on not recalculating with purge)
-                                     */
-                                    StatHistory hist = event.getNewMMOItem().computeStatHistory(stat);
-                                    hist.registerGemstoneData(reforgedGemData.getHistoricUUID(), data);
+                                /*
+                                 * The gem data is registered directly into the history (emphasis on not recalculating with purge)
+                                 */
+                                StatHistory hist = event.getNewMMOItem().computeStatHistory(stat);
+                                hist.registerGemstoneData(reforgedGemData.getUniqueId(), data);
 
-                                    //RFG//MMOItems.log("\u00a79>>> \u00a77 Stat history of this stat");
-                                    //RFG//hist.log();
-                                }
+                                //RFG//MMOItems.log("\u00a79>>> \u00a77 Stat history of this stat");
+                                //RFG//hist.log();
                             }
                         }
 
-                    // No space/valid socket hmm
+                        // No space/valid socket hmm
                     } else {
                         //RFG//MMOItems.log("\u00a7c *\u00a7e*\u00a77 Gemstone lost - \u00a7cno color \u00a78" + oldSocketedGem.getHistoricUUID());
 
                         // Include as lost gem
-                        lostGems.add(oldSocketedGem); }
+                        lostGems.add(oldSocketedGem);
+                    }
                 }
             }
 
             // Create with select socket slots and gems
-            GemSocketsData reforgedGemstoneData = new GemSocketsData(availableSockets);
-            for (GemstoneData gem : transferredGems) { if (gem == null) { continue; } reforgedGemstoneData.add(gem); }
+            GemstonesComponent reforgedGemstoneData = new GemstonesComponent();
+            reforgedGemstoneData.setSockets(availableSockets);
+            for (GemstoneComponent gem : transferredGems) {
+                if (gem == null) continue;
+
+                reforgedGemstoneData.addGemstone(gem);
+            }
             //RFG//MMOItems.log("  \u00a7a* \u00a77Operation Result\u00a7a " + reforgedGemstoneData.toString());
             //RFG//for (String s : reforgedGemstoneData.getEmptySlots()) { MMOItems.log("  \u00a7a* \u00a77Empty\u00a7f " + s); }
             //RFG//for (GemstoneData s : reforgedGemstoneData.getGemstones()) { MMOItems.log("  \u00a7a*\u00a7f " + s.getName() + "\u00a77 " + s.getHistoricUUID()); }
 
             // That's the original data
-            StatHistory gemStory = event.getNewMMOItem().computeStatHistory(ItemStats.GEM_SOCKETS);
+            StatHistory<GemstonesComponent> gemStory = event.getNewMMOItem().computeStatHistory(ItemStats.GEM_SOCKETS);
             gemStory.setOriginalData(reforgedGemstoneData);
-            event.getNewMMOItem().setData(ItemStats.GEM_SOCKETS, gemStory.recalculate(event.getNewMMOItem().getUpgradeLevel()));
+            event.getNewMMOItem().setComponent(ItemStats.GEM_SOCKETS, gemStory.recalculate(event.getNewMMOItem().getUpgradeLevel()));
             //RFG//MMOItems.log("  \u00a7a* \u00a77History Final\u00a7a --------");
             //RFG//gemStory.log();
 
-        // Could not fit any gems: No gem sockets!
+            // Could not fit any gems: No gem sockets!
         } else {
             //RFG//MMOItems.log("\u00a7c *\u00a7e*\u00a77 All gemstones were lost -  \u00a7cno data");
 
             // ALl were lost
-            lostGems.addAll(oldGemstoneData.getGemstones()); }
+            lostGems.addAll(oldGemstoneData.getGemstones());
+        }
 
         // Config option enabled? Build the lost gem MMOItems!
         if (ReforgeOptions.dropRestoredGems) {
-            for (GemstoneData lost : lostGems) {
+            for (GemstoneComponent lost : lostGems) {
 
                 // Get MMOItem
                 MMOItem restoredGem = event.getOldMMOItem().extractGemstone(lost);
                 if (restoredGem == null) {
 
                     // Mention the loss
-                    MMOItems.print(null, "$bGemstone $r{0} {1} $bno longer exists, it was$f deleted$b from $u{2}$b's {3}$b. ", "RevID", lost.getMMOItemType(), lost.getMMOItemID(), event.getPlayer() == null ? "null" : event.getPlayer().getName(), SilentNumbers.getItemName(event.getReforger().getStack(), false));
-                    continue; }
+                    MMOItems.print(null, "$bGemstone $r{0} {1} $bno longer exists, it was$f deleted$b from $u{2}$b's {3}$b. ", "RevID", lost.getItemType(), lost.getItemId(), event.getPlayer() == null ? "null" : event.getPlayer().getName(), SilentNumbers.getItemName(event.getReforger().getStack(), false));
+                    continue;
+                }
 
                 // Reforge gemstone if it can be reforged
                 MMOItemReforger gemReforge = new MMOItemReforger(restoredGem.newBuilder().build());
@@ -219,6 +234,7 @@ public class RFGKeepGems implements Listener {
                     // Success? Add that gem (without reforging) there
                     event.getReforger().addReforgingOutput(restoredGem.newBuilder().build());
                 }
-            } }
+            }
+        }
     }
 }

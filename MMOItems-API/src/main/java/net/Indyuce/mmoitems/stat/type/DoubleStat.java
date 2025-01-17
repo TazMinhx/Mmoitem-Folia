@@ -2,7 +2,6 @@ package net.Indyuce.mmoitems.stat.type;
 
 import io.lumine.mythic.lib.MythicLib;
 import io.lumine.mythic.lib.api.item.ItemTag;
-import io.lumine.mythic.lib.api.item.SupportedNBTTagValues;
 import io.lumine.mythic.lib.api.util.ui.FriendlyFeedbackCategory;
 import io.lumine.mythic.lib.api.util.ui.FriendlyFeedbackProvider;
 import io.lumine.mythic.lib.api.util.ui.PlusMinusPercent;
@@ -21,6 +20,9 @@ import net.Indyuce.mmoitems.stat.component.type.builtin.NumberComponentType;
 import net.Indyuce.mmoitems.stat.data.DoubleData;
 import net.Indyuce.mmoitems.stat.data.type.StatData;
 import net.Indyuce.mmoitems.stat.data.type.UpgradeInfo;
+import net.Indyuce.mmoitems.stat.history.StatHistory;
+import net.Indyuce.mmoitems.stat.type.extra.Previewable;
+import net.Indyuce.mmoitems.stat.type.extra.Upgradable;
 import net.Indyuce.mmoitems.util.MMOUtils;
 import org.apache.commons.lang.Validate;
 import org.bukkit.ChatColor;
@@ -31,7 +33,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.text.DecimalFormat;
-import java.util.ArrayList;
 
 
 public class DoubleStat extends ItemStat<DoubleComponent> implements Upgradable, Previewable<NumericStatFormula, DoubleData> {
@@ -126,9 +127,7 @@ public class DoubleStat extends ItemStat<DoubleComponent> implements Upgradable,
         double value = component.getValue();
 
         // Cancel if it its NEGATIVE and this doesn't support negative stats.
-        if (value < 0 && !handleNegativeStats()) {
-            return;
-        }
+        if (value < 0 && !handleNegativeStats()) return;
 
         // Identify the upgrade amount
         double upgradeShift = 0;
@@ -137,12 +136,12 @@ public class DoubleStat extends ItemStat<DoubleComponent> implements Upgradable,
         if (UpgradeTemplate.isDisplayingUpgrades() && builder.getMMOItem().getUpgradeLevel() != 0) {
 
             // Get stat history
-            StatHistory hist = builder.getMMOItem().getStatHistory(this);
+            StatHistory<DoubleComponent> hist = builder.getMMOItem().getStatHistory(this);
             if (hist != null) {
 
                 // Get as if it had never been upgraded
                 //HSY//MMOItems.log(" \u00a73-\u00a7a- \u00a77Stat Change Display Recalculation \u00a73-\u00a7a-\u00a73-");
-                DoubleData uData = (DoubleData) hist.recalculateUnupgraded();
+                DoubleComponent uData =  hist.recalculateUnupgraded();
 
                 // Calculate Difference
                 upgradeShift = value - uData.getValue();
@@ -166,9 +165,7 @@ public class DoubleStat extends ItemStat<DoubleComponent> implements Upgradable,
          * It is important that the tags are not excluded in getAppliedNBT() because the StatHistory does
          * need that blanc tag information to remember when an Item did not initially have any of a stat.
          */
-        if (component.getValue() != 0) {
-            builder.addItemTag(new ItemTag(getNBTPath(), component.getValue()));
-        }
+        if (component.getValue() != 0) writeDoubleToNbt(builder, component);
     }
 
     @NotNull
@@ -283,12 +280,6 @@ public class DoubleStat extends ItemStat<DoubleComponent> implements Upgradable,
         inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + getName() + " successfully changed to {"
                 + formula.getBase() + " - " + formula.getScale() + " - " + formula.getSpread() + " - " + formula.getMaxSpread() + " - ("
                 + formula.getMin() + " -> " + formula.getMax() + ") }");
-    }
-
-    @Override
-    @NotNull
-    public DoubleData getClearStatData() {
-        return new DoubleData(0D);
     }
 
     protected void writeDoubleToNbt(ItemStackBuilder builder, DoubleComponent component) {

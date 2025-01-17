@@ -33,4 +33,13 @@ public class ObjectComponentImpl extends ObjectComponent {
     public Set<String> getComponentKeys() {
         return components.keySet();
     }
+
+    @Override
+    public StatComponent clone() {
+        ObjectComponentImpl clone = new ObjectComponentImpl();
+
+        components.forEach((key, component) -> clone.components.put(key, component.clone()));
+
+        return clone;
+    }
 }

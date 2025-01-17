@@ -23,7 +23,7 @@ public class AbilityComponent extends ObjectComponent {
     private MapComponent<DoubleComponent> modifiers;
 
     public AbilityComponent() {
-        // super(value);
+        // Nothing
     }
 
     private static final String SKILL = "Id";
@@ -104,6 +104,17 @@ public class AbilityComponent extends ObjectComponent {
     @Override
     public Collection<String> getComponentKeys() {
         return List.of(SKILL, CASTING_MODE, MODIFIERS);
+    }
+
+    @Override
+    public StatComponent clone() {
+        AbilityComponent clone = new AbilityComponent();
+
+        clone.skill = StatComponent.clone(skill);
+        clone.castingMode = StatComponent.clone(castingMode);
+        clone.modifiers = StatComponent.clone(modifiers);
+
+        return clone;
     }
 
     //endregion

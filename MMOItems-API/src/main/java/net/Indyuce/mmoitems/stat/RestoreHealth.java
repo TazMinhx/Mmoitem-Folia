@@ -4,7 +4,7 @@ import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.api.item.mmoitem.VolatileMMOItem;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.behaviour.PlayerConsumable;
-import net.Indyuce.mmoitems.stat.data.DoubleData;
+import net.Indyuce.mmoitems.stat.component.builtin.DoubleComponent;
 import net.Indyuce.mmoitems.stat.type.DoubleStat;
 import net.Indyuce.mmoitems.util.MMOUtils;
 import org.bukkit.Material;
@@ -29,9 +29,9 @@ public class RestoreHealth extends DoubleStat implements PlayerConsumable {
         // (Fixes MMOItems#1579) Cannot restore health if player is dying
         if (player.isDead() || player.getHealth() <= 0) return;
 
-        if (!mmo.hasData(ItemStats.RESTORE_HEALTH)) return;
+        final DoubleComponent d = mmo.getComponent(ItemStats.RESTORE_HEALTH);
+        if (d == null) return;
 
-        final DoubleData d = (DoubleData) mmo.getData(ItemStats.RESTORE_HEALTH);
         if (d.getValue() != 0) MMOUtils.heal(player, d.getValue());
     }
 }

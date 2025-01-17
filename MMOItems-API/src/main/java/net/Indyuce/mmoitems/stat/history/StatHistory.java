@@ -1,4 +1,4 @@
-package net.Indyuce.mmoitems.stat.type;
+package net.Indyuce.mmoitems.stat.history;
 
 import io.lumine.mythic.lib.api.item.ItemTag;
 import io.lumine.mythic.lib.api.util.ui.FriendlyFeedbackCategory;
@@ -11,12 +11,12 @@ import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.item.mmoitem.MMOItem;
 import net.Indyuce.mmoitems.api.util.message.FFPMMOItems;
-import net.Indyuce.mmoitems.stat.data.EnchantListData;
-import net.Indyuce.mmoitems.stat.data.GemSocketsData;
-import net.Indyuce.mmoitems.stat.data.GemstoneData;
+import net.Indyuce.mmoitems.stat.component.StatComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.composite.GemstoneComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.composite.GemstonesComponent;
 import net.Indyuce.mmoitems.stat.data.type.Mergeable;
-import net.Indyuce.mmoitems.stat.data.type.StatData;
-import net.Indyuce.mmoitems.stat.data.type.UpgradeInfo;
+import net.Indyuce.mmoitems.stat.type.ItemStat;
+import net.Indyuce.mmoitems.stat.type.extra.Upgradable;
 import net.Indyuce.mmoitems.util.MMOUtils;
 import org.apache.commons.lang.Validate;
 import org.jetbrains.annotations.NotNull;
@@ -33,16 +33,16 @@ import java.util.*;
  * <p></p>
  * This class will store the different sources of each stat UPON being modified.
  */
-public class StatHistory {
-    private final ItemStat itemStat;
-    private StatData originalData;
+public class StatHistory<C extends StatComponent> {
+    private final ItemStat<C> itemStat;
+    private C originalData;
     private MMOItem parent;
 
-    private HashMap<UUID, StatData> perModifierBonus = new HashMap<>();
-    private ArrayList<StatData> perExternalData = new ArrayList<>();
-    private HashMap<UUID, StatData> perGemstoneData = new HashMap<>();
+    private HashMap<UUID, C> perModifierBonus = new HashMap<>();
+    private ArrayList<C> perExternalData = new ArrayList<>();
+    private HashMap<UUID, C> perGemstoneData = new HashMap<>();
 
-    public StatHistory(@NotNull MMOItem parentItem, @NotNull ItemStat parentStat, @NotNull StatData parentData) {
+    public StatHistory(@NotNull MMOItem parentItem, @NotNull ItemStat<C> parentStat, @NotNull C parentData) {
         itemStat = parentStat;
         originalData = parentData;
         parent = parentItem;
@@ -52,7 +52,7 @@ public class StatHistory {
      * Which stat is this the history of?
      */
     @NotNull
-    public ItemStat getItemStat() {
+    public ItemStat<C> getItemStat() {
         return itemStat;
     }
 
@@ -69,7 +69,7 @@ public class StatHistory {
      * Presumably from when it was first generated.
      */
     @NotNull
-    public StatData getOriginalData() {
+    public C getOriginalData() {
         return originalData;
     }
 
@@ -84,7 +84,7 @@ public class StatHistory {
          *
          * Its an important assumption in several methods
          * like Enchants.separateEnchantments()
-         */
+         *
         // TODO enchantments.
         if (getOriginalData() instanceof EnchantListData) {
             if (((EnchantListData) getOriginalData()).getEnchants().size() != 0) {
@@ -92,9 +92,10 @@ public class StatHistory {
                 return false;
             }
         }
+        */
 
         // Any gemstones or external SH? Then its NOT CLEAR
-        if (getAllGemstones().size() > 0 || getExternalData().size() > 0 || getAllModifiers().size() > 0) {
+        if (!getAllGemstones().isEmpty() || !getExternalData().isEmpty() || !getAllModifiers().isEmpty()) {
             //CLR//MMOItems.log("\u00a7a -+- \u00a77Found Gemstones / ESH, \u00a7cnot clear. \u00a78{\u00a77" + getItemStat().getId() + "\u00a78}");
             return false;
         }
@@ -111,7 +112,7 @@ public class StatHistory {
     }
 
     @NotNull
-    public StatHistory setParent(@NotNull MMOItem parent) {
+    public StatHistory<C> setParent(@NotNull MMOItem parent) {
         this.parent = parent;
         return this;
     }
@@ -120,9 +121,9 @@ public class StatHistory {
      * The first value ever recorded of this stat, in this item.
      * Presumably from when it was first generated.
      */
-    public void setOriginalData(@NotNull StatData s) {
-        Validate.notNull(s, "Original data cannot be null");
-        originalData = s;
+    public void setOriginalData(@NotNull C c) {
+        Validate.notNull(c, "Original data cannot be null");
+        originalData = c;
     }
 
     /**
@@ -130,7 +131,7 @@ public class StatHistory {
      * were rolled when the item was first created.
      */
     @Nullable
-    public StatData getModifiersBonus(@NotNull UUID of) {
+    public C getModifiersBonus(@NotNull UUID of) {
         return perModifierBonus.get(of);
     }
 
@@ -139,7 +140,7 @@ public class StatHistory {
      * @param data The total bonus given by modifiers that
      *             were rolled when the item was first created.
      */
-    public void registerModifierBonus(@NotNull UUID of, @NotNull StatData data) {
+    public void registerModifierBonus(@NotNull UUID of, @NotNull C data) {
         Validate.notNull(of, "Modifier UUID cannot be null");
         Validate.notNull(data, "Stat data cannot be null");
         if (data.isEmpty()) return;
@@ -176,7 +177,7 @@ public class StatHistory {
      * GemStones may have scaled with upgrades, that will be accounted for.
      */
     @Nullable
-    public StatData getGemstoneData(@NotNull UUID of) {
+    public C getGemstoneData(@NotNull UUID of) {
         return perGemstoneData.get(of);
     }
 
@@ -205,7 +206,7 @@ public class StatHistory {
      * <p>originally <code>+5</code>, now at level 2, with <code>+0.25</code> per level</p>
      * The value of this stat data will be <b><code>+5.5</code></b>
      */
-    public void registerGemstoneData(@NotNull UUID of, @NotNull StatData data) {
+    public void registerGemstoneData(@NotNull UUID of, @NotNull C data) {
         Validate.notNull(of, "Gemstone ID cannot be null");
         Validate.notNull(data, "Stat data cannot be null");
         if (data.isEmpty()) return;
@@ -231,7 +232,7 @@ public class StatHistory {
      * Well, I guess whatever plugin is putting them here may remove them by editing the list directly with <code>StatHistory.getExternalData()</code>
      */
     @NotNull
-    public ArrayList<StatData> getExternalData() {
+    public ArrayList<C> getExternalData() {
         return perExternalData;
     }
 
@@ -242,8 +243,8 @@ public class StatHistory {
     public void fuseExternalData() {
 
         // Create Clear
-        StatData theEXSH = getItemStat().getClearStatData();
-        for (StatData ex : getExternalData()) ((Mergeable) theEXSH).mergeWith((Mergeable) ex);
+        C theEXSH = getItemStat().generateEmptyComponent();
+        for (C ex : getExternalData()) ((Mergeable) theEXSH).mergeWith((Mergeable) ex);
 
         // Clear and Register
         getExternalData().clear();
@@ -258,7 +259,7 @@ public class StatHistory {
      * <p>They act as gem stones, adding together to produce the total of the item, but cannot be removed, since there is no way to tell them from each other.</p>
      * Well, I guess whatever plugin is putting them here may remove them by editing the list directly with <code>StatHistory.getExternalData()</code>
      */
-    public void registerExternalData(@NotNull StatData data) {
+    public void registerExternalData(@NotNull C data) {
         Validate.notNull(data, "Stat data cannot be null");
         if (data.isEmpty()) return;
 
@@ -280,17 +281,17 @@ public class StatHistory {
 
         // No socket history can be found => clear all gems
         // TODO invent a gem stone UUID cache in the MMOItem class.
-        GemSocketsData data = (GemSocketsData) getMMOItem().getData(ItemStats.GEM_SOCKETS);
+        GemstonesComponent data =  getMMOItem().getComponent(ItemStats.GEM_SOCKETS);
         if (data == null) {
             perGemstoneData.clear();
             return;
         }
 
         // Pb: intersecting between List and HashTable
-        HashMap<UUID, StatData> newPerGemstoneData = new HashMap<>();
-        for (GemstoneData gemData : data.getGemstones()) {
-            final StatData found = perGemstoneData.get(gemData.getHistoricUUID());
-            if (found != null) newPerGemstoneData.put(gemData.getHistoricUUID(), found);
+        HashMap<UUID, C> newPerGemstoneData = new HashMap<>();
+        for (GemstoneComponent gemData : data.getGemstones()) {
+            final C found = perGemstoneData.get(gemData.getUniqueId());
+            if (found != null) newPerGemstoneData.put(gemData.getUniqueId(), found);
         }
         perGemstoneData = newPerGemstoneData;
     }
@@ -302,7 +303,7 @@ public class StatHistory {
      * <code>StatData</code> that shall be applied (used when upgrading).
      */
     @NotNull
-    public StatData recalculate(int level) {
+    public C recalculate(int level) {
         return recalculate(true, level);
     }
 
@@ -312,13 +313,13 @@ public class StatHistory {
      * subtract it from {@link #recalculate(int)}.
      */
     @NotNull
-    public StatData recalculateUnupgraded() {
+    public C recalculateUnupgraded() {
         return recalculate(true, null);
     }
 
     private int findLevel(int upgradeLevel, UUID gemstoneId) {
-        for (GemstoneData gemstone : getMMOItem().getGemstones())
-            if (gemstone.getHistoricUUID().equals(gemstoneId))
+        for (GemstoneComponent gemstone : getMMOItem().getGemstones())
+            if (gemstone.getUniqueId().equals(gemstoneId))
                 return gemstone.isScaling() ? gemstone.getLevel() : upgradeLevel;
         throw new IllegalArgumentException("Could not find level of gem " + gemstoneId);
     }
@@ -334,36 +335,45 @@ public class StatHistory {
      * <p>5: Sums external data (modifiers that are not linked to an ID, I suppose by external plugins).
      */
     @NotNull
-    public StatData recalculate(boolean purgeFirst, @Nullable Integer upgradeLevel) {
+    public C recalculate(boolean purgeFirst, @Nullable Integer upgradeLevel) {
         if (purgeFirst) purgeGemstones();
 
+        /*
+        //TODO Upgrade
         final UpgradeInfo upgradeInfo = upgradeLevel != null &&
                 upgradeLevel != 0 &&
                 getItemStat() instanceof Upgradable ?
                 getMMOItem().getUpgradeTemplate().getUpgradeInfo(getItemStat()) : null;
+         */
 
         // Clone original
-        Mergeable finalData = ((Mergeable) originalData).clone();
+        C finalData = (C) originalData.clone();
 
         // Add modifiers (affected by upgrades as if they were base item data)
-        for (StatData data : perModifierBonus.values()) finalData.mergeWith((Mergeable) data);
+        for (C data : perModifierBonus.values()) finalData.mergeWith((Mergeable) data);
 
+        //TODO Upgrade
+        /*
         // Level up
         if (upgradeInfo != null)
             finalData = (Mergeable) ((Upgradable) getItemStat()).apply(finalData, upgradeInfo, upgradeLevel);
+        */
 
         // Add up gemstones
         for (UUID gemstoneId : perGemstoneData.keySet()) {
             Mergeable gsData = (Mergeable) getGemstoneData(gemstoneId);
+            /*
+            TODO Upgrade
             if (upgradeInfo != null) {
                 int levelDifference = upgradeLevel - findLevel(upgradeLevel, gemstoneId);
                 gsData = (Mergeable) ((Upgradable) getItemStat()).apply(gsData.clone(), upgradeInfo, levelDifference);
             }
+            */
             finalData.mergeWith(gsData);
         }
 
         // Add up externals (who don't suffer upgrades)
-        for (StatData externalData : getExternalData()) finalData.mergeWith((Mergeable) externalData);
+        for (C externalData : getExternalData()) finalData.mergeWith((Mergeable) externalData);
 
         return finalData;
     }
@@ -745,7 +755,7 @@ public class StatHistory {
     public void assimilate(@NotNull StatHistory other) {
         if (other.getItemStat().getNBTPath().equals(getItemStat().getNBTPath())) {
             for (UUID exUID : other.getAllGemstones()) registerGemstoneData(exUID, other.getGemstoneData(exUID));
-            for (StatData ex : other.getExternalData()) registerExternalData((ex));
+            for (C ex : other.getExternalData()) registerExternalData((ex));
             for (UUID exUID : other.getAllModifiers()) registerModifierBonus(exUID, other.getModifiersBonus(exUID));
         }
     }
@@ -784,7 +794,7 @@ public class StatHistory {
 
     @NotNull
     @Deprecated
-    public StatData recalculateUnupgraded(boolean withPurge) {
+    public C recalculateUnupgraded(boolean withPurge) {
         return recalculate(withPurge, null);
     }
 

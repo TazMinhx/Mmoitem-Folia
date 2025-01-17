@@ -29,6 +29,16 @@ public class ColorComponent extends ObjectComponent {
         blue = new DoubleComponent(color.getBlue());
     }
 
+    //region API
+
+    public Color toColor() {
+        return Color.fromRGB((int) red.getValue(), (int) green.getValue(), (int) blue.getValue());
+    }
+
+    //endregion
+
+    //region
+
     @Override
     public void set(@NotNull String key, @NotNull StatComponent component) {
         switch (key) {
@@ -74,7 +84,17 @@ public class ColorComponent extends ObjectComponent {
         return List.of(RED, GREEN, BLUE);
     }
 
-    public Color toColor() {
-        return Color.fromRGB((int) red.getValue(), (int) green.getValue(), (int) blue.getValue());
+
+    @Override
+    public StatComponent clone() {
+        ColorComponent clone = new ColorComponent();
+
+        clone.red = StatComponent.clone(red);
+        clone.green = StatComponent.clone(green);
+        clone.blue = StatComponent.clone(blue);
+
+        return clone;
     }
+
+    //endregion
 }

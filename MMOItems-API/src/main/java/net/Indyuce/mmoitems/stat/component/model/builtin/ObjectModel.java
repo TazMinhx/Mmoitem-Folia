@@ -26,7 +26,7 @@ public class ObjectModel implements Model<ObjectComponent> {
     }
 
     public ObjectComponent randomize(ObjectComponentType componentType, MMOItemBuilder builder) {
-        ObjectComponentImpl comp = new ObjectComponentImpl();
+        ObjectComponent comp = componentType.generateEmptyComponent();
 
         for (Map.Entry<String, Model<?>> entry : models.entrySet()) {
             ComponentType subtype = componentType.getChildType(entry.getKey());

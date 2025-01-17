@@ -21,10 +21,11 @@ import net.Indyuce.mmoitems.api.item.mmoitem.VolatileMMOItem;
 import net.Indyuce.mmoitems.api.player.inventory.EquippedItem;
 import net.Indyuce.mmoitems.api.player.inventory.InventoryUpdateHandler;
 import net.Indyuce.mmoitems.particle.api.ParticleRunnable;
+import net.Indyuce.mmoitems.stat.component.builtin.ArrayComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.StringComponent;
 import net.Indyuce.mmoitems.stat.component.builtin.composite.AbilityComponent;
 import net.Indyuce.mmoitems.stat.data.ParticleData;
 import net.Indyuce.mmoitems.stat.data.PotionEffectListData;
-import net.Indyuce.mmoitems.stat.data.StringListData;
 import net.Indyuce.mmoitems.util.PlayerAbility;
 import net.milkbowl.vault.permission.Permission;
 import org.bukkit.Bukkit;
@@ -179,9 +180,9 @@ public class PlayerData extends SynchronizedDataHolder implements Closeable {
                 continue;
 
             // Abilities
-            if (item.hasData(ItemStats.ABILITIES))
-                for (AbilityComponent abilityComponent : item.getComponent(ItemStats.ABILITIES))
-                    getMMOPlayerData().getPassiveSkillMap().addModifier(new PassiveSkill("MMOItemsItem", abilityComponent.toPlayerAbility(), equipmentSlot, source));
+            ArrayComponent<AbilityComponent> abilities = item.getComponent(ItemStats.ABILITIES);
+            if (abilities != null) for (AbilityComponent abilityComponent : abilities)
+                getMMOPlayerData().getPassiveSkillMap().addModifier(new PassiveSkill("MMOItemsItem", abilityComponent.toPlayerAbility(), equipmentSlot, source));
 
             // Apply permanent potion effects
             if (item.hasData(ItemStats.PERM_EFFECTS))
@@ -202,9 +203,14 @@ public class PlayerData extends SynchronizedDataHolder implements Closeable {
             }
 
             // Apply permissions if Vault exists
-            if (MMOItems.plugin.hasPermissions() && item.hasData(ItemStats.GRANTED_PERMISSIONS)) {
+            ArrayComponent<StringComponent> grantedPerms;
+            if (MMOItems.plugin.hasPermissions() && (grantedPerms = item.getComponent(ItemStats.GRANTED_PERMISSIONS)) != null) {
                 final Permission perms = MMOItems.plugin.getVault().getPermissions();
-                permissions.addAll(((StringListData) item.getData(ItemStats.GRANTED_PERMISSIONS)).getList());
+
+                // Add permission
+                grantedPerms.forEach(comp -> permissions.add(comp.getValue()));
+
+                // Upgrade current permissions
                 permissions.forEach(perm -> {
                     if (!perms.has(getPlayer(), perm))
                         perms.playerAdd(getPlayer(), perm);

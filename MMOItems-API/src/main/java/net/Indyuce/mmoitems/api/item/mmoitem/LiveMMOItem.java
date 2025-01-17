@@ -5,7 +5,7 @@ import java.util.logging.Level;
 import io.lumine.mythic.lib.api.item.ItemTag;
 import io.lumine.mythic.lib.api.item.SupportedNBTTagValues;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
-import net.Indyuce.mmoitems.stat.type.StatHistory;
+import net.Indyuce.mmoitems.stat.history.StatHistory;
 import org.bukkit.ChatColor;
 import org.bukkit.inventory.ItemStack;
 

@@ -119,5 +119,16 @@ public class PotionEffectComponent extends ObjectComponent {
         return List.of(TYPE, DURATION, LEVEL);
     }
 
+    @Override
+    public StatComponent clone() {
+        PotionEffectComponent clone = new PotionEffectComponent();
+
+        clone.type = StatComponent.clone(type);
+        clone.duration = StatComponent.clone(duration);
+        clone.level = StatComponent.clone(level);
+
+        return clone;
+    }
+
     //endregion
 }

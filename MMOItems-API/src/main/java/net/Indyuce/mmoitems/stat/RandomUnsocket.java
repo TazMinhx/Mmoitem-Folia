@@ -14,9 +14,9 @@ import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.Indyuce.mmoitems.api.util.message.Message;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.behaviour.ConsumableItemInteraction;
-import net.Indyuce.mmoitems.stat.data.DoubleData;
-import net.Indyuce.mmoitems.stat.data.GemSocketsData;
-import net.Indyuce.mmoitems.stat.data.GemstoneData;
+import net.Indyuce.mmoitems.stat.component.builtin.DoubleComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.composite.GemstoneComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.composite.GemstonesComponent;
 import net.Indyuce.mmoitems.stat.type.DoubleStat;
 import net.Indyuce.mmoitems.util.MMOUtils;
 import net.Indyuce.mmoitems.util.Pair;
@@ -65,9 +65,8 @@ public class RandomUnsocket extends DoubleStat implements ConsumableItemInteract
          * No Gemstones? No service
          */
         MMOItem mmoVol = new VolatileMMOItem(target);
-        if (!mmoVol.hasData(ItemStats.GEM_SOCKETS)) { return false; }
-        GemSocketsData mmoGems = (GemSocketsData) mmoVol.getData(ItemStats.GEM_SOCKETS);
-        if (mmoGems == null || mmoGems.getGemstones().size() == 0) { return false; }
+        GemstonesComponent mmoGems = mmoVol.getComponent(ItemStats.GEM_SOCKETS);
+        if (mmoGems == null || mmoGems.getGemstones().isEmpty()) return false;
         Player player = playerData.getPlayer();
 
         /*
@@ -76,13 +75,13 @@ public class RandomUnsocket extends DoubleStat implements ConsumableItemInteract
          * Cancel if no gem could be extracted.
          */
         MMOItem mmo = new LiveMMOItem(target);
-        List<Pair<GemstoneData, MMOItem>> mmoGemStones = mmo.extractGemstones();
+        List<Pair<GemstoneComponent, MMOItem>> mmoGemStones = mmo.extractGemstones();
         if (mmoGemStones.isEmpty()) {
             Message.RANDOM_UNSOCKET_GEM_TOO_OLD.format(ChatColor.YELLOW, "#item#", MMOUtils.getDisplayName(event.getCurrentItem())).send(player);
             return false; }
 
         // Get removed gems amount
-        DoubleData unsocket = (DoubleData) consumable.getMMOItem().getData(ItemStats.RANDOM_UNSOCKET);
+        DoubleComponent unsocket =  consumable.getMMOItem().getComponent(ItemStats.RANDOM_UNSOCKET);
         int s = 1;  if (unsocket != null) { s = SilentNumbers.floor(unsocket.getValue()); }
         //GEM//for (String str : SilentNumbers.transcribeList(mmoGemStones, (lam) -> "\u00a73Found \u00a77 " + ((MMOItem) lam).getType().getId() + " " + ((MMOItem) lam).getId() )) { MMOItems.log(str); };
 
@@ -102,9 +101,9 @@ public class RandomUnsocket extends DoubleStat implements ConsumableItemInteract
             if (randomGem >= mmoGemStones.size()) { randomGem = mmoGemStones.size() - 1;}
 
             // Choose gem
-            final Pair<GemstoneData, MMOItem> pair = mmoGemStones.get(randomGem);
+            final Pair<GemstoneComponent, MMOItem> pair = mmoGemStones.get(randomGem);
             final MMOItem gem = pair.getValue();
-            final GemstoneData gemData = pair.getKey();
+            final GemstoneComponent gemData = pair.getKey();
 
             mmoGemStones.remove(randomGem);
             //GEM//MMOItems.log("\u00a73   *\u00a77 Chose to remove\u00a7b " + gem.getType() + " " + gem.getId());
@@ -120,15 +119,10 @@ public class RandomUnsocket extends DoubleStat implements ConsumableItemInteract
 
                     // Drop
                     items2Drop.add(builtGem);
-                    String chosenColor;
-                    if (gemData.getSocketColor() != null) {
-                        //GEM//MMOItems.log("\u00a7b   *\u00a77 Restored slot\u00a7e " + gem.getAsGemColor());
-                        chosenColor = gemData.getSocketColor(); } else {
-                        //GEM//MMOItems.log("\u00a7b   *\u00a77 Restored slot\u00a76 " + GemSocketsData.getUncoloredGemSlot() + " \u00a78(Uncolored Def)");
-                        chosenColor = GemSocketsData.getUncoloredGemSlot(); }
+                    String chosenColor = gemData.getSocketColor() != null ? gemData.getSocketColor() : GemSockets.getUncoloredGemSlot();
 
                     // Unregister
-                    mmo.removeGemStone(gemData.getHistoricUUID(), chosenColor);
+                    mmo.removeGemstone(gemData.getUniqueId(), chosenColor);
 
                     // Gem Removal Count Decreased
                     s--;
@@ -142,7 +136,7 @@ public class RandomUnsocket extends DoubleStat implements ConsumableItemInteract
 
         // Replace
         //HSY//MMOItems.log(" \u00a73-\u00a7a- \u00a77Gem Unsocketing Recalculation \u00a73-\u00a7a-\u00a73-\u00a7a-\u00a73-\u00a7a-\u00a73-\u00a7a-");
-        mmo.setData(ItemStats.GEM_SOCKETS, mmo.computeStatHistory(ItemStats.GEM_SOCKETS).recalculate(mmo.getUpgradeLevel()));
+        mmo.setComponent(ItemStats.GEM_SOCKETS, mmo.computeStatHistory(ItemStats.GEM_SOCKETS).recalculate(mmo.getUpgradeLevel()));
         //GEM//MMOItems.log("\u00a7b*\u00a77 Final at \u00a7b" + ((GemSocketsData) mmo.getData(ItemStats.GEM_SOCKETS)).getEmptySlots().size() + " Empty\u00a77 and \u00a7e" + ((GemSocketsData) mmo.getData(ItemStats.GEM_SOCKETS)).getGemstones().size() + " Gems");
         event.setCurrentItem(mmo.newBuilder().build());
 

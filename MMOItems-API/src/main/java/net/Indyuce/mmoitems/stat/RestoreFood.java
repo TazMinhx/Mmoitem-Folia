@@ -7,7 +7,7 @@ import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.api.item.mmoitem.VolatileMMOItem;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.behaviour.PlayerConsumable;
-import net.Indyuce.mmoitems.stat.data.DoubleData;
+import net.Indyuce.mmoitems.stat.component.builtin.DoubleComponent;
 import net.Indyuce.mmoitems.stat.type.DoubleStat;
 import net.Indyuce.mmoitems.stat.yaml.SyntaxAdapter;
 import net.Indyuce.mmoitems.util.MMOUtils;
@@ -37,13 +37,9 @@ public class RestoreFood extends DoubleStat implements PlayerConsumable {
 
     @Override
     public void onConsume(@NotNull VolatileMMOItem mmo, @NotNull Player player, boolean vanillaEating) {
+        DoubleComponent d = mmo.getComponent(this);
+        if (d == null) return;
 
-        // No data no service
-        if (!mmo.hasData(ItemStats.RESTORE_FOOD))
-            return;
-
-        // Get value
-        DoubleData d = (DoubleData) mmo.getData(ItemStats.RESTORE_FOOD);
         int actualValue = SilentNumbers.ceil(d.getValue() - (vanillaEating ? getFoodRestored(mmo.getNBT().getItem()) : 0));
 
         // Any food being provided?

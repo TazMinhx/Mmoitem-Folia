@@ -11,7 +11,15 @@ import java.util.Spliterator;
 import java.util.function.Consumer;
 
 public class ArrayComponent<C extends StatComponent> extends StatComponent implements Iterable<C> {
-    private final List<C> components = new ArrayList<>();
+    private final List<C> components;
+
+    public ArrayComponent() {
+        this(new ArrayList<>());
+    }
+
+    public ArrayComponent(List<C> components) {
+        this.components = components;
+    }
 
     @Nullable
     public C getComponent(int index) {
@@ -33,6 +41,21 @@ public class ArrayComponent<C extends StatComponent> extends StatComponent imple
     public void forEach(Consumer<? super C> action) {
         for (C component : components)
             action.accept(component);
+    }
+
+    @Override
+    public boolean isEmpty() {
+        return components.isEmpty();
+    }
+
+    @Override
+    public StatComponent clone() {
+        ArrayComponent<C> clone = new ArrayComponent<>();
+
+        for (StatComponent component : components)
+            clone.components.add((C) component.clone());
+
+        return clone;
     }
 
     @Override

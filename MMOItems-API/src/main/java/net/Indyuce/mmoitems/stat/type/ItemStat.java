@@ -55,6 +55,8 @@ public abstract class ItemStat<C extends StatComponent> {
      */
     private boolean itemMetaSaved = true;
 
+    private boolean mergeable;
+
     /**
      * @see #readTranslationFile(ConfigurationSection)
      */
@@ -126,6 +128,14 @@ public abstract class ItemStat<C extends StatComponent> {
 
     public void setDisplayInLore(boolean displayInLore) {
         this.displayInLore = displayInLore;
+    }
+
+    public boolean isMergeable() {
+        return mergeable;
+    }
+
+    public void setMergeable(boolean mergeable) {
+        this.mergeable = mergeable;
     }
 
     public boolean displaysInLore() {
@@ -426,8 +436,8 @@ public abstract class ItemStat<C extends StatComponent> {
      * @author gunging
      */
     @NotNull
-    public StatData getClearStatData() {
-        throw new RuntimeException("not called anymore");
+    public C generateEmptyComponent() {
+        return (C) getComponentType().generateEmptyComponent();
     }
 
     //region Util Methods for NBT application and reading

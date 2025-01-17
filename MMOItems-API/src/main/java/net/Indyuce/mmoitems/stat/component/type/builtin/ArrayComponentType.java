@@ -113,7 +113,7 @@ public class ArrayComponentType<C extends StatComponent>
     @Override
     public Object inputToConfig(@NotNull String playerInput) {
         // TODO make it possible to input this
-        throw new RuntimeException("Cannot input non terminal component type");
+        throw new RuntimeException("Cannot directly input arrays");
     }
 
     /*

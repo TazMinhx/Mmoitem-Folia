@@ -21,6 +21,16 @@ public class BooleanComponent extends StatComponent implements Mergeable<Boolean
     }
 
     @Override
+    public boolean isEmpty() {
+        return !value;
+    }
+
+    @Override
+    public StatComponent clone() {
+        return new BooleanComponent(value);
+    }
+
+    @Override
     public void merge(BooleanComponentType componentType, BooleanComponent component) {
         switch (componentType.mergeMecanism) {
             case OR:

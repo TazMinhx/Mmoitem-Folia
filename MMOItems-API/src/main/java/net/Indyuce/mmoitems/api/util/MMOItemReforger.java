@@ -14,8 +14,8 @@ import net.Indyuce.mmoitems.api.item.template.MMOItemTemplate;
 import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.Indyuce.mmoitems.api.player.RPGPlayer;
 import net.Indyuce.mmoitems.stat.data.DoubleData;
+import net.Indyuce.mmoitems.stat.history.StatHistory;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
-import net.Indyuce.mmoitems.stat.type.StatHistory;
 import org.apache.commons.lang.Validate;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -119,7 +119,7 @@ public class MMOItemReforger {
 
     /**
      * @return The meta of {@link #getStack()} but without that
-     * pesky {@link Nullable} annotation.
+     *         pesky {@link Nullable} annotation.
      */
     @NotNull
     @Deprecated
@@ -167,8 +167,8 @@ public class MMOItemReforger {
 
     /**
      * @return The MMOItem being updated. For safety, it should be cloned,
-     * in case any plugin decides to make changes in it... though
-     * this should be entirely for <b>reading purposes only</b>.
+     *         in case any plugin decides to make changes in it... though
+     *         this should be entirely for <b>reading purposes only</b>.
      */
     @SuppressWarnings({"NullableProblems", "ConstantConditions"})
     @NotNull
@@ -206,7 +206,7 @@ public class MMOItemReforger {
 
     /**
      * @return The Updated version of the MMOItem, with
-     * its revised stats.
+     *         its revised stats.
      */
     @SuppressWarnings({"NullableProblems", "ConstantConditions"})
     @NotNull
@@ -225,7 +225,7 @@ public class MMOItemReforger {
     /**
      * @return If this is a loaded template. That's all required.
      * @deprecated Ambigous method, not finding a corresponding item
-     * template isn't the only fail factor.
+     *         template isn't the only fail factor.
      */
     @Deprecated
     public boolean canReforge() {
@@ -314,7 +314,7 @@ public class MMOItemReforger {
 
     /**
      * @return The item level modifying the values of RandomStatData
-     * upon creating a new MMOItem from the template.
+     *         upon creating a new MMOItem from the template.
      */
     public int getGenerationItemLevel() {
         return generationItemLevel;
@@ -385,17 +385,16 @@ public class MMOItemReforger {
         // Properly recalculate all based on histories
         for (StatHistory hist : getFreshMMOItem().getStatHistories())
             // Recalculate that shit
-            getFreshMMOItem().setData(hist.getItemStat(), hist.recalculate(getFreshMMOItem().getUpgradeLevel()));
+            getFreshMMOItem().setComponent(hist.getItemStat(), hist.recalculate(getFreshMMOItem().getUpgradeLevel()));
 
         if (getFreshMMOItem().hasUpgradeTemplate())
-
             for (ItemStat stat : getFreshMMOItem().getUpgradeTemplate().getKeys()) {
 
                 // That stat yes
                 StatHistory hist = getFreshMMOItem().computeStatHistory(stat);
 
                 // Recalculate that shit
-                getFreshMMOItem().setData(hist.getItemStat(), hist.recalculate(getFreshMMOItem().getUpgradeLevel()));
+                getFreshMMOItem().setComponent(hist.getItemStat(), hist.recalculate(getFreshMMOItem().getUpgradeLevel()));
             }
 
         // Build ItemStack

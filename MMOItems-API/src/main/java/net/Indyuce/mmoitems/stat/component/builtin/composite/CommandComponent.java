@@ -1,5 +1,6 @@
 package net.Indyuce.mmoitems.stat.component.builtin.composite;
 
+import com.sun.tools.javac.util.List;
 import net.Indyuce.mmoitems.stat.annotation.InvalidComponentKeyException;
 import net.Indyuce.mmoitems.stat.component.StatComponent;
 import net.Indyuce.mmoitems.stat.component.builtin.BooleanComponent;
@@ -97,7 +98,19 @@ public class CommandComponent extends ObjectComponent {
     @NotNull
     @Override
     public Collection<String> getComponentKeys() {
-        return null;
+        return List.of(COMMAND, DELAY, CONSOLE, OP);
+    }
+
+    @Override
+    public StatComponent clone() {
+        CommandComponent clone = new CommandComponent();
+
+        clone.command = StatComponent.clone(command);
+        clone.delay = StatComponent.clone(delay);
+        clone.console = StatComponent.clone(console);
+        clone.op = StatComponent.clone(op);
+
+        return clone;
     }
 
     //endregion

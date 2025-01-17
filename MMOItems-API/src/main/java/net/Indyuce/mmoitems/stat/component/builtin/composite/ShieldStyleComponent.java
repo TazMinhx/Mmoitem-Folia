@@ -18,7 +18,7 @@ import java.util.function.BiConsumer;
 
 public class ShieldStyleComponent extends ObjectComponent {
     private StringComponent baseColor;
-    private ArrayComponent<ShieldPatternComponent> patterns;
+    private ArrayComponent<ShieldPatternComponent> layers;
 
     public ShieldStyleComponent() {
         // Empty constructor
@@ -47,19 +47,19 @@ public class ShieldStyleComponent extends ObjectComponent {
         return baseColor == null ? null : DyeColor.valueOf(baseColor.getValue());
     }
 
-    public void setPatterns(@Nullable ArrayComponent<ShieldPatternComponent> patterns) {
-        this.patterns = patterns;
+    public void setLayers(@Nullable ArrayComponent<ShieldPatternComponent> layers) {
+        this.layers = layers;
     }
 
     @Nullable
-    public ArrayComponent<ShieldPatternComponent> getPatterns() {
-        return patterns;
+    public ArrayComponent<ShieldPatternComponent> getLayers() {
+        return layers;
     }
 
     @NotNull
     public List<Pattern> patternsToBukkit() {
         List<Pattern> list = new ArrayList<>();
-        if (patterns != null) for (ShieldPatternComponent layer : patterns.asList())
+        if (layers != null) for (ShieldPatternComponent layer : layers.asList())
             try {
                 list.add(layer.toBukkit());
             } catch (NullPointerException exception) {
@@ -69,9 +69,9 @@ public class ShieldStyleComponent extends ObjectComponent {
     }
 
     public void patternsFromBukkit(List<Pattern> patterns) {
-        this.patterns = new ArrayComponent<>();
+        this.layers = new ArrayComponent<>();
         for (Pattern pattern : patterns)
-            this.patterns.asList().add(new ShieldPatternComponent(pattern));
+            this.layers.asList().add(new ShieldPatternComponent(pattern));
     }
 
     //endregion
@@ -85,7 +85,7 @@ public class ShieldStyleComponent extends ObjectComponent {
                 baseColor = (StringComponent) component;
                 return;
             case LAYERS:
-                patterns = (ArrayComponent<ShieldPatternComponent>) component;
+                layers = (ArrayComponent<ShieldPatternComponent>) component;
                 return;
             default:
                 throw new InvalidComponentKeyException(this, key);
@@ -99,7 +99,7 @@ public class ShieldStyleComponent extends ObjectComponent {
             case BASE_COLOR:
                 return baseColor;
             case LAYERS:
-                return patterns;
+                return layers;
             default:
                 throw new InvalidComponentKeyException(this, key);
         }
@@ -108,13 +108,23 @@ public class ShieldStyleComponent extends ObjectComponent {
     @Override
     public void forEachComponent(@NotNull BiConsumer<String, StatComponent> action) {
         if (baseColor != null) action.accept(BASE_COLOR, baseColor);
-        if (patterns != null) action.accept(LAYERS, patterns);
+        if (layers != null) action.accept(LAYERS, layers);
     }
 
     @NotNull
     @Override
     public Collection<String> getComponentKeys() {
         return List.of(BASE_COLOR, LAYERS);
+    }
+
+    @Override
+    public StatComponent clone() {
+        ShieldStyleComponent clone = new ShieldStyleComponent();
+
+        clone.baseColor = StatComponent.clone(baseColor);
+        clone.layers = StatComponent.clone(layers);
+
+        return clone;
     }
 
     //endregion

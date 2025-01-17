@@ -9,6 +9,8 @@ import net.Indyuce.mmoitems.stat.component.type.builtin.NumberComponentType;
 import net.Indyuce.mmoitems.stat.data.DoubleData;
 import net.Indyuce.mmoitems.stat.data.type.StatData;
 import net.Indyuce.mmoitems.stat.data.type.UpgradeInfo;
+import net.Indyuce.mmoitems.stat.type.extra.Previewable;
+import net.Indyuce.mmoitems.stat.type.extra.Upgradable;
 import org.bukkit.Material;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -26,6 +28,8 @@ public class IntegerStat extends ItemStat<IntegerComponent> implements Previewab
                 .icon(mat)
                 .trimdesc(lore)
                 .build());
+
+        setMergeable(true);
     }
 
     @Nullable
@@ -42,7 +46,7 @@ public class IntegerStat extends ItemStat<IntegerComponent> implements Previewab
     public void write(ItemStackBuilder builder, @NotNull IntegerComponent component) {
         if (component.getValue() == 0) return;
 
-        // TODO same thing as doubles you know what i mean
+        // TODO same thing as doubles you know what i mean (non zero rules?)
 
         writeIntToNbt(builder, component);
 

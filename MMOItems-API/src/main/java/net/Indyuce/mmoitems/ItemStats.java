@@ -1,8 +1,6 @@
 package net.Indyuce.mmoitems;
 
-import com.archyx.aureliumskills.acf.annotation.CommandCompletion;
 import io.lumine.mythic.lib.version.VMaterial;
-import net.Indyuce.mmoitems.command.mmoitems.AbilityCommandTreeNode;
 import net.Indyuce.mmoitems.stat.*;
 import net.Indyuce.mmoitems.stat.block.*;
 import net.Indyuce.mmoitems.stat.component.builtin.*;
@@ -42,7 +40,7 @@ public class ItemStats {
     public static final ItemStat<StringComponent> GEN_TEMPLATE = new GenTemplate();
 
     public static final ItemStat<StringComponent> DISPLAYED_TYPE = new DisplayedType();
-    public static final ItemStat ENCHANTS = new Enchants();
+    public static final Enchants ENCHANTS = new Enchants();
     public static final ItemStat<BooleanComponent> HIDE_ENCHANTS = new HideEnchants();
     public static final ItemStat<ArrayComponent<StringComponent>> PERMISSION = new Permission();
     public static final ItemStat<ObjectComponent> ITEM_PARTICLES = new ItemParticles();
@@ -83,7 +81,7 @@ public class ItemStats {
     public static final ItemStat PARRY_COOLDOWN_REDUCTION = new DoubleStat("PARRY_COOLDOWN_REDUCTION", Material.BUCKET, "Parry Cooldown Reduction", new String[]{"Reduces the parrying cooldown (%)."}, new String[]{"!miscellaneous", "!block", "all"}).setCategory(StatCategories.OFFENSE);
     public static final ItemStat COOLDOWN_REDUCTION = new DoubleStat("COOLDOWN_REDUCTION", Material.BOOK, "Cooldown Reduction", new String[]{"Reduces cooldowns of item and player skills (%)."}).setCategory(StatCategories.OFFENSE);
     public static final ItemStat RANGE = new DoubleStat("RANGE", Material.STICK, "Range", new String[]{"The range of your item attacks."}, new String[]{"staff", "whip", "wand", "musket", "gem_stone"}).setCategory(StatCategories.RANGED_WEAPONS);
-    public static final ItemStat MANA_COST = new ManaCost();
+    public static final DoubleStat MANA_COST = new ManaCost();
     public static final ItemStat STAMINA_COST = new DoubleStat("STAMINA_COST", Material.LIGHT_GRAY_DYE, "Stamina Cost", new String[]{"Stamina spent by your weapon to be used."}, new String[]{"weapon"}).setCategory(StatCategories.USE_COST);
     public static final ItemStat ARROW_VELOCITY = new DoubleStat("ARROW_VELOCITY", Material.ARROW, "Arrow Velocity", new String[]{"Determines how far your", "weapon can shoot.", "Default: 1.0"}, new String[]{"gem_stone", "bow", "crossbow"}).setCategory(StatCategories.RANGED_WEAPONS);
     public static final ItemStat ARROW_POTION_EFFECTS = new ArrowPotionEffects();
@@ -125,37 +123,36 @@ public class ItemStats {
     public static final ItemStat DROP_ON_DEATH = new DisableDeathDrop();
     public static final ItemStat HIDE_DURABILITY_BAR = new HideDurabilityBar();
 
-    public static final ItemStat// Extra Attributes (1.20.2+)
-            MAX_ABSORPTION = new MaxAbsorption();
-    public static final ItemStat BLOCK_BREAK_SPEED = new BlockBreakSpeed();
-    public static final ItemStat BLOCK_INTERACTION_RANGE = new BlockInteractionRange();
-    public static final ItemStat ENTITY_INTERACTION_RANGE = new EntityInteractionRange();
-    public static final ItemStat FALL_DAMAGE_MULTIPLIER = new FallDamageMultiplier();
-    public static final ItemStat GRAVITY = new Gravity();
-    public static final ItemStat JUMP_STRENGTH = new JumpStrength();
-    public static final ItemStat SAFE_FALL_DISTANCE = new SafeFallDistance();
-    public static final ItemStat SCALE = new Scale();
-    public static final ItemStat STEP_HEIGHT = new StepHeight();
-    public static final ItemStat BURNING_TIME = new BurningTime();
-    public static final ItemStat EXPLOSION_KNOCKBACK_RESISTANCE = new ExplosionKnockbackResistance();
-    public static final ItemStat MINING_EFFICIENCY = new MiningEfficiency();
-    public static final ItemStat MOVEMENT_EFFICIENCY = new MovementEfficiency();
-    public static final ItemStat OXYGEN_BONUS = new OxygenBonus();
-    public static final ItemStat SNEAKING_SPEED = new SneakingSpeed();
-    public static final ItemStat SUBMERGED_MINING_SPEED = new SubmergedMiningSpeed();
-    public static final ItemStat SWEEPING_DAMAGE_RATIO = new SweepingDamageRatio();
-    public static final ItemStat WATER_MOVEMENT_EFFICIENCY = new WaterMovementEfficiency();
+    // Extra Attributes (1.20.2+)
+    public static final DoubleStat MAX_ABSORPTION = new MaxAbsorption();
+    public static final DoubleStat BLOCK_BREAK_SPEED = new BlockBreakSpeed();
+    public static final DoubleStat BLOCK_INTERACTION_RANGE = new BlockInteractionRange();
+    public static final DoubleStat ENTITY_INTERACTION_RANGE = new EntityInteractionRange();
+    public static final DoubleStat FALL_DAMAGE_MULTIPLIER = new FallDamageMultiplier();
+    public static final DoubleStat GRAVITY = new Gravity();
+    public static final DoubleStat JUMP_STRENGTH = new JumpStrength();
+    public static final DoubleStat SAFE_FALL_DISTANCE = new SafeFallDistance();
+    public static final DoubleStat SCALE = new Scale();
+    public static final DoubleStat STEP_HEIGHT = new StepHeight();
+    public static final DoubleStat BURNING_TIME = new BurningTime();
+    public static final DoubleStat EXPLOSION_KNOCKBACK_RESISTANCE = new ExplosionKnockbackResistance();
+    public static final DoubleStat MINING_EFFICIENCY = new MiningEfficiency();
+    public static final DoubleStat MOVEMENT_EFFICIENCY = new MovementEfficiency();
+    public static final DoubleStat OXYGEN_BONUS = new OxygenBonus();
+    public static final DoubleStat SNEAKING_SPEED = new SneakingSpeed();
+    public static final DoubleStat SUBMERGED_MINING_SPEED = new SubmergedMiningSpeed();
+    public static final DoubleStat SWEEPING_DAMAGE_RATIO = new SweepingDamageRatio();
+    public static final DoubleStat WATER_MOVEMENT_EFFICIENCY = new WaterMovementEfficiency();
 
-    public static final ItemStat// Permanent Effects
-            PERM_EFFECTS = new PermanentEffects();
-    public static final ItemStat GRANTED_PERMISSIONS = new GrantedPermissions();
+    public static final PermanentEffects PERM_EFFECTS = new PermanentEffects();
+    public static final StringListStat GRANTED_PERMISSIONS = new GrantedPermissions();
 
-    public static final ItemStat// Consumable Stats
-            RESTORE_HEALTH = new RestoreHealth();
-    public static final ItemStat RESTORE_FOOD = new RestoreFood();
-    public static final ItemStat RESTORE_SATURATION = new RestoreSaturation();
-    public static final ItemStat RESTORE_MANA = new RestoreMana();
-    public static final ItemStat RESTORE_STAMINA = new RestoreStamina();
+    // Consumable Stats
+    public static final DoubleStat RESTORE_HEALTH = new RestoreHealth();
+    public static final DoubleStat RESTORE_FOOD = new RestoreFood();
+    public static final DoubleStat RESTORE_SATURATION = new RestoreSaturation();
+    public static final DoubleStat RESTORE_MANA = new RestoreMana();
+    public static final DoubleStat RESTORE_STAMINA = new RestoreStamina();
     public static final ItemStat CAN_IDENTIFY = new CanIdentify();
     public static final ItemStat CAN_DECONSTRUCT = new CanDeconstruct();
     public static final ItemStat CAN_DESKIN = new CanDeskin();
@@ -183,7 +180,7 @@ public class ItemStats {
     public static final ItemStat BOUNCING_CRACK = new BooleanStat("BOUNCING_CRACK", Material.COBBLESTONE_WALL, "Bouncing Crack", "When toggled on, your tool will also break nearby blocks.", new String[]{"tool"}).setCategory(StatCategories.TOOLS);
     public static final ItemStat PICKAXE_POWER = new PickaxePower();
     //public static final ItemStatCUSTOM_SOUNDS = new CustomSounds(),
-            //ELEMENTS = new Elements(),
+    //ELEMENTS = new Elements(),
     public static final ItemStat<ArrayComponent<CommandComponent>> COMMANDS = new Commands();
     //   STAFF_SPIRIT = new StaffSpiritStat(),
     public static final ItemStat<StringComponent> LUTE_ATTACK_SOUND = new LuteAttackSoundStat();
@@ -227,7 +224,7 @@ public class ItemStats {
     public static final ItemStat<ArrayComponent<StringComponent>> NAME_PREFIXES = new DisplayNamePrefixes();
     public static final ItemStat<ArrayComponent<StringComponent>> NAME_SUFFIXES = new DisplayNameSuffixes();
     public static final ItemStat<ObjectComponent> SOULBOUND = new Soulbound();
-    public static final ItemStat<IntegerComponent> CUSTOM_DURABILITY = new CustomDurability();
-    public static final ItemStat<IntegerComponent> ITEM_LEVEL = new ItemLevel();
-    public static final ItemStat<IntegerComponent> BROWSER_DISPLAY_IDX = new BrowserDisplayIDX();
+    public static final IntegerStat CUSTOM_DURABILITY = new CustomDurability();
+    public static final IntegerStat ITEM_LEVEL = new ItemLevel();
+    public static final IntegerStat BROWSER_DISPLAY_IDX = new BrowserDisplayIDX();
 }

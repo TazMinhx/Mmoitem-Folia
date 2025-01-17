@@ -4,5 +4,14 @@ import net.Indyuce.mmoitems.stat.component.StatComponent;
 import net.Indyuce.mmoitems.stat.component.model.Model;
 
 public class VoidComponent extends StatComponent implements Model<VoidComponent> {
-    // On se fait chier par ici
+
+    @Override
+    public boolean isEmpty() {
+        throw new RuntimeException("Not supported");
+    }
+
+    @Override
+    public StatComponent clone() {
+        throw new RuntimeException("Not supported");
+    }
 }

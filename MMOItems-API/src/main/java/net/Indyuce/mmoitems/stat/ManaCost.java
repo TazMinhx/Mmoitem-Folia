@@ -9,7 +9,7 @@ import net.Indyuce.mmoitems.api.util.message.Message;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.behaviour.ItemRestriction;
 import net.Indyuce.mmoitems.stat.behaviour.PlayerConsumable;
-import net.Indyuce.mmoitems.stat.data.DoubleData;
+import net.Indyuce.mmoitems.stat.component.builtin.DoubleComponent;
 import net.Indyuce.mmoitems.stat.type.DoubleStat;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -24,30 +24,26 @@ import org.jetbrains.annotations.NotNull;
  */
 @HasCategory(cat = "use_cost")
 public class ManaCost extends DoubleStat implements ItemRestriction, PlayerConsumable {
-
     public ManaCost() {
-        super("MANA_COST", Material.LAPIS_LAZULI, "Mana Cost", new String[]{"Mana spent by your weapon to be used."}, new String[]{"weapon"});
+        super("MANA_COST", Material.LAPIS_LAZULI, "Mana Cost", "Mana spent by your weapon to be used.", new String[]{"weapon"});
     }
 
     @Override
     public boolean canUse(RPGPlayer player, NBTItem item, boolean message) {
         // No data no service
-        if (!item.hasTag(ItemStats.MANA_COST.getNBTPath()))
-            return true;
         double manaCost = item.getDouble(ItemStats.MANA_COST.getNBTPath());
-        boolean hasMana = manaCost > 0 && player.getMana() >= manaCost;
-        if (!hasMana)
-            Message.NOT_ENOUGH_MANA.format(ChatColor.RED).send(player.getPlayer());
-        return hasMana;
+        if (manaCost <= 0) return true;
+
+        boolean result = manaCost > 0 && player.getMana() >= manaCost;
+        if (!result) Message.NOT_ENOUGH_MANA.format(ChatColor.RED).send(player.getPlayer());
+        return result;
     }
 
     @Override
     public void onConsume(@NotNull VolatileMMOItem mmo, @NotNull Player player, boolean vanillaEating) {
-        // No data no service
-        if (!mmo.hasData(ItemStats.MANA_COST)) return;
+        DoubleComponent d = mmo.getComponent(this);
+        if (d == null) return;
 
-        // Get value
-        DoubleData d = (DoubleData) mmo.getData(ItemStats.MANA_COST);
         if (d.getValue() > 0) {
             final RPGPlayer rpgPlayer = PlayerData.get(player).getRPG();
             rpgPlayer.setMana(rpgPlayer.getMana() - d.getValue());

@@ -5,7 +5,7 @@ import net.Indyuce.mmoitems.api.item.mmoitem.VolatileMMOItem;
 import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.behaviour.PlayerConsumable;
-import net.Indyuce.mmoitems.stat.data.DoubleData;
+import net.Indyuce.mmoitems.stat.component.builtin.DoubleComponent;
 import net.Indyuce.mmoitems.stat.type.DoubleStat;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -24,9 +24,9 @@ public class RestoreMana extends DoubleStat implements PlayerConsumable {
 
     @Override
     public void onConsume(@NotNull VolatileMMOItem mmo, @NotNull Player player, boolean vanillaEating) {
-        if (!mmo.hasData(ItemStats.RESTORE_MANA)) return;
+        final DoubleComponent d = mmo.getComponent(ItemStats.RESTORE_MANA);
+        if (d == null) return;
 
-        final DoubleData d = (DoubleData) mmo.getData(ItemStats.RESTORE_MANA);
         if (d.getValue() != 0) PlayerData.get(player).getRPG().giveMana(d.getValue());
     }
 }

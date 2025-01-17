@@ -22,7 +22,7 @@ import net.Indyuce.mmoitems.api.item.template.MMOItemTemplate;
 import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.Indyuce.mmoitems.api.util.message.FFPMMOItems;
 import net.Indyuce.mmoitems.stat.Enchants;
-import net.Indyuce.mmoitems.stat.data.EnchantListData;
+import net.Indyuce.mmoitems.stat.component.builtin.composite.EnchantMapComponent;
 import net.Indyuce.mmoitems.stat.data.GemSocketsData;
 import org.bukkit.Material;
 import org.bukkit.enchantments.Enchantment;
@@ -572,11 +572,11 @@ public class CustomSmithingRecipe extends MythicRecipeOutput {
         /*
          * Things must be merged:
          *
-         * 1 Gem Stones - Checks which gem stones can still fit
+         * 1 Gem Stones - Checks which gemstones can still fit
          *
          * 2 Upgrades - Performs an operation with the combination of them both
          *
-         * 3 Enchantments - Operation witht he combination of them both
+         * 3 Enchantments - Operation with the combination of them both
          */
 
         // Extract gemstones
@@ -628,9 +628,12 @@ public class CustomSmithingRecipe extends MythicRecipeOutput {
         if (getEnchantmentTreatment() != SmithingCombinationType.NONE) {
 
             // Get enchantment data
-            EnchantListData genEnchants = (EnchantListData) gen.getData(ItemStats.ENCHANTS); if (genEnchants == null) { genEnchants = (EnchantListData) ItemStats.ENCHANTS.getClearStatData(); }
-            EnchantListData itemEnchants = item != null ? (EnchantListData) item.getData(ItemStats.ENCHANTS) : Enchants.fromVanilla(itemStack);
-            EnchantListData ingotEnchants = ingot != null ? (EnchantListData) ingot.getData(ItemStats.ENCHANTS) : Enchants.fromVanilla(ingotStack);
+            EnchantMapComponent genEnchants = gen.getComponent(ItemStats.ENCHANTS);
+            if (genEnchants == null) {
+                genEnchants = ItemStats.ENCHANTS.generateEmptyComponent();
+            }
+            EnchantMapComponent itemEnchants = item != null ? item.getComponent(ItemStats.ENCHANTS) : Enchants.fromVanilla(itemStack);
+            EnchantMapComponent ingotEnchants = ingot != null ? ingot.getComponent(ItemStats.ENCHANTS) : Enchants.fromVanilla(ingotStack);
 
             // For every enchant
             for (Enchantment observedEnchantment : Enchantment.values()) {
@@ -650,11 +653,11 @@ public class CustomSmithingRecipe extends MythicRecipeOutput {
                     default:  if (genLevel == 0) { finalLevel = SilentNumbers.ceil((itemLevel + ingotLevel) / 2D); } else { finalLevel = SilentNumbers.ceil((itemLevel + ingotLevel + genLevel) / 3D); }  break; }
 
                 //ECH// MMOItems.log("§8Smith §8ENCH§7 Result: \u00a7a" + finalLevel);
-                genEnchants.addEnchant(observedEnchantment, finalLevel);
+                genEnchants.setLevel(observedEnchantment, finalLevel);
             }
 
             // Set data :wazowksibruhmoment:
-            gen.setData(ItemStats.ENCHANTS, genEnchants);
+            gen.setComponent(ItemStats.ENCHANTS, genEnchants);
         }
 
         // All right whats the level stuff up now

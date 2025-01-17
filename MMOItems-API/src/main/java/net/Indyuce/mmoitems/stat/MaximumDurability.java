@@ -14,7 +14,7 @@ import net.Indyuce.mmoitems.stat.component.builtin.IntegerComponent;
 import net.Indyuce.mmoitems.stat.data.DoubleData;
 import net.Indyuce.mmoitems.stat.data.MaterialData;
 import net.Indyuce.mmoitems.stat.type.IntegerStat;
-import net.Indyuce.mmoitems.stat.type.Upgradable;
+import net.Indyuce.mmoitems.stat.type.extra.Upgradable;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.Sound;

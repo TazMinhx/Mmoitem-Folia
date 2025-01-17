@@ -8,16 +8,13 @@ import net.Indyuce.mmoitems.api.item.template.MMOItemTemplate;
 import net.Indyuce.mmoitems.api.item.template.MMOItemTemplate.TemplateOption;
 import net.Indyuce.mmoitems.api.item.template.ModifierNode;
 import net.Indyuce.mmoitems.api.item.template.NameModifier;
-import net.Indyuce.mmoitems.api.item.template.NameModifier.ModifierType;
 import net.Indyuce.mmoitems.stat.component.StatComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.IntegerComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.StringComponent;
 import net.Indyuce.mmoitems.stat.component.model.builtin.StringModel;
-import net.Indyuce.mmoitems.stat.data.DoubleData;
-import net.Indyuce.mmoitems.stat.data.NameData;
-import net.Indyuce.mmoitems.stat.data.StringData;
 import net.Indyuce.mmoitems.stat.data.type.Mergeable;
 import net.Indyuce.mmoitems.stat.data.type.StatData;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
-import net.Indyuce.mmoitems.stat.type.StatHistory;
 import net.Indyuce.mmoitems.util.Buildable;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -68,10 +65,15 @@ public class MMOItemBuilder extends Buildable<MMOItem> {
         // Apply base item data
         template.getModels().forEach((stat, model) -> applyComponent((ItemStat) stat, stat.getComponentType().randomize(model, this)));
 
-        if (tier != null) mmoitem.setData(ItemStats.TIER, new StringData(tier.getId()));
-        if (level > 0) mmoitem.setData(ItemStats.ITEM_LEVEL, new DoubleData(level));
-        if (tier != null && tier.getTooltip() != null && !mmoitem.hasData(ItemStats.TOOLTIP))
-            mmoitem.setData(ItemStats.TOOLTIP, new StringData(tier.getTooltip().getId()));
+        // Apply tier
+        if (tier != null) mmoitem.setComponent(ItemStats.TIER, new StringComponent(tier.getId()));
+
+        // Apply level
+        if (level > 0) mmoitem.setComponent(ItemStats.ITEM_LEVEL, new IntegerComponent(level));
+
+        // Apply tier item tooltip if item has no tooltip.
+        if (tier != null && tier.getTooltip() != null && !mmoitem.hasComponent(ItemStats.TOOLTIP))
+            mmoitem.setComponent(ItemStats.TOOLTIP, StringComponent.tooltip(tier.getTooltip()));
 
         // Apply modifiers from the parent node
         if (!forDisplay && template.hasModifierGroup()) template.getModifierGroup().collect(this);
@@ -112,6 +114,8 @@ public class MMOItemBuilder extends Buildable<MMOItem> {
      */
     @Override
     protected MMOItem whenBuilt() {
+        /*
+        TODO name
         if (!nameModifiers.isEmpty()) {
 
             // Get name data
@@ -133,6 +137,7 @@ public class MMOItemBuilder extends Buildable<MMOItem> {
             // Recalculate name
             mmoitem.setData(ItemStats.NAME, hist.recalculate(mmoitem.getUpgradeLevel()));
         }
+        */
 
         return mmoitem;
     }
@@ -156,11 +161,11 @@ public class MMOItemBuilder extends Buildable<MMOItem> {
      * @param stat Stat owning the data
      * @param data StatData to apply
      */
-    public void addModifierData(@NotNull ItemStat stat, @NotNull StatData data, @NotNull UUID uuid) {
-        // TODO stop using ClearStatData
-        if (stat.getClearStatData() instanceof Mergeable)
-            mmoitem.computeStatHistory(stat).registerModifierBonus(uuid, data);
-        else mmoitem.setData(stat, data);
+    public <C extends StatComponent> void addModifierData(@NotNull ItemStat<C> stat, @NotNull C data, @NotNull UUID uuid) {
+        // TODO Merging
+        //if (stat.getClearStatData() instanceof Mergeable)
+        mmoitem.computeStatHistory(stat).registerModifierBonus(uuid, data);
+        //else mmoitem.setData(stat, data);
     }
 
     /**

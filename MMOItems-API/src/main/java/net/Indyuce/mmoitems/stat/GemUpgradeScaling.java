@@ -3,11 +3,9 @@ package net.Indyuce.mmoitems.stat;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.behaviour.GemStoneStat;
 import net.Indyuce.mmoitems.stat.component.type.builtin.StringComponentType;
-import net.Indyuce.mmoitems.stat.data.StringData;
 import net.Indyuce.mmoitems.stat.type.StringStat;
 import net.Indyuce.mmoitems.util.HintedString;
 import org.bukkit.Material;
-import org.jetbrains.annotations.NotNull;
 
 /**
  * Defines how gem stats will scale when the item they are put on upgrades.
@@ -22,7 +20,7 @@ public class GemUpgradeScaling extends StringStat implements GemStoneStat {
     /**
      * Can't be final as it is a plugin configuration option
      */
-    public static String defaultValue = SUBSEQUENT.getId();
+    public static String DEFAULT_VALUE = SUBSEQUENT.getId();
 
     public GemUpgradeScaling() {
         super("GEM_UPGRADE_SCALING", new String[]{"gem_stone"});
@@ -32,11 +30,5 @@ public class GemUpgradeScaling extends StringStat implements GemStoneStat {
                 .name("Gem Upgrade Scaling")
                 .trimdesc("Gem stones add their stats to items, but you may also upgrade your items via crafting stations or consumables.\n\u00a76Should this gem stone stats be affected by upgrading?")
                 .build());
-    }
-
-    @NotNull
-    @Override
-    public StringData getClearStatData() {
-        return new StringData(defaultValue);
     }
 }

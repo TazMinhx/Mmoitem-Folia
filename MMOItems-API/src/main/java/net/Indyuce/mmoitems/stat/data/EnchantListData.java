@@ -104,6 +104,8 @@ public class EnchantListData implements StatData, Mergeable<EnchantListData> {
         return true;
     }
 
+    /*
+    TODO enchants
     /**
      * todo We cannot yet assume (for a few months) that the Original Enchantment Data
      *   registered into the Stat History is actually true to the template (since it may
@@ -125,7 +127,7 @@ public class EnchantListData implements StatData, Mergeable<EnchantListData> {
      *   External: Enchanted manually by a player
      *
      * @param mmoItem The item, to provide context for adequate guessing.
-     */
+     *
     public void identifyTrueOriginalEnchantments(@NotNull MMOItem mmoItem) {
 
         //RFG//MMOItems.log(" \u00a7b> \u00a77Original Enchantments Upkeep");
@@ -138,7 +140,7 @@ public class EnchantListData implements StatData, Mergeable<EnchantListData> {
             return;
         }
 
-        EnchantListData mmoData = (EnchantListData) mmoItem.computeData(ItemStats.ENCHANTS);
+        EnchantListData mmoData = (EnchantListData) mmoItem.computeComponent(ItemStats.ENCHANTS);
 
         // 2: If it has data (It always has) and the amount of enchants is zero, the cached are Extraneous
         if (mmoData.getEnchants().size() == 0) {
@@ -193,4 +195,5 @@ public class EnchantListData implements StatData, Mergeable<EnchantListData> {
             mmoItem.mergeData(ItemStats.ENCHANTS, processed, null);
         }
     }
+     */
 }

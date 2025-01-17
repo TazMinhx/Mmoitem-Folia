@@ -26,7 +26,7 @@ public class MapModel<V extends StatComponent> implements Model<MapComponent<V>>
     }
 
     public MapComponent<V> randomize(MapComponentType<V> componentType, MMOItemBuilder builder) {
-        MapComponent<V> comp = new MapComponent<>();
+        MapComponent<V> comp = componentType.generateEmptyComponent();
 
         for (Map.Entry<String, Model<?>> entry : models.entrySet()) {
             comp.asMap().put(entry.getKey(), (V) ((ComponentType) componentType.getSubtype()).randomize(entry.getValue(), builder));

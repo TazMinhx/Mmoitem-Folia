@@ -6,7 +6,6 @@ import io.lumine.mythic.lib.util.PreloadedObject;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.item.build.MMOItemBuilder;
 import net.Indyuce.mmoitems.stat.component.model.Model;
-import net.Indyuce.mmoitems.stat.data.random.RandomStatData;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
 import org.apache.commons.lang.Validate;
 import org.bukkit.configuration.ConfigurationSection;
@@ -34,9 +33,6 @@ public class ModifierNode implements PreloadedObject {
     @Nullable
     private final List<ModifierNode> children;
 
-    @Deprecated
-    private final Map<ItemStat, RandomStatData> data;
-
     private static final Random RANDOM = new Random();
 
     /**
@@ -63,7 +59,7 @@ public class ModifierNode implements PreloadedObject {
             }
 
         // Post-load stat data
-        Validate.notNull(ModifierNode.this.data, "Internal error");
+        Validate.notNull(ModifierNode.this.models, "Internal error");
         final ConfigurationSection statSection = config.getConfigurationSection("stats");
         if (statSection != null) for (String key : statSection.getKeys(false))
             try {
@@ -127,7 +123,6 @@ public class ModifierNode implements PreloadedObject {
             max = config != null && config.contains("max") ? config.getInt("max") : referenceNode.max;
 
             // Modifier
-            data = referenceNode.data;
             models = referenceNode.models;
         }
 
@@ -143,7 +138,6 @@ public class ModifierNode implements PreloadedObject {
             postLoadAction.cacheConfig(config);
 
             // Modifier
-            this.data = new HashMap<>();
             this.models = new HashMap<>();
         }
     }
@@ -159,12 +153,6 @@ public class ModifierNode implements PreloadedObject {
 
     public double getChance() {
         return chance;
-    }
-
-    @NotNull
-    @Deprecated
-    public Map<ItemStat, RandomStatData> getItemData() {
-        return data;
     }
 
     @NotNull
@@ -219,7 +207,7 @@ public class ModifierNode implements PreloadedObject {
 
         // VANILLA MODIFIER SECTION
 
-        data.forEach((itemStat, statData) -> builder.addModifierData(itemStat, statData.randomize(builder), modifierId));
+        models.forEach((stat, model) -> builder.addModifierData((ItemStat) stat, stat.getComponentType().randomize(model, builder), modifierId));
 
         // MODIFIER GROUP SECTION
 

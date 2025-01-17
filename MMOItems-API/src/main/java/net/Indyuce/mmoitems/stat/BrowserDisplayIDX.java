@@ -5,7 +5,7 @@ import net.Indyuce.mmoitems.api.item.template.MMOItemTemplate;
 import net.Indyuce.mmoitems.api.util.NumericStatFormula;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.type.IntegerStat;
-import net.Indyuce.mmoitems.stat.type.TemplateOption;
+import net.Indyuce.mmoitems.stat.type.extra.TemplateOption;
 import org.bukkit.Material;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

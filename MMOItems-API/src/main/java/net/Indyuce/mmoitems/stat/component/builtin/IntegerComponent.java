@@ -1,5 +1,6 @@
 package net.Indyuce.mmoitems.stat.component.builtin;
 
+import net.Indyuce.mmoitems.stat.component.StatComponent;
 import net.Indyuce.mmoitems.stat.component.type.builtin.NumberComponentType;
 
 public class IntegerComponent extends NumberComponent {
@@ -22,6 +23,16 @@ public class IntegerComponent extends NumberComponent {
     public double doubleValue() {
         // Should not be called
         return value;
+    }
+
+    @Override
+    public boolean isEmpty() {
+        return value == 0;
+    }
+
+    @Override
+    public StatComponent clone() {
+        return new IntegerComponent(value);
     }
 
     @Override

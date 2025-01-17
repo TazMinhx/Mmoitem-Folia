@@ -9,8 +9,10 @@ import net.Indyuce.mmoitems.api.Type;
 import net.Indyuce.mmoitems.api.item.mmoitem.VolatileMMOItem;
 import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.Indyuce.mmoitems.api.util.message.Message;
+import net.Indyuce.mmoitems.stat.component.builtin.ArrayComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.MaterialComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.StringComponent;
 import net.Indyuce.mmoitems.stat.data.SkullTextureData;
-import net.Indyuce.mmoitems.stat.data.StringListData;
 import net.Indyuce.mmoitems.util.MMOUtils;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -20,8 +22,6 @@ import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.*;
 import org.jetbrains.annotations.NotNull;
-
-import java.util.List;
 
 public class ItemSkin extends UseItem {
     @Deprecated
@@ -46,42 +46,38 @@ public class ItemSkin extends UseItem {
         //SKIN//MMOItems.log("\u00a78SKIN \u00a7eCPT\u00a77 Applying onto " + MMOUtils.getDisplayName(target.getItem()));
 
         // Types compatibility check
-        if (mmoitem.hasData(ItemStats.COMPATIBLE_TYPES)) {
+        final ArrayComponent<StringComponent> acceptedTypes = mmoitem.getComponent(ItemStats.COMPATIBLE_TYPES);
+        if (acceptedTypes != null && !acceptedTypes.asList().isEmpty()) {
             //SKIN//MMOItems.log("\u00a78SKIN \u00a7eCPT\u00a77 Testing that TYPE is compatible: ");
-            final List<String> acceptedTypes = ((StringListData) mmoitem.getData(ItemStats.COMPATIBLE_TYPES)).getList();
-            if (acceptedTypes.size() > 0 && acceptedTypes.stream().noneMatch(s -> s.equalsIgnoreCase(targetType.getId()))) {
+            if (acceptedTypes.asList().stream().noneMatch(s -> s.getValue().equalsIgnoreCase(targetType.getId()))) {
                 player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1, 2);
-                Message.SKIN_INCOMPATIBLE.format(ChatColor.RED, "#item#", MMOUtils.getDisplayName(target.getItem()))
-                        .send(player);
+                Message.SKIN_INCOMPATIBLE.format(ChatColor.RED, "#item#", MMOUtils.getDisplayName(target.getItem())).send(player);
                 return new ApplyResult(ResultType.NONE);
             }
         }
 
         // IDs compatibility check
-        if (mmoitem.hasData(ItemStats.COMPATIBLE_IDS)) {
+        final ArrayComponent<StringComponent> acceptedIds = mmoitem.getComponent(ItemStats.COMPATIBLE_IDS);
+        if (acceptedIds != null && !acceptedIds.asList().isEmpty()) {
             //SKIN//MMOItems.log("\u00a78SKIN \u00a7eCPT\u00a77 Testing that ID is compatible: ");
-            final List<String> acceptedIDs = ((StringListData) mmoitem.getData(ItemStats.COMPATIBLE_IDS)).getList();
             final String targetId = target.getString("MMOITEMS_ITEM_ID");
 
-            if (acceptedIDs.size() > 0 && acceptedIDs.stream()
-                    .noneMatch(s -> s.equalsIgnoreCase(targetId))) {
+            if (acceptedIds.asList().stream().noneMatch(s -> s.getValue().equalsIgnoreCase(targetId))) {
                 player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1, 2);
-                Message.SKIN_INCOMPATIBLE.format(ChatColor.RED, "#item#", MMOUtils.getDisplayName(target.getItem()))
-                        .send(player);
+                Message.SKIN_INCOMPATIBLE.format(ChatColor.RED, "#item#", MMOUtils.getDisplayName(target.getItem())).send(player);
                 return new ApplyResult(ResultType.NONE);
             }
         }
 
         // Material compatibility check
-        if (mmoitem.hasData(ItemStats.COMPATIBLE_MATERIALS)) {
+        // TODO unnecessary parsing. can check for material name (Strings) instead.
+        final ArrayComponent<MaterialComponent> acceptedMaterials = mmoitem.getComponent(ItemStats.COMPATIBLE_MATERIALS);
+        if (acceptedIds != null && !acceptedMaterials.asList().isEmpty()) {
             //SKIN//MMOItems.log("\u00a78SKIN \u00a7eCPT\u00a77 Testing that MATERIAL is compatible: ");
-            List<String> acceptedMaterials = ((StringListData) mmoitem.getData(ItemStats.COMPATIBLE_MATERIALS)).getList();
 
-            if (acceptedMaterials.size() > 0 && acceptedMaterials.stream()
-                    .noneMatch(s -> s.equalsIgnoreCase(target.getItem().getType().name()))) {
+            if (acceptedMaterials.asList().stream().noneMatch(s -> s.getMaterial().name().equalsIgnoreCase(target.getItem().getType().name()))) {
                 player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1, 2);
-                Message.SKIN_INCOMPATIBLE.format(ChatColor.RED, "#item#", MMOUtils.getDisplayName(target.getItem()))
-                        .send(player);
+                Message.SKIN_INCOMPATIBLE.format(ChatColor.RED, "#item#", MMOUtils.getDisplayName(target.getItem())).send(player);
                 return new ApplyResult(ResultType.NONE);
             }
         }
