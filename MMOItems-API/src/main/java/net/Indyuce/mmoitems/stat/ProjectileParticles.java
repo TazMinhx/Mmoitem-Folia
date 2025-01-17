@@ -25,8 +25,7 @@ import org.jetbrains.annotations.Nullable;
 @HasCategory(cat = "misc")
 public class ProjectileParticles extends ItemStat<ObjectComponent> {
     public ProjectileParticles() {
-        super("PROJECTILE_PARTICLES", Material.LIME_STAINED_GLASS, "Projectile Particles",
-                new String[]{"The projectile particle that your weapon shoots"}, new String[]{"lute"});
+        super("PROJECTILE_PARTICLES", new String[]{"lute"});
 
         setComponentType(ObjectComponentType.init()
                 .addField("Particle", StringComponentType.particleEnum()

@@ -3,14 +3,13 @@ package net.Indyuce.mmoitems.stat;
 import io.lumine.mythic.lib.UtilityMethods;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
-import net.Indyuce.mmoitems.stat.behaviour.GemStoneStat;
 import net.Indyuce.mmoitems.stat.component.type.builtin.StringComponentType;
 import net.Indyuce.mmoitems.stat.type.StringStat;
 import org.apache.commons.lang.Validate;
 import org.bukkit.Material;
 
 @HasCategory(cat = "tooltip")
-public class TooltipStat extends StringStat implements GemStoneStat {
+public class TooltipStat extends StringStat {
     public TooltipStat() {
         super("TOOLTIP", null);
 
@@ -26,5 +25,6 @@ public class TooltipStat extends StringStat implements GemStoneStat {
                 .build());
 
         setDisplayInLore(false);
+        setGemstoneTransferrable(false);
     }
 }

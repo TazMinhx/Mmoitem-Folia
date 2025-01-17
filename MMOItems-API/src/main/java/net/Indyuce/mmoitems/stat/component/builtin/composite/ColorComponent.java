@@ -20,7 +20,7 @@ public class ColorComponent extends ObjectComponent {
     private static final String BLUE = "Blue";
 
     public ColorComponent() {
-        // Nothing
+        // Empty
     }
 
     public ColorComponent(Color color) {

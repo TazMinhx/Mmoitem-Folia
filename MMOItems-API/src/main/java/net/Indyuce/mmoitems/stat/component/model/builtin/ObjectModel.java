@@ -2,7 +2,6 @@ package net.Indyuce.mmoitems.stat.component.model.builtin;
 
 import net.Indyuce.mmoitems.api.item.build.MMOItemBuilder;
 import net.Indyuce.mmoitems.stat.component.builtin.ObjectComponent;
-import net.Indyuce.mmoitems.stat.component.builtin.ObjectComponentImpl;
 import net.Indyuce.mmoitems.stat.component.model.Model;
 import net.Indyuce.mmoitems.stat.component.type.ComponentType;
 import net.Indyuce.mmoitems.stat.component.type.builtin.ObjectComponentType;

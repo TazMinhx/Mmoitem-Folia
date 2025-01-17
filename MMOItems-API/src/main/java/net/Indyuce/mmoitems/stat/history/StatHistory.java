@@ -16,7 +16,6 @@ import net.Indyuce.mmoitems.stat.component.builtin.composite.GemstoneComponent;
 import net.Indyuce.mmoitems.stat.component.builtin.composite.GemstonesComponent;
 import net.Indyuce.mmoitems.stat.data.type.Mergeable;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
-import net.Indyuce.mmoitems.stat.type.extra.Upgradable;
 import net.Indyuce.mmoitems.util.MMOUtils;
 import org.apache.commons.lang.Validate;
 import org.jetbrains.annotations.NotNull;
@@ -75,7 +74,7 @@ public class StatHistory<C extends StatComponent> {
 
     /**
      * @return Sure there is a Stat History and all but, does it
-     * actually have any information apart from the OG Data?
+     *         actually have any information apart from the OG Data?
      */
     public boolean isEmpty() {
 
@@ -128,7 +127,7 @@ public class StatHistory<C extends StatComponent> {
 
     /**
      * @return The total bonus given by modifiers that
-     * were rolled when the item was first created.
+     *         were rolled when the item was first created.
      */
     @Nullable
     public C getModifiersBonus(@NotNull UUID of) {
@@ -281,7 +280,7 @@ public class StatHistory<C extends StatComponent> {
 
         // No socket history can be found => clear all gems
         // TODO invent a gem stone UUID cache in the MMOItem class.
-        GemstonesComponent data =  getMMOItem().getComponent(ItemStats.GEM_SOCKETS);
+        GemstonesComponent data = getMMOItem().getComponent(ItemStats.GEM_SOCKETS);
         if (data == null) {
             perGemstoneData.clear();
             return;
@@ -438,7 +437,7 @@ public class StatHistory<C extends StatComponent> {
         JsonArray externals = new JsonArray();
 
         // Compress I suppose
-        for (StatData ex : getExternalData()) {
+        for (C ex : getExternalData()) {
 
             // Skip clear
             if (ex.isEmpty()) {
@@ -739,24 +738,25 @@ public class StatHistory<C extends StatComponent> {
 
     @SuppressWarnings("MethodDoesntCallSuperMethod")
     @NotNull
-    public StatHistory clone() {
-        StatHistory res = new StatHistory(getMMOItem(), getItemStat(), ((Mergeable<?>) getOriginalData()).clone());
+    public StatHistory<C> clone() {
+        StatHistory<C> res = new StatHistory<>(getMMOItem(), itemStat, (C) getOriginalData().clone());
 
-        perGemstoneData.forEach((uuid, statData) -> res.perGemstoneData.put(uuid, ((Mergeable<?>) statData).clone()));
-        perExternalData.forEach(statData -> res.perExternalData.add(((Mergeable<?>) statData).clone()));
-        perModifierBonus.forEach((uuid, statData) -> res.perModifierBonus.put(uuid, ((Mergeable<?>) statData).clone()));
+        perGemstoneData.forEach((uuid, statData) -> res.perGemstoneData.put(uuid, (C) statData.clone()));
+        perExternalData.forEach(statData -> res.perExternalData.add((C) statData.clone()));
+        perModifierBonus.forEach((uuid, statData) -> res.perModifierBonus.put(uuid, (C) statData.clone()));
 
         return res;
     }
 
     private static final String ENC_STAT = "Stat", ENC_OGS = "OGStory", ENC_GSS = "Gemstory", ENC_EXS = "Exstory", ENC_MOD = "Mod";
 
-    //region Methods not used
-    public void assimilate(@NotNull StatHistory other) {
+    //region Methods not used & Deprecated Methods
+
+    public void assimilate(@NotNull StatHistory<?> other) {
         if (other.getItemStat().getNBTPath().equals(getItemStat().getNBTPath())) {
-            for (UUID exUID : other.getAllGemstones()) registerGemstoneData(exUID, other.getGemstoneData(exUID));
-            for (C ex : other.getExternalData()) registerExternalData((ex));
-            for (UUID exUID : other.getAllModifiers()) registerModifierBonus(exUID, other.getModifiersBonus(exUID));
+            for (UUID exUID : other.getAllGemstones()) registerGemstoneData(exUID, (C) other.getGemstoneData(exUID));
+            for (StatComponent ex : other.getExternalData()) registerExternalData((C) ex);
+            for (UUID exUID : other.getAllModifiers()) registerModifierBonus(exUID, (C) other.getModifiersBonus(exUID));
         }
     }
 
@@ -784,7 +784,7 @@ public class StatHistory<C extends StatComponent> {
     public static StatHistory from(@NotNull MMOItem parentItem, @NotNull ItemStat stat, boolean forceNew) {
 
         if (forceNew) {
-            StatHistory newHist = new StatHistory(parentItem, stat, Objects.requireNonNull(parentItem.getData(stat)));
+            StatHistory newHist = new StatHistory(parentItem, stat, Objects.requireNonNull(parentItem.getComponent(stat)));
             parentItem.setStatHistory(stat, newHist);
             return newHist;
         }
@@ -813,5 +813,6 @@ public class StatHistory<C extends StatComponent> {
     public void consolidateEXSH() {
         fuseExternalData();
     }
+
     //endregion
 }

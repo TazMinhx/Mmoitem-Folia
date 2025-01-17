@@ -1,12 +1,10 @@
 package net.Indyuce.mmoitems.stat;
 
-import io.lumine.mythic.lib.api.item.ItemTag;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
-import net.Indyuce.mmoitems.stat.component.builtin.ObjectComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.composite.ColorComponent;
 import net.Indyuce.mmoitems.stat.component.type.builtin.ObjectComponentType;
-import net.Indyuce.mmoitems.stat.data.type.StatData;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
 import org.bukkit.Color;
 import org.bukkit.Material;
@@ -15,10 +13,8 @@ import org.bukkit.inventory.meta.LeatherArmorMeta;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-
 @HasCategory(cat = "item")
-public class DyeColor extends ItemStat<ObjectComponent> {
+public class DyeColor extends ItemStat<ColorComponent> {
     public DyeColor() {
         super("DYE_COLOR", null);
 
@@ -36,39 +32,21 @@ public class DyeColor extends ItemStat<ObjectComponent> {
 
     @Nullable
     @Override
-    public ObjectComponent read(ReadMMOItem mmoitem) {
-
-        // Actually ignore the NBT item altogether, we're looking at its colour this time
+    public ColorComponent read(ReadMMOItem mmoitem) {
         ItemMeta iMeta = mmoitem.getNBT().getItem().getItemMeta();
-
-        if (iMeta instanceof LeatherArmorMeta) {
-
-            // Make a tag with thay colour property
-            ArrayList<ItemTag> relevantTags = new ArrayList<>();
-
-            // Kreate and Add
-            relevantTags.add(new ItemTag(getNBTPath(), ((LeatherArmorMeta) iMeta).getColor()));
-
-            // Cook
-            StatData data = getLoadedNBT(relevantTags);
-
-            // Put if nonull
-            if (data != null) {
-                mmoitem.setData(this, data);
-            }
-        }
-
+        if (iMeta instanceof LeatherArmorMeta && ((LeatherArmorMeta) iMeta).isDyed())
+            return new ColorComponent(((LeatherArmorMeta) iMeta).getColor());
         return null;
 
     }
 
     @Override
-    public void write(ItemStackBuilder builder, @NotNull ObjectComponent component) {
+    public void write(ItemStackBuilder builder, @NotNull ColorComponent component) {
         if (builder.getMeta() instanceof LeatherArmorMeta)
             ((LeatherArmorMeta) builder.getMeta()).setColor(toColor(component));
     }
 
-    private Color toColor(ObjectComponent component) {
+    private Color toColor(ColorComponent component) {
         int red = component.get("red").getAsInteger();
         int green = component.get("green").getAsInteger();
         int blue = component.get("blue").getAsInteger();

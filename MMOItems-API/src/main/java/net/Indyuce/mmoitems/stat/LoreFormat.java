@@ -2,14 +2,13 @@ package net.Indyuce.mmoitems.stat;
 
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
-import net.Indyuce.mmoitems.stat.behaviour.GemStoneStat;
 import net.Indyuce.mmoitems.stat.component.type.builtin.StringComponentType;
 import net.Indyuce.mmoitems.stat.type.StringStat;
 import org.apache.commons.lang.Validate;
 import org.bukkit.Material;
 
 @HasCategory(cat = "tooltip")
-public class LoreFormat extends StringStat implements GemStoneStat {
+public class LoreFormat extends StringStat {
     public LoreFormat() {
         super("LORE_FORMAT", null);
 
@@ -24,5 +23,6 @@ public class LoreFormat extends StringStat implements GemStoneStat {
                 .build());
 
         setDisplayInLore(false);
+        setGemstoneTransferrable(false);
     }
 }

@@ -211,7 +211,7 @@ public class ItemStats {
     public static final ItemStat<DoubleComponent> DOWNGRADE_ON_DEATH_CHANCE = new DoubleStat("DEATH_DOWNGRADE_CHANCE", Material.SKELETON_SKULL, "Death Downgrade Chance", "Probability that an item with &cDowngrade on Death &7will be downgraded when the player dies.\n\n Exceeding 100% will for sure downgrade one item, and roll again to downgrade another (with the excess probability). The same item won't be downgraded twice.", new String[]{"equipment"}, false).setCategory(StatCategories.UPGRADING);
 
     // Unique Item Stats
-    public static final ItemStat<ObjectComponent> DYE_COLOR = new DyeColor();
+    public static final DyeColor DYE_COLOR = new DyeColor();
     public static final ItemStat<BooleanComponent> HIDE_DYE = new HideDye();
     public static final ItemStat<ObjectComponent> ARMOR_TRIM = new ArmorTrimStat();
     public static final ItemStat<BooleanComponent> HIDE_ARMOR_TRIM = new HideTrim();

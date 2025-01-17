@@ -8,7 +8,6 @@ import net.Indyuce.mmoitems.api.player.RPGPlayer;
 import net.Indyuce.mmoitems.api.util.NumericStatFormula;
 import net.Indyuce.mmoitems.api.util.message.Message;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
-import net.Indyuce.mmoitems.stat.behaviour.GemStoneStat;
 import net.Indyuce.mmoitems.stat.behaviour.ItemRestriction;
 import net.Indyuce.mmoitems.stat.component.builtin.IntegerComponent;
 import net.Indyuce.mmoitems.stat.data.DoubleData;
@@ -27,11 +26,13 @@ import org.jetbrains.annotations.NotNull;
  * @author indyuce
  */
 @HasCategory(cat = "durability")
-public class MaximumDurability extends IntegerStat implements ItemRestriction, GemStoneStat, Upgradable {
+public class MaximumDurability extends IntegerStat implements ItemRestriction, Upgradable {
     public MaximumDurability() {
         super("MAX_DURABILITY", Material.SHEARS, "Maximum Custom Durability",
                 "The amount of uses before your item becomes unusable/breaks.",
                 new String[]{"!block", "all"});
+
+        setGemstoneTransferrable(false);
     }
 
     @Override

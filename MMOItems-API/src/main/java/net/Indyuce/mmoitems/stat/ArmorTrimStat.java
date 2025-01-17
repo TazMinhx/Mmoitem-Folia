@@ -4,7 +4,6 @@ import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.annotation.VersionDependant;
-import net.Indyuce.mmoitems.stat.behaviour.GemStoneStat;
 import net.Indyuce.mmoitems.stat.component.builtin.ObjectComponent;
 import net.Indyuce.mmoitems.stat.component.builtin.ObjectComponentImpl;
 import net.Indyuce.mmoitems.stat.component.builtin.StringComponent;
@@ -32,13 +31,14 @@ import java.util.stream.Collectors;
  */
 @HasCategory(cat = "item")
 @VersionDependant(version = {1, 20})
-public class ArmorTrimStat extends ItemStat<ObjectComponent> implements GemStoneStat {
+public class ArmorTrimStat extends ItemStat<ObjectComponent> {
     public ArmorTrimStat() {
         super("ARMOR_TRIM", new String[]{"armor", "skin"});
 
         setAliases("TRIM");
 
         setItemMetaSaved(true);
+        setGemstoneTransferrable(false);
 
         if (!isEnabled()) return;
         // VERSION DEPENDENT CODE AHEAD!!

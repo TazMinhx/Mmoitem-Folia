@@ -1,12 +1,11 @@
 package net.Indyuce.mmoitems.stat;
 
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
-import net.Indyuce.mmoitems.stat.behaviour.GemStoneStat;
 import net.Indyuce.mmoitems.stat.type.DoubleStat;
 import org.bukkit.Material;
 
 @HasCategory(cat = "gem_stones")
-public class SuccessRate extends DoubleStat implements GemStoneStat {
+public class SuccessRate extends DoubleStat {
 
     /**
      * in a different class because Success Rate is meant to be a proper stat
@@ -17,5 +16,7 @@ public class SuccessRate extends DoubleStat implements GemStoneStat {
                 "Success Rate",
                 new String[]{"The chance of your gem/skin to successfully", "apply onto an item. This value is 100%", "by default. If it is not successfully", "applied, the gem/skin will be lost."},
                 new String[]{"gem_stone", "skin"});
+
+        setGemstoneTransferrable(false);
     }
 }

@@ -6,6 +6,7 @@ import net.Indyuce.mmoitems.api.item.build.MMOItemBuilder;
 import net.Indyuce.mmoitems.stat.component.LoreWrapper;
 import net.Indyuce.mmoitems.stat.component.builtin.ObjectComponent;
 import net.Indyuce.mmoitems.stat.component.builtin.ObjectComponentImpl;
+import net.Indyuce.mmoitems.stat.component.builtin.composite.ColorComponent;
 import net.Indyuce.mmoitems.stat.component.model.builtin.ObjectModel;
 import net.Indyuce.mmoitems.stat.component.type.ComponentType;
 import net.Indyuce.mmoitems.stat.yaml.SyntaxAdapter;
@@ -185,6 +186,7 @@ public class ObjectComponentType extends ComponentType<ObjectModel, ObjectCompon
     @NotNull
     public static ObjectComponentType.Builder color() {
         return new ObjectComponentType().new Builder()
+                .implementation(ColorComponent::new)
                 .addField("Red", NumberComponentType.integer().icon(Material.RED_WOOL).name("Red").build())
                 .addField("Green", NumberComponentType.integer().icon(Material.GREEN_WOOL).name("Green").build())
                 .addField("Blue", NumberComponentType.integer().icon(Material.BLUE_WOOL).name("Blue").build())

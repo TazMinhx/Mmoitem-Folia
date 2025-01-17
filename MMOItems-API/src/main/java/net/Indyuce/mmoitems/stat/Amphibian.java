@@ -4,7 +4,6 @@ import io.lumine.mythic.lib.api.item.NBTItem;
 import io.lumine.mythic.lib.api.util.ui.SilentNumbers;
 import net.Indyuce.mmoitems.api.player.RPGPlayer;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
-import net.Indyuce.mmoitems.stat.behaviour.GemStoneStat;
 import net.Indyuce.mmoitems.stat.behaviour.ItemRestriction;
 import net.Indyuce.mmoitems.stat.component.type.builtin.StringComponentType;
 import net.Indyuce.mmoitems.stat.type.StringStat;
@@ -21,7 +20,7 @@ import java.util.ArrayList;
  * @author Gunging
  */
 @HasCategory(cat = "requirement")
-public class Amphibian extends StringStat implements ItemRestriction, GemStoneStat {
+public class Amphibian extends StringStat implements ItemRestriction {
     public static final HintedString
             NORMAL = new HintedString("NORMAL", "No liquids dependency"),
             DRY = new HintedString("DRY", "The item does not work if the player is touching a liquid block."),
@@ -40,6 +39,8 @@ public class Amphibian extends StringStat implements ItemRestriction, GemStoneSt
                 .name("Amphibian Mode")
                 .trimdesc("May this item only be used in specific environments regarding liquids?")
                 .build());
+
+        setGemstoneTransferrable(false);
 
         // TODO make sure string stat with default choices have an empty component with default value
     }

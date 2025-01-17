@@ -4,7 +4,6 @@ import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.util.NumericStatFormula;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.annotation.VersionDependant;
-import net.Indyuce.mmoitems.stat.behaviour.GemStoneStat;
 import net.Indyuce.mmoitems.stat.component.builtin.IntegerComponent;
 import net.Indyuce.mmoitems.stat.component.type.builtin.NumberComponentType;
 import net.Indyuce.mmoitems.stat.data.DoubleData;
@@ -16,7 +15,7 @@ import org.jetbrains.annotations.NotNull;
 
 @VersionDependant(version = {1, 20, 5})
 @HasCategory(cat = "durability")
-public class MaxItemDamage extends IntegerStat implements GemStoneStat {
+public class MaxItemDamage extends IntegerStat {
     public MaxItemDamage() {
         super("MAX_ITEM_DAMAGE", new String[]{"all"});
 
@@ -25,6 +24,8 @@ public class MaxItemDamage extends IntegerStat implements GemStoneStat {
                 .name("Maximum Vanilla Durability")
                 .trimdesc("(Only available in 1.20.5+) Maximum amount of durability on your item. This works using vanilla durability and is much more stable than Custom Durability.")
                 .build());
+
+        setGemstoneTransferrable(false);
     }
 
     @Override

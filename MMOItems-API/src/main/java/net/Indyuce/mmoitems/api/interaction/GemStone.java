@@ -10,7 +10,6 @@ import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.Indyuce.mmoitems.api.util.message.Message;
 import net.Indyuce.mmoitems.stat.Enchants;
 import net.Indyuce.mmoitems.stat.GemUpgradeScaling;
-import net.Indyuce.mmoitems.stat.behaviour.GemStoneStat;
 import net.Indyuce.mmoitems.stat.component.builtin.composite.GemstoneComponent;
 import net.Indyuce.mmoitems.stat.component.builtin.composite.GemstonesComponent;
 import net.Indyuce.mmoitems.stat.data.type.Mergeable;
@@ -121,9 +120,10 @@ public class GemStone extends UseItem {
         }
         gemData.setLevel(levelIdentified);
 
-        // Only applies NON PROPER and MERGEABLE item stats
         for (ItemStat stat : gemMMOItem.getStats()) {
-            if (stat instanceof GemStoneStat) continue;
+
+            // Skip non transferrable stats
+            if (!stat.isGemstoneTransferrable()) continue;
 
             final StatData data = gemMMOItem.getData(stat);
             if (data instanceof Mergeable)

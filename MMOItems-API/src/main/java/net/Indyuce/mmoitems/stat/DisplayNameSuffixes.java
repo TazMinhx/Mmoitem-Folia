@@ -2,14 +2,13 @@ package net.Indyuce.mmoitems.stat;
 
 import io.lumine.mythic.lib.util.annotation.BackwardsCompatibility;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
-import net.Indyuce.mmoitems.stat.behaviour.GemStoneStat;
 import net.Indyuce.mmoitems.stat.component.type.builtin.ArrayComponentType;
 import net.Indyuce.mmoitems.stat.component.type.builtin.StringComponentType;
 import net.Indyuce.mmoitems.stat.type.StringListStat;
 
 @BackwardsCompatibility(version = "7.0")
 @HasCategory(cat = "tooltip")
-public class DisplayNameSuffixes extends StringListStat implements GemStoneStat {
+public class DisplayNameSuffixes extends StringListStat {
     public DisplayNameSuffixes() {
         super("NAME_SUF", null);
 
@@ -18,5 +17,6 @@ public class DisplayNameSuffixes extends StringListStat implements GemStoneStat 
                 .build());
 
         setDisplayInLore(false);
+        setGemstoneTransferrable(false);
     }
 }

@@ -1,7 +1,6 @@
 package net.Indyuce.mmoitems.stat.type;
 
 import io.lumine.mythic.lib.util.annotation.BackwardsCompatibility;
-import net.Indyuce.mmoitems.stat.behaviour.GemStoneStat;
 import net.Indyuce.mmoitems.stat.behaviour.ItemRestriction;
 import net.Indyuce.mmoitems.stat.component.type.builtin.NumberComponentType;
 import net.Indyuce.mmoitems.util.MMOUtils;
@@ -14,7 +13,7 @@ import org.bukkit.Material;
  *
  * @author Jules
  */
-public abstract class RequirementStat extends IntegerStat implements ItemRestriction, GemStoneStat {
+public abstract class RequirementStat extends IntegerStat implements ItemRestriction {
     public RequirementStat(String idKey, Material mat, String nameKey, String lore) {
         super("REQUIRED_" + idKey, new String[]{"!block", "all"});
 
@@ -25,6 +24,8 @@ public abstract class RequirementStat extends IntegerStat implements ItemRestric
                 .icon(mat)
                 .trimdesc(lore)
                 .build());
+
+        setGemstoneTransferrable(false);
     }
 
     // small fuckup

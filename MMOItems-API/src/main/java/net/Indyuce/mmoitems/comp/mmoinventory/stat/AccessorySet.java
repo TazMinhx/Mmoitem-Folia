@@ -1,13 +1,12 @@
 package net.Indyuce.mmoitems.comp.mmoinventory.stat;
 
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
-import net.Indyuce.mmoitems.stat.behaviour.GemStoneStat;
 import net.Indyuce.mmoitems.stat.component.type.builtin.StringComponentType;
 import net.Indyuce.mmoitems.stat.type.StringStat;
 import org.bukkit.Material;
 
 @HasCategory(cat = "misc")
-public class AccessorySet extends StringStat implements GemStoneStat {
+public class AccessorySet extends StringStat {
     public AccessorySet() {
         super("ACCESSORY_SET", new String[]{"!block", "all"});
 
@@ -18,5 +17,7 @@ public class AccessorySet extends StringStat implements GemStoneStat {
                 .build());
 
         setDisplayInLore(false);
+
+        setGemstoneTransferrable(false);
     }
 }

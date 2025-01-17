@@ -2,7 +2,6 @@ package net.Indyuce.mmoitems.stat;
 
 import io.lumine.mythic.lib.UtilityMethods;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
-import net.Indyuce.mmoitems.stat.behaviour.GemStoneStat;
 import net.Indyuce.mmoitems.stat.component.type.builtin.StringComponentType;
 import net.Indyuce.mmoitems.stat.type.StringStat;
 import org.bukkit.Material;
@@ -12,7 +11,7 @@ import org.bukkit.Material;
  */
 @Deprecated(forRemoval = true)
 @HasCategory(cat = "abilities")
-public class LuteAttackSoundStat extends StringStat implements GemStoneStat {
+public class LuteAttackSoundStat extends StringStat {
     public LuteAttackSoundStat() {
         super("LUTE_ATTACK_SOUND", new String[]{"lute"});
 
@@ -24,5 +23,6 @@ public class LuteAttackSoundStat extends StringStat implements GemStoneStat {
                 .build());
 
         setDisplayInLore(false);
+        setGemstoneTransferrable(false);
     }
 }

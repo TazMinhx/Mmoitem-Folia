@@ -43,6 +43,7 @@ public abstract class ComponentType<M extends Model<C>, C extends StatComponent>
      * of object-component-based stats are not editable in the UI. Some examples:
      * - the 'gemstones' array part of the 'Gem Sockets' stats
      * - the 'level' integer part of the Upgrade stat
+     *
      * @see net.Indyuce.mmoitems.stat.UpgradeStat
      * @see net.Indyuce.mmoitems.stat.GemSockets
      */
@@ -53,15 +54,6 @@ public abstract class ComponentType<M extends Model<C>, C extends StatComponent>
     private Function<M, ItemStack> icon;
     private Function<M, String> name;
     private Function<M, List<String>> description;
-
-    /**
-     * Proper stats should not transfer to items on gemstone application.
-     *
-     * @see net.Indyuce.mmoitems.stat.behaviour.GemStoneStat
-     * @deprecated
-     */
-    @Deprecated
-    private boolean transferWithGemstones;
 
     private List<String> actionLoreTags = Arrays.asList("Left click to change this value.", "Right click to reset this value.");
 
@@ -190,11 +182,6 @@ public abstract class ComponentType<M extends Model<C>, C extends StatComponent>
 
     public class Builder {
         private static final int LORE_LINE_WIDTH = 50;
-
-        public Builder transferWithGemstones(boolean val) {
-            ComponentType.this.transferWithGemstones = val;
-            return this;
-        }
 
         public Builder terminal(boolean terminal) {
             ComponentType.this.terminal = terminal;

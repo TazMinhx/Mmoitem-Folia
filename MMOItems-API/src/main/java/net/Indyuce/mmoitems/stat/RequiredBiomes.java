@@ -4,7 +4,6 @@ import io.lumine.mythic.lib.api.item.NBTItem;
 import io.lumine.mythic.lib.gson.JsonParser;
 import net.Indyuce.mmoitems.api.player.RPGPlayer;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
-import net.Indyuce.mmoitems.stat.behaviour.GemStoneStat;
 import net.Indyuce.mmoitems.stat.behaviour.ItemRestriction;
 import net.Indyuce.mmoitems.stat.component.builtin.ArrayComponent;
 import net.Indyuce.mmoitems.stat.component.builtin.StringComponent;
@@ -15,9 +14,9 @@ import org.bukkit.Material;
  * @author Gunging
  */
 @HasCategory(cat = "requirement")
-public class RequiredBiomes extends StringListStat implements ItemRestriction, GemStoneStat {
+public class RequiredBiomes extends StringListStat implements ItemRestriction {
     public RequiredBiomes() {
-        super("REQUIRED_BIOMES", Material.JUNGLE_SAPLING, "Required Biomes", new String[]{"The biome the player must be within", "for this item to activate."}, new String[]{"!block", "all"});
+        super("REQUIRED_BIOMES", Material.JUNGLE_SAPLING, "Required Biomes", "The biome the player must be within for this item to activate.", new String[]{"!block", "all"});
     }
 
     @Override

@@ -19,6 +19,7 @@ import net.Indyuce.mmoitems.stat.component.type.builtin.NumberComponentType;
 import net.Indyuce.mmoitems.stat.data.EnchantListData;
 import net.Indyuce.mmoitems.stat.data.type.StatData;
 import net.Indyuce.mmoitems.stat.data.type.UpgradeInfo;
+import net.Indyuce.mmoitems.stat.history.HistoryPolicy;
 import net.Indyuce.mmoitems.stat.history.StatHistory;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
 import net.Indyuce.mmoitems.stat.type.extra.Upgradable;
@@ -64,6 +65,8 @@ public class Enchants extends ItemStat<EnchantMapComponent> implements Upgradabl
         // TODO ui display rules
 
         setItemMetaSaved(true);
+
+        setHistoryPolicy(HistoryPolicy.SAVE_EMPTY);
     }
 
     @Nullable

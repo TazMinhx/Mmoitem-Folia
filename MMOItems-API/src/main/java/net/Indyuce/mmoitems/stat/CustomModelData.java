@@ -2,7 +2,6 @@ package net.Indyuce.mmoitems.stat;
 
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
-import net.Indyuce.mmoitems.stat.behaviour.GemStoneStat;
 import net.Indyuce.mmoitems.stat.component.builtin.IntegerComponent;
 import net.Indyuce.mmoitems.stat.component.type.builtin.NumberComponentType;
 import net.Indyuce.mmoitems.stat.type.IntegerStat;
@@ -10,7 +9,7 @@ import org.bukkit.Material;
 import org.jetbrains.annotations.NotNull;
 
 @HasCategory(cat = "item")
-public class CustomModelData extends IntegerStat implements GemStoneStat {
+public class CustomModelData extends IntegerStat {
     public CustomModelData() {
         super("CUSTOM_MODEL_DATA", new String[]{"!block", "all"});
 
@@ -21,8 +20,8 @@ public class CustomModelData extends IntegerStat implements GemStoneStat {
                 .build());
 
         setDisplayInLore(false);
-
         setItemMetaSaved(true);
+        setGemstoneTransferrable(false);
     }
 
     @Override

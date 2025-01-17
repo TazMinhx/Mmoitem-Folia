@@ -8,7 +8,6 @@ import net.Indyuce.mmoitems.api.event.MMOItemReforgeEvent;
 import net.Indyuce.mmoitems.api.item.mmoitem.LiveMMOItem;
 import net.Indyuce.mmoitems.api.item.mmoitem.MMOItem;
 import net.Indyuce.mmoitems.api.util.MMOItemReforger;
-import net.Indyuce.mmoitems.stat.behaviour.GemStoneStat;
 import net.Indyuce.mmoitems.stat.component.StatComponent;
 import net.Indyuce.mmoitems.stat.component.builtin.StringComponent;
 import net.Indyuce.mmoitems.stat.component.builtin.composite.GemstoneComponent;
@@ -139,29 +138,28 @@ public class RFGKeepGems implements Listener {
                         // Apply gemstone stats into the item
                         for (ItemStat stat : gemResult.getStats()) {
 
-                            // If it is not PROPER
-                            if (!(stat instanceof GemStoneStat)) {
+                            // Skip non-transferrable
+                            if (!stat.isGemstoneTransferrable()) continue;
 
-                                // Get the stat data
-                                StatComponent data = gemResult.getComponent(stat);
+                            // Get the stat data
+                            StatComponent data = gemResult.getComponent(stat);
 
-                                // If the data is MERGEABLE
+                            // If the data is MERGEABLE
 
-                                // Just ignore that lol
-                                // TODO why keep this??????
-                                //if (data instanceof EnchantListData && data.isEmpty())  continue;
+                            // Just ignore that lol
+                            // TODO why keep this??????
+                            //if (data instanceof EnchantListData && data.isEmpty())  continue;
 
-                                //RFG//MMOItems.log("\u00a79>>> \u00a77Gem-Merging \u00a7c" + stat.getNBTPath() + "\u00a7e" + data.toString() + "\u00a78 " + reforgedGemData.getHistoricUUID().toString());
+                            //RFG//MMOItems.log("\u00a79>>> \u00a77Gem-Merging \u00a7c" + stat.getNBTPath() + "\u00a7e" + data.toString() + "\u00a78 " + reforgedGemData.getHistoricUUID().toString());
 
-                                /*
-                                 * The gem data is registered directly into the history (emphasis on not recalculating with purge)
-                                 */
-                                StatHistory hist = event.getNewMMOItem().computeStatHistory(stat);
-                                hist.registerGemstoneData(reforgedGemData.getUniqueId(), data);
+                            /*
+                             * The gem data is registered directly into the history (emphasis on not recalculating with purge)
+                             */
+                            StatHistory hist = event.getNewMMOItem().computeStatHistory(stat);
+                            hist.registerGemstoneData(reforgedGemData.getUniqueId(), data);
 
-                                //RFG//MMOItems.log("\u00a79>>> \u00a77 Stat history of this stat");
-                                //RFG//hist.log();
-                            }
+                            //RFG//MMOItems.log("\u00a79>>> \u00a77 Stat history of this stat");
+                            //RFG//hist.log();
                         }
 
                         // No space/valid socket hmm

@@ -8,17 +8,17 @@ import net.Indyuce.mmoitems.api.ItemTier;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
-import net.Indyuce.mmoitems.stat.behaviour.GemStoneStat;
 import net.Indyuce.mmoitems.stat.component.builtin.ArrayComponent;
 import net.Indyuce.mmoitems.stat.component.builtin.StringComponent;
 import net.Indyuce.mmoitems.stat.component.type.builtin.StringComponentType;
+import net.Indyuce.mmoitems.stat.history.HistoryPolicy;
 import net.Indyuce.mmoitems.stat.type.StringStat;
 import org.bukkit.Material;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 @HasCategory(cat = "tooltip")
-public class DisplayName extends StringStat implements GemStoneStat {
+public class DisplayName extends StringStat {
 
     public DisplayName() {
         super("NAME", null);
@@ -28,6 +28,10 @@ public class DisplayName extends StringStat implements GemStoneStat {
                 .name("Display Name")
                 .trimdesc("The item display name.")
                 .build());
+
+        setHistoryPolicy(HistoryPolicy.SAVE_EMPTY);
+
+        setGemstoneTransferrable(false);
     }
 
     @Override

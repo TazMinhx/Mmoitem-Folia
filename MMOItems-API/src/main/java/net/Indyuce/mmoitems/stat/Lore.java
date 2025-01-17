@@ -2,7 +2,6 @@ package net.Indyuce.mmoitems.stat;
 
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
-import net.Indyuce.mmoitems.stat.behaviour.GemStoneStat;
 import net.Indyuce.mmoitems.stat.component.builtin.ArrayComponent;
 import net.Indyuce.mmoitems.stat.component.builtin.StringComponent;
 import net.Indyuce.mmoitems.stat.component.type.builtin.ArrayComponentType;
@@ -21,7 +20,7 @@ import java.util.List;
  * recalculated LATER on with right placeholders
  */
 @HasCategory(cat = "tooltip")
-public class Lore extends StringListStat implements GemStoneStat {
+public class Lore extends StringListStat {
     public Lore() {
         super("LORE", null);
 
@@ -30,6 +29,8 @@ public class Lore extends StringListStat implements GemStoneStat {
                 .name("Lore")
                 .trimdesc("Give some tooltip lore to your item. You can't change the whole lore format from here.")
                 .build());
+
+        setGemstoneTransferrable(false);
     }
 
     @Override

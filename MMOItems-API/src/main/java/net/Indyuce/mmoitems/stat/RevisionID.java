@@ -4,7 +4,6 @@ import net.Indyuce.mmoitems.api.util.MMOItemReforger;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
 import net.Indyuce.mmoitems.gui.edition.RevisionInventory;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
-import net.Indyuce.mmoitems.stat.behaviour.GemStoneStat;
 import net.Indyuce.mmoitems.stat.component.type.builtin.NumberComponentType;
 import net.Indyuce.mmoitems.stat.type.DoubleStat;
 import org.bukkit.Material;
@@ -18,7 +17,7 @@ import org.jetbrains.annotations.NotNull;
  * @see MMOItemReforger
  */
 @HasCategory(cat = "general")
-public class RevisionID extends DoubleStat implements GemStoneStat {
+public class RevisionID extends DoubleStat {
     public RevisionID() {
         super("REVISION_ID", null);
 
@@ -30,6 +29,7 @@ public class RevisionID extends DoubleStat implements GemStoneStat {
                 .build());
 
         setDisplayInLore(false);
+        setGemstoneTransferrable(false);
     }
 
     // TODO

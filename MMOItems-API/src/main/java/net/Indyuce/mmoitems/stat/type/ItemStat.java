@@ -1,5 +1,6 @@
 package net.Indyuce.mmoitems.stat.type;
 
+import dev.aurelium.slate.util.Validate;
 import io.lumine.mythic.lib.MythicLib;
 import io.lumine.mythic.lib.api.item.ItemTag;
 import io.lumine.mythic.lib.gson.JsonElement;
@@ -17,7 +18,7 @@ import net.Indyuce.mmoitems.stat.component.builtin.ArrayComponent;
 import net.Indyuce.mmoitems.stat.component.builtin.StringComponent;
 import net.Indyuce.mmoitems.stat.component.model.Model;
 import net.Indyuce.mmoitems.stat.component.type.ComponentType;
-import net.Indyuce.mmoitems.stat.data.type.StatData;
+import net.Indyuce.mmoitems.stat.history.HistoryPolicy;
 import net.Indyuce.mmoitems.stat.yaml.SyntaxAdapter;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
@@ -33,10 +34,10 @@ import java.util.Objects;
 public abstract class ItemStat<C extends StatComponent> {
     private final String id, languagePath, nbtPath;
 
-    private ComponentType<?, StatComponent> componentType;
+    private ComponentType<?, C> componentType;
 
     @Nullable
-    private List<String> compatibleTypes = new ArrayList<>();
+    private List<String> compatibleTypes;
 
     @Nullable
     private List<Material> compatibleMaterials = new ArrayList<>();
@@ -55,7 +56,17 @@ public abstract class ItemStat<C extends StatComponent> {
      */
     private boolean itemMetaSaved = true;
 
+    /**
+     * Template options save no data whatsoever onto items.
+     */
+    private boolean templateOption;
+
     private boolean mergeable;
+
+    private boolean gemstoneTransferrable = true;
+
+    @NotNull
+    private HistoryPolicy historyPolicy = HistoryPolicy.STANDARD;
 
     /**
      * @see #readTranslationFile(ConfigurationSection)
@@ -76,39 +87,15 @@ public abstract class ItemStat<C extends StatComponent> {
     private StatCategory category;
 
     public ItemStat(@NotNull String id) {
-        this.id = id;
-
-        this.languagePath = id.toLowerCase().replace("_", "-");
-        this.nbtPath = "MMOITEMS_" + id;
+        this(id, null);
     }
 
     /**
-     * Initializes an item stat
+     * Initialized an item stat
      *
-     * @param id        The item stat ID, used internally. Also determines the
-     *                  lower case path for config files
-     * @param material  The material used to display the stat in the item edition GUI
-     * @param name      The stat name which has a translation in the language files
-     * @param lore      The stat description used in the edition GUI
-     * @param types     Compatible types. See {@link #isCompatible(Type)}
-     * @param materials Materials compatible with the item stat (e.g Shield Pattern), any if empty
+     * @param id    Item stat ID
+     * @param types Types of items which may use this stat
      */
-    @Deprecated
-    public ItemStat(@NotNull String id, @NotNull Material material, @NotNull String name, @Nullable String[] lore, @Nullable String[] types, @Nullable Material... materials) {
-        this.id = id;
-        if (types != null) this.compatibleTypes = Arrays.asList(types);
-        if (materials != null) setCompatibleMaterials(materials);
-
-        this.languagePath = id.toLowerCase().replace("_", "-");
-        this.nbtPath = "MMOITEMS_" + id;
-
-        // Version dependency
-        if (getClass().isAnnotationPresent(VersionDependant.class)) {
-            final VersionDependant implVersion = getClass().getAnnotation(VersionDependant.class);
-            if (MythicLib.plugin.getVersion().isUnder(implVersion.version())) disable();
-        }
-    }
-
     public ItemStat(@NotNull String id, @Nullable String[] types) {
         this.id = id;
         this.compatibleTypes = types == null ? new ArrayList<>() : Arrays.asList(types);
@@ -120,6 +107,21 @@ public abstract class ItemStat<C extends StatComponent> {
             final VersionDependant implVersion = getClass().getAnnotation(VersionDependant.class);
             if (MythicLib.plugin.getVersion().isUnder(implVersion.version())) disable();
         }
+    }
+
+    @Deprecated
+    public ItemStat(@NotNull String id, @NotNull Material material, @NotNull String name, @Nullable String[] lore, @Nullable String[] types, @Nullable Material... materials) {
+        this(id, types);
+
+        if (materials != null) setCompatibleMaterials(materials);
+    }
+
+    public boolean isGemstoneTransferrable() {
+        return gemstoneTransferrable;
+    }
+
+    public void setGemstoneTransferrable(boolean gemstoneTransferrable) {
+        this.gemstoneTransferrable = gemstoneTransferrable;
     }
 
     public boolean isInternal() {
@@ -142,10 +144,25 @@ public abstract class ItemStat<C extends StatComponent> {
         return displayInLore;
     }
 
-    public void setComponentType(ComponentType componentType) {
-        this.componentType = (ComponentType<?, StatComponent>) componentType;
+    @NotNull
+    public ItemStat<C> setComponentType(ComponentType<?, ?> componentType) {
+        Validate.notNull(componentType, "Component type cannot be null");
 
-        // Validate.isTrue(componentType.getKey().equals(getId()), "Stat ID and component key do not match");
+        this.componentType = (ComponentType<?, C>) componentType;
+        return this;
+    }
+
+    @NotNull
+    public HistoryPolicy getHistoryPolicy() {
+        return historyPolicy;
+    }
+
+    @NotNull
+    public ItemStat<C> setHistoryPolicy(@NotNull HistoryPolicy historyPolicy) {
+        Validate.notNull(historyPolicy, "History policy cannot be null");
+
+        this.historyPolicy = historyPolicy;
+        return this;
     }
 
     @BackwardsCompatibility(version = "unspecified")
@@ -170,50 +187,6 @@ public abstract class ItemStat<C extends StatComponent> {
 
     public void registerAlternateYAMLSyntax(@NotNull SyntaxAdapter adapter) {
         MMOItems.plugin.getStats().registerYAMLSyntaxAdapter(adapter);
-    }
-
-    /**
-     * Called when applying a stat onto an mmoitem builder instance. Applies
-     * item tags, adds required lines to the item lore, etc.
-     *
-     * @param item MMOItem builder which must be completed
-     * @param data Stat data being applied
-     */
-    public void whenApplied(@NotNull ItemStackBuilder item, @NotNull StatData data) {
-        throw new RuntimeException("implemented via component types");
-    }
-
-    /**
-     * Usually called within <code>whenApplied</code>, this generates the
-     * actual NBT tag that will be written onto the item. Reverses
-     * <code>fromAppliedNBT()</code> actually.
-     * <p></p>
-     * Note that only the following types are supported:
-     * <p><b>+ </b> Number
-     * </p><b>+ </b> String
-     * <p><b>+ </b> Boolean
-     * </p><b>+ </b> List of any of these
-     *
-     * @author gunging
-     */
-    @NotNull
-    public ArrayList<ItemTag> getAppliedNBT(@NotNull StatData data) {
-        throw new RuntimeException("todo finish impl via stat components");
-    }
-
-    /**
-     * Usually called within <code>whenLoaded</code>, this generates the
-     * actual Stat Data from the NBT stored within the item. Reverses
-     * <code>getAppliedNBT()</code> actually.
-     * <p></p>
-     * Shall return null if the tags passed don't provide enough
-     * information to generate a usable StatData.
-     *
-     * @author gunging
-     */
-    @Nullable
-    public StatData getLoadedNBT(@NotNull ArrayList<ItemTag> storedTags) {
-        throw new RuntimeException("todo finish impl via stat components");
     }
 
     /**

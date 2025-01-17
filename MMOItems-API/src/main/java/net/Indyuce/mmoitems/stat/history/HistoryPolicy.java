@@ -12,12 +12,19 @@ public enum HistoryPolicy {
     /**
      * Any stat managed by MMOItems has a classic
      */
-    CLASSIC,
+    STANDARD,
 
     /**
-     * No stat history at all
+     * Always save base item data stat history, even when it is empty. This is necessary
+     * for options like enchants or item name, which are stats which can be modified by
+     * the player in-game without notifying MMOItems.
+     */
+    SAVE_EMPTY,
+
+    /**
+     * No stat history whatsoever will be saved. This is useful for dynamic stats like
+     * durability, item level or experience... Or even stats which could have stat history
+     * but don't for simplicity.
      */
     NONE,
-
-
 }

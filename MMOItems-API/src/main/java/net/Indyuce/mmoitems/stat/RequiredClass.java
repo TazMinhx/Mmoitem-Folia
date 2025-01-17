@@ -4,7 +4,6 @@ import io.lumine.mythic.lib.api.item.NBTItem;
 import net.Indyuce.mmoitems.api.player.RPGPlayer;
 import net.Indyuce.mmoitems.api.util.message.Message;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
-import net.Indyuce.mmoitems.stat.behaviour.GemStoneStat;
 import net.Indyuce.mmoitems.stat.behaviour.ItemRestriction;
 import net.Indyuce.mmoitems.stat.component.type.builtin.ArrayComponentType;
 import net.Indyuce.mmoitems.stat.component.type.builtin.StringComponentType;
@@ -16,7 +15,7 @@ import org.bukkit.Sound;
 import java.util.regex.Pattern;
 
 @HasCategory(cat = "requirement")
-public class RequiredClass extends StringListStat implements ItemRestriction, GemStoneStat {
+public class RequiredClass extends StringListStat implements ItemRestriction {
     public RequiredClass() {
         super("REQUIRED_CLASS", Material.WRITABLE_BOOK, "Required Class",
                 new String[]{"The class you need to", "profess to use your item."}, new String[]{"!block", "all"});
@@ -28,6 +27,8 @@ public class RequiredClass extends StringListStat implements ItemRestriction, Ge
         setComponentType(ArrayComponentType.arrayOf(StringComponentType.init().build())
                 .noExploration(true)
                 .build());
+
+        setGemstoneTransferrable(false);
     }
 
     @Override

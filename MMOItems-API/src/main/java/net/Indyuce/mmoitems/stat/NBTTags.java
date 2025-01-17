@@ -4,6 +4,7 @@ import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.component.builtin.VoidComponent;
+import net.Indyuce.mmoitems.stat.component.type.builtin.VoidComponentType;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
 import org.bukkit.Material;
 import org.jetbrains.annotations.NotNull;
@@ -11,22 +12,28 @@ import org.jetbrains.annotations.Nullable;
 
 @HasCategory(cat = "misc")
 public class NBTTags extends ItemStat<VoidComponent> {
-	public NBTTags() {
-		super("CUSTOM_NBT", Material.NAME_TAG, "NBT Tags", new String[] { "Custom NBT Tags." }, new String[0]);
+    public NBTTags() {
+        super("CUSTOM_NBT", null);
 
-		setItemMetaSaved(true);
-	}
+        setComponentType(VoidComponentType.init()
+                .icon(Material.NAME_TAG)
+                .name("NBT Tags")
+                .trimdesc("Custom NBT Tags")
+                .build());
 
-	@Nullable
-	@Override
-	public VoidComponent read(ReadMMOItem mmoitem) {
-		return null;
-	}
+        setItemMetaSaved(true);
+    }
 
-	@Override
-	public void write(ItemStackBuilder builder, @NotNull VoidComponent component) {
-		throw new RuntimeException("Not supported");
-	}
+    @Nullable
+    @Override
+    public VoidComponent read(ReadMMOItem mmoitem) {
+        return null;
+    }
+
+    @Override
+    public void write(ItemStackBuilder builder, @NotNull VoidComponent component) {
+        throw new RuntimeException("Not supported");
+    }
 
 	/*
             @Override

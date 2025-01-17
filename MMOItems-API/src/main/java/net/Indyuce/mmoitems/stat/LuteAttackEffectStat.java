@@ -6,7 +6,6 @@ import io.lumine.mythic.lib.api.item.NBTItem;
 import net.Indyuce.mmoitems.api.interaction.weapon.untargeted.lute.*;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
-import net.Indyuce.mmoitems.stat.behaviour.GemStoneStat;
 import net.Indyuce.mmoitems.stat.component.builtin.StringComponent;
 import net.Indyuce.mmoitems.stat.type.StringStat;
 import org.bukkit.Material;
@@ -19,11 +18,13 @@ import java.util.Objects;
  */
 @Deprecated
 @HasCategory(cat = "abilities")
-public class LuteAttackEffectStat extends StringStat implements GemStoneStat {
+public class LuteAttackEffectStat extends StringStat {
     public LuteAttackEffectStat() {
         super("LUTE_ATTACK_EFFECT", Material.DIAMOND_HORSE_ARMOR, "Lute Attack Effect",
                 "Changes how your lute behaves when right clicked. Command 'mi list lute' displays all available lute attack effects.",
                 new String[]{"lute"});
+
+        setGemstoneTransferrable(false);
     }
 
     @Override
