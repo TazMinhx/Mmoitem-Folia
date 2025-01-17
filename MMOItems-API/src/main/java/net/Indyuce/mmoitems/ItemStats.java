@@ -1,5 +1,6 @@
 package net.Indyuce.mmoitems;
 
+import com.archyx.aureliumskills.acf.annotation.CommandCompletion;
 import io.lumine.mythic.lib.version.VMaterial;
 import net.Indyuce.mmoitems.command.mmoitems.AbilityCommandTreeNode;
 import net.Indyuce.mmoitems.stat.*;
@@ -181,9 +182,9 @@ public class ItemStats {
             AUTOSMELT = new BooleanStat("AUTOSMELT", Material.COAL, "Autosmelt", "When toggled on, your tool will automatically smelt mined ores.", new String[]{"tool"}).setCategory(StatCategories.TOOLS);
     public static final ItemStat BOUNCING_CRACK = new BooleanStat("BOUNCING_CRACK", Material.COBBLESTONE_WALL, "Bouncing Crack", "When toggled on, your tool will also break nearby blocks.", new String[]{"tool"}).setCategory(StatCategories.TOOLS);
     public static final ItemStat PICKAXE_POWER = new PickaxePower();
-    public static final ItemStat//CUSTOM_SOUNDS = new CustomSounds(),
+    //public static final ItemStatCUSTOM_SOUNDS = new CustomSounds(),
             //ELEMENTS = new Elements(),
-            COMMANDS = new Commands();
+    public static final ItemStat<ArrayComponent<CommandComponent>> COMMANDS = new Commands();
     //   STAFF_SPIRIT = new StaffSpiritStat(),
     public static final ItemStat<StringComponent> LUTE_ATTACK_SOUND = new LuteAttackSoundStat();
     public static final ItemStat<StringComponent> LUTE_ATTACK_EFFECT = new LuteAttackEffectStat();

@@ -8,8 +8,8 @@ import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.Type;
 import net.Indyuce.mmoitems.api.item.mmoitem.VolatileMMOItem;
 import net.Indyuce.mmoitems.api.player.PlayerData;
-import net.Indyuce.mmoitems.stat.data.CommandData;
-import net.Indyuce.mmoitems.stat.data.CommandListData;
+import net.Indyuce.mmoitems.stat.component.builtin.ArrayComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.composite.CommandComponent;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -71,8 +71,10 @@ public class UseItem {
      * this does NOT check for the command cooldown.
      */
     public void executeCommands() {
-        if (MythicLib.plugin.getFlags().isFlagAllowed(player, CustomFlag.MI_COMMANDS) && mmoitem.hasData(ItemStats.COMMANDS))
-            ((CommandListData) mmoitem.getData(ItemStats.COMMANDS)).getCommands().forEach(this::scheduleCommandExecution);
+        if (!MythicLib.plugin.getFlags().isFlagAllowed(player, CustomFlag.MI_COMMANDS)) return;
+
+        ArrayComponent<CommandComponent> commands = mmoitem.getComponent(ItemStats.COMMANDS);
+        if (commands != null) commands.forEach(this::scheduleCommandExecution);
     }
 
     /**
@@ -81,12 +83,12 @@ public class UseItem {
      *
      * @param command Command to execute
      */
-    private void scheduleCommandExecution(CommandData command) {
+    private void scheduleCommandExecution(@NotNull CommandComponent command) {
         String parsed = MythicLib.plugin.getPlaceholderParser().parse(player, command.getCommand());
-
-        if (!command.hasDelay()) dispatchCommand(parsed, command.isConsoleCommand(), command.hasOpPerms());
+        double delay = command.getDelay();
+        if (delay > 0) dispatchCommand(parsed, command.isConsoleCommand(), command.hasOpPerms());
         else
-            Bukkit.getScheduler().runTaskLater(MMOItems.plugin, () -> dispatchCommand(parsed, command.isConsoleCommand(), command.hasOpPerms()), (long) command.getDelay() * 20);
+            Bukkit.getScheduler().runTaskLater(MMOItems.plugin, () -> dispatchCommand(parsed, command.isConsoleCommand(), command.hasOpPerms()), (long) delay * 20);
     }
 
     /**

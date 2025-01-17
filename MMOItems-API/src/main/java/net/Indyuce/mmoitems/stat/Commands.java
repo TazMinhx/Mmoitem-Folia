@@ -4,7 +4,7 @@ import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.component.builtin.ArrayComponent;
-import net.Indyuce.mmoitems.stat.component.builtin.ObjectComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.composite.CommandComponent;
 import net.Indyuce.mmoitems.stat.component.type.ComponentType;
 import net.Indyuce.mmoitems.stat.component.type.builtin.*;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
@@ -13,11 +13,12 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 @HasCategory(cat = "abilities")
-public class Commands extends ItemStat<ArrayComponent<ObjectComponent>> {
+public class Commands extends ItemStat<ArrayComponent<CommandComponent>> {
     public Commands() {
         super("COMMANDS", new String[]{"!armor", "!block", "!gem_stone", "all"});
 
         ComponentType<?, ?> commandComponentType = ObjectComponentType.init()
+                .implementation(CommandComponent::new)
                 .addField("Command", StringComponentType.init()
                         .icon(Material.COMMAND_BLOCK_MINECART)
                         .name("Command Sent")
@@ -25,8 +26,8 @@ public class Commands extends ItemStat<ArrayComponent<ObjectComponent>> {
                         .build())
                 .addField("Delay", NumberComponentType.decimal()
                         .icon(Material.CLOCK)
-                        .name("")
-                        .trimdesc("Delay, or cooldown, of this command.")
+                        .name("Delay")
+                        .trimdesc("Delay/cooldown of this command. Cooldowns of commands on a given item are all independent.")
                         .build())
                 .addField("Console", BooleanComponentType.toggle()
                         .icon(Material.GOLD_NUGGET)
@@ -102,12 +103,12 @@ public class Commands extends ItemStat<ArrayComponent<ObjectComponent>> {
 
     @Nullable
     @Override
-    public ArrayComponent<ObjectComponent> read(ReadMMOItem mmoitem) {
+    public ArrayComponent<CommandComponent> read(ReadMMOItem mmoitem) {
         return readJsonFromNbt(mmoitem);
     }
 
     @Override
-    public void write(ItemStackBuilder builder, @NotNull ArrayComponent<ObjectComponent> component) {
+    public void write(ItemStackBuilder builder, @NotNull ArrayComponent<CommandComponent> component) {
         writeJsonToNbt(builder, component);
     }
 
