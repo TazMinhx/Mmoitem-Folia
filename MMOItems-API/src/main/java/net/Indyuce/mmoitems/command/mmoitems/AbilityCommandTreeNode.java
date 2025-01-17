@@ -9,7 +9,6 @@ import io.lumine.mythic.lib.skill.trigger.TriggerMetadata;
 import io.lumine.mythic.lib.skill.trigger.TriggerType;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.skill.RegisteredSkill;
-import net.Indyuce.mmoitems.stat.data.AbilityData;
 import net.Indyuce.mmoitems.util.PlayerAbility;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;

@@ -280,9 +280,9 @@ public class MMOItemUIFilter implements UIFilter {
                 QuickNumberRange upgradeReq = SilentNumbers.rangeFromBracketsTab(dataments, "level");
                 if (upgradeReq != null) {
                     //UPGR//MMOItems.log(" \u00a73>\u00a7a> \u00a77Found upgrade\u00a76 " + upgradeReq);
-                    UpgradeComponent ud = m.getData(ItemStats.UPGRADE).clone();
+                    UpgradeComponent ud = m.getComponent(ItemStats.UPGRADE).clone();
                     ud.setLevel(SilentNumbers.floor(upgradeReq.getAsDouble(0)));
-                    m.setData(ItemStats.UPGRADE, ud);
+                    m.setComponent(ItemStats.UPGRADE, ud);
                 }
             }
         }

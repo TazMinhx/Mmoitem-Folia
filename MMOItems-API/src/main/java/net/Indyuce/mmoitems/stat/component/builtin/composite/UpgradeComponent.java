@@ -2,6 +2,7 @@ package net.Indyuce.mmoitems.stat.component.builtin.composite;
 
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.UpgradeTemplate;
+import net.Indyuce.mmoitems.api.item.mmoitem.MMOItem;
 import net.Indyuce.mmoitems.stat.annotation.InvalidComponentKeyException;
 import net.Indyuce.mmoitems.stat.component.StatComponent;
 import net.Indyuce.mmoitems.stat.component.builtin.IntegerComponent;
@@ -55,9 +56,11 @@ public class UpgradeComponent extends ObjectComponent {
         return template == null ? null : MMOItems.plugin.getUpgrades().getTemplate(template.getValue());
     }
 
+    /*
     public String getTemplateName() {
-
+return template==null ? null
     }
+    */
 
     public void setTemplate(@Nullable UpgradeTemplate template) {
         this.template = template == null ? null : new StringComponent(template.getId());
@@ -95,6 +98,16 @@ public class UpgradeComponent extends ObjectComponent {
         clone.setMax(getMax());
         clone.setMin(getMin());
         return clone;
+    }
+
+    public void upgrade(@NotNull MMOItem mmoitem) {
+        UpgradeTemplate template = getTemplate();
+        if (template == null) {
+            MMOItems.plugin.getLogger().warning("Couldn't find upgrade template '" + template + "'. Does it exist?");
+            return;
+        }
+
+        getTemplate().upgrade(mmoitem);
     }
 
     //endregion
