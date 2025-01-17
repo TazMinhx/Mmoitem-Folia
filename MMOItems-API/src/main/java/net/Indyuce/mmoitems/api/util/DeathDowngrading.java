@@ -11,7 +11,7 @@ import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.Indyuce.mmoitems.api.player.inventory.EquippedItem;
 import net.Indyuce.mmoitems.api.player.inventory.InventoryUpdateHandler;
 import net.Indyuce.mmoitems.api.util.message.Message;
-import net.Indyuce.mmoitems.stat.data.UpgradeData;
+import net.Indyuce.mmoitems.stat.component.builtin.composite.UpgradeComponent;
 import net.Indyuce.mmoitems.util.MMOUtils;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
@@ -275,12 +275,12 @@ public class DeathDowngrading {
         if (playerItem == null) { return false; }
 
         // Not downgradeable on death? Snooze
-        if (!playerItem.hasData(ItemStats.DOWNGRADE_ON_DEATH)) {
+        if (!playerItem.hasComponent(ItemStats.DOWNGRADE_ON_DEATH)) {
             //DET//MMOItems.log("\u00a78DETH \u00a7cDG\u00a77 Not Downgradeable. \u00a7cCancel");
             return false; }
 
         // No upgrade template no snooze
-        if(!playerItem.hasData(ItemStats.UPGRADE)) {
+        if(!playerItem.hasComponent(ItemStats.UPGRADE)) {
             //DET//MMOItems.log("\u00a78DETH \u00a7cDG\u00a77 Not Upgradeable. \u00a7cCancel");
             return false; }
         if (!playerItem.hasUpgradeTemplate()) {
@@ -288,7 +288,7 @@ public class DeathDowngrading {
             return false; }
 
         // If it can be downgraded by one level...
-        UpgradeData upgradeData = (UpgradeData) playerItem.getData(ItemStats.UPGRADE);
+        UpgradeComponent upgradeData = playerItem.getComponent(ItemStats.UPGRADE);
         //DET//MMOItems.log("\u00a78DETH \u00a7cDG\u00a77 Too downgraded? \u00a7c" + (upgradeData.getLevel() <= upgradeData.getMin()));
 
         return upgradeData.getLevel() > upgradeData.getMin();

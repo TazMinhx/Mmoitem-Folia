@@ -17,7 +17,6 @@ import net.Indyuce.mmoitems.stat.component.builtin.ArrayComponent;
 import net.Indyuce.mmoitems.stat.component.builtin.StringComponent;
 import net.Indyuce.mmoitems.stat.component.model.Model;
 import net.Indyuce.mmoitems.stat.component.type.ComponentType;
-import net.Indyuce.mmoitems.stat.data.random.RandomStatData;
 import net.Indyuce.mmoitems.stat.data.type.StatData;
 import net.Indyuce.mmoitems.stat.yaml.SyntaxAdapter;
 import org.bukkit.Material;
@@ -164,16 +163,6 @@ public abstract class ItemStat<C extends StatComponent> {
     }
 
     /**
-     * When random stat data is being read from a config file
-     *
-     * @param object Could be a config section, a string, a string list, etc.
-     * @return Random stat data read from config, or throws an IAE
-     */
-    public RandomStatData<?> whenInitialized(Object object) {
-        throw new RuntimeException("implemented via component types");
-    }
-
-    /**
      * Called when applying a stat onto an mmoitem builder instance. Applies
      * item tags, adds required lines to the item lore, etc.
      *
@@ -199,15 +188,6 @@ public abstract class ItemStat<C extends StatComponent> {
      */
     @NotNull
     public ArrayList<ItemTag> getAppliedNBT(@NotNull StatData data) {
-        throw new RuntimeException("todo finish impl via stat components");
-    }
-
-    /**
-     * Called when stat data is read from an ItemStack in a player inventory
-     *
-     * @param mmoitem NBTItem being read and transformed into a MMOItem instance
-     */
-    public void whenLoaded(@NotNull ReadMMOItem mmoitem) {
         throw new RuntimeException("todo finish impl via stat components");
     }
 

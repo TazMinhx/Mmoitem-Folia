@@ -132,6 +132,8 @@ public abstract class ComponentType<M extends Model<C>, C extends StatComponent>
     public abstract void displayInEditor(LoreWrapper lore, M model);
 
     /**
+     * TODO define Nullable or NotNull as return type annotation???
+     *
      * @param object Object read from a YAML config
      * @return Model to be saved in the item template
      */

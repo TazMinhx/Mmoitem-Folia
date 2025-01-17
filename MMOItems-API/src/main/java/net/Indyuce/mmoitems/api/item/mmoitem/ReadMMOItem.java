@@ -1,7 +1,6 @@
 package net.Indyuce.mmoitems.api.item.mmoitem;
 
 import io.lumine.mythic.lib.api.item.NBTItem;
-import io.lumine.mythic.lib.player.cooldown.CooldownObject;
 import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.api.Type;
 import net.Indyuce.mmoitems.util.MMOUtils;

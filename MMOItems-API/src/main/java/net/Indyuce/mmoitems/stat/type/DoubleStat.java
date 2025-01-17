@@ -263,45 +263,6 @@ public class DoubleStat extends ItemStat<DoubleComponent> implements Upgradable,
         return moreIsBetter() ? amount >= 0 : amount <= 0;
     }
 
-    @Override
-    public void whenLoaded(@NotNull ReadMMOItem mmoitem) {
-
-        // Get tags
-        ArrayList<ItemTag> relevantTags = new ArrayList<>();
-
-        // Add sole tag
-        if (mmoitem.getNBT().hasTag(getNBTPath()))
-            relevantTags.add(ItemTag.getTagAtPath(getNBTPath(), mmoitem.getNBT(), SupportedNBTTagValues.DOUBLE));
-
-        // Use that
-        DoubleData bakedData = getLoadedNBT(relevantTags);
-
-        // Valid?
-        if (bakedData != null) {
-
-            // Set
-            mmoitem.setData(this, bakedData);
-        }
-    }
-
-    @Override
-    @Nullable
-    public DoubleData getLoadedNBT(@NotNull ArrayList<ItemTag> storedTags) {
-
-        // You got a double righ
-        ItemTag tg = ItemTag.getTagAtPath(getNBTPath(), storedTags);
-
-        // Found righ
-        if (tg != null) {
-
-            // Thats it
-            return new DoubleData(SilentNumbers.round((Double) tg.getValue(), 4));
-        }
-
-        // Fail
-        return null;
-    }
-
     @Deprecated
     public void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent event) {
         if (event.getAction() == InventoryAction.PICKUP_HALF) {

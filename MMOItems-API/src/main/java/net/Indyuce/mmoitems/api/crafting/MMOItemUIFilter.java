@@ -15,7 +15,7 @@ import net.Indyuce.mmoitems.api.item.build.MMOItemBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.MMOItem;
 import net.Indyuce.mmoitems.api.item.mmoitem.VolatileMMOItem;
 import net.Indyuce.mmoitems.api.item.template.MMOItemTemplate;
-import net.Indyuce.mmoitems.stat.data.UpgradeData;
+import net.Indyuce.mmoitems.stat.component.builtin.composite.UpgradeComponent;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
@@ -280,7 +280,7 @@ public class MMOItemUIFilter implements UIFilter {
                 QuickNumberRange upgradeReq = SilentNumbers.rangeFromBracketsTab(dataments, "level");
                 if (upgradeReq != null) {
                     //UPGR//MMOItems.log(" \u00a73>\u00a7a> \u00a77Found upgrade\u00a76 " + upgradeReq);
-                    UpgradeData ud = ((UpgradeData) m.getData(ItemStats.UPGRADE)).clone();
+                    UpgradeComponent ud = m.getData(ItemStats.UPGRADE).clone();
                     ud.setLevel(SilentNumbers.floor(upgradeReq.getAsDouble(0)));
                     m.setData(ItemStats.UPGRADE, ud);
                 }

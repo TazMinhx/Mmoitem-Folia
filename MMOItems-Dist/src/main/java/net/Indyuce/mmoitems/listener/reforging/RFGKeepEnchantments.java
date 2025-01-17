@@ -1,13 +1,8 @@
 package net.Indyuce.mmoitems.listener.reforging;
 
-import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.event.MMOItemReforgeEvent;
-import net.Indyuce.mmoitems.api.item.mmoitem.MMOItem;
-import net.Indyuce.mmoitems.stat.Enchants;
 import net.Indyuce.mmoitems.stat.data.EnchantListData;
-import net.Indyuce.mmoitems.stat.data.type.StatData;
-import net.Indyuce.mmoitems.stat.type.StatHistory;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -15,7 +10,7 @@ import org.jetbrains.annotations.NotNull;
 
 /**
  * Transfers enchantments from the old MMOItem to the new one.
- *
+ * <p>
  * There
  *
  * @author Gunging
@@ -24,6 +19,8 @@ public class RFGKeepEnchantments implements Listener {
 
     @EventHandler
     public void onReforge(MMOItemReforgeEvent event) {
+        //TODO Enchants
+        /*
         if (!event.getOptions().shouldKeepEnchantments()) { return; }
         //RFG// MMOItems.log("§8Reforge §4EFG§7 Keeping Enchants");
 
@@ -31,7 +28,7 @@ public class RFGKeepEnchantments implements Listener {
         MMOItem operable = event.getOldMMOItem().clone();
 
         // Does it have MMOItems enchantment data?
-        if (!operable.hasData(ItemStats.ENCHANTS)) {
+        if (!operable.hasComponent(ItemStats.ENCHANTS)) {
 
             //RFG//MMOItems.log("  \u00a7b* \u00a77No Data, created blanc");
             operable.setData(ItemStats.ENCHANTS, new EnchantListData()); }
@@ -65,11 +62,14 @@ public class RFGKeepEnchantments implements Listener {
 
         // Select from the supposed original, those that must have been put by players
         maybeOriginalEnchs.identifyTrueOriginalEnchantments(event.getNewMMOItem());
+        */
     }
 
 
     void log(@NotNull EnchantListData enchList, @NotNull String title) {
-        MMOItems.print(null, "  \u00a73> \u00a77" + title +":", null);
-        for (Enchantment e : enchList.getEnchants()) { MMOItems.print(null, "  \u00a7b * \u00a77" + e.getName() + " \u00a7f" + enchList.getLevel(e), null); }
+        MMOItems.print(null, "  \u00a73> \u00a77" + title + ":", null);
+        for (Enchantment e : enchList.getEnchants()) {
+            MMOItems.print(null, "  \u00a7b * \u00a77" + e.getName() + " \u00a7f" + enchList.getLevel(e), null);
+        }
     }
 }

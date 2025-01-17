@@ -7,6 +7,8 @@ import io.lumine.mythic.lib.api.util.ui.QuickNumberRange;
 import io.lumine.mythic.lib.api.util.ui.SilentNumbers;
 import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.MMOItems;
+import net.Indyuce.mmoitems.stat.component.builtin.MaterialComponent;
+import net.Indyuce.mmoitems.stat.component.model.builtin.StringModel;
 import net.Indyuce.mmoitems.util.MMOUtils;
 import net.Indyuce.mmoitems.api.Type;
 import net.Indyuce.mmoitems.api.crafting.ConfigMMOItem;
@@ -118,12 +120,12 @@ public class MMOItemIngredient extends Ingredient<MMOItemPlayerIngredient> {
 		String name;
 
 		// By default, take item display name
-		if (template.getBaseItemData().containsKey(ItemStats.NAME))
-			name = template.getBaseItemData().get(ItemStats.NAME).toString().replace("<tier-color>", "").replace("<tier-name>", "").replace("<tier-color-cleaned>", "");
+		if (template.getModels().containsKey(ItemStats.NAME))
+			name = ((StringModel) template.getModels().get(ItemStats.NAME)).getFormat().replace("<tier-color>", "").replace("<tier-name>", "").replace("<tier-color-cleaned>", "");
 
 			// Try and take the material name
-		else if (template.getBaseItemData().containsKey(ItemStats.MATERIAL))
-			name = UtilityMethods.caseOnWords(((MaterialData) template.getBaseItemData().get(ItemStats.MATERIAL)).getMaterial().name().toLowerCase().replace("_", " "));
+		else if (template.getModels().containsKey(ItemStats.MATERIAL))
+			name = UtilityMethods.caseOnWords(((MaterialComponent) template.getModels().get(ItemStats.MATERIAL)).getMaterial().name().toLowerCase().replace("_", " "));
 
 			// Ultra rare case to avoid a NPE
 		else name = "Unrecognized Item";

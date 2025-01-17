@@ -20,6 +20,8 @@ public class RFGKeepName implements Listener {
     @EventHandler
     @SuppressWarnings("OverlyStrongTypeCast")
     public void onReforge(MMOItemReforgeEvent event) {
+        //TODO Name
+        /*
         if (!event.getOptions().shouldKeepName()) { return; }
         //RFG// MMOItems.log("§8Reforge §4EFG§7 Keeping Name");
 
@@ -53,5 +55,6 @@ public class RFGKeepName implements Listener {
 
         // Put it there
         ((NameData) hist.getOriginalData()).setString(transfer.getMainName());
+        */
     }
 }

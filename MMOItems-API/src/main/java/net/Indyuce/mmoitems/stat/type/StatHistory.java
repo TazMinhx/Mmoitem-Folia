@@ -11,7 +11,6 @@ import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.item.mmoitem.MMOItem;
 import net.Indyuce.mmoitems.api.util.message.FFPMMOItems;
-import net.Indyuce.mmoitems.item.LiveItemEditor;
 import net.Indyuce.mmoitems.stat.data.EnchantListData;
 import net.Indyuce.mmoitems.stat.data.GemSocketsData;
 import net.Indyuce.mmoitems.stat.data.GemstoneData;
@@ -38,8 +37,6 @@ public class StatHistory {
     private final ItemStat itemStat;
     private StatData originalData;
     private MMOItem parent;
-
-    private LiveItemEditor liveItemEditor;
 
     private HashMap<UUID, StatData> perModifierBonus = new HashMap<>();
     private ArrayList<StatData> perExternalData = new ArrayList<>();

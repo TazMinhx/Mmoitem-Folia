@@ -6,8 +6,8 @@ import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.component.builtin.ArrayComponent;
-import net.Indyuce.mmoitems.stat.component.builtin.ObjectComponent;
 import net.Indyuce.mmoitems.stat.component.builtin.StringComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.composite.AbilityComponent;
 import net.Indyuce.mmoitems.stat.component.model.Model;
 import net.Indyuce.mmoitems.stat.component.model.builtin.NumberModel;
 import net.Indyuce.mmoitems.stat.component.model.builtin.ObjectModel;
@@ -25,7 +25,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @HasCategory(cat = "abilities")
-public class Abilities extends ItemStat<ArrayComponent<ObjectComponent>> {
+public class Abilities extends ItemStat<ArrayComponent<AbilityComponent>> {
     public Abilities() {
         super("ABILITY", new String[]{"!block", "all"});
 
@@ -33,6 +33,7 @@ public class Abilities extends ItemStat<ArrayComponent<ObjectComponent>> {
                 .build();
 
         ComponentType<?, ?> abilityType = ObjectComponentType.init()
+                .implementation(AbilityComponent::new)
                 .addField("ability", StringComponentType.skillHandler()
                         .icon(Material.FIRE_CHARGE)
                         .name("Ability").build())
@@ -121,12 +122,12 @@ public class Abilities extends ItemStat<ArrayComponent<ObjectComponent>> {
 
     @Nullable
     @Override
-    public ArrayComponent<ObjectComponent> read(ReadMMOItem mmoitem) {
+    public ArrayComponent<AbilityComponent> read(ReadMMOItem mmoitem) {
         return readJsonFromNbt(mmoitem);
     }
 
     @Override
-    public void write(ItemStackBuilder builder, @NotNull ArrayComponent<ObjectComponent> component) {
+    public void write(ItemStackBuilder builder, @NotNull ArrayComponent<AbilityComponent> component) {
         writeJsonToNbt(builder, component);
     }
 

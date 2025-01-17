@@ -2,11 +2,12 @@ package net.Indyuce.mmoitems.stat;
 
 import io.lumine.mythic.lib.element.Element;
 import net.Indyuce.mmoitems.MMOItems;
+import net.Indyuce.mmoitems.api.util.NumericStatFormula;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.component.model.builtin.NumberModel;
-import net.Indyuce.mmoitems.stat.yaml.SyntaxAdapter;
 import net.Indyuce.mmoitems.stat.type.DoubleStat;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
+import net.Indyuce.mmoitems.stat.yaml.SyntaxAdapter;
 import net.Indyuce.mmoitems.util.ElementStatType;
 import org.apache.commons.lang.Validate;
 import org.bukkit.configuration.ConfigurationSection;
@@ -30,8 +31,8 @@ public class ElementalStat extends DoubleStat {
                 ItemStat<?> stat = MMOItems.plugin.getStats().get(statId);
                 Validate.notNull(stat, "Could not find elemental stat with ID '" + statId + "'");
 
-                NumberModel model = new NumberModel(config.get(path));
-                baseData.put(stat, new NumberModel(formula));
+                NumberModel model = new NumberModel(new NumericStatFormula(config.get(path)));
+                template.getModels().put(stat, model);
             }
     });
 

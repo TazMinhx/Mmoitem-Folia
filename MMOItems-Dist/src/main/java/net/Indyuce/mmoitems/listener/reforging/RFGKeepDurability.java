@@ -3,7 +3,7 @@ package net.Indyuce.mmoitems.listener.reforging;
 import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.api.event.MMOItemReforgeEvent;
 import net.Indyuce.mmoitems.api.item.mmoitem.MMOItem;
-import net.Indyuce.mmoitems.stat.data.BooleanData;
+import net.Indyuce.mmoitems.stat.component.builtin.IntegerComponent;
 import net.Indyuce.mmoitems.stat.data.type.StatData;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -22,17 +22,17 @@ public class RFGKeepDurability implements Listener {
         final MMOItem newItem = event.getNewMMOItem(), oldItem = event.getOldMMOItem();
 
         // Unbreakable item
-        if (event.getNewMMOItem().hasData(ItemStats.UNBREAKABLE) && ((BooleanData) event.getNewMMOItem().getData(ItemStats.UNBREAKABLE)).isEnabled())
+        if (event.getNewMMOItem().hasComponent(ItemStats.UNBREAKABLE) && event.getNewMMOItem().getComponent(ItemStats.UNBREAKABLE).getValue())
             return;
 
         // Custom durability
-        final @Nullable StatData customDurabilityData = oldItem.getData(ItemStats.CUSTOM_DURABILITY);
+        final @Nullable IntegerComponent customDurabilityData = oldItem.getComponent(ItemStats.CUSTOM_DURABILITY);
         if (customDurabilityData != null)
-            newItem.setData(ItemStats.CUSTOM_DURABILITY, customDurabilityData);
+            newItem.setComponent(ItemStats.CUSTOM_DURABILITY, customDurabilityData);
 
         // Vanilla durability
-        final @Nullable StatData vanillaDurabilityData = oldItem.getData(ItemStats.ITEM_DAMAGE);
+        final @Nullable IntegerComponent vanillaDurabilityData = oldItem.getComponent(ItemStats.ITEM_DAMAGE);
         if (vanillaDurabilityData != null)
-            newItem.setData(ItemStats.ITEM_DAMAGE, vanillaDurabilityData);
+            newItem.setComponent(ItemStats.ITEM_DAMAGE, vanillaDurabilityData);
     }
 }

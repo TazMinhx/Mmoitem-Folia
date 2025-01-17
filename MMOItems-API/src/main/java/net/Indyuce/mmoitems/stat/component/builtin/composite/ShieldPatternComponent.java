@@ -1,4 +1,4 @@
-package net.Indyuce.mmoitems.stat.component.builtin.api;
+package net.Indyuce.mmoitems.stat.component.builtin.composite;
 
 import dev.aurelium.slate.util.Validate;
 import net.Indyuce.mmoitems.stat.annotation.InvalidComponentKeyException;

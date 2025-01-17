@@ -11,7 +11,7 @@ import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.Indyuce.mmoitems.api.player.RPGPlayer;
 import net.Indyuce.mmoitems.skill.RegisteredSkill;
-import net.Indyuce.mmoitems.stat.data.AbilityData;
+import net.Indyuce.mmoitems.util.PlayerAbility;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -77,10 +77,10 @@ public class MMOItemsAPI {
      * @return Result of cast skill
      */
     public SkillResult castSkill(Player player, RegisteredSkill skill, @NotNull Map<String, Double> modifiers, @Nullable LivingEntity target, @Nullable AttackMetadata attackMeta) {
-        AbilityData castable = new AbilityData(skill, TriggerType.CAST);
-        modifiers.forEach((mod, value) -> castable.setModifier(mod, value));
+        PlayerAbility castable = new PlayerAbility(skill, TriggerType.CAST);
+        modifiers.forEach(castable::setModifier);
 
         PlayerMetadata caster = MMOPlayerData.get(player).getStatMap().cache(EquipmentSlot.MAIN_HAND);
-        return castable.cast(new TriggerMetadata(caster, target, attackMeta));
+        return castable.cast(new TriggerMetadata(caster, TriggerType.CAST, target, attackMeta));
     }
 }

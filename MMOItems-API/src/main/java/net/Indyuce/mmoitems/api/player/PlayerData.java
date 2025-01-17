@@ -24,7 +24,12 @@ import net.Indyuce.mmoitems.api.item.mmoitem.VolatileMMOItem;
 import net.Indyuce.mmoitems.api.player.inventory.EquippedItem;
 import net.Indyuce.mmoitems.api.player.inventory.InventoryUpdateHandler;
 import net.Indyuce.mmoitems.particle.api.ParticleRunnable;
-import net.Indyuce.mmoitems.stat.data.*;
+import net.Indyuce.mmoitems.stat.component.builtin.composite.AbilityComponent;
+import net.Indyuce.mmoitems.stat.data.AbilityData;
+import net.Indyuce.mmoitems.stat.data.ParticleData;
+import net.Indyuce.mmoitems.stat.data.PotionEffectListData;
+import net.Indyuce.mmoitems.stat.data.StringListData;
+import net.Indyuce.mmoitems.util.PlayerAbility;
 import net.milkbowl.vault.permission.Permission;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -90,7 +95,7 @@ public class PlayerData extends SynchronizedDataHolder implements Closeable {
 
     /**
      * @return If the player hands are full i.e if the player is holding
-     * two items in their hands, one being two handed
+     *         two items in their hands, one being two handed
      */
     public boolean isEncumbered() {
 
@@ -180,8 +185,8 @@ public class PlayerData extends SynchronizedDataHolder implements Closeable {
 
             // Abilities
             if (item.hasData(ItemStats.ABILITIES))
-                for (AbilityData abilityData : ((AbilityListData) item.getData(ItemStats.ABILITIES)).getAbilities())
-                    getMMOPlayerData().getPassiveSkillMap().addModifier(new PassiveSkill("MMOItemsItem", abilityData, equipmentSlot, source));
+                for (AbilityComponent abilityComponent : item.getComponent(ItemStats.ABILITIES))
+                    getMMOPlayerData().getPassiveSkillMap().addModifier(new PassiveSkill("MMOItemsItem", abilityComponent.toPlayerAbility(), equipmentSlot, source));
 
             // Apply permanent potion effects
             if (item.hasData(ItemStats.PERM_EFFECTS))
@@ -247,7 +252,7 @@ public class PlayerData extends SynchronizedDataHolder implements Closeable {
                     if (!perms.has(getPlayer(), perm))
                         perms.playerAdd(getPlayer(), perm);
             }
-            for (AbilityData ability : setBonuses.getAbilities())
+            for (PlayerAbility ability : setBonuses.getAbilities())
                 getMMOPlayerData().getPassiveSkillMap().addModifier(new PassiveSkill("MMOItemsItem", ability, EquipmentSlot.OTHER, ModifierSource.OTHER));
             for (ParticleData particle : setBonuses.getParticles())
                 itemParticles.add(particle.start(this));

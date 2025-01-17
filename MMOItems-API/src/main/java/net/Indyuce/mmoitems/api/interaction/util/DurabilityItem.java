@@ -3,18 +3,17 @@ package net.Indyuce.mmoitems.api.interaction.util;
 import io.lumine.mythic.lib.MythicLib;
 import io.lumine.mythic.lib.api.item.ItemTag;
 import io.lumine.mythic.lib.api.item.NBTItem;
-import io.lumine.mythic.lib.api.item.SupportedNBTTagValues;
-import io.lumine.mythic.lib.gson.JsonParser;
 import io.lumine.mythic.lib.gson.JsonSyntaxException;
 import io.lumine.mythic.lib.version.VEnchantment;
 import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.api.event.item.CustomDurabilityDamage;
 import net.Indyuce.mmoitems.api.event.item.ItemCustomRepairEvent;
 import net.Indyuce.mmoitems.api.item.mmoitem.LiveMMOItem;
+import net.Indyuce.mmoitems.api.item.mmoitem.VolatileMMOItem;
 import net.Indyuce.mmoitems.api.item.util.LoreUpdate;
 import net.Indyuce.mmoitems.api.player.PlayerData;
-import net.Indyuce.mmoitems.stat.data.DoubleData;
-import net.Indyuce.mmoitems.stat.data.UpgradeData;
+import net.Indyuce.mmoitems.stat.component.builtin.IntegerComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.composite.UpgradeComponent;
 import net.Indyuce.mmoitems.util.MMOUtils;
 import org.apache.commons.lang.Validate;
 import org.bukkit.Bukkit;
@@ -198,10 +197,10 @@ public class DurabilityItem {
 
             // Checks for possible downgrade
             if (isDowngradedWhenBroken()) {
-                ItemTag uTag = ItemTag.getTagAtPath(ItemStats.UPGRADE.getNBTPath(), getNBTItem(), SupportedNBTTagValues.STRING);
-                if (uTag != null)
+                // TODO change when the #read method is changed
+                UpgradeComponent data = ItemStats.UPGRADE.read(new VolatileMMOItem(getNBTItem()));
+                if (data != null)
                     try {
-                        UpgradeData data = new UpgradeData(new JsonParser().parse((String) uTag.getValue()).getAsJsonObject());
 
                         // If it cannot be downgraded (reached min), DEATH
                         if (data.getLevel() <= data.getMin())
@@ -209,7 +208,7 @@ public class DurabilityItem {
 
                         // Remove one level and FULLY repair item
                         LiveMMOItem mmo = new LiveMMOItem(getNBTItem());
-                        mmo.setData(ItemStats.CUSTOM_DURABILITY, new DoubleData(maxDurability));
+                        mmo.setComponent(ItemStats.CUSTOM_DURABILITY, new IntegerComponent(maxDurability));
                         mmo.getUpgradeTemplate().upgradeTo(mmo, data.getLevel() - 1);
                         return mmo.newBuilder().buildNBT().toItem();
 

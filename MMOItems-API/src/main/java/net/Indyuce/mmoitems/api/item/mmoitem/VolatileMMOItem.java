@@ -30,21 +30,10 @@ public class VolatileMMOItem extends ReadMMOItem {
         super(item);
     }
 
-    /**
-     * This should only be used once if we want the best performance. This
-     * method both checks for stat data, and loads it if it did found one
-     *
-     * @return If the item has some stat data
-     */
-    @Override
-    public boolean hasData(@NotNull ItemStat stat) {
-        if (!super.hasData(stat))
-
-            // Attempt to load this stat data
+    public boolean hasComponent(@NotNull ItemStat<?> stat) {
+        if (!super.hasComponent(stat))
             try {
-                stat.whenLoaded(this);
-
-                // Nope
+                stat.read(this);
             } catch (RuntimeException exception) {
 
                 // Log a warning
@@ -55,7 +44,19 @@ public class VolatileMMOItem extends ReadMMOItem {
                                 + ChatColor.YELLOW + exception.getMessage());
             }
 
-        return super.hasData(stat);
+        return super.hasComponent(stat);
+    }
+
+    /**
+     * This should only be used once if we want the best performance. This
+     * method both checks for stat data, and loads it if it did found one
+     *
+     * @return If the item has some stat data
+     */
+    @Override
+    @Deprecated
+    public boolean hasData(@NotNull ItemStat stat) {
+        return false;
     }
 
     @NotNull

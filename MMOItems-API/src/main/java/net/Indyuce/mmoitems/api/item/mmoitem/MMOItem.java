@@ -11,6 +11,8 @@ import net.Indyuce.mmoitems.api.item.ItemReference;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.util.MMOItemReforger;
 import net.Indyuce.mmoitems.stat.component.StatComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.StringComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.composite.UpgradeComponent;
 import net.Indyuce.mmoitems.stat.data.*;
 import net.Indyuce.mmoitems.stat.data.type.Mergeable;
 import net.Indyuce.mmoitems.stat.data.type.StatData;
@@ -36,9 +38,7 @@ public class MMOItem implements ItemReference {
      * which stats are added is not very important anymore
      */
     @NotNull
-    private final Map<ItemStat, StatData> stats = new HashMap<>();
-
-    public final Map<ItemStat<?>, StatComponent> components = new HashMap<>();
+    private final Map<ItemStat<?>, StatComponent> components = new HashMap<>();
 
     /**
      * Constructor used to generate an ItemStack based on some stat data
@@ -63,6 +63,31 @@ public class MMOItem implements ItemReference {
         return id;
     }
 
+    @Nullable
+    public <C extends StatComponent> C getComponent(@NotNull ItemStat<C> stat) {
+        StatComponent found = components.get(stat);
+        return found == null ? null : (C) found;
+    }
+
+    public boolean hasComponent(@NotNull ItemStat<?> stat) {
+        return components.containsKey(stat);
+    }
+
+    @Nullable
+    public <C extends StatComponent> C setComponent(@NotNull ItemStat<C> stat, @Nullable C component) {
+        return (C) components.put(stat, component);
+    }
+
+    /**
+     * @return Collection of all item stats which have some data on this mmoitem
+     */
+    @NotNull
+    public Set<ItemStat<?>> getStats() {
+        return components.keySet();
+    }
+
+    //region Deprecated
+
     /**
      * Will merge that data into this item:
      * <p></p>
@@ -72,6 +97,7 @@ public class MMOItem implements ItemReference {
      * Otherwise, the data will be merged with the previous. If an UUID is provided, it will also be
      * stored as a GemStone in the history, allowing to be removed from the item with that same UUID.
      */
+    @Deprecated
     public void mergeData(@NotNull ItemStat stat, @NotNull StatData data, @Nullable UUID associatedGemStone) {
 
         // Merge if possible, otherwise write over
@@ -85,46 +111,39 @@ public class MMOItem implements ItemReference {
         } else setData(stat, data);
     }
 
-    @Nullable
-    public <C extends StatComponent> C getComponent(@NotNull ItemStat<C> stat) {
-        StatComponent found = components.get(stat);
-        return found == null ? null : (C) found;
-    }
-
+    @Deprecated
     public void setData(@NotNull ItemStat stat, @NotNull StatData data) {
-        stats.put(stat, data);
+        //TODO remove usage
     }
 
+    @Deprecated
     public void replaceData(@NotNull ItemStat stat, @NotNull StatData data) {
-        stats.replace(stat, data);
+        //TODO remove usage
     }
 
+    @Deprecated
     public void removeData(@NotNull ItemStat stat) {
-        stats.remove(stat);
+        //TODO remove usage
     }
 
-    @Nullable
+    @Deprecated
     public StatData getData(@NotNull ItemStat stat) {
-        return stats.get(stat);
+        //TODO remove usage
+        return null;
     }
 
-    @NotNull
+    @Deprecated
     public StatData computeData(@NotNull ItemStat<?> stat) {
-        return stats.computeIfAbsent(stat, ItemStat::getClearStatData);
+        throw new RuntimeException("to be removed");
     }
 
+    @Deprecated
     public boolean hasData(@NotNull ItemStat stat) {
-        return (stats.get(stat) != null);
+        return false;
     }
 
-    /**
-     * @return Collection of all item stats which have some data on this mmoitem
-     */
-    @NotNull
-    public Set<ItemStat> getStats() {
-        return stats.keySet();
-    }
     //endregion
+
 
     //region Building
 
@@ -144,12 +163,14 @@ public class MMOItem implements ItemReference {
     @SuppressWarnings("MethodDoesntCallSuperMethod")
     @Override
     public MMOItem clone() {
-        // TODO deep clone
         final MMOItem clone = new MMOItem(type, id);
+
         // Clone stats
-        clone.stats.putAll(this.stats);
-        // CLone stat histories
+        clone.components.putAll(this.components);
+
+        // Clone stat histories
         mergeableStatHistory.forEach((stat, hist) -> clone.mergeableStatHistory.put(stat, hist.clone().setParent(clone)));
+
         return clone;
     }
     //endregion
@@ -214,7 +235,7 @@ public class MMOItem implements ItemReference {
      */
     @Nullable
     public ItemTier getTier() {
-        final StatData found = stats.get(ItemStats.TIER);
+        final StringComponent found = getComponent(ItemStats.TIER);
         return found != null ? MMOItems.plugin.getTiers().get(found.toString()) : null;
     }
 
@@ -223,7 +244,7 @@ public class MMOItem implements ItemReference {
      */
     @Nullable
     public TooltipTexture getTooltip() {
-        final StatData found = stats.get(ItemStats.TOOLTIP);
+        final StringComponent found = getComponent(ItemStats.TOOLTIP);
         return found != null ? MMOItems.plugin.getLore().getTooltip(found.toString()) : null;
     }
 
@@ -310,34 +331,28 @@ public class MMOItem implements ItemReference {
     }
 
     /**
-     * Whether or not this item has all the information
-     * required to call
+     * Whether this item has all the information
+     * required to call [...]
      */
     public boolean hasUpgradeTemplate() {
-        return hasData(ItemStats.UPGRADE) && ((UpgradeData) getData(ItemStats.UPGRADE)).getTemplate() != null;
+        UpgradeComponent component = getComponent(ItemStats.UPGRADE);
+        return component != null && component.getTemplate() != null;
     }
 
     /**
      * @return The upgrade level, or 0 if there is none.
      */
     public int getUpgradeLevel() {
-        return hasData(ItemStats.UPGRADE) ? ((UpgradeData) getData(ItemStats.UPGRADE)).getLevel() : 0;
+        UpgradeComponent component = getComponent(ItemStats.UPGRADE);
+        return component == null ? 0 : component.getLevel();
     }
 
     /**
-     * @return The upgrade level, or 0 if there is none.
+     * @return The upgrade max level, or 0 if there is none.
      */
     public int getMaxUpgradeLevel() {
-
-        // Does it have Upgrade Data?
-        if (hasData(ItemStats.UPGRADE)) {
-
-            // Return the registered level.
-            return ((UpgradeData) getData(ItemStats.UPGRADE)).getMax();
-        }
-
-        // Nope? Well its level 0 I guess.
-        return 0;
+        UpgradeComponent component = getComponent(ItemStats.UPGRADE);
+        return component == null ? 0 : component.getMax();
     }
 
     /**
@@ -353,7 +368,7 @@ public class MMOItem implements ItemReference {
         Validate.isTrue(hasUpgradeTemplate(), "Item has no upgrade information");
 
         // All Right
-        UpgradeData data = (UpgradeData) getData(ItemStats.UPGRADE);
+        UpgradeComponent data = getComponent(ItemStats.UPGRADE);
 
         // That's the template
         return data.getTemplate();

@@ -157,14 +157,14 @@ public abstract class EditionInventory extends PluginInventory {
      * @param stat The stat which data we are looking for
      * @return Optional which contains the corresponding random stat data
      */
-    public <C extends StatComponent> Optional<Model<C>> getEventualStatData(ItemStat<C> stat) {
+    public <C extends StatComponent> Optional<Model<C>> getOptionalStatData(ItemStat<C> stat) {
 
         /*
          * The item data map used to display what the player is currently
          * editing. If he is editing a stat modifier, use the modifier item data
          * map. Otherwise, use the base item data map
          */
-        Map<ItemStat, RandomStatData> map = editedModifier != null ? editedModifier.getItemData() : template.getBaseItemData();
+        Map<ItemStat<?>, Model<?>> map = editedModifier != null ? editedModifier.getModels() : template.getModels();
         return map.containsKey(stat) ? Optional.of((Model<C>) map.get(stat)) : Optional.empty();
     }
 

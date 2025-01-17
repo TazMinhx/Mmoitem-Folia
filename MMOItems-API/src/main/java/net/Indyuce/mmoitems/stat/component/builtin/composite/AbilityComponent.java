@@ -1,9 +1,15 @@
 package net.Indyuce.mmoitems.stat.component.builtin.composite;
 
+import io.lumine.mythic.lib.skill.trigger.TriggerType;
+import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.skill.RegisteredSkill;
+import net.Indyuce.mmoitems.stat.annotation.InvalidComponentKeyException;
 import net.Indyuce.mmoitems.stat.component.StatComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.DoubleComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.MapComponent;
 import net.Indyuce.mmoitems.stat.component.builtin.ObjectComponent;
-import net.Indyuce.mmoitems.stat.component.builtin.SimpleComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.StringComponent;
+import net.Indyuce.mmoitems.util.PlayerAbility;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -11,86 +17,94 @@ import java.util.Collection;
 import java.util.List;
 import java.util.function.BiConsumer;
 
-@Deprecated
 public class AbilityComponent extends ObjectComponent {
-    private SimpleComponent<RegisteredSkill> skill;
+    private StringComponent skill;
+    private StringComponent castingMode;
+    private MapComponent<DoubleComponent> modifiers;
 
-    public AbilityComponent(RegisteredSkill skill) {
+    public AbilityComponent() {
         // super(value);
     }
 
-    /*
-    @NotNull
-    public static Type.Builder type() {
-        return new Type().new Builder();
+    private static final String SKILL = "Id";
+    private static final String MODIFIERS = "Modifiers";
+    private static final String CASTING_MODE = "CastMode";
+
+    //region API
+
+    public void setSkill(@Nullable RegisteredSkill skill) {
+        this.skill = skill == null ? null : new StringComponent(skill.getHandler().getId());
     }
-    */
+
+    @Nullable
+    public RegisteredSkill getSkill() {
+        return skill == null ? null : MMOItems.plugin.getSkills().getSkill(skill.getValue());
+    }
+
+    public void setCastingMode(@Nullable TriggerType triggerType) {
+        castingMode = triggerType == null ? null : new StringComponent(triggerType.name());
+    }
+
+    @Nullable
+    public TriggerType getCastingMode() {
+        return castingMode == null ? null : TriggerType.valueOf(castingMode.getValue());
+    }
+
+    @NotNull
+    public PlayerAbility toPlayerAbility() {
+        PlayerAbility castable = new PlayerAbility(getSkill(), getCastingMode());
+        modifiers.asMap().forEach((key, val) -> castable.setModifier(key, val.getValue()));
+        return castable;
+    }
+
+    //endregion
+
+    //region ObjectComponent Interface
 
     @Override
     public void set(@NotNull String key, @NotNull StatComponent component) {
-
+        switch (key) {
+            case SKILL:
+                skill = (StringComponent) component;
+                return;
+            case CASTING_MODE:
+                castingMode = (StringComponent) component;
+                return;
+            case MODIFIERS:
+                modifiers = (MapComponent<DoubleComponent>) component;
+                return;
+            default:
+                throw new InvalidComponentKeyException(this, key);
+        }
     }
 
     @Nullable
     @Override
     public StatComponent get(@NotNull String key) {
-        return null;
+        switch (key) {
+            case SKILL:
+                return skill;
+            case CASTING_MODE:
+                return castingMode;
+            case MODIFIERS:
+                return modifiers;
+            default:
+                throw new InvalidComponentKeyException(this, key);
+        }
     }
 
     @Override
     public void forEachComponent(@NotNull BiConsumer<String, StatComponent> action) {
-
+        if (skill != null) action.accept(SKILL, skill);
+        if (castingMode != null) action.accept(CASTING_MODE, castingMode);
+        if (modifiers != null) action.accept(MODIFIERS, modifiers);
     }
 
     @NotNull
     @Override
     public Collection<String> getComponentKeys() {
-        return List.of("ability");
+        return List.of(SKILL, CASTING_MODE, MODIFIERS);
     }
 
-    /*
-    public static class Type extends ComponentType<AbilityComponent, AbilityComponent> {
-
-        @NotNull
-        @Override
-        public List<String> editionUiFormat(AbilityComponent data) {
-            return Collections.singletonList(data.getValue().getName());
-
-            List<String> format = new ArrayList<>(1 + data.getComponentKeys().size());
-            format.add("Ability: " + data.getAbility().getName());
-            data.forEachModifier((key, comp) -> format.add(key + ": " + comp.getValue()));
-            return format;
-
-        }
-
-        @Nullable
-        @Override
-        public Object fromInput(@NotNull String playerInput) {
-            String format = UtilityMethods.enumName(playerInput);
-            RegisteredSkill skill = MMOItems.plugin.getSkills().getSkill(format);
-            Validate.notNull(skill, String.format("Could not find ability called '%s'", format));
-            return format;
-        }
-
-        @Override
-        public AbilityComponent fromJson(@NotNull JsonElement json) {
-            return null;
-        }
-
-        @Override
-        public AbilityComponent fromConfig(@NotNull Object object) {
-            // TODO
-        }
-
-        public class Builder extends ComponentType<AbilityComponent, AbilityComponent>.Builder {
-            public Builder() {
-                setActionLoreTagHint("ability");
-            }
-
-            public Type build() {
-                return (Type) super.build();
-            }
-        }
-    }
-    */
+    //endregion
 }

@@ -1,10 +1,11 @@
 package net.Indyuce.mmoitems;
 
 import io.lumine.mythic.lib.version.VMaterial;
+import net.Indyuce.mmoitems.command.mmoitems.AbilityCommandTreeNode;
 import net.Indyuce.mmoitems.stat.*;
 import net.Indyuce.mmoitems.stat.block.*;
 import net.Indyuce.mmoitems.stat.component.builtin.*;
-import net.Indyuce.mmoitems.stat.component.builtin.api.*;
+import net.Indyuce.mmoitems.stat.component.builtin.composite.*;
 import net.Indyuce.mmoitems.stat.type.*;
 import org.bukkit.Material;
 
@@ -15,28 +16,28 @@ import org.bukkit.Material;
 public class ItemStats {
 
     // Main Item Stats
-    public static final ItemStat<DoubleComponent> REVISION_ID = new RevisionID();
+    public static final DoubleStat REVISION_ID = new RevisionID();
     public static final ItemStat<MaterialComponent> MATERIAL = new MaterialStat();
     public static final ItemStat<SkullTextureComponent> SKULL_TEXTURE = new SkullTextureStat();
-    public static final ItemStat<DoubleComponent> ITEM_DAMAGE = new ItemDamage();
+    public static final ItemStat<IntegerComponent> ITEM_DAMAGE = new ItemDamage();
     public static final ItemStat<IntegerComponent> CUSTOM_MODEL_DATA = new CustomModelData();
     public static final ItemStat<IntegerComponent> MAX_DURABILITY = new MaximumDurability();
     public static final ItemStat<IntegerComponent> MAX_ITEM_DAMAGE = new MaxItemDamage();
     public static final ItemStat<BooleanComponent> WILL_BREAK = new LostWhenBroken();
     public static final ItemStat<StringComponent> NAME = new DisplayName();
     public static final ItemStat<ArrayComponent<StringComponent>> LORE = new Lore();
-    public static final ItemStat<ArrayComponent<StringComponent>> NBT_TAGS = new NBTTags();
+    //TODO public static final ItemStat<ArrayComponent<StringComponent>> NBT_TAGS = new NBTTags();
     public static final ItemStat<IntegerComponent> MAX_STACK_SIZE = new MaxStackSize();
     public static final ItemStat<ArrayComponent<MaterialComponent>> CAN_BREAK = new CanBreak();
     public static final ItemStat<StringComponent> LORE_FORMAT = new LoreFormat();
     public static final ItemStat<StringComponent> TOOLTIP = new TooltipStat();
 
     // Block Specific Stats
-    public static final ItemStat<DoubleComponent> BLOCK_ID = new BlockID();
-    public static final ItemStat<DoubleComponent> REQUIRED_POWER = new RequiredPower();
+    public static final ItemStat<IntegerComponent> BLOCK_ID = new BlockID();
+    public static final ItemStat<IntegerComponent> REQUIRED_POWER = new RequiredPower();
     public static final ItemStat<BooleanComponent> REQUIRE_POWER_TO_BREAK = new RequirePowerToBreak();
-    public static final ItemStat<DoubleComponent> MIN_XP = new MinXP();
-    public static final ItemStat<DoubleComponent> MAX_XP = new MaxXP();
+    public static final ItemStat<IntegerComponent> MIN_XP = new MinXP();
+    public static final ItemStat<IntegerComponent> MAX_XP = new MaxXP();
     public static final ItemStat<StringComponent> GEN_TEMPLATE = new GenTemplate();
 
     public static final ItemStat<StringComponent> DISPLAYED_TYPE = new DisplayedType();
@@ -58,14 +59,14 @@ public class ItemStats {
     public static final ItemStat DISABLE_DROP = new DisableStat("DROPING", Material.LAVA_BUCKET, "Disable Item Dropping", "Disables the dropping of this item!", null);
     public static final ItemStat DISABLE_ARROW_CONSUMPTION = new DisableStat("ARROW_CONSUMPTION", Material.ARROW, "Disable Arrow Consumption", "Disable arrow requirement and consumption.", new String[]{"crossbow"});
 
-    public static final ItemStat// Special item interactions/skills
-            LEFT_CLICK_SCRIPT = new ActionLeftClick();
+    // Special item interactions/skills
+    public static final ItemStat LEFT_CLICK_SCRIPT = new ActionLeftClick();
     public static final ItemStat RIGHT_CLICK_SCRIPT = new ActionRightClick();
     public static final ItemStat DISABLE_ATTACK_PASSIVE = new DisableStat("ATTACK_PASSIVE", Material.BARRIER, "Disable On-Hit Effect", "Disables on-hit effects granted by the item type.", new String[]{"weapon"});
 
-    public static final ItemStat// RPG Stats
-            REQUIRED_LEVEL = new RequiredLevel();
-    public static final ItemStat REQUIRED_CLASS = new RequiredClass();
+    // RPG Stats
+    public static final ItemStat REQUIRED_LEVEL = new RequiredLevel();
+    public static final ItemStat<ArrayComponent<StringComponent>> REQUIRED_CLASS = new RequiredClass();
     public static final ItemStat ATTACK_DAMAGE = new AttackDamage();
     public static final ItemStat ATTACK_SPEED = new AttackSpeed();
     public static final ItemStat CRITICAL_STRIKE_CHANCE = new DoubleStat("CRITICAL_STRIKE_CHANCE", Material.NETHER_STAR, "Critical Strike Chance", "Critical Strikes deal more damage, in % chance.", new String[]{"!miscellaneous", "!block", "all"}).setCategory(StatCategories.OFFENSE);
@@ -107,9 +108,9 @@ public class ItemStats {
     public static final ItemStat LIFESTEAL = new DoubleStat("LIFESTEAL", Material.REDSTONE, "Lifesteal", new String[]{"Percentage of damage you gain back as", "health when inflicting weapon damage."}).setCategory(StatCategories.OFFENSE);
     public static final ItemStat SPELL_VAMPIRISM = new DoubleStat("SPELL_VAMPIRISM", Material.REDSTONE, "Spell Vampirism", new String[]{"Percentage of damage you gain back as", "health when inflicting skill damage."}).setCategory(StatCategories.OFFENSE);
 
-    public static final ItemStat// Extra Stats
-            UNBREAKABLE = new Unbreakable();
-    public static final ItemStat TIER = new ItemTierStat();
+    // Extra Stats
+    public static final ItemStat<BooleanComponent> UNBREAKABLE = new Unbreakable();
+    public static final ItemStat<StringComponent> TIER = new ItemTierStat();
     public static final ItemStat SET = new ItemSetStat();
     public static final ItemStat ARMOR = new Armor();
     public static final ItemStat ARMOR_TOUGHNESS = new ArmorToughness();
@@ -173,7 +174,7 @@ public class ItemStats {
 
     public static final ItemStat// Crafting Stats
             CRAFTING = new Crafting();
-    public static final ItemStat CRAFT_PERMISSION = new CraftingPermission();
+    public static final ItemStat<StringComponent> CRAFT_PERMISSION = new CraftingPermission();
     //CRAFT_AMOUNT = new DoubleStat("CRAFTED_AMOUNT", Material.WOODEN_AXE, "Crafted Amount", new String[]{"The stack count for", "this item when crafted."}, new String[0]),
 
     public static final ItemStat// Unique Stats
@@ -205,7 +206,7 @@ public class ItemStats {
     public static final ItemStat<StringComponent> AMPHIBIAN = new Amphibian();
 
     // Abilities & Upgrading
-    public static final ItemStat<ArrayComponent<ObjectComponent>> ABILITIES = new Abilities();
+    public static final ItemStat<ArrayComponent<AbilityComponent>> ABILITIES = new Abilities();
     public static final ItemStat<UpgradeComponent> UPGRADE = new UpgradeStat();
     public static final ItemStat<BooleanComponent> DOWNGRADE_ON_BREAK = new BooleanStat("BREAK_DOWNGRADE", Material.DAMAGED_ANVIL, "Downgrade when Broken", "If this item's durability reaches 0, it will be fully repaired but also downgraded by one level. &cIt will only break if it cannot be downgraded further.\n&7Requires to define an &6Upgrade Template.\n&7Required to define &6Custom Durability", new String[]{"equipment"}).setCategory(StatCategories.UPGRADING);
     public static final ItemStat<BooleanComponent> DOWNGRADE_ON_DEATH = new BooleanStat("DEATH_DOWNGRADE", Material.DAMAGED_ANVIL, "Downgrade on Death", "If the wearer of this item dies, it may downgrade (based on &6Death Downgrade Chance &7stat).\nRequired to define an &6Upgrade Template.\nRequires keep-inventory gamerule. ", new String[]{"equipment"}).setCategory(StatCategories.UPGRADING);
@@ -227,13 +228,5 @@ public class ItemStats {
     public static final ItemStat<ObjectComponent> SOULBOUND = new Soulbound();
     public static final ItemStat<IntegerComponent> CUSTOM_DURABILITY = new CustomDurability();
     public static final ItemStat<IntegerComponent> ITEM_LEVEL = new ItemLevel();
-    public static final ItemStat<DoubleComponent> BROWSER_DISPLAY_IDX = new BrowserDisplayIDX();
-
-    /**
-     * @see ItemDamage
-     * @see CustomDurability
-     * @deprecated
-     */
-    @Deprecated
-    public static final ItemStat<DoubleComponent> DURABILITY = ITEM_DAMAGE;
+    public static final ItemStat<IntegerComponent> BROWSER_DISPLAY_IDX = new BrowserDisplayIDX();
 }

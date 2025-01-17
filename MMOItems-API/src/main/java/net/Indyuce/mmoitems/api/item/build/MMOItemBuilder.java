@@ -9,12 +9,14 @@ import net.Indyuce.mmoitems.api.item.template.MMOItemTemplate.TemplateOption;
 import net.Indyuce.mmoitems.api.item.template.ModifierNode;
 import net.Indyuce.mmoitems.api.item.template.NameModifier;
 import net.Indyuce.mmoitems.api.item.template.NameModifier.ModifierType;
+import net.Indyuce.mmoitems.stat.component.StatComponent;
+import net.Indyuce.mmoitems.stat.component.model.builtin.StringModel;
 import net.Indyuce.mmoitems.stat.data.DoubleData;
+import net.Indyuce.mmoitems.stat.data.NameData;
 import net.Indyuce.mmoitems.stat.data.StringData;
 import net.Indyuce.mmoitems.stat.data.type.Mergeable;
 import net.Indyuce.mmoitems.stat.data.type.StatData;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
-import net.Indyuce.mmoitems.stat.data.NameData;
 import net.Indyuce.mmoitems.stat.type.StatHistory;
 import net.Indyuce.mmoitems.util.Buildable;
 import org.jetbrains.annotations.NotNull;
@@ -57,14 +59,14 @@ public class MMOItemBuilder extends Buildable<MMOItem> {
         this.tier = tier;
 
         // Either use provided tier or look into the template base data
-        tier = tier != null ? tier : template.getBaseItemData().containsKey(ItemStats.TIER) ? MMOItems.plugin.getTiers().get(template.getBaseItemData().get(ItemStats.TIER).toString()) : null;
+        tier = tier != null ? tier : template.getModels().containsKey(ItemStats.TIER) ? MMOItems.plugin.getTiers().get(((StringModel) template.getModels().get(ItemStats.TIER)).getFormat()) : null;
 
         // Capacity is not final as it keeps lowering as modifiers are selected
         capacity = (template.hasModifierCapacity() ? template.getModifierCapacity() : tier != null && tier.hasCapacity() ? tier.getModifierCapacity() : MMOItems.plugin.getLanguage().defaultItemCapacity).calculate(level);
         mmoitem = new MMOItem(template.getType(), template.getId());
 
         // Apply base item data
-        template.getBaseItemData().forEach((stat, random) -> applyData(stat, random.randomize(this)));
+        template.getModels().forEach((stat, model) -> applyComponent((ItemStat) stat, stat.getComponentType().randomize(model, this)));
 
         if (tier != null) mmoitem.setData(ItemStats.TIER, new StringData(tier.getId()));
         if (level > 0) mmoitem.setData(ItemStats.ITEM_LEVEL, new DoubleData(level));
@@ -139,13 +141,13 @@ public class MMOItemBuilder extends Buildable<MMOItem> {
      * Applies statData to the builder, either merges it if statData is
      * mergeable like lore, abilities.. or entirely replaces current data
      *
-     * @param stat Stat owning the data
-     * @param data StatData to apply
+     * @param stat      Stat owning the data
+     * @param component Stat component to apply
      */
-    public void applyData(@NotNull ItemStat stat, @NotNull StatData data) {
+    public <C extends StatComponent> void applyComponent(@NotNull ItemStat<C> stat, @NotNull C component) {
         final StatData found = mmoitem.getData(stat);
-        if (found != null && found instanceof Mergeable) ((Mergeable) found).mergeWith((Mergeable) data);
-        else mmoitem.setData(stat, data);
+        if (found != null && found instanceof Mergeable) ((Mergeable) found).mergeWith((Mergeable) component);
+        else mmoitem.setComponent(stat, component);
     }
 
     /**
@@ -155,6 +157,7 @@ public class MMOItemBuilder extends Buildable<MMOItem> {
      * @param data StatData to apply
      */
     public void addModifierData(@NotNull ItemStat stat, @NotNull StatData data, @NotNull UUID uuid) {
+        // TODO stop using ClearStatData
         if (stat.getClearStatData() instanceof Mergeable)
             mmoitem.computeStatHistory(stat).registerModifierBonus(uuid, data);
         else mmoitem.setData(stat, data);
@@ -186,7 +189,7 @@ public class MMOItemBuilder extends Buildable<MMOItem> {
     /**
      * @param template The template to list modifiers from
      * @return A sorted (or unsorted depending on the template options) list of
-     * modifiers that can be later rolled and applied to the builder
+     *         modifiers that can be later rolled and applied to the builder
      */
     @NotNull
     @Deprecated

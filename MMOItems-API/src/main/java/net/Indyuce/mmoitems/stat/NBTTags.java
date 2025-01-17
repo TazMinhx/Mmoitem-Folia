@@ -5,10 +5,16 @@ import io.lumine.mythic.lib.api.util.AltChar;
 import io.lumine.mythic.lib.gson.JsonArray;
 import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.MMOItems;
+import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
+import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
 import net.Indyuce.mmoitems.input.LegacyItemInputHandler;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
+import net.Indyuce.mmoitems.stat.component.builtin.ArrayComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.StringComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.VoidComponent;
 import net.Indyuce.mmoitems.stat.data.StringListData;
+import net.Indyuce.mmoitems.stat.type.ItemStat;
 import net.Indyuce.mmoitems.stat.type.StringListStat;
 import org.apache.commons.lang.Validate;
 import org.bukkit.ChatColor;
@@ -16,6 +22,7 @@ import org.bukkit.Material;
 import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -23,68 +30,80 @@ import java.util.List;
 import java.util.Optional;
 
 @HasCategory(cat = "misc")
-public class NBTTags extends StringListStat {
+public class NBTTags extends ItemStat<VoidComponent> {
 	public NBTTags() {
 		super("CUSTOM_NBT", Material.NAME_TAG, "NBT Tags", new String[] { "Custom NBT Tags." }, new String[0]);
+
+		setItemMetaSaved(true);
+	}
+
+	@Nullable
+	@Override
+	public VoidComponent read(ReadMMOItem mmoitem) {
+		return null;
 	}
 
 	@Override
-	@SuppressWarnings("unchecked")
-	public StringListData whenInitialized(Object object) {
-		Validate.isTrue(object instanceof List<?>, "Must specify a string list");
-		return new StringListData((List<String>) object);
+	public void write(ItemStackBuilder builder, @NotNull VoidComponent component) {
+		throw new RuntimeException("Not supported");
 	}
 
-	public void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent event) {
-		if (event.getAction() == InventoryAction.PICKUP_ALL)
-			new LegacyItemInputHandler(inv, ItemStats.NBT_TAGS).enable("Write in the chat the NBT tag you want to add.",
-					ChatColor.AQUA + "Format: {Tag Name} {Tag Value}");
+	/*
+            @Override
+            @SuppressWarnings("unchecked")
+            public StringListData whenInitialized(Object object) {
+                Validate.isTrue(object instanceof List<?>, "Must specify a string list");
+                return new StringListData((List<String>) object);
+            }
 
-		if (event.getAction() == InventoryAction.PICKUP_HALF) {
-			if (inv.getEditedSection().contains("custom-nbt")) {
-				List<String> nbtTags = inv.getEditedSection().getStringList("custom-nbt");
-				if (nbtTags.size() < 1)
-					return;
+            public void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent event) {
+                if (event.getAction() == InventoryAction.PICKUP_ALL)
+                    new LegacyItemInputHandler(inv, ItemStats.NBT_TAGS).enable("Write in the chat the NBT tag you want to add.",
+                            ChatColor.AQUA + "Format: {Tag Name} {Tag Value}");
 
-				String last = nbtTags.get(nbtTags.size() - 1);
-				nbtTags.remove(last);
-				inv.getEditedSection().set("custom-nbt", nbtTags);
-				inv.registerTemplateEdition();
-				inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + "Successfully removed '" + last + "'.");
-			}
-		}
-	}
+                if (event.getAction() == InventoryAction.PICKUP_HALF) {
+                    if (inv.getEditedSection().contains("custom-nbt")) {
+                        List<String> nbtTags = inv.getEditedSection().getStringList("custom-nbt");
+                        if (nbtTags.size() < 1)
+                            return;
 
-	public void whenInput(@NotNull EditionInventory inv, @NotNull String message, Object... info) {
-		Validate.isTrue(message.split(" ").length > 1, "Use this format: {Tag Name} {Tag Value}");
-		List<String> customNbt = inv.getEditedSection().contains("custom-nbt") ? inv.getEditedSection().getStringList("custom-nbt")
-				: new ArrayList<>();
-		customNbt.add(message);
+                        String last = nbtTags.get(nbtTags.size() - 1);
+                        nbtTags.remove(last);
+                        inv.getEditedSection().set("custom-nbt", nbtTags);
+                        inv.registerTemplateEdition();
+                        inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + "Successfully removed '" + last + "'.");
+                    }
+                }
+            }
 
-		inv.getEditedSection().set("custom-nbt", customNbt);
-		inv.registerTemplateEdition();
-		inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + "StringListStat successfully added.");
-	}
+            public void whenInput(@NotNull EditionInventory inv, @NotNull String message, Object... info) {
+                Validate.isTrue(message.split(" ").length > 1, "Use this format: {Tag Name} {Tag Value}");
+                List<String> customNbt = inv.getEditedSection().contains("custom-nbt") ? inv.getEditedSection().getStringList("custom-nbt")
+                        : new ArrayList<>();
+                customNbt.add(message);
 
-	public void whenDisplayed(List<String> lore, Optional<StringListData> statData) {
-		if (statData.isPresent()) {
-			lore.add(ChatColor.GRAY + "Current Value:");
-			StringListData data = statData.get();
-			data.getList().forEach(str -> lore.add(ChatColor.GRAY + str));
+                inv.getEditedSection().set("custom-nbt", customNbt);
+                inv.registerTemplateEdition();
+                inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + "StringListStat successfully added.");
+            }
 
-		} else
-			lore.add(ChatColor.GRAY + "Current Value: " + ChatColor.RED + "None");
+            public void whenDisplayed(List<String> lore, Optional<StringListData> statData) {
+                if (statData.isPresent()) {
+                    lore.add(ChatColor.GRAY + "Current Value:");
+                    StringListData data = statData.get();
+                    data.getList().forEach(str -> lore.add(ChatColor.GRAY + str));
 
-		lore.add("");
-		lore.add(ChatColor.YELLOW + AltChar.listDash + " Click to add a tag.");
-		lore.add(ChatColor.YELLOW + AltChar.listDash + " Right click to remove the last tag.");
-	}
+                } else
+                    lore.add(ChatColor.GRAY + "Current Value: " + ChatColor.RED + "None");
 
-	static String extraneousTag = "EXTMI_";
+                lore.add("");
+                lore.add(ChatColor.YELLOW + AltChar.listDash + " Click to add a tag.");
+                lore.add(ChatColor.YELLOW + AltChar.listDash + " Right click to remove the last tag.");
+            }
 
-	/**
-	 * Unlike other StringLists, this adds every content of the array as a different tag rather than as a JsonArray compound.
-	 */
+            static String extraneousTag = "EXTMI_";
+
+            // Unlike other StringLists, this adds every content of the array as a different tag rather than as a JsonArray compound.
 	@NotNull
 	public ArrayList<ItemTag> getAppliedNBT(@NotNull StringListData data) {
 
@@ -148,7 +167,7 @@ public class NBTTags extends StringListStat {
 				 * that should be restored when the tag is deleted? If it was
 				 * ever registered in this map as EXTMI, that is the original
 				 * most value and it must be kept that way.
-				 */
+				 *
 				extraneousAdd.put(tagName, extrstr);
 
 			// This extraneous tag was not observed among non extraneous
@@ -159,7 +178,7 @@ public class NBTTags extends StringListStat {
 			     * non extraneous, and as such, the desirable behaviour is
 			     * to remove it from the item entirely or revert to original
 			     * most value (which might be just null);
-				 */
+				 *
 				if (tagValue.isEmpty()) {
 
 					// Remove altogether
@@ -213,4 +232,5 @@ public class NBTTags extends StringListStat {
 		}
 		return input;
 	}
+	*/
 }

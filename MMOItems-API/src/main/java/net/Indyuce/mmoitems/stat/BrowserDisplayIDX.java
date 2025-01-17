@@ -4,7 +4,7 @@ import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.api.item.template.MMOItemTemplate;
 import net.Indyuce.mmoitems.api.util.NumericStatFormula;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
-import net.Indyuce.mmoitems.stat.type.DoubleStat;
+import net.Indyuce.mmoitems.stat.type.IntegerStat;
 import net.Indyuce.mmoitems.stat.type.TemplateOption;
 import org.bukkit.Material;
 import org.jetbrains.annotations.NotNull;
@@ -16,12 +16,12 @@ import java.util.HashMap;
 import java.util.Map;
 
 @HasCategory(cat = "template_option")
-public class BrowserDisplayIDX extends DoubleStat implements TemplateOption {
+public class BrowserDisplayIDX extends IntegerStat implements TemplateOption {
     public BrowserDisplayIDX() {
         super("BROWSER_IDX",
                 Material.GHAST_TEAR,
                 "Browser Index",
-                new String[]{"Used to display similar items together,", "neatly in the GUI \u00a7a/mmoitems browse", "", "Items with the same index are grouped."},
+                "Used to display similar items together, neatly in the GUI &a/mmoitems browse. &7Items with the same index are grouped.",
                 null);
     }
 
@@ -41,7 +41,7 @@ public class BrowserDisplayIDX extends DoubleStat implements TemplateOption {
 
             Double armorIDX = null;
             if (template.getType().getAvailableStats().contains(ItemStats.BROWSER_DISPLAY_IDX)) {
-                NumericStatFormula indexData = (NumericStatFormula) template.getBaseItemData().get(ItemStats.BROWSER_DISPLAY_IDX);
+                NumericStatFormula indexData = (NumericStatFormula) template.getModels().get(ItemStats.BROWSER_DISPLAY_IDX);
 
                 // Get value if it existed
                 if (indexData != null && indexData.getBase() != 0) { armorIDX = indexData.getBase(); }

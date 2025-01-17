@@ -8,6 +8,7 @@ import io.lumine.mythic.lib.skill.trigger.TriggerType;
 import io.lumine.mythic.lib.util.Lazy;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.ItemSet;
+import net.Indyuce.mmoitems.api.ItemTier;
 import net.Indyuce.mmoitems.api.Type;
 import net.Indyuce.mmoitems.api.item.build.MMOItemBuilder;
 import net.Indyuce.mmoitems.stat.Enchants;
@@ -191,6 +192,21 @@ public class StringComponentType extends ComponentType<StringModel, StringCompon
             List<HintedString> values = new ArrayList<>();
             for (Type type : MMOItems.plugin.getTypes().getAll())
                 values.add(new HintedString(type.getId(), type.getName()));
+            return values;
+        });
+    }
+
+    public static StringComponentType.Builder itemTier() {
+        return new StringComponentType().new Builder().adaptor(input -> {
+            input = UtilityMethods.enumName(input);
+            if (MMOItems.plugin.getTiers().get(input) == null)
+                throw new IllegalArgumentException(String.format("Could not find item tier with ID '%s'", input));
+            return input;
+        }).valueIndicator(() -> {
+            // Not as a Lazy as it can change with reloads
+            List<HintedString> values = new ArrayList<>();
+            for (ItemTier tier : MMOItems.plugin.getTiers().getAll())
+                values.add(new HintedString(tier.getId(), tier.getName()));
             return values;
         });
     }

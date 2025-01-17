@@ -11,6 +11,10 @@ public class StringModel implements Model<StringComponent> {
         this.format = format;
     }
 
+    public String getFormat() {
+        return format;
+    }
+
     public String getValue() {
         return format;
     }

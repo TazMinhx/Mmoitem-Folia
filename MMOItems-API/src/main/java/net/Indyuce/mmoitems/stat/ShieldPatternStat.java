@@ -4,7 +4,7 @@ import io.lumine.mythic.lib.util.Lazy;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
-import net.Indyuce.mmoitems.stat.component.builtin.api.ShieldStyleComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.composite.ShieldStyleComponent;
 import net.Indyuce.mmoitems.stat.component.type.ComponentType;
 import net.Indyuce.mmoitems.stat.component.type.builtin.ArrayComponentType;
 import net.Indyuce.mmoitems.stat.component.type.builtin.ObjectComponentType;

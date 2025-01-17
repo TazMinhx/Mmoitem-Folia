@@ -19,6 +19,8 @@ import net.Indyuce.mmoitems.gui.edition.recipe.button.RBA_AmountOutput;
 import net.Indyuce.mmoitems.gui.edition.recipe.button.RBA_HideFromBook;
 import net.Indyuce.mmoitems.gui.edition.recipe.gui.RMG_Shapeless;
 import net.Indyuce.mmoitems.gui.edition.recipe.gui.RecipeEditorGUI;
+import net.Indyuce.mmoitems.stat.component.model.Model;
+import net.Indyuce.mmoitems.stat.component.model.builtin.StringModel;
 import net.Indyuce.mmoitems.stat.data.StringData;
 import net.Indyuce.mmoitems.stat.data.random.RandomStatData;
 import org.bukkit.Material;
@@ -92,14 +94,11 @@ public class RMGRR_Shapeless implements RecipeRegistry {
         MythicRecipeBlueprint ret = new MythicRecipeBlueprint(input, outputRecipe, nk);
 
         // Required permission?
-        RandomStatData perm = template.getBaseItemData().get(ItemStats.CRAFT_PERMISSION);
-        if (perm instanceof StringData) {
-
-            // Ah yes
-            String permission = ((StringData) perm).getString();
-
-            // Finally
-            if (permission != null) { ret.addRequiredPermission(permission); } }
+        Model<?> perm = template.getModels().get(ItemStats.CRAFT_PERMISSION);
+        if (perm != null) {
+            String permission = ((StringModel) perm).getFormat();
+            if (permission != null && !permission.isEmpty()) ret.addRequiredPermission(permission);
+        }
 
         // Enable it
         ret.deploy(MythicRecipeStation.WORKBENCH, namespace);

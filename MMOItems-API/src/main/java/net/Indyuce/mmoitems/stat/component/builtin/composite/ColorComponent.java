@@ -1,4 +1,4 @@
-package net.Indyuce.mmoitems.stat.component.builtin.api;
+package net.Indyuce.mmoitems.stat.component.builtin.composite;
 
 import net.Indyuce.mmoitems.stat.annotation.InvalidComponentKeyException;
 import net.Indyuce.mmoitems.stat.component.StatComponent;
@@ -18,6 +18,10 @@ public class ColorComponent extends ObjectComponent {
     private static final String RED = "Red";
     private static final String GREEN = "Green";
     private static final String BLUE = "Blue";
+
+    public ColorComponent() {
+        // Nothing
+    }
 
     public ColorComponent(Color color) {
         red = new DoubleComponent(color.getRed());

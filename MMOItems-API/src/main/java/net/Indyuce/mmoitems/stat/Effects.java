@@ -8,6 +8,7 @@ import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.behaviour.PlayerConsumable;
 import net.Indyuce.mmoitems.stat.component.builtin.ArrayComponent;
 import net.Indyuce.mmoitems.stat.component.builtin.ObjectComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.composite.PotionEffectComponent;
 import net.Indyuce.mmoitems.stat.component.type.ComponentType;
 import net.Indyuce.mmoitems.stat.component.type.builtin.ArrayComponentType;
 import net.Indyuce.mmoitems.stat.component.type.builtin.NumberComponentType;
@@ -38,6 +39,7 @@ public class Effects extends ItemStat<ArrayComponent<ObjectComponent>> implement
     @Deprecated
     public static ComponentType<?, ?> potionEffectComponentType() {
         return ObjectComponentType.init()
+                .implementation(PotionEffectComponent::new)
                 .stringSeparatedStringFormat(" ")
                 .addField("Type", StringComponentType.potionEffectType()
                         .icon(Material.POTION)

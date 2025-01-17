@@ -5,6 +5,7 @@ import io.lumine.mythic.lib.util.PostLoadAction;
 import io.lumine.mythic.lib.util.PreloadedObject;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.item.build.MMOItemBuilder;
+import net.Indyuce.mmoitems.stat.component.model.Model;
 import net.Indyuce.mmoitems.stat.data.random.RandomStatData;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
 import org.apache.commons.lang.Validate;
@@ -28,10 +29,12 @@ public class ModifierNode implements PreloadedObject {
     private final int min, max;
     @Nullable
     private final NameModifier nameModifier;
+    private final Map<ItemStat<?>, Model<?>> models;
 
     @Nullable
     private final List<ModifierNode> children;
-    @Nullable
+
+    @Deprecated
     private final Map<ItemStat, RandomStatData> data;
 
     private static final Random RANDOM = new Random();
@@ -68,7 +71,7 @@ public class ModifierNode implements PreloadedObject {
                 final ItemStat<?> stat = MMOItems.plugin.getStats().get(statId);
 
                 Validate.notNull(stat, "Could not find stat with ID '" + statId + "'");
-                ModifierNode.this.data.put(stat, stat.whenInitialized(statSection.get(key)));
+                ModifierNode.this.models.put(stat, stat.getComponentType().fromConfig(statSection.get(key)));
             } catch (IllegalArgumentException exception) {
                 MMOItems.plugin.getLogger().log(Level.SEVERE, "An error occurred while trying to load modifier node " + getId() + ": " + exception.getMessage());
             }
@@ -125,6 +128,7 @@ public class ModifierNode implements PreloadedObject {
 
             // Modifier
             data = referenceNode.data;
+            models = referenceNode.models;
         }
 
         // No reference node
@@ -140,6 +144,7 @@ public class ModifierNode implements PreloadedObject {
 
             // Modifier
             this.data = new HashMap<>();
+            this.models = new HashMap<>();
         }
     }
 
@@ -157,8 +162,14 @@ public class ModifierNode implements PreloadedObject {
     }
 
     @NotNull
+    @Deprecated
     public Map<ItemStat, RandomStatData> getItemData() {
         return data;
+    }
+
+    @NotNull
+    public Map<ItemStat<?>, Model<?>> getModels() {
+        return models;
     }
 
     @Nullable

@@ -16,12 +16,11 @@ import net.Indyuce.mmoitems.api.util.message.Message;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.behaviour.ConsumableItemInteraction;
-import net.Indyuce.mmoitems.stat.component.builtin.api.UpgradeComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.composite.UpgradeComponent;
 import net.Indyuce.mmoitems.stat.component.type.builtin.BooleanComponentType;
 import net.Indyuce.mmoitems.stat.component.type.builtin.NumberComponentType;
 import net.Indyuce.mmoitems.stat.component.type.builtin.ObjectComponentType;
 import net.Indyuce.mmoitems.stat.component.type.builtin.StringComponentType;
-import net.Indyuce.mmoitems.stat.data.UpgradeData;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
 import net.Indyuce.mmoitems.util.MMOUtils;
 import org.apache.commons.lang.Validate;
@@ -178,7 +177,7 @@ public class UpgradeStat extends ItemStat<UpgradeComponent> implements Consumabl
         VolatileMMOItem mmoitem = consumable.getMMOItem();
         Player player = playerData.getPlayer();
 
-        if (mmoitem.hasData(ItemStats.UPGRADE) && target.hasTag(ItemStats.UPGRADE.getNBTPath())) {
+        if (mmoitem.hasComponent(ItemStats.UPGRADE) && target.hasTag(ItemStats.UPGRADE.getNBTPath())) {
             if (target.getItem().getAmount() > 1) {
                 Message.CANT_UPGRADED_STACK.format(ChatColor.RED).send(player);
                 player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1, 2);
@@ -186,7 +185,7 @@ public class UpgradeStat extends ItemStat<UpgradeComponent> implements Consumabl
             }
 
             MMOItem targetMMO = new LiveMMOItem(target);
-            UpgradeData targetSharpening = (UpgradeData) targetMMO.getData(ItemStats.UPGRADE);
+            UpgradeComponent targetSharpening = targetMMO.getComponent(ItemStats.UPGRADE);
             if (targetSharpening.isWorkbench())
                 return false;
 
@@ -196,7 +195,7 @@ public class UpgradeStat extends ItemStat<UpgradeComponent> implements Consumabl
                 return false;
             }
 
-            UpgradeData consumableSharpening = (UpgradeData) mmoitem.getData(ItemStats.UPGRADE);
+            UpgradeComponent consumableSharpening = mmoitem.getComponent(ItemStats.UPGRADE);
             if (!MMOUtils.checkReference(consumableSharpening.getReference(), targetSharpening.getReference())) {
                 Message.WRONG_UPGRADE_REFERENCE.format(ChatColor.RED).send(player);
                 player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1, 2);

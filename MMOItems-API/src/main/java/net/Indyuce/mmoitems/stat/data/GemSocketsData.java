@@ -18,7 +18,7 @@ import java.util.*;
  * an MMOItem. This contains the information of all the item modifiers
  * applied by a gem stone as well as the empty gem sockets.
  * <p>
- * When used as a {@link RandomStatData}, the 'gems' set is useless
+ * When used as a {@link net.Indyuce.mmoitems.stat.component.model.Model}, the 'gems' set is useless
  * because items do not come with gems applied to it when generated.
  */
 @Deprecated

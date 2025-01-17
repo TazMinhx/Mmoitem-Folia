@@ -2,8 +2,8 @@ package net.Indyuce.mmoitems.item;
 
 import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.stat.component.StatComponent;
-import net.Indyuce.mmoitems.stat.component.builtin.api.GemstoneComponent;
-import net.Indyuce.mmoitems.stat.component.builtin.api.GemstonesComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.composite.GemstoneComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.composite.GemstonesComponent;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
 import org.jetbrains.annotations.NotNull;
 
@@ -16,14 +16,14 @@ import java.util.*;
  * <p>
  * Either selectively change one stat and only update it. In that case you don't need
  * to load all stats and components from the item, just load the item and only read
- * the NBT or meta properties that make sense,
+ * the NBT or meta properties that make sense.
  * <p>
  * Either fully load the item from scratch into the component map, edit it as much as
  * needed and regenerate the item afterward. Of course this takes more performance.
  *
  * @author Jules
  */
-public class LiveItemEditor {
+public class LiveItemEditor implements MMOItemInterface {
     private final Map<ItemStat<?>, StatComponent> components = new HashMap<>();
 
     private Set<UUID> gemstoneUuidCache;

@@ -13,7 +13,7 @@ import net.Indyuce.mmoitems.api.util.message.FFPMMOItems;
 import net.Indyuce.mmoitems.comp.enchants.EnchantPlugin;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.component.builtin.ArrayComponent;
-import net.Indyuce.mmoitems.stat.component.builtin.api.EnchantComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.composite.EnchantComponent;
 import net.Indyuce.mmoitems.stat.component.type.ComponentType;
 import net.Indyuce.mmoitems.stat.component.type.builtin.ArrayComponentType;
 import net.Indyuce.mmoitems.stat.component.type.builtin.NumberComponentType;

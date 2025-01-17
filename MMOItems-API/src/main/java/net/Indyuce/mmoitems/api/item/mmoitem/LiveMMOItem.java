@@ -41,8 +41,7 @@ public class LiveMMOItem extends ReadMMOItem {
             // Attempts to load it
             try {
 
-                // Will not do much if the stat is missing from the item
-                stat.whenLoaded(this);
+                stat.read(this);
 
                 // History not prematurely loaded?
                 if (!hasStatHistory(stat)) {

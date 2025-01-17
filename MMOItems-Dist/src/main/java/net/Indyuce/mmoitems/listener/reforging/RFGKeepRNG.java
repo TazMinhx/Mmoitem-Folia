@@ -1,6 +1,7 @@
 package net.Indyuce.mmoitems.listener.reforging;
 
 import net.Indyuce.mmoitems.api.event.MMOItemReforgeEvent;
+import net.Indyuce.mmoitems.stat.component.model.Model;
 import net.Indyuce.mmoitems.stat.data.random.RandomStatData;
 import net.Indyuce.mmoitems.stat.data.random.UpdatableRandomStatData;
 import net.Indyuce.mmoitems.stat.data.type.StatData;
@@ -15,7 +16,6 @@ import org.bukkit.event.Listener;
  * @author Gunging
  */
 public class RFGKeepRNG implements Listener {
-
 
     /**
      * The item is supposedly being updated, but that doesnt mean all its stats must remain the same.
@@ -45,7 +45,7 @@ public class RFGKeepRNG implements Listener {
                 .forEach(stat -> {
 
                     // Check if stat can be transferred over new item
-                    final RandomStatData source = event.getReforger().getTemplate().getBaseItemData().get(stat);
+                    final Model<?> source = event.getReforger().getTemplate().getModels().get(stat);
                     if (source == null || !(source instanceof UpdatableRandomStatData))
                         return;
 
@@ -58,8 +58,7 @@ public class RFGKeepRNG implements Listener {
                     final StatData keptData = ((UpdatableRandomStatData) source).reroll(stat, hist.getOriginalData(), event.getReforger().getGenerationItemLevel());
 
                     // Old roll is ridiculously low probability under the new parameters. Forget.
-                    if (keptData == null)
-                        return;
+                    if (keptData == null) return;
 
                     // Fetch History from the new item
                     final StatHistory clear = event.getNewMMOItem().computeStatHistory(stat);

@@ -2,7 +2,6 @@ package net.Indyuce.mmoitems.api.crafting.recipe;
 
 import io.lumine.mythic.lib.api.item.NBTItem;
 import net.Indyuce.mmoitems.ItemStats;
-import net.Indyuce.mmoitems.util.MMOUtils;
 import net.Indyuce.mmoitems.api.crafting.ConfigMMOItem;
 import net.Indyuce.mmoitems.api.crafting.CraftingStation;
 import net.Indyuce.mmoitems.api.crafting.ingredient.CheckedIngredient;
@@ -14,7 +13,8 @@ import net.Indyuce.mmoitems.api.item.mmoitem.LiveMMOItem;
 import net.Indyuce.mmoitems.api.item.util.ConfigItems;
 import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.Indyuce.mmoitems.api.util.message.Message;
-import net.Indyuce.mmoitems.stat.data.UpgradeData;
+import net.Indyuce.mmoitems.stat.component.builtin.composite.UpgradeComponent;
+import net.Indyuce.mmoitems.util.MMOUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Sound;
@@ -85,13 +85,13 @@ public class UpgradingRecipe extends Recipe {
 
 		// Checks if upgraded item DOES has an upgrade template
 		CheckedUpgradingRecipe recipe = (CheckedUpgradingRecipe) uncastRecipe;
-		if (!(recipe.mmoitem = new LiveMMOItem(firstItem)).hasData(ItemStats.UPGRADE))
+		if (!(recipe.mmoitem = new LiveMMOItem(firstItem)).hasComponent(ItemStats.UPGRADE))
 			return false;
 
-		// Checks for max upgrade level
-		if (!(recipe.upgradeData = (UpgradeData) recipe.getMMOItem().getData(ItemStats.UPGRADE)).canLevelUp()) {
-			if (!data.isOnline())
-				return false;
+        // Checks for max upgrade level
+        if (!(recipe.upgradeData = recipe.getMMOItem().getComponent(ItemStats.UPGRADE)).canLevelUp()) {
+            if (!data.isOnline())
+                return false;
 
 			Message.MAX_UPGRADES_HIT.format(ChatColor.RED).send(data.getPlayer());
 			data.getPlayer().playSound(data.getPlayer().getLocation(), Sound.ENTITY_VILLAGER_NO, 1, 2);
@@ -133,15 +133,15 @@ public class UpgradingRecipe extends Recipe {
 	 * Used to cache the LiveMMOItem instance and UpgradeData
 	 * which take a little performance to calculate.
 	 */
-	public class CheckedUpgradingRecipe extends CheckedRecipe {
+	public static class CheckedUpgradingRecipe extends CheckedRecipe {
 		private LiveMMOItem mmoitem;
-		private UpgradeData upgradeData;
+		private UpgradeComponent upgradeData;
 
 		public CheckedUpgradingRecipe(Recipe recipe, PlayerData data, IngredientInventory inv) {
 			super(recipe, data, inv);
 		}
 
-		public UpgradeData getUpgradeData() {
+		public UpgradeComponent getUpgradeData() {
 			return upgradeData;
 		}
 

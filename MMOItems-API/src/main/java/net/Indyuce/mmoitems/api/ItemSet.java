@@ -5,6 +5,7 @@ import net.Indyuce.mmoitems.stat.data.AbilityData;
 import net.Indyuce.mmoitems.stat.data.ParticleData;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
 import net.Indyuce.mmoitems.util.MMOUtils;
+import net.Indyuce.mmoitems.util.PlayerAbility;
 import org.apache.commons.lang.Validate;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.potion.PotionEffect;
@@ -54,7 +55,7 @@ public class ItemSet {
                             if (key.startsWith("ability-")) {
                                 final ConfigurationSection section = config.getConfigurationSection(String.format("%s.%s", bonusesKey, key));
                                 Validate.notNull(section, String.format("Ability '%s' is not a valid configuration section.", key));
-                                bonuses.addAbility(new AbilityData(section));
+                                bonuses.addAbility(new PlayerAbility(section));
                                 continue;
                             }
 
@@ -114,7 +115,7 @@ public class ItemSet {
     public static class SetBonuses {
         private final Map<ItemStat<?>, Double> stats = new HashMap<>();
         private final Map<PotionEffectType, PotionEffect> permEffects = new HashMap<>();
-        private final List<AbilityData> abilities = new ArrayList<>();
+        private final List<PlayerAbility> abilities = new ArrayList<>();
         private final List<ParticleData> particles = new ArrayList<>();
         private final ArrayList<String> permissions = new ArrayList<>();
 
@@ -126,7 +127,7 @@ public class ItemSet {
             permEffects.put(effect.getType(), effect);
         }
 
-        public void addAbility(AbilityData ability) {
+        public void addAbility(PlayerAbility ability) {
             abilities.add(ability);
         }
 
@@ -158,7 +159,7 @@ public class ItemSet {
             return particles;
         }
 
-        public List<AbilityData> getAbilities() {
+        public List<PlayerAbility> getAbilities() {
             return abilities;
         }
 

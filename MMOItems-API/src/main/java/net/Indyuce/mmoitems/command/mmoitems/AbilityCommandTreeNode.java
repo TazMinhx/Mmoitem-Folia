@@ -10,6 +10,7 @@ import io.lumine.mythic.lib.skill.trigger.TriggerType;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.skill.RegisteredSkill;
 import net.Indyuce.mmoitems.stat.data.AbilityData;
+import net.Indyuce.mmoitems.util.PlayerAbility;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.command.CommandSender;
@@ -60,7 +61,7 @@ public class AbilityCommandTreeNode extends CommandTreeNode {
 		}
 
 		// modifiers
-		AbilityData ability = new AbilityData(MMOItems.plugin.getSkills().getSkill(key), TriggerType.CAST);
+		PlayerAbility ability = new PlayerAbility(MMOItems.plugin.getSkills().getSkill(key), TriggerType.CAST);
 		for (int j = 3; j < args.length - 1; j += 2) {
 			String name = args[j];
 			String value = args[j + 1];
@@ -74,7 +75,7 @@ public class AbilityCommandTreeNode extends CommandTreeNode {
 		}
 
 		PlayerMetadata caster = MMOPlayerData.get(target).getStatMap().cache(EquipmentSlot.MAIN_HAND);
-		ability.cast(new TriggerMetadata(caster, null, null));
+		ability.cast(new TriggerMetadata(caster, TriggerType.CAST, null, null));
 		return CommandResult.SUCCESS;
 	}
 }

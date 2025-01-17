@@ -2,7 +2,8 @@ package net.Indyuce.mmoitems.api.item.template.explorer;
 
 import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.api.item.template.MMOItemTemplate;
-import net.Indyuce.mmoitems.stat.data.random.RandomStatData;
+import net.Indyuce.mmoitems.stat.component.model.Model;
+import net.Indyuce.mmoitems.stat.component.model.builtin.StringModel;
 
 import javax.annotation.Nullable;
 import java.util.function.Predicate;
@@ -24,7 +25,7 @@ public class TierFilter implements Predicate<MMOItemTemplate> {
 
     @Override
     public boolean test(MMOItemTemplate template) {
-        final @Nullable RandomStatData found = template.getBaseItemData().get(ItemStats.TIER);
-        return found != null && found.toString().equalsIgnoreCase(id);
+        final @Nullable Model<?> found = template.getModels().get(ItemStats.TIER);
+        return found != null && ((StringModel) found).getFormat().equalsIgnoreCase(id);
     }
 }

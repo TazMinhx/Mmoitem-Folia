@@ -11,10 +11,8 @@ import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.event.GenerateLoreEvent;
 import net.Indyuce.mmoitems.api.event.ItemBuildEvent;
 import net.Indyuce.mmoitems.api.item.mmoitem.MMOItem;
-import net.Indyuce.mmoitems.api.item.template.MMOItemTemplate;
 import net.Indyuce.mmoitems.stat.data.MaterialData;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
-import net.Indyuce.mmoitems.stat.type.Previewable;
 import net.Indyuce.mmoitems.stat.type.StatHistory;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
@@ -188,6 +186,8 @@ public class ItemStackBuilder {
                     }
                 }
 
+                // TODO preview
+                /*
                 if (forDisplay && stat instanceof Previewable) {
 
                     // Get Template
@@ -200,11 +200,11 @@ public class ItemStackBuilder {
                     // Make necessary lore changes
                     ((Previewable) stat).whenPreviewed(this, builtMMOItem.getData(stat), template.getBaseItemData().get(stat));
 
-                } else {
+                } else {*/
 
-                    // Make necessary lore changes
-                    stat.whenApplied(this, builtMMOItem.getData(stat));
-                }
+                // Make necessary lore changes
+                stat.write(this, builtMMOItem.getComponent(stat));
+                //}
 
                 // Something went wrong...
             } catch (IllegalArgumentException | NullPointerException exception) {
