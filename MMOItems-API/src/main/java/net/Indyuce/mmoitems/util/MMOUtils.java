@@ -307,10 +307,7 @@ public class MMOUtils {
         return vector.getX() == 0 && vector.getY() == 0 ? vector : vector.normalize();
     }
 
-    /**
-     * Returns an UUID from thay string, or null if it is not in UUID format.
-     */
-    @Nullable
+    @Deprecated
     public static UUID UUIDFromString(@org.jetbrains.annotations.Nullable String anything) {
         if (anything == null) return null;
 

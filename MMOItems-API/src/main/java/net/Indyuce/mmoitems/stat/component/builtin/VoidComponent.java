@@ -11,7 +11,7 @@ public class VoidComponent extends StatComponent implements Model<VoidComponent>
     }
 
     @Override
-    public StatComponent clone() {
+    public VoidComponent clone() {
         throw new RuntimeException("Not supported");
     }
 }

@@ -1,6 +1,8 @@
 package net.Indyuce.mmoitems.stat.component.builtin;
 
 import net.Indyuce.mmoitems.stat.component.StatComponent;
+import net.Indyuce.mmoitems.stat.component.type.builtin.ArrayComponentType;
+import org.apache.commons.lang.NotImplementedException;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -49,7 +51,7 @@ public class ArrayComponent<C extends StatComponent> extends StatComponent imple
     }
 
     @Override
-    public StatComponent clone() {
+    public ArrayComponent<C> clone() {
         ArrayComponent<C> clone = new ArrayComponent<>();
 
         for (StatComponent component : components)
@@ -61,5 +63,20 @@ public class ArrayComponent<C extends StatComponent> extends StatComponent imple
     @Override
     public Spliterator<C> spliterator() {
         return components.spliterator();
+    }
+
+    public void mergeWith(ArrayComponentType.MergeMethod mergeMethod, ArrayComponent<C> extra) {
+        switch (mergeMethod) {
+            case APPEND:
+                // !! No deep copy !!
+                components.addAll(extra.components);
+                return;
+            case REPLACE:
+                components.clear();
+                components.addAll(extra.components);
+                return;
+            default:
+                throw new NotImplementedException();
+        }
     }
 }

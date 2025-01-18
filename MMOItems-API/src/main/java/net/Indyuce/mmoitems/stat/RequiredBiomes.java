@@ -16,7 +16,11 @@ import org.bukkit.Material;
 @HasCategory(cat = "requirement")
 public class RequiredBiomes extends StringListStat implements ItemRestriction {
     public RequiredBiomes() {
-        super("REQUIRED_BIOMES", Material.JUNGLE_SAPLING, "Required Biomes", "The biome the player must be within for this item to activate.", new String[]{"!block", "all"});
+        super("REQUIRED_BIOMES",
+                Material.JUNGLE_SAPLING,
+                "Required Biomes",
+                "The biome the player must be within for this item to activate.",
+                new String[]{"!block", "all"});
     }
 
     @Override

@@ -19,7 +19,7 @@ public enum HistoryPolicy {
      * for options like enchants or item name, which are stats which can be modified by
      * the player in-game without notifying MMOItems.
      */
-    SAVE_EMPTY,
+    SAVE_BASE,
 
     /**
      * No stat history whatsoever will be saved. This is useful for dynamic stats like

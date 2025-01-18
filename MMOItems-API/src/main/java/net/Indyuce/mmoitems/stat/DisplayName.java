@@ -29,7 +29,7 @@ public class DisplayName extends StringStat {
                 .trimdesc("The item display name.")
                 .build());
 
-        setHistoryPolicy(HistoryPolicy.SAVE_EMPTY);
+        setHistoryPolicy(HistoryPolicy.SAVE_BASE);
 
         setGemstoneTransferrable(false);
     }

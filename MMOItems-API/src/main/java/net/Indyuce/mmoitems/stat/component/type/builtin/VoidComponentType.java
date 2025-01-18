@@ -48,6 +48,11 @@ public class VoidComponentType extends ComponentType<VoidComponent, VoidComponen
         throw new RuntimeException("Not supported");
     }
 
+    @Override
+    public void mergeComponents(@NotNull VoidComponent base, @NotNull VoidComponent extra) {
+        // Nothing needed
+    }
+
     //region Build
 
     public static Builder init() {

@@ -17,8 +17,8 @@ import net.Indyuce.mmoitems.stat.behaviour.ItemRestriction;
 import net.Indyuce.mmoitems.stat.behaviour.PlayerConsumable;
 import net.Indyuce.mmoitems.stat.category.StatCategory;
 import net.Indyuce.mmoitems.stat.component.type.builtin.NumberComponentType;
-import net.Indyuce.mmoitems.stat.yaml.SyntaxAdapter;
 import net.Indyuce.mmoitems.stat.type.*;
+import net.Indyuce.mmoitems.stat.yaml.SyntaxAdapter;
 import net.Indyuce.mmoitems.util.ElementStatType;
 import org.apache.commons.lang.Validate;
 import org.bukkit.Material;
@@ -99,14 +99,14 @@ public class StatManager {
     private void loadElementalStats() {
         for (ElementStatType type : ElementStatType.values())
             for (Element element : MythicLib.plugin.getElements().getAll())
-                numericStats.add(new ElementalStat(element, type));
+                register(new ElementalStat(element, type));
     }
 
     public void reload(boolean cleanFirst) {
 
-        // Clean temporary numerical stats beforehand
-        if (cleanFirst)
-            numericStats.removeIf(stat -> stat instanceof ElementalStat);
+        // Unregister stats that require it
+        if (cleanFirst) for (ItemStat<?> registered : new ArrayList<>(stats.values()))
+            if (registered.isRemovedOnReload()) unregister(registered);
 
         // Register elemental stats
         loadElementalStats();
@@ -257,7 +257,7 @@ public class StatManager {
         for (String alias : stat.getAliases()) legacyAliases.put(alias, stat);
 
         // Use-case specific registries
-        if (stat.getComponentType() instanceof NumberComponentType && stat.getComponentType().transfersFromGemstones())
+        if (stat.getComponentType() instanceof NumberComponentType && stat.isGemstoneTransferrable())
             numericStats.add((DoubleStat) stat);
         if (stat instanceof ItemRestriction) itemRestrictions.add((ItemRestriction) stat);
         if (stat instanceof ConsumableItemInteraction) consumableActions.add((ConsumableItemInteraction) stat);

@@ -1,11 +1,11 @@
 package net.Indyuce.mmoitems.stat.component.builtin;
 
 
-import net.Indyuce.mmoitems.stat.component.Mergeable;
 import net.Indyuce.mmoitems.stat.component.StatComponent;
 import net.Indyuce.mmoitems.stat.component.type.builtin.BooleanComponentType;
+import org.apache.commons.lang.NotImplementedException;
 
-public class BooleanComponent extends StatComponent implements Mergeable<BooleanComponentType, BooleanComponent> {
+public class BooleanComponent extends StatComponent {
     private boolean value;
 
     public BooleanComponent(boolean value) {
@@ -26,22 +26,23 @@ public class BooleanComponent extends StatComponent implements Mergeable<Boolean
     }
 
     @Override
-    public StatComponent clone() {
+    public BooleanComponent clone() {
         return new BooleanComponent(value);
     }
 
-    @Override
-    public void merge(BooleanComponentType componentType, BooleanComponent component) {
-        switch (componentType.mergeMecanism) {
+    public void mergeWith(BooleanComponentType.MergeMethod mergeMethod, BooleanComponent extra) {
+        switch (mergeMethod) {
             case OR:
-                value |= component.value;
+                value |= extra.value;
                 break;
             case AND:
-                value &= component.value;
+                value &= extra.value;
                 break;
             case XOR:
-                value ^= component.value;
+                value ^= extra.value;
                 break;
+            default:
+                throw new NotImplementedException();
         }
     }
 }

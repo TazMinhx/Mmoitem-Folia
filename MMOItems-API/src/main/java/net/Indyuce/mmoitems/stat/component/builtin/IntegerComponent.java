@@ -1,6 +1,5 @@
 package net.Indyuce.mmoitems.stat.component.builtin;
 
-import net.Indyuce.mmoitems.stat.component.StatComponent;
 import net.Indyuce.mmoitems.stat.component.type.builtin.NumberComponentType;
 
 public class IntegerComponent extends NumberComponent {
@@ -31,7 +30,7 @@ public class IntegerComponent extends NumberComponent {
     }
 
     @Override
-    public StatComponent clone() {
+    public IntegerComponent clone() {
         return new IntegerComponent(value);
     }
 
@@ -52,17 +51,22 @@ public class IntegerComponent extends NumberComponent {
     }
 
     @Override
-    public void merge(NumberComponentType componentType, NumberComponent component) {
-        switch (componentType.mergeMecanism) {
+    public void mergeWith(NumberComponentType.MergeMethod mergeMethod, NumberComponent extra) {
+        switch (mergeMethod) {
             case SUM:
-                value += component.intValue();
-                break;
+                value += extra.intValue();
+                return;
             case HIGHEST:
-                value = Math.max(value, component.intValue());
-                break;
+                value = Math.max(value, extra.intValue());
+                return;
             case LOWEST:
-                value = Math.min(value, component.intValue());
-                break;
+                value = Math.min(value, extra.intValue());
+                return;
+            case GEOMETRIC_MEAN:
+                value = (int) Math.round(Math.sqrt(value * value + extra.intValue() * extra.intValue()));
+                return;
+            default:
+                throw new RuntimeException("Merge method not implemented");
         }
     }
 }

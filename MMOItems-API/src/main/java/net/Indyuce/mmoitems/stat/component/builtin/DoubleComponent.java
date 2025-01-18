@@ -1,7 +1,7 @@
 package net.Indyuce.mmoitems.stat.component.builtin;
 
-import net.Indyuce.mmoitems.stat.component.StatComponent;
 import net.Indyuce.mmoitems.stat.component.type.builtin.NumberComponentType;
+import org.apache.commons.lang.NotImplementedException;
 
 public class DoubleComponent extends NumberComponent {
     private double value;
@@ -27,7 +27,7 @@ public class DoubleComponent extends NumberComponent {
     }
 
     @Override
-    public StatComponent clone() {
+    public DoubleComponent clone() {
         return new DoubleComponent(value);
     }
 
@@ -55,17 +55,22 @@ public class DoubleComponent extends NumberComponent {
     }
 
     @Override
-    public void merge(NumberComponentType componentType, NumberComponent component) {
-        switch (componentType.mergeMecanism) {
+    public void mergeWith(NumberComponentType.MergeMethod mergeMethod, NumberComponent extra) {
+        switch (mergeMethod) {
             case SUM:
-                value += component.doubleValue();
-                break;
+                value += extra.doubleValue();
+                return;
             case HIGHEST:
-                value = Math.max(value, component.doubleValue());
-                break;
+                value = Math.max(value, extra.doubleValue());
+                return;
             case LOWEST:
-                value = Math.min(value, component.doubleValue());
-                break;
+                value = Math.min(value, extra.doubleValue());
+                return;
+            case GEOMETRIC_MEAN:
+                value = Math.sqrt(value * value + extra.doubleValue() * extra.doubleValue());
+                return;
+            default:
+                throw new NotImplementedException();
         }
     }
 }

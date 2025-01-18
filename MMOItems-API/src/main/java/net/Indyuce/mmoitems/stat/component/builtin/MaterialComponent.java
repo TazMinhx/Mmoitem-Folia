@@ -14,12 +14,11 @@ import org.bukkit.Material;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-// TODO abstraction for simple components?
 public class MaterialComponent extends StatComponent implements Model<MaterialComponent> {
     private Material mat;
 
     public MaterialComponent() {
-
+        // Empty
     }
 
     public MaterialComponent(@Nullable Material mat) {
@@ -36,16 +35,9 @@ public class MaterialComponent extends StatComponent implements Model<MaterialCo
     }
 
     @Override
-    public StatComponent clone() {
+    public MaterialComponent clone() {
         return new MaterialComponent(mat);
     }
-
-    /*
-    @Override
-    public void merge(MaterialComponent component) {
-        value += component.value;
-    }
- */
 
     public static class Type extends ComponentType<MaterialComponent, MaterialComponent> {
 
@@ -87,6 +79,12 @@ public class MaterialComponent extends StatComponent implements Model<MaterialCo
         @Override
         public MaterialComponent randomize(MaterialComponent model, MMOItemBuilder builder) {
             return model;
+        }
+
+        @Override
+        public void mergeComponents(@NotNull MaterialComponent base, @NotNull MaterialComponent extra) {
+            // Simple replace, if not null
+            if (extra.mat != null) base.mat = extra.mat;
         }
 
         //region Build

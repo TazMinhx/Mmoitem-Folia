@@ -18,8 +18,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-public class ArrayComponentType<C extends StatComponent>
-        extends ComponentType<ArrayModel<C>, ArrayComponent<C>> {
+public class ArrayComponentType<C extends StatComponent> extends ComponentType<ArrayModel<C>, ArrayComponent<C>> {
 
     /**
      * The component type that you can find inside the array.
@@ -29,6 +28,8 @@ public class ArrayComponentType<C extends StatComponent>
     private ComponentType<?, C> subtype;
 
     private boolean fullUiDisplay;
+
+    private MergeMethod mergeMethod = MergeMethod.APPEND;
 
     /**
      *
@@ -158,6 +159,28 @@ public class ArrayComponentType<C extends StatComponent>
         return new ArrayComponent<>();
     }
 
+    //region Merging
+
+    @Override
+    public void mergeComponents(@NotNull ArrayComponent<C> base, @NotNull ArrayComponent<C> extra) {
+        base.mergeWith(mergeMethod, extra);
+    }
+
+    public static enum MergeMethod {
+
+        /**
+         * Base list is replaced by the new one.
+         */
+        REPLACE,
+
+        /**
+         * Default merge method. Both lists are append
+         */
+        APPEND,
+    }
+
+    //endregion
+
     //region Build
 
     @NotNull
@@ -168,6 +191,13 @@ public class ArrayComponentType<C extends StatComponent>
     public class Builder extends ComponentType<ArrayModel<C>, ArrayComponent<C>>.Builder {
         Builder() {
             //setActionLoreTags("Left click to edit this material.", "Right click to remove this option.");
+        }
+
+        public Builder mergeMethod(@NotNull MergeMethod mergeMethod) {
+            Validate.notNull(mergeMethod, "Merge method cannot be null");
+
+            ArrayComponentType.this.mergeMethod = mergeMethod;
+            return this;
         }
 
         public <M extends Model<C>> Builder of(@NotNull ComponentType<M, C> subtype) {

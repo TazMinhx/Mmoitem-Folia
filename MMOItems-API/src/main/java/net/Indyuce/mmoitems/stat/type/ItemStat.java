@@ -65,6 +65,8 @@ public abstract class ItemStat<C extends StatComponent> {
 
     private boolean gemstoneTransferrable = true;
 
+    private boolean removeOnReload;
+
     @NotNull
     private HistoryPolicy historyPolicy = HistoryPolicy.STANDARD;
 
@@ -138,6 +140,14 @@ public abstract class ItemStat<C extends StatComponent> {
 
     public void setMergeable(boolean mergeable) {
         this.mergeable = mergeable;
+    }
+
+    public boolean isRemovedOnReload() {
+        return removeOnReload;
+    }
+
+    public void setRemoveOnReload(boolean removeOnReload) {
+        this.removeOnReload = removeOnReload;
     }
 
     public boolean displaysInLore() {

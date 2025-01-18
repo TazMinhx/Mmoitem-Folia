@@ -10,14 +10,12 @@ import org.bukkit.Material;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Arrays;
-
 public class StringListStat extends ItemStat<ArrayComponent<StringComponent>> {
     public StringListStat(String id, String[] types) {
         super(id, types);
     }
 
-    public StringListStat(String id, Material mat, String name, String[] lore, String[] types, Material... materials) {
+    public StringListStat(String id, Material mat, String name, String lore, String[] types, Material... materials) {
         super(id, types);
 
         if (materials != null && materials.length > 0) setCompatibleMaterials(materials);
@@ -25,7 +23,7 @@ public class StringListStat extends ItemStat<ArrayComponent<StringComponent>> {
         setComponentType(ArrayComponentType.arrayOf(StringComponentType.init().build())
                 .icon(mat)
                 .name(name)
-                .description(Arrays.asList(lore))
+                .trimdesc(lore)
                 .build());
     }
 

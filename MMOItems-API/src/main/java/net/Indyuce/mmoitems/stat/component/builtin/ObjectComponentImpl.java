@@ -35,7 +35,7 @@ public class ObjectComponentImpl extends ObjectComponent {
     }
 
     @Override
-    public StatComponent clone() {
+    public ObjectComponentImpl clone() {
         ObjectComponentImpl clone = new ObjectComponentImpl();
 
         components.forEach((key, component) -> clone.components.put(key, component.clone()));

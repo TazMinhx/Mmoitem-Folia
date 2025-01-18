@@ -66,7 +66,7 @@ public class Enchants extends ItemStat<EnchantMapComponent> implements Upgradabl
 
         setItemMetaSaved(true);
 
-        setHistoryPolicy(HistoryPolicy.SAVE_EMPTY);
+        setHistoryPolicy(HistoryPolicy.SAVE_BASE);
     }
 
     @Nullable

@@ -81,10 +81,6 @@ public abstract class ComponentType<M extends Model<C>, C extends StatComponent>
         return actionLoreTags;
     }
 
-    public boolean transfersFromGemstones() {
-        return transferWithGemstones;
-    }
-
     public boolean isInternal() {
         return internal;
     }
@@ -174,11 +170,20 @@ public abstract class ComponentType<M extends Model<C>, C extends StatComponent>
     // TODO define if this could or should never return a null value.
     public abstract C randomize(M model, MMOItemBuilder builder);
 
-    // TODO change when adding dicts.
+    // TODO adapt it to Maps. or simply remove it and have it a detail of the ItemEdition UI
     @NotNull
     public ComponentType<?, ?> getChildType(String key) {
         throw new TerminalComponentException(this);
     }
+
+    /**
+     * Merges two components.
+     *
+     * @param base  Target component which should contain the result of the
+     *              merge of the two components by the end of the method call.
+     * @param extra Not modified component, to be appended to the first component.
+     */
+    public abstract void mergeComponents(@NotNull C base, @NotNull C extra);
 
     public class Builder {
         private static final int LORE_LINE_WIDTH = 50;

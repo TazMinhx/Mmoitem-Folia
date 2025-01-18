@@ -65,7 +65,7 @@ public class NumberComponentType extends ComponentType<NumberModel, NumberCompon
     // TODO edit with config. if none specified, fetch from MythicLib
     public DecimalFormat decFormat = new DecimalFormat("0.####");
 
-    public NumberComponentType.MergeMecanism mergeMecanism = NumberComponentType.MergeMecanism.SUM;
+    public MergeMethod mergeMethod = MergeMethod.SUM;
 
     private Attribute attribute;
 
@@ -164,12 +164,19 @@ public class NumberComponentType extends ComponentType<NumberModel, NumberCompon
         return model.randomize(this, builder);
     }
 
-    public static enum MergeMecanism {
+    //region Merging
+
+    @Override
+    public void mergeComponents(@NotNull NumberComponent base, @NotNull NumberComponent extra) {
+        base.mergeWith(mergeMethod, extra);
+    }
+
+    public static enum MergeMethod {
 
         /**
          * Used for numeric (level, profession, exp...) requirements.
          * Sum could work too but this one makes the most sense
-         *
+         * <p>
          * TODO fix config option 'stat-merging.additive-levels'
          */
         HIGHEST,
@@ -183,7 +190,11 @@ public class NumberComponentType extends ComponentType<NumberModel, NumberCompon
          * Used for all numeric stats
          */
         SUM,
+
+        GEOMETRIC_MEAN,
     }
+
+    //endregion
 
     //region Build
 
@@ -204,10 +215,10 @@ public class NumberComponentType extends ComponentType<NumberModel, NumberCompon
             inputable(true);
         }
 
-        public Builder mergeMethod(@NotNull MergeMecanism method) {
-            Validate.notNull(method, "Merge method cannot be null");
+        public Builder mergeMethod(@NotNull MergeMethod mergeMethod) {
+            Validate.notNull(mergeMethod, "Merge method cannot be null");
 
-            NumberComponentType.this.mergeMecanism = method;
+            NumberComponentType.this.mergeMethod = mergeMethod;
             return this;
         }
 

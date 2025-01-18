@@ -1,6 +1,8 @@
 package net.Indyuce.mmoitems.stat.component.builtin;
 
 import net.Indyuce.mmoitems.stat.component.StatComponent;
+import net.Indyuce.mmoitems.stat.component.type.ComponentType;
+import net.Indyuce.mmoitems.stat.component.type.builtin.ObjectComponentType;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -36,7 +38,15 @@ public abstract class ObjectComponent extends StatComponent {
 
     @Override
     public boolean isEmpty() {
-        // By principle, objects are never empty
+        // By principle, objects are never empty. Can be overriden if needed
         return false;
+    }
+
+    public void mergeWith(ObjectComponentType componentType, ObjectComponent extra) {
+        extra.forEachComponent((key, rhs) -> {
+            StatComponent lhs = get(key);
+            if (lhs == null) set(key, rhs); // Replace if LHS has no value
+            else ((ComponentType) componentType.getChildType(key)).mergeComponents(lhs, rhs); // Merge both
+        });
     }
 }

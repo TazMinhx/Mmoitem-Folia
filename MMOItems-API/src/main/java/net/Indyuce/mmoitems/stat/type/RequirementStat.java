@@ -18,7 +18,7 @@ public abstract class RequirementStat extends IntegerStat implements ItemRestric
         super("REQUIRED_" + idKey, new String[]{"!block", "all"});
 
         setComponentType(NumberComponentType.integer()
-                .mergeMethod(NumberComponentType.MergeMecanism.HIGHEST)
+                .mergeMethod(NumberComponentType.MergeMethod.HIGHEST)
                 .moreIsBetter(false)
                 .name("Required " + nameKey)
                 .icon(mat)
@@ -35,7 +35,7 @@ public abstract class RequirementStat extends IntegerStat implements ItemRestric
         super(idKey, mat, "Required " + nameKey, lore, new String[]{"!block", "all"});
 
         setComponentType(NumberComponentType.integer()
-                .mergeMethod(NumberComponentType.MergeMecanism.HIGHEST)
+                .mergeMethod(NumberComponentType.MergeMethod.HIGHEST)
                 .moreIsBetter(false)
                 .name(nameKey)
                 .icon(mat)

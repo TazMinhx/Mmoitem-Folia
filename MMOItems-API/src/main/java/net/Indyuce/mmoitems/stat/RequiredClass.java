@@ -17,8 +17,11 @@ import java.util.regex.Pattern;
 @HasCategory(cat = "requirement")
 public class RequiredClass extends StringListStat implements ItemRestriction {
     public RequiredClass() {
-        super("REQUIRED_CLASS", Material.WRITABLE_BOOK, "Required Class",
-                new String[]{"The class you need to", "profess to use your item."}, new String[]{"!block", "all"});
+        super("REQUIRED_CLASS",
+                Material.WRITABLE_BOOK,
+                "Required Class",
+                "The class you need to profess to use your item.",
+                new String[]{"!block", "all"});
 
         // TODO fix old NBT syntax:
         // this should be self explanatory:

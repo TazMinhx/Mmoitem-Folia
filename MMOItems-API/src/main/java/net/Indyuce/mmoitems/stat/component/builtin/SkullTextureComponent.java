@@ -81,6 +81,12 @@ public class SkullTextureComponent extends SimpleComponent<Object> implements Mo
             return model;
         }
 
+        @Override
+        public void mergeComponents(@NotNull SkullTextureComponent base, @NotNull SkullTextureComponent extra) {
+            // Simple replace if not null
+            if (extra.getValue() != null) base.setValue(extra.getValue());
+        }
+
         public static Builder init() {
             return new Type().new Builder();
         }

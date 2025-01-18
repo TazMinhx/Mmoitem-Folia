@@ -45,6 +45,8 @@ public class StringComponentType extends ComponentType<StringModel, StringCompon
     @Nullable
     private Function<String, String> adaptor;
 
+    private MergeMethod mergeMethod = MergeMethod.REPLACE;
+
     /**
      * Only for user end interaction. This returns a collection of possible values the string
      * component can take at this instant in time. For instance, if this component corresponds
@@ -107,6 +109,34 @@ public class StringComponentType extends ComponentType<StringModel, StringCompon
         return new StringComponent(model.getValue());
     }
 
+    //region Merging
+
+    @Override
+    public void mergeComponents(@NotNull StringComponent base, @NotNull StringComponent extra) {
+        base.mergeWith(mergeMethod, extra);
+    }
+
+    public static enum MergeMethod {
+
+        /**
+         * Second string is concatenated on the right of the first string.
+         */
+        APPEND_RIGHT,
+
+        /**
+         * Second string is concatenated on the left of the first string.
+         */
+        APPEND_LEFT,
+
+        /**
+         * By default, strings just replace each other.
+         */
+        REPLACE,
+
+    }
+
+    //endregion
+
     //region Build
 
     public static StringComponentType.Builder init() {
@@ -122,8 +152,7 @@ public class StringComponentType extends ComponentType<StringModel, StringCompon
         // TODO Add an option to provide a list of possible skill handlers? list might be long af
     }
 
-    public static <M> StringComponentType.Builder fromEnum(@NotNull Function<String, M> valueSupplier,
-                                                           @NotNull Lazy<List<HintedString>> valuesSupplier) {
+    public static <M> StringComponentType.Builder fromEnum(@NotNull Function<String, M> valueSupplier, @NotNull Lazy<List<HintedString>> valuesSupplier) {
 
         return new StringComponentType().new Builder().adaptor(input -> {
             input = UtilityMethods.enumName(input);
@@ -138,9 +167,7 @@ public class StringComponentType extends ComponentType<StringModel, StringCompon
     public static StringComponentType.Builder particleEnum() {
         StringComponentType.Builder builder = fromEnum(Particle::valueOf, PARTICLE_NAMES);
 
-        builder.icon(Material.BLAZE_POWDER)
-                .name("Particle")
-                .trimdesc("The particle being spawned, such as FLAME, SMOKE...");
+        builder.icon(Material.BLAZE_POWDER).name("Particle").trimdesc("The particle being spawned, such as FLAME, SMOKE...");
 
         return builder;
     }
@@ -246,6 +273,13 @@ public class StringComponentType extends ComponentType<StringModel, StringCompon
             actionLoreTags("Left click to edit this string.", "Right click to remove this option.");
             terminal(true);
             inputable(true);
+        }
+
+        public Builder mergeMethod(MergeMethod mergeMethod) {
+            Validate.notNull(mergeMethod, "Merge method cannot be null");
+
+            StringComponentType.this.mergeMethod = mergeMethod;
+            return this;
         }
 
         public Builder adaptor(@Nullable Function<String, String> adaptor) {

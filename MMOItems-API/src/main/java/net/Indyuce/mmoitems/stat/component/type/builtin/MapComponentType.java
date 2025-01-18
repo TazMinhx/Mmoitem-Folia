@@ -30,6 +30,8 @@ public class MapComponentType<C extends StatComponent> extends ComponentType<Map
      */
     private ComponentType<?, C> subtype;
 
+    private MergeMethod mergeMethod = MergeMethod.MERGE_EACH;
+
     private Supplier<MapComponent> componentInstanciator = MapComponent::new;
 
     public ComponentType<?, C> getSubtype() {
@@ -103,6 +105,35 @@ public class MapComponentType<C extends StatComponent> extends ComponentType<Map
         return comp;
     }
 
+    //region Merging
+
+    @Override
+    public void mergeComponents(@NotNull MapComponent<C> base, @NotNull MapComponent<C> extra) {
+        base.mergeWith(mergeMethod, subtype, extra);
+    }
+
+    public static enum MergeMethod {
+
+        /**
+         * Fully replace base component by the new component
+         */
+        REPLACE,
+
+        /**
+         * Object keys are merged, old values are ignored in case of collision,
+         * only newest values are taken into account.
+         */
+        REPLACE_EACH,
+
+        /**
+         * Object keys are kept and value pairs are merged in case of collision.
+         * Default merge method and most logical in most scenarios.
+         */
+        MERGE_EACH,
+    }
+
+    //endregion
+
     //region Build
 
     @NotNull
@@ -116,6 +147,13 @@ public class MapComponentType<C extends StatComponent> extends ComponentType<Map
 
         public <M extends Model<C>> Builder of(@NotNull ComponentType<M, C> subtype) {
             MapComponentType.this.subtype = subtype;
+            return this;
+        }
+
+        public Builder mergeMethod(@NotNull MergeMethod mergeMethod) {
+            Validate.notNull(mergeMethod, "Merge method cannot be null");
+
+            MapComponentType.this.mergeMethod = mergeMethod;
             return this;
         }
 

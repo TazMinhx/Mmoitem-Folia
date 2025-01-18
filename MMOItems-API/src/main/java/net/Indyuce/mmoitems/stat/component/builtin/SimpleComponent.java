@@ -26,7 +26,7 @@ public class SimpleComponent<T> extends StatComponent {
     }
 
     @Override
-    public StatComponent clone() {
+    public SimpleComponent<T> clone() {
         // Does not support cloning. Non deterministic behaviour
         return this;
     }

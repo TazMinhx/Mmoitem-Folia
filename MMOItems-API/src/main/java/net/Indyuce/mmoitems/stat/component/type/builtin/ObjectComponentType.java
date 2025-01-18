@@ -176,6 +176,15 @@ public class ObjectComponentType extends ComponentType<ObjectModel, ObjectCompon
         return model.randomize(this, builder);
     }
 
+    //region Merging
+
+    @Override
+    public void mergeComponents(@NotNull ObjectComponent base, @NotNull ObjectComponent extra) {
+        base.mergeWith(this, extra);
+    }
+
+    //endregion
+
     //region Build
 
     @NotNull

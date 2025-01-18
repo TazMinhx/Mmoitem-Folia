@@ -1,6 +1,5 @@
 package net.Indyuce.mmoitems.stat.history;
 
-import io.lumine.mythic.lib.api.item.ItemTag;
 import io.lumine.mythic.lib.api.util.ui.FriendlyFeedbackCategory;
 import io.lumine.mythic.lib.api.util.ui.FriendlyFeedbackProvider;
 import io.lumine.mythic.lib.gson.JsonArray;
@@ -16,7 +15,6 @@ import net.Indyuce.mmoitems.stat.component.builtin.composite.GemstoneComponent;
 import net.Indyuce.mmoitems.stat.component.builtin.composite.GemstonesComponent;
 import net.Indyuce.mmoitems.stat.data.type.Mergeable;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
-import net.Indyuce.mmoitems.util.MMOUtils;
 import org.apache.commons.lang.Validate;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -41,10 +39,10 @@ public class StatHistory<C extends StatComponent> {
     private ArrayList<C> perExternalData = new ArrayList<>();
     private HashMap<UUID, C> perGemstoneData = new HashMap<>();
 
-    public StatHistory(@NotNull MMOItem parentItem, @NotNull ItemStat<C> parentStat, @NotNull C parentData) {
-        itemStat = parentStat;
-        originalData = parentData;
-        parent = parentItem;
+    public StatHistory(@NotNull MMOItem parent, @NotNull ItemStat<C> itemStat, @NotNull C originalData) {
+        this.parent = parent;
+        this.itemStat = itemStat;
+        this.originalData = originalData;
     }
 
     /**
@@ -78,20 +76,9 @@ public class StatHistory<C extends StatComponent> {
      */
     public boolean isEmpty() {
 
-        /*
-         * Enchant list data is not clear even if redundant.
-         *
-         * Its an important assumption in several methods
-         * like Enchants.separateEnchantments()
-         *
-        // TODO enchantments.
-        if (getOriginalData() instanceof EnchantListData) {
-            if (((EnchantListData) getOriginalData()).getEnchants().size() != 0) {
-                //CLR//MMOItems.log("\u00a7a -+- \u00a77Found Enchantments, \u00a7cnot clear. \u00a78{\u00a77" + getItemStat().getId() + "\u00a78}");
-                return false;
-            }
-        }
-        */
+        // Important assumption for stats like Enchants and Display Name
+        if (getItemStat().getHistoryPolicy() == HistoryPolicy.SAVE_BASE && !getOriginalData().isEmpty())
+            return false;
 
         // Any gemstones or external SH? Then its NOT CLEAR
         if (!getAllGemstones().isEmpty() || !getExternalData().isEmpty() || !getAllModifiers().isEmpty()) {
@@ -279,7 +266,7 @@ public class StatHistory<C extends StatComponent> {
     public void purgeGemstones() {
 
         // No socket history can be found => clear all gems
-        // TODO invent a gem stone UUID cache in the MMOItem class.
+        // TODO implement a gem stone UUID cache in the MMOItem class.
         GemstonesComponent data = getMMOItem().getComponent(ItemStats.GEM_SOCKETS);
         if (data == null) {
             perGemstoneData.clear();
@@ -349,7 +336,7 @@ public class StatHistory<C extends StatComponent> {
         C finalData = (C) originalData.clone();
 
         // Add modifiers (affected by upgrades as if they were base item data)
-        for (C data : perModifierBonus.values()) finalData.mergeWith((Mergeable) data);
+        for (C data : perModifierBonus.values()) itemStat.getComponentType().mergeComponents(finalData, data);
 
         //TODO Upgrade
         /*
@@ -360,7 +347,7 @@ public class StatHistory<C extends StatComponent> {
 
         // Add up gemstones
         for (UUID gemstoneId : perGemstoneData.keySet()) {
-            Mergeable gsData = (Mergeable) getGemstoneData(gemstoneId);
+            C gsData = getGemstoneData(gemstoneId);
             /*
             TODO Upgrade
             if (upgradeInfo != null) {
@@ -368,22 +355,17 @@ public class StatHistory<C extends StatComponent> {
                 gsData = (Mergeable) ((Upgradable) getItemStat()).apply(gsData.clone(), upgradeInfo, levelDifference);
             }
             */
-            finalData.mergeWith(gsData);
+            itemStat.getComponentType().mergeComponents(finalData, gsData);
         }
 
         // Add up externals (who don't suffer upgrades)
-        for (C externalData : getExternalData()) finalData.mergeWith((Mergeable) externalData);
+        for (C externalData : getExternalData()) itemStat.getComponentType().mergeComponents(finalData, externalData);
 
         return finalData;
     }
 
     /**
      * To store onto the NBT of the item.
-     * <p></p>
-     * I've heard its not very optimized, but honestly that just means that
-     * instead of running in 0.0001s it runs in 0.0002s idk.
-     * <p></p>
-     * Still don't abuse calls to this. Try to do so only when necessary
      */
     @NotNull
     public JsonObject toJson() {
@@ -395,89 +377,46 @@ public class StatHistory<C extends StatComponent> {
         /*
          * Save the original data. It is redundant to save if it is clear though.
          *
-         * Except if it is the ENCHANTS ItemStat, in which a clear data must be saved
-         * so that we can know which enchantments came from vanilla sources (like the
-         * enchantment table) instead of being born with the MMOItem template.
-         *
-         * This is an assumption made by net.Indyuce.mmoitems.stat.Enchants.separateEnchantments()
-         * And allows net.Indyuce.mmoitems.stat.Enchants.whenLoaded() to correctly initialize the
-         * StatHistory of these items.
+         * Except for some class of stats, like Enchants or Item Name, which can be modified
+         * through vanilla means. Keeping track of the base item data allows to distinguish
+         * vanilla modifications and other modifications.
          */
-        if (!getOriginalData().isEmpty() || getItemStat() == ItemStats.ENCHANTS) {
-            object.add(ENC_OGS, ItemTag.compressTags(getItemStat().getAppliedNBT(getOriginalData())));
-        }
+        if (!getOriginalData().isEmpty() || getItemStat().getHistoryPolicy() == HistoryPolicy.SAVE_BASE)
+            object.add(ENC_OGS, getItemStat().getComponentType().toJson(getOriginalData()));
 
-        // Kompress Arrays
-        JsonArray gemz = new JsonArray();
+        // Data from gems
+        if (!perGemstoneData.isEmpty()) {
+            JsonObject dataFromGems = new JsonObject();
+            for (Map.Entry<UUID, C> entry : this.perGemstoneData.entrySet()) {
+                if (entry.getValue().isEmpty()) continue;
 
-        // Compress I suppose
-        for (UUID gem : getAllGemstones()) {
-
-            // As Json Object
-            JsonObject yes = new JsonObject();
-
-            // Compress tags
-            //noinspection ConstantConditions
-            JsonArray yesCompressed = ItemTag.compressTags(getItemStat().getAppliedNBT(getGemstoneData(gem)));
-
-            // Put
-            yes.add(gem.toString(), yesCompressed);
-
-            // Actually Include
-            gemz.add(yes);
-        }
-
-        // Include
-        if (gemz.size() > 0) {
-            object.add(ENC_GSS, gemz);
-        }
-
-
-        // Kompress Arrays
-        JsonArray externals = new JsonArray();
-
-        // Compress I suppose
-        for (C ex : getExternalData()) {
-
-            // Skip clear
-            if (ex.isEmpty()) {
-                continue;
+                JsonElement jsonGemstoneData = getItemStat().getComponentType().toJson(entry.getValue());
+                dataFromGems.add(entry.getKey().toString(), jsonGemstoneData);
             }
-
-            // Put
-            externals.add(ItemTag.compressTags(getItemStat().getAppliedNBT(ex)));
+            object.add(ENC_GSS, dataFromGems);
         }
 
-        // Include
-        if (!externals.isEmpty()) {
-            object.add(ENC_EXS, externals);
+        // External data
+        if (!perExternalData.isEmpty()) {
+            JsonArray externalDatas = new JsonArray();
+            for (C ex : perExternalData) {
+                if (ex.isEmpty()) continue;
+
+                JsonElement jsonExternalData = getItemStat().getComponentType().toJson(ex);
+                externalDatas.add(jsonExternalData);
+            }
+            object.add(ENC_EXS, externalDatas);
         }
 
-        // Kompress Arrays
-        JsonArray modz = new JsonArray();
-
-        // Original data
-        for (UUID mod : getAllModifiers()) {
-
-            // As Json Object
-            JsonObject yes = new JsonObject();
-
-            // Compress tags
-            //noinspection ConstantConditions
-            JsonArray yesCompressed = ItemTag.compressTags(getItemStat().getAppliedNBT(getModifiersBonus(mod)));
-
-            // Put
-            yes.add(mod.toString(), yesCompressed);
-
-            // Actually Include
-            modz.add(yes);
+        // Modifier data
+        if (!perModifierBonus.isEmpty()) {
+            JsonObject modifierDatas = new JsonObject();
+            for (Map.Entry<UUID, C> entry : perModifierBonus.entrySet()) {
+                JsonElement jsonModifierData = getItemStat().getComponentType().toJson(entry.getValue());
+                modifierDatas.add(entry.getKey().toString(), jsonModifierData);
+            }
+            object.add(ENC_MOD, modifierDatas);
         }
-
-        // Include
-        if (modz.size() > 0) {
-            object.add(ENC_MOD, modz);
-        }
-
 
         return object;
     }
@@ -492,8 +431,6 @@ public class StatHistory<C extends StatComponent> {
      */
     @NotNull
     public String toNBTString() {
-
-        // Just convert to string :thinking:
         return toJson().toString();
     }
 
@@ -508,208 +445,44 @@ public class StatHistory<C extends StatComponent> {
      * @param iSource The MMOItem you are trying to read the NBT of
      */
     @Nullable
-    public static StatHistory fromJson(@NotNull MMOItem iSource, @NotNull JsonObject json) {
+    public static StatHistory<?> fromJson(@NotNull MMOItem iSource, @NotNull JsonObject json) {
 
-        // Get the stat we're searching for
-        JsonElement statEncode;
-        JsonElement ogStatsEncode = null;
-        JsonElement gemsEncode = null;
-        JsonElement extEncode = null;
-        JsonElement modEncode = null;
+        // [BACKWARDS COMPATIBILITY CODE] Check for old version
+        JsonElement ogDataJson = json.get(ENC_OGS);
+        if (ogDataJson != null && ogDataJson.isJsonArray())
+            // Just call old shitty code. Will be done once
+            // and then new format will generate a proper JSON object
+            return LegacyStatHistoryFormat.fromOldFormatJson(iSource, json);
 
-        // It has stat information right?
-        if (json.has(ENC_STAT)) {
-            statEncode = json.get(ENC_STAT);
-        } else {
-            return null;
-        }
-        if (json.has(ENC_OGS)) {
-            ogStatsEncode = json.get(ENC_OGS);
-        }
-        if (json.has(ENC_GSS)) {
-            gemsEncode = json.get(ENC_GSS);
-        }
-        if (json.has(ENC_EXS)) {
-            extEncode = json.get(ENC_EXS);
-        }
-        if (json.has(ENC_MOD)) {
-            modEncode = json.get(ENC_MOD);
+        // Find stat first
+        String statId = json.get(ENC_STAT).getAsString();
+        ItemStat<?> itemStat = MMOItems.plugin.getStats().get(statId);
+        Validate.notNull(itemStat, String.format("Could not find stat of stat history from ID %s", statId));
+
+        // Decode base stat
+        StatComponent ogData = ogDataJson == null ? itemStat.generateEmptyComponent() : itemStat.getComponentType().fromJson(ogDataJson);
+        StatHistory sHistory = new StatHistory(iSource, itemStat, ogData); // Initialize stat history
+
+        // Decode data from gems
+        JsonObject gemDataJson = json.getAsJsonObject(ENC_GSS);
+        if (gemDataJson != null) for (String key : gemDataJson.keySet()) {
+            UUID uuid = UUID.fromString(key);
+            JsonElement componentJson = gemDataJson.get(key);
+            sHistory.registerGemstoneData(uuid, itemStat.getComponentType().fromJson(componentJson));
         }
 
-        // It is a primitive right
-        if (!statEncode.isJsonPrimitive()) {
-            return null;
+        // Decode external data
+        JsonArray externalDataJson = json.getAsJsonArray(ENC_EXS);
+        if (externalDataJson != null) for (JsonElement componentJson : externalDataJson)
+            sHistory.registerExternalData(itemStat.getComponentType().fromJson(componentJson));
+
+        // Decode modifier data
+        JsonObject modifierDataJson = json.getAsJsonObject(ENC_MOD);
+        if (modifierDataJson != null) for (String key : modifierDataJson.keySet()) {
+            UUID uuid = UUID.fromString(key);
+            JsonElement componentJson = modifierDataJson.get(key);
+            sHistory.registerModifierBonus(uuid, itemStat.getComponentType().fromJson(componentJson));
         }
-        if (ogStatsEncode != null && !ogStatsEncode.isJsonArray()) {
-            return null;
-        }
-        if (gemsEncode != null && !gemsEncode.isJsonArray()) {
-            return null;
-        }
-        if (extEncode != null && !extEncode.isJsonArray()) {
-            return null;
-        }
-        if (modEncode != null && !modEncode.isJsonArray()) {
-            return null;
-        }
-
-        // Get string
-        String statInternalName = statEncode.getAsJsonPrimitive().getAsString();
-
-        // Get stat
-        ItemStat stat = MMOItems.plugin.getStats().get(statInternalName);
-
-        // Nope
-        if (stat == null) {
-            return null;
-        }
-
-        // To know the stat it was
-        StatData sData;
-        if (ogStatsEncode != null) {
-
-            // Decompress tags
-            ArrayList<ItemTag> ogDecoded = ItemTag.decompressTags(ogStatsEncode.getAsJsonArray());
-            sData = stat.getLoadedNBT(ogDecoded);
-
-            // OG Not included (because its clear)
-        } else {
-
-            // Just generate as clear
-            sData = stat.getClearStatData();
-        }
-
-        // Validate non null
-        if (sData == null) {
-            return null;
-        }
-
-        // Can now generate stat history
-        StatHistory sHistory = new StatHistory(iSource, stat, sData);
-
-        //region Getting Gem Stone History
-        if (gemsEncode != null) {
-
-            // Decompress gems
-            for (JsonElement elmnt : gemsEncode.getAsJsonArray()) {
-
-                // Must be an object
-                if (elmnt.isJsonObject()) {
-
-                    // Get as Object
-                    JsonObject element = elmnt.getAsJsonObject();
-
-                    // Get map
-                    Set<Map.Entry<String, JsonElement>> contained = element.entrySet();
-
-                    // There should be exacly one but anyway;
-                    for (Map.Entry<String, JsonElement> entry : contained) {
-
-                        // Get path (Gemstone UUID)
-                        String gemUUID = entry.getKey();
-
-                        // Attempt to parse gemuuid
-                        UUID actualUUID = MMOUtils.UUIDFromString(gemUUID);
-
-                        // Get Stat compressed tag
-                        JsonElement compressedTags = entry.getValue();
-
-                        // Succeed?
-                        if (compressedTags.isJsonArray() && actualUUID != null) {
-
-                            // Continue...
-                            ArrayList<ItemTag> tags = ItemTag.decompressTags(compressedTags.getAsJsonArray());
-
-                            // Generate data
-                            StatData gemData = stat.getLoadedNBT(tags);
-
-                            // Validated?
-                            if (gemData != null) {
-
-                                // Add
-                                sHistory.registerGemstoneData(actualUUID, gemData);
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        //endregion
-
-        //region External Stat History
-        if (extEncode != null) {
-
-            // Decompress gems
-            for (JsonElement elmnt : extEncode.getAsJsonArray()) {
-
-                // Must be an array (compressed tags)
-                if (elmnt.isJsonArray()) {
-
-                    // Continue...
-                    ArrayList<ItemTag> tags = ItemTag.decompressTags(elmnt.getAsJsonArray());
-
-                    // Generate data
-                    StatData exData = stat.getLoadedNBT(tags);
-
-                    // Validated?
-                    if (exData != null) {
-
-                        // Add
-                        sHistory.registerExternalData(exData);
-                    }
-                }
-            }
-        }
-        //endregion
-
-        //region Modifier History
-        if (modEncode != null) {
-
-            // Decompress gems
-            for (JsonElement elmnt : modEncode.getAsJsonArray()) {
-
-                // Must be an object
-                if (elmnt.isJsonObject()) {
-
-                    // Get as Object
-                    JsonObject element = elmnt.getAsJsonObject();
-
-                    // Get map
-                    Set<Map.Entry<String, JsonElement>> contained = element.entrySet();
-
-                    // There should be exacly one but anyway;
-                    for (Map.Entry<String, JsonElement> entry : contained) {
-
-                        // Get path (Gemstone UUID)
-                        String modUUID = entry.getKey();
-
-                        // Attempt to parse gemuuid
-                        UUID actualUUID = MMOUtils.UUIDFromString(modUUID);
-
-                        // Get Stat compressed tag
-                        JsonElement compressedTags = entry.getValue();
-
-                        // Succeed?
-                        if (compressedTags.isJsonArray() && actualUUID != null) {
-
-                            // Continue...
-                            ArrayList<ItemTag> tags = ItemTag.decompressTags(compressedTags.getAsJsonArray());
-
-                            // Generate data
-                            StatData modData = stat.getLoadedNBT(tags);
-
-                            // Validated?
-                            if (modData != null) {
-
-                                // Add
-                                sHistory.registerModifierBonus(actualUUID, modData);
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        //endregion
 
         return sHistory;
     }
@@ -720,13 +493,9 @@ public class StatHistory<C extends StatComponent> {
      * Will be null if some error happens
      */
     @Nullable
-    public static StatHistory fromNBTString(@NotNull MMOItem iSource, @NotNull String codedJson) {
-
+    public static StatHistory<?> fromNBTString(@NotNull MMOItem iSource, @NotNull String codedJson) {
         try {
-            JsonParser pJSON = new JsonParser();
-            JsonObject oJSON = pJSON.parse(codedJson).getAsJsonObject();
-            return fromJson(iSource, oJSON);
-
+            return fromJson(iSource, JsonParser.parseString(codedJson).getAsJsonObject());
         } catch (Throwable e) {
             FriendlyFeedbackProvider ffp = new FriendlyFeedbackProvider(FFPMMOItems.get());
             ffp.activatePrefix(true, "Stat History");
@@ -748,10 +517,15 @@ public class StatHistory<C extends StatComponent> {
         return res;
     }
 
-    private static final String ENC_STAT = "Stat", ENC_OGS = "OGStory", ENC_GSS = "Gemstory", ENC_EXS = "Exstory", ENC_MOD = "Mod";
+    private static final String ENC_STAT = "Stat",
+            ENC_OGS = "OGStory",
+            ENC_GSS = "Gemstory",
+            ENC_EXS = "Exstory",
+            ENC_MOD = "Mod";
 
-    //region Methods not used & Deprecated Methods
+    //region Deprecated
 
+    @Deprecated
     public void assimilate(@NotNull StatHistory<?> other) {
         if (other.getItemStat().getNBTPath().equals(getItemStat().getNBTPath())) {
             for (UUID exUID : other.getAllGemstones()) registerGemstoneData(exUID, (C) other.getGemstoneData(exUID));
@@ -761,7 +535,9 @@ public class StatHistory<C extends StatComponent> {
     }
 
     /**
-     * @deprecated use {@link #clone()} followed by {@link #setParent(MMOItem)}
+     * @see #setParent(MMOItem)
+     * @see #clone()
+     * @deprecated
      */
     @Deprecated
     public StatHistory clone(@NotNull MMOItem newParent) {
@@ -771,7 +547,8 @@ public class StatHistory<C extends StatComponent> {
     }
 
     /**
-     * @deprecated See {@link MMOItem#computeStatHistory(ItemStat)} (ItemStat)}
+     * @see MMOItem#computeStatHistory(ItemStat)
+     * @deprecated
      */
     @NotNull
     @Deprecated

@@ -14,7 +14,7 @@ import org.bukkit.ChatColor;
 import org.jetbrains.annotations.NotNull;
 
 public class BooleanComponentType extends ComponentType<BooleanModel, BooleanComponent> {
-    public MergeMecanism mergeMecanism = MergeMecanism.OR;
+    public MergeMethod mergeMethod = MergeMethod.OR;
 
     @Override
     public void displayInEditor(LoreWrapper lore, BooleanModel model) {
@@ -63,19 +63,36 @@ public class BooleanComponentType extends ComponentType<BooleanModel, BooleanCom
         return model.randomize(this, builder);
     }
 
-    public static enum MergeMecanism {
+    //region Merging
 
+    @Override
+    public void mergeComponents(@NotNull BooleanComponent base, @NotNull BooleanComponent extra) {
+        base.mergeWith(mergeMethod, extra);
+    }
+
+    public static enum MergeMethod {
+
+        /**
+         * Most used merging method. All boolean based stats in MMOItems default to false,
+         * so merging booleans don't really make sense...
+         */
         OR,
 
+        /**
+         *
+         */
         AND,
 
         /**
-         * This could definitely be used in a fun way...
+         *
          */
         XOR,
     }
 
+    //endregion
+
     //region Build
+
     @NotNull
     public static Builder toggle() {
         return new BooleanComponentType().new Builder();
@@ -88,9 +105,17 @@ public class BooleanComponentType extends ComponentType<BooleanModel, BooleanCom
             inputable(true);
         }
 
+        public Builder mergeMethod(@NotNull MergeMethod method) {
+            Validate.notNull(method, "Merge method cannot be null");
+
+            mergeMethod = method;
+            return this;
+        }
+
         public BooleanComponentType build() {
             return (BooleanComponentType) super.build();
         }
     }
+
     //endregion
 }

@@ -16,6 +16,8 @@ import org.bukkit.configuration.ConfigurationSection;
 public class ElementalStat extends DoubleStat {
     public ElementalStat(Element element, ElementStatType statType) {
         super(statType.getConcatenatedTagPath(element), new String[]{"equipment", "ornament", "gem_stone"});
+
+        setRemoveOnReload(true);
     }
 
     public static final SyntaxAdapter ALTERNATE_SYNTAX = new SyntaxAdapter("element", (template, obj) -> {

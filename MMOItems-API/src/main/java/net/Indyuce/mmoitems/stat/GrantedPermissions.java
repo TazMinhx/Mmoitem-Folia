@@ -10,8 +10,8 @@ public class GrantedPermissions extends StringListStat {
         super("GRANTED_PERMISSIONS",
                 Material.NAME_TAG,
                 "Granted Permissions",
-                new String[]{"A list of permissions that will,", "be granted by the item."},
-                new String[0]);
+                "A list of permissions that will be granted by the item.",
+                null);
 
         setGemstoneTransferrable(false);
     }
