@@ -2,6 +2,7 @@ package net.Indyuce.mmoitems.listener.reforging;
 
 import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.api.event.MMOItemReforgeEvent;
+import net.Indyuce.mmoitems.stat.component.StatComponent;
 import net.Indyuce.mmoitems.stat.data.type.StatData;
 import net.Indyuce.mmoitems.stat.history.StatHistory;
 import org.bukkit.event.EventHandler;
@@ -21,7 +22,7 @@ public class RFGKeepExternalSH implements Listener {
         //RFG// MMOItems.log("§8Reforge §4EFG§7 Keeping EXSH");
 
         // Through all the old histories
-        for (StatHistory oldHist : event.getOldMMOItem().getStatHistories()) {
+        for (StatHistory<?> oldHist : event.getOldMMOItem().getStatHistories()) {
 
             // Skip enchantments tho
             if (oldHist.getItemStat() == ItemStats.ENCHANTS) { continue; }
@@ -30,7 +31,7 @@ public class RFGKeepExternalSH implements Listener {
             StatHistory newHist = event.getNewMMOItem().computeStatHistory(oldHist.getItemStat());
 
             // Through all EXSH
-            for (StatData exSH : oldHist.getExternalData()) {
+            for (StatComponent exSH : oldHist.getExternalData()) {
 
                 // Add to the new one
                 newHist.registerExternalData(exSH);

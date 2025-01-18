@@ -1,20 +1,23 @@
 package net.Indyuce.mmoitems.stat.history;
 
 import io.lumine.mythic.lib.api.item.ItemTag;
+import io.lumine.mythic.lib.api.item.NBTCompound;
+import io.lumine.mythic.lib.api.item.NBTItem;
 import io.lumine.mythic.lib.gson.JsonElement;
 import io.lumine.mythic.lib.gson.JsonObject;
 import io.lumine.mythic.lib.util.annotation.BackwardsCompatibility;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.item.mmoitem.MMOItem;
+import net.Indyuce.mmoitems.api.item.mmoitem.VolatileMMOItem;
 import net.Indyuce.mmoitems.stat.component.StatComponent;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
 import net.Indyuce.mmoitems.util.MMOUtils;
+import org.bukkit.Material;
+import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 
 public class LegacyStatHistoryFormat {
 
@@ -78,26 +81,25 @@ public class LegacyStatHistoryFormat {
         }
 
         // To know the stat it was
-        StatComponent component;
+        StatComponent sData;
         if (ogStatsEncode != null) {
 
             // Decompress tags
             ArrayList<ItemTag> ogDecoded = ItemTag.decompressTags(ogStatsEncode.getAsJsonArray());
-
-
-            sData = stat.getLoadedNBT(ogDecoded);
+            sData = proxy(stat, ogDecoded);
 
             // OG Not included (because its clear)
         } else {
 
             // Just generate as clear
-            sData = stat.getClearStatData();
+            sData = stat.generateEmptyComponent();
         }
 
         // Validate non null
         if (sData == null) {
             return null;
         }
+
 
         // Can now generate stat history
         StatHistory sHistory = new StatHistory(iSource, stat, sData);
@@ -136,7 +138,7 @@ public class LegacyStatHistoryFormat {
                             ArrayList<ItemTag> tags = ItemTag.decompressTags(compressedTags.getAsJsonArray());
 
                             // Generate data
-                            StatData gemData = stat.getLoadedNBT(tags);
+                            StatComponent gemData = proxy(stat, tags);
 
                             // Validated?
                             if (gemData != null) {
@@ -164,7 +166,7 @@ public class LegacyStatHistoryFormat {
                     ArrayList<ItemTag> tags = ItemTag.decompressTags(elmnt.getAsJsonArray());
 
                     // Generate data
-                    StatData exData = stat.getLoadedNBT(tags);
+                    StatComponent exData = proxy(stat, tags);
 
                     // Validated?
                     if (exData != null) {
@@ -211,7 +213,7 @@ public class LegacyStatHistoryFormat {
                             ArrayList<ItemTag> tags = ItemTag.decompressTags(compressedTags.getAsJsonArray());
 
                             // Generate data
-                            StatData modData = stat.getLoadedNBT(tags);
+                            StatComponent modData = proxy(stat, tags);
 
                             // Validated?
                             if (modData != null) {
@@ -229,4 +231,113 @@ public class LegacyStatHistoryFormat {
         return sHistory;
     }
 
+    @Nullable
+    private static StatComponent proxy(ItemStat<?> itemStat, ArrayList<ItemTag> tags) {
+        ItemTag found = ItemTag.getTagAtPath(itemStat.getNBTPath(), tags);
+        if (found == null) return null;
+
+        return itemStat.read(new VolatileMMOItem(new FakeNBTItem(found)));
+    }
+
+    public static class FakeNBTItem extends NBTItem {
+        private final String key;
+        private final Object value;
+
+        public FakeNBTItem(ItemTag itemTag) {
+            super(null);
+
+            this.key = itemTag.getPath();
+            this.value = itemTag.getValue();
+        }
+
+        @Override
+        public ItemStack getItem() {
+            throw new RuntimeException("not supported");
+        }
+
+        @Override
+        public Object get(String s) {
+            return s.equals(key) ? value : null;
+        }
+
+        @Override
+        public String getString(String s) {
+            return s.equals(key) ? (String) value : null;
+        }
+
+        @Override
+        public boolean hasTag(String s) {
+            return s.equals(key);
+        }
+
+        @Override
+        public boolean getBoolean(String s) {
+            return s.equals(key) ? (Boolean) value : false;
+        }
+
+        @Override
+        public double getDouble(String s) {
+            return s.equals(key) ? (Double) value : 0;
+        }
+
+        @Override
+        public int getInteger(String s) {
+            return s.equals(key) ? (Integer) value : 0;
+        }
+
+        @Override
+        public NBTItem setInteger(String s, int i) {
+            throw new RuntimeException("not supported");
+        }
+
+        @Override
+        public NBTItem setDouble(String s, double v) {
+            throw new RuntimeException("not supported");
+        }
+
+        @Override
+        public NBTItem setString(String s, @NotNull String s1) {
+            throw new RuntimeException("not supported");
+        }
+
+        @Override
+        public NBTItem setBoolean(String s, boolean b) {
+            throw new RuntimeException("not supported");
+        }
+
+        @Override
+        public NBTCompound getNBTCompound(String s) {
+            throw new RuntimeException("not supported");
+        }
+
+        @Override
+        public NBTItem addTag(List<ItemTag> list) {
+            throw new RuntimeException("not supported");
+        }
+
+        @Override
+        public NBTItem removeTag(String... strings) {
+            throw new RuntimeException("not supported");
+        }
+
+        @Override
+        public Set<String> getTags() {
+            throw new RuntimeException("not supported");
+        }
+
+        @Override
+        public ItemStack toItem() {
+            throw new RuntimeException("not supported");
+        }
+
+        @Override
+        public int getTypeId(String s) {
+            throw new RuntimeException("not supported");
+        }
+
+        @Override
+        public void setCanMine(Collection<Material> collection) {
+            throw new RuntimeException("not supported");
+        }
+    }
 }

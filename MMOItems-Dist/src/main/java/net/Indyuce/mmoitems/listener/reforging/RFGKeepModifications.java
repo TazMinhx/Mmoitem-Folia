@@ -1,8 +1,7 @@
 package net.Indyuce.mmoitems.listener.reforging;
 
 import net.Indyuce.mmoitems.api.event.MMOItemReforgeEvent;
-import net.Indyuce.mmoitems.stat.data.type.Mergeable;
-import net.Indyuce.mmoitems.stat.data.type.StatData;
+import net.Indyuce.mmoitems.stat.component.StatComponent;
 import net.Indyuce.mmoitems.stat.history.StatHistory;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -29,7 +28,7 @@ public class RFGKeepModifications implements Listener {
         }
 
         // Through all the old histories
-        for (StatHistory oldHist : event.getOldMMOItem().getStatHistories()) {
+        for (StatHistory<?> oldHist : event.getOldMMOItem().getStatHistories()) {
 
             // Get newer
             StatHistory newHist = event.getNewMMOItem().computeStatHistory(oldHist.getItemStat());
@@ -38,13 +37,13 @@ public class RFGKeepModifications implements Listener {
             for (UUID mod : oldHist.getAllModifiers()) {
 
                 // Get that data
-                StatData modData = oldHist.getModifiersBonus(mod);
+                StatComponent modData = oldHist.getModifiersBonus(mod);
 
                 // Snooze
                 if (modData == null) { continue; }
 
                 // Apply it
-                newHist.registerModifierBonus(mod, ((Mergeable) modData).clone());
+                newHist.registerModifierBonus(mod, modData.clone());
             }
         }
     }

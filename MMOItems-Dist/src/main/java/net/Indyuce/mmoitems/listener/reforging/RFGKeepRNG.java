@@ -40,6 +40,8 @@ public class RFGKeepRNG implements Listener {
 
         //RFG// MMOItems.log("§8Reforge §4EFG§7 Keeping old RNG Rolls");
 
+        /*
+        TODO reroll
         event.getOldMMOItem().getStats()
                 .forEach(stat -> {
 
@@ -52,7 +54,7 @@ public class RFGKeepRNG implements Listener {
                      * Decide if this data is too far from RNG to
                      * preserve its rolls, even if it should be
                      * preserving the rolls.
-                     */
+                     *
                     final StatHistory hist = event.getOldMMOItem().computeStatHistory( stat);
                     final StatData keptData = ((UpdatableRandomStatData) source).reroll(stat, hist.getOriginalData(), event.getReforger().getGenerationItemLevel());
 
@@ -65,5 +67,6 @@ public class RFGKeepRNG implements Listener {
                     // Replace original data of the new one with the roll from the old one
                     clear.setOriginalData(keptData);
                 });
+         */
     }
 }

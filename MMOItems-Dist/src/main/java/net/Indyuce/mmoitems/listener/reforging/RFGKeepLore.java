@@ -4,7 +4,6 @@ import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.api.event.MMOItemReforgeEvent;
 import net.Indyuce.mmoitems.stat.component.builtin.ArrayComponent;
 import net.Indyuce.mmoitems.stat.component.builtin.StringComponent;
-import net.Indyuce.mmoitems.stat.data.StringListData;
 import net.Indyuce.mmoitems.stat.history.StatHistory;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -15,13 +14,13 @@ import java.util.List;
 
 /**
  * Transfers the lore from the old MMOItem to the new one.
- *
+ * <p>
  * This operation is intended to allow refreshing the lore,
  * but keeping external things too.
  *
  * @author Gunging
  */
-public class RFGKeepLore  implements Listener {
+public class RFGKeepLore implements Listener {
 
     @EventHandler
     public void onReforge(MMOItemReforgeEvent event) {
@@ -39,11 +38,11 @@ public class RFGKeepLore  implements Listener {
         if (extraLore.isEmpty()) return;
 
         // All right set it as the original in the Stat History
-        StatHistory hist = event.getNewMMOItem().computeStatHistory(ItemStats.LORE);
+        StatHistory<ArrayComponent<StringComponent>> hist = event.getNewMMOItem().computeStatHistory(ItemStats.LORE);
 
         // UUH just add it to the original I guess bruh
-        StringListData original = (StringListData) hist.getOriginalData();
-        for (String str : extraLore) { original.getList().add(str); }
+        ArrayComponent<StringComponent> original = hist.getOriginalData();
+        for (String str : extraLore) original.asList().add(new StringComponent(str));
 
         // Put it there
         hist.setOriginalData(original);
