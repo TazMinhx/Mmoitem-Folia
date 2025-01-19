@@ -16,7 +16,6 @@ import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.component.builtin.VoidComponent;
 import net.Indyuce.mmoitems.stat.component.type.builtin.VoidComponentType;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
-import net.Indyuce.mmoitems.stat.type.extra.TemplateOption;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
@@ -26,7 +25,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 @HasCategory(cat = "misc")
-public class Crafting extends ItemStat<VoidComponent> implements TemplateOption {
+public class Crafting extends ItemStat<VoidComponent> {
     public Crafting() {
         super("CRAFTING", null);
 
@@ -35,6 +34,8 @@ public class Crafting extends ItemStat<VoidComponent> implements TemplateOption 
                 .name("Crafting Recipes")
                 .trimdesc("The crafting recipes of your item. Changing a recipe requires &o/mi reload recipes&7.")
                 .build());
+
+        setTemplateOption(true);
     }
 
     @Override
@@ -45,7 +46,7 @@ public class Crafting extends ItemStat<VoidComponent> implements TemplateOption 
     @Nullable
     @Override
     public VoidComponent read(ReadMMOItem mmoitem) {
-        throw new RuntimeException("Not supported");
+        return null;
     }
 
     @Deprecated

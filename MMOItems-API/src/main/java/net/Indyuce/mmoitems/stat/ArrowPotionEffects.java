@@ -38,7 +38,7 @@ public class ArrowPotionEffects extends ItemStat<ArrayComponent<ObjectComponent>
                 .addField("duration", NumberComponentType.decimal()
                         .icon(Material.CLOCK)
                         .name("Effect Duration").build())
-                .stringSeparatedStringFormat(" ")
+                .stringSeparatedStringFormat(" ", false)
                 .icon(Material.TIPPED_ARROW)
                 .name("Potion Effect")
                 .build();

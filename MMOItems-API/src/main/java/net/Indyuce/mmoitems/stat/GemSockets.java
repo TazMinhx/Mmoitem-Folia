@@ -34,10 +34,14 @@ public class GemSockets extends ItemStat<GemstonesComponent> {
     public GemSockets() {
         super("GEM_SOCKETS", new String[]{"!gem_stone", "equipment", "ornament"});
 
+        // No description needed, the UI directly skips the "gemsockets/gemstones" level.
         setComponentType(ObjectComponentType.init()
 
-                // No description needed, the UI directly skips the object level.
-                .addField("EmptySlots", ArrayComponentType.arrayOf(StringComponentType.init().build()).build())
+                .addField("EmptySlots", ArrayComponentType.arrayOf(StringComponentType.init().build())
+                        .icon(Material.EMERALD)
+                        .name("Gem Sockets")
+                        .trimdesc("The amount of gem sockets naturally present on your item.")
+                        .build())
 
                 // Gemstones (internal) part
                 .addField("Gemstones", ArrayComponentType.arrayOf(ObjectComponentType.init()
@@ -47,9 +51,6 @@ public class GemSockets extends ItemStat<GemstonesComponent> {
                         .build())
 
                 .implementation(GemstonesComponent::new)
-                .icon(Material.EMERALD)
-                .name("Gem Sockets")
-                .trimdesc("The amount of gem sockets naturally present on your item.")
                 .build());
     }
 
@@ -88,9 +89,10 @@ public class GemSockets extends ItemStat<GemstonesComponent> {
         // Find upgrade level
         int itemLevel = builder.getMMOItem().hasUpgradeTemplate() ? builder.getMMOItem().getUpgradeLevel() : 0;
 
-        // Applied gemstones
         List<String> lore = new ArrayList<>();
-        if (component.getGemstones() != null) for (GemstoneComponent gem : component.getGemstones()) {
+
+        // Applied gemstones
+        for (GemstoneComponent gem : component.getGemstones()) {
             String gemName = gem.getName();
 
             // Upgrades?

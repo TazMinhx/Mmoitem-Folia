@@ -14,6 +14,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 /**
@@ -29,6 +30,8 @@ public class MapComponentType<C extends StatComponent> extends ComponentType<Map
      * arrays of arbitrary types into component objects.
      */
     private ComponentType<?, C> subtype;
+
+    private Predicate<String> keyValidator;
 
     private MergeMethod mergeMethod = MergeMethod.MERGE_EACH;
 
@@ -53,8 +56,13 @@ public class MapComponentType<C extends StatComponent> extends ComponentType<Map
             MapModel<C> model = new MapModel<>();
 
             ConfigurationSection config = (ConfigurationSection) object;
-            for (String key : config.getKeys(false))
+            for (String key : config.getKeys(false)) {
+
+                // Validate key
+                if (keyValidator != null && !keyValidator.test(key)) continue;
+
                 model.getModels().put(key, subtype.fromConfig(config.get(key)));
+            }
 
             return model;
         }
@@ -155,6 +163,11 @@ public class MapComponentType<C extends StatComponent> extends ComponentType<Map
             Validate.notNull(mergeMethod, "Merge method cannot be null");
 
             MapComponentType.this.mergeMethod = mergeMethod;
+            return this;
+        }
+
+        public Builder validateKeys(Predicate<String> keyValidator) {
+            MapComponentType.this.keyValidator = keyValidator;
             return this;
         }
 

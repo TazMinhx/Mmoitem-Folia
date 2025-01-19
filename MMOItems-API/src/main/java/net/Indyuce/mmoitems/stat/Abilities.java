@@ -12,9 +12,7 @@ import net.Indyuce.mmoitems.stat.component.model.Model;
 import net.Indyuce.mmoitems.stat.component.model.builtin.NumberModel;
 import net.Indyuce.mmoitems.stat.component.model.builtin.ObjectModel;
 import net.Indyuce.mmoitems.stat.component.type.ComponentType;
-import net.Indyuce.mmoitems.stat.component.type.builtin.ArrayComponentType;
-import net.Indyuce.mmoitems.stat.component.type.builtin.ObjectComponentType;
-import net.Indyuce.mmoitems.stat.component.type.builtin.StringComponentType;
+import net.Indyuce.mmoitems.stat.component.type.builtin.*;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
@@ -29,18 +27,25 @@ public class Abilities extends ItemStat<ArrayComponent<AbilityComponent>> {
     public Abilities() {
         super("ABILITY", new String[]{"!block", "all"});
 
-        ComponentType<?, ?> modifierMapType = ObjectComponentType.init()
-                .build();
-
         ComponentType<?, ?> abilityType = ObjectComponentType.init()
                 .implementation(AbilityComponent::new)
-                .addField("ability", StringComponentType.skillHandler()
+
+                .addField("Id", "type", StringComponentType.skillHandler()
                         .icon(Material.FIRE_CHARGE)
                         .name("Ability").build())
-                .addField("mode", StringComponentType.triggerType()
+
+                .addField("CastMode", "mode", StringComponentType.triggerType()
                         .icon(Material.COMMAND_BLOCK_MINECART)
                         .name("Trigger").build())
-                .addField("modifiers", modifierMapType)
+
+                .addField("Modifiers", MapComponentType.mapOf(NumberComponentType.decimal().build())
+                        .validateKeys(str -> !str.equals("mode") && !str.equals("type")) // Backwards compatibility
+                        .name("Ability Modifiers")
+                        .icon(Material.BLAZE_POWDER)
+                        .trimdesc("Edit cooldown, mana usage, damage dealt, duration... or any other numerical parameter of your skill.")
+                        .flattened(true)
+                        .build())
+
                 .icon(Material.FIRE_CHARGE)
                 .name(obj -> {
                     // UI render name of ability
@@ -70,7 +75,6 @@ public class Abilities extends ItemStat<ArrayComponent<AbilityComponent>> {
 
                     return lore;
                 })
-                //.setFlattened(true)
                 .build();
 
         // TODO ui display rules
@@ -81,8 +85,6 @@ public class Abilities extends ItemStat<ArrayComponent<AbilityComponent>> {
                 .name("Abilities")
                 .trimdesc("Make your item cast amazing abilities to kill monsters or buff yourself. Abilities can be actively cast, set on a timer or triggered by specific world events. Custom abilities can be created using MythicLib, MythicMobs, Fabled...")
                 .build());
-
-        // TODO config syntax adapter needed for the modifier part.
     }
 
     private String generalFormat, modifierIfAny, modifierForEach, modifierSplitter, abilitySplitter, modifierNewLine;

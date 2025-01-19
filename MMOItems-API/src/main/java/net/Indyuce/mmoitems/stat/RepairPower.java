@@ -8,7 +8,6 @@ import net.Indyuce.mmoitems.api.interaction.Consumable;
 import net.Indyuce.mmoitems.api.interaction.util.DurabilityItem;
 import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.Indyuce.mmoitems.api.util.message.Message;
-import net.Indyuce.mmoitems.listener.CustomSoundListener;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.behaviour.ConsumableItemInteraction;
 import net.Indyuce.mmoitems.stat.type.DoubleStat;
@@ -67,7 +66,7 @@ public class RepairPower extends DoubleStat implements ConsumableItemInteraction
             Message.REPAIRED_ITEM
                     .format(ChatColor.YELLOW, "#item#", MMOUtils.getDisplayName(target.getItem()), "#amount#", String.valueOf(repairPower))
                     .send(player);
-            CustomSoundListener.playSound(consumable.getItem(), CustomSound.ON_CONSUME, player);
+            SoundStat.playSound(consumable.getItem(), CustomSound.ON_CONSUME, player);
             return true;
         }
 

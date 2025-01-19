@@ -2,40 +2,40 @@ package net.Indyuce.mmoitems.stat.component.type.builtin;
 
 import io.lumine.mythic.lib.gson.JsonElement;
 import io.lumine.mythic.lib.gson.JsonObject;
+import io.lumine.mythic.lib.util.annotation.BackwardsCompatibility;
 import net.Indyuce.mmoitems.api.item.build.MMOItemBuilder;
 import net.Indyuce.mmoitems.stat.component.LoreWrapper;
 import net.Indyuce.mmoitems.stat.component.builtin.ObjectComponent;
 import net.Indyuce.mmoitems.stat.component.builtin.ObjectComponentImpl;
 import net.Indyuce.mmoitems.stat.component.builtin.composite.ColorComponent;
+import net.Indyuce.mmoitems.stat.component.model.Model;
 import net.Indyuce.mmoitems.stat.component.model.builtin.ObjectModel;
 import net.Indyuce.mmoitems.stat.component.type.ComponentType;
-import net.Indyuce.mmoitems.stat.yaml.SyntaxAdapter;
 import net.Indyuce.mmoitems.util.Pair;
 import org.apache.commons.lang.Validate;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 import java.util.function.Supplier;
 
 public class ObjectComponentType extends ComponentType<ObjectModel, ObjectComponent> {
     private final Map<String, ComponentType<?, ?>> fields = new LinkedHashMap<>();
+    private final Map<String, String> legacyConfigKeys = new HashMap<>();
 
     @NotNull
     private Supplier<ObjectComponent> componentInstanciator = ObjectComponentImpl::new;
     //private Supplier<ObjectModel> modelInstanciator = ObjectModel::new;
 
     private String stringFormatSeparatorPattern;
+    private boolean strictSeparatedStringFormat;
+
+    @Nullable
+    private String uniqueSerializable;
 
     private MergeMethod mergeMethod = MergeMethod.MERGE_EACH;
-
-    /**
-     * There are some stats
-     *
-     * @see SyntaxAdapter
-     */
-    private boolean syntacticShortcut;
 
     /*
     @Override
@@ -81,7 +81,7 @@ public class ObjectComponentType extends ComponentType<ObjectModel, ObjectCompon
         // Load input from a string, if allowed
         if (stringFormatSeparatorPattern != null) {
             String[] split = playerInput.split(stringFormatSeparatorPattern, fields.size());
-            //Validate.isTrue(split.length == fields.size(), "Invalid number of parameters");
+            Validate.isTrue(split.length == fields.size(), "Invalid number of parameters");
 
             int counter = 0;
             Map<String, Object> ser = new HashMap<>();
@@ -100,16 +100,29 @@ public class ObjectComponentType extends ComponentType<ObjectModel, ObjectCompon
     @Override
     public ObjectModel fromConfig(@NotNull Object object) {
 
+        // If there's only one subfield that is not internal, should be edited/loaded from config.
+        // Example: gemstones/gemsockets
+        if (uniqueSerializable != null) {
+            ObjectModel model = new ObjectModel();
+
+            Model<?> submodel = getChildType(uniqueSerializable).fromConfig(object);
+            model.getModels().put(uniqueSerializable, submodel);
+
+            return model;
+        }
+
         // Load object from a string, if allowed
         if (stringFormatSeparatorPattern != null && object instanceof String) {
             String format = object.toString();
             String[] split = format.split(stringFormatSeparatorPattern);
-            Validate.isTrue(split.length == fields.size(), "Invalid number of parameters");
+            if (strictSeparatedStringFormat)
+                Validate.isTrue(split.length == fields.size(), "Invalid number of parameters");
 
             ObjectModel comp = new ObjectModel();
 
             int counter = 0;
             for (Map.Entry<String, ComponentType<?, ?>> entry : fields.entrySet()) {
+                if (counter >= split.length) break;
                 String sub = split[counter++];
                 comp.getModels().put(entry.getKey(), entry.getValue().fromConfig(sub));
             }
@@ -124,12 +137,25 @@ public class ObjectComponentType extends ComponentType<ObjectModel, ObjectCompon
         ObjectModel comp = new ObjectModel();
 
         for (Map.Entry<String, ComponentType<?, ?>> entry : fields.entrySet()) {
+
+            // Flattened sub-components
+            if (entry.getValue().isFlattened()) {
+                comp.getModels().put(entry.getKey(), entry.getValue().fromConfig(section));
+                continue;
+            }
+
             // This snake-case-format is experimentally much better (and required) for backwards compatibility
             String configPath = entry.getKey().replace("_", "-").toLowerCase();
             Object sub = section.get(configPath);
+            String legacyConfigPath;
+
+            // [BACKWARDS COMPATIBILITY] Support older config syntax without the need to use a config adapter.
+            if (sub == null && (legacyConfigPath = legacyConfigKeys.get(entry.getKey())) != null)
+                sub = section.get(legacyConfigPath);
+
+            // Null components are well handled in MMOItems
             if (sub == null) continue;
 
-            // TODO object validation
             comp.getModels().put(entry.getKey(), entry.getValue().fromConfig(sub));
         }
 
@@ -222,7 +248,7 @@ public class ObjectComponentType extends ComponentType<ObjectModel, ObjectCompon
                 .addField("Red", NumberComponentType.integer().icon(Material.RED_WOOL).name("Red").build())
                 .addField("Green", NumberComponentType.integer().icon(Material.GREEN_WOOL).name("Green").build())
                 .addField("Blue", NumberComponentType.integer().icon(Material.BLUE_WOOL).name("Blue").build())
-                .stringSeparatedStringFormat(" ");
+                .stringSeparatedStringFormat(" ", true);
     }
 
     @NotNull
@@ -263,22 +289,46 @@ public class ObjectComponentType extends ComponentType<ObjectModel, ObjectCompon
             return this;
         }
 
+        @BackwardsCompatibility(version = "7.0")
+        public Builder addField(String key, @NotNull String legacyConfigKey, ComponentType<?, ?> componentType) {
+            ObjectComponentType.this.legacyConfigKeys.put(key, legacyConfigKey);
+            return addField(key, componentType);
+        }
+
         public Builder addField(String key, ComponentType<?, ?> componentType) {
             fields.put(key, componentType);
             return this;
         }
 
-        public Builder stringSeparatedStringFormat(String separatorPattern) {
+        public Builder stringSeparatedStringFormat(String separatorPattern, boolean strict) {
             Validate.notNull(separatorPattern, "Separator cannot be null");
+
+            strictSeparatedStringFormat = strict;
             stringFormatSeparatorPattern = separatorPattern;
             return this;
         }
 
         @NotNull
         public ObjectComponentType build() {
-            // TODO rules
+            ObjectComponentType.this.uniqueSerializable = uniqueSerializable();
+
             return (ObjectComponentType) super.build();
         }
     }
+
+    @Nullable
+    private String uniqueSerializable() {
+        String unique = null;
+
+        for (Map.Entry<String, ComponentType<?, ?>> entry : fields.entrySet())
+            // Serializable = non-internal OR flattened
+            if (!entry.getValue().isInternal() || entry.getValue().isFlattened()) {
+                if (unique != null) return null;
+                else unique = entry.getKey();
+            }
+
+        return unique;
+    }
+
     //endregion
 }

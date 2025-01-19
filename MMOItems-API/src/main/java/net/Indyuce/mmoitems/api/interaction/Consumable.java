@@ -5,13 +5,16 @@ import io.lumine.mythic.lib.api.item.ItemTag;
 import io.lumine.mythic.lib.api.item.NBTItem;
 import io.lumine.mythic.lib.api.util.SmartGive;
 import io.lumine.mythic.lib.comp.flags.CustomFlag;
+import io.lumine.mythic.lib.version.Sounds;
 import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.MMOItems;
+import net.Indyuce.mmoitems.api.CustomSound;
 import net.Indyuce.mmoitems.api.Type;
 import net.Indyuce.mmoitems.api.event.item.ConsumableConsumedEvent;
 import net.Indyuce.mmoitems.api.item.mmoitem.VolatileMMOItem;
 import net.Indyuce.mmoitems.api.item.util.LoreUpdate;
 import net.Indyuce.mmoitems.api.player.PlayerData;
+import net.Indyuce.mmoitems.stat.SoundStat;
 import net.Indyuce.mmoitems.stat.behaviour.ConsumableItemInteraction;
 import net.Indyuce.mmoitems.stat.behaviour.PlayerConsumable;
 import org.bukkit.Bukkit;
@@ -79,6 +82,9 @@ public class Consumable extends UseItem {
         // Run through all
         for (PlayerConsumable sc : MMOItems.plugin.getStats().getPlayerConsumables())
             sc.onConsume(mmoitem, player, vanillaEeating);
+
+        // Play consume sound
+        SoundStat.playSound(nbtItem.getItem(), CustomSound.ON_CONSUME, event.getPlayer(), Sounds.ENTITY_GENERIC_EAT);
 
         /**
          * If the item does not have a maximum amount of uses, this will always

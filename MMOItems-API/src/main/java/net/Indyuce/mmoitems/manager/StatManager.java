@@ -8,9 +8,12 @@ import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.StatCategories;
 import net.Indyuce.mmoitems.api.ConfigFile;
+import net.Indyuce.mmoitems.api.CustomSound;
 import net.Indyuce.mmoitems.api.Type;
+import net.Indyuce.mmoitems.api.item.mmoitem.MMOItem;
 import net.Indyuce.mmoitems.api.item.template.MMOItemTemplate;
 import net.Indyuce.mmoitems.stat.ElementalStat;
+import net.Indyuce.mmoitems.stat.SoundStat;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.behaviour.ConsumableItemInteraction;
 import net.Indyuce.mmoitems.stat.behaviour.ItemRestriction;
@@ -33,6 +36,7 @@ import java.lang.reflect.Modifier;
 import java.util.*;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import java.util.logging.Level;
 
 public class StatManager {
@@ -73,6 +77,7 @@ public class StatManager {
         // Load builtin stats
         forEachField(ItemStats.class, ItemStat.class, this::register, "Couldn't register stat called '%s': %s");
         loadElementalStats(); // Needed on startup otherwise templates cant use them
+        loadSoundStats();
 
         // Custom stats
         loadCustomStats();
@@ -102,6 +107,11 @@ public class StatManager {
         for (ElementStatType type : ElementStatType.values())
             for (Element element : MythicLib.plugin.getElements().getAll())
                 register(new ElementalStat(element, type));
+    }
+
+    private void loadSoundStats() {
+        for (CustomSound sound : CustomSound.values())
+            register(new SoundStat(sound));
     }
 
     public void reload(boolean cleanFirst) {
@@ -153,10 +163,10 @@ public class StatManager {
     @BackwardsCompatibility(version = "6.10.1")
     public boolean checkAlternateYAMLSyntax(@NotNull MMOItemTemplate template,
                                             @NotNull String configKey,
-                                            @NotNull Function<String, Object> supplier) {
+                                            @NotNull Object syntaxBlock) {
         final SyntaxAdapter adapter = yamlSyntaxAdapters.get(UtilityMethods.enumName(configKey).toLowerCase()); // Snake case
         final boolean result = adapter != null;
-        if (result) adapter.adapt(template, supplier.apply(configKey));
+        if (result) adapter.adapt(template, syntaxBlock);
         return result;
     }
 

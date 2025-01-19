@@ -49,6 +49,8 @@ public abstract class ComponentType<M extends Model<C>, C extends StatComponent>
      */
     private boolean internal;
 
+    private boolean flattened;
+
     private boolean inputable;
 
     private Function<M, ItemStack> icon;
@@ -83,6 +85,10 @@ public abstract class ComponentType<M extends Model<C>, C extends StatComponent>
 
     public boolean isInternal() {
         return internal;
+    }
+
+    public boolean isFlattened() {
+        return flattened;
     }
 
     /*
@@ -195,6 +201,11 @@ public abstract class ComponentType<M extends Model<C>, C extends StatComponent>
 
         public Builder internal(boolean internal) {
             ComponentType.this.internal = internal;
+            return this;
+        }
+
+        public Builder flattened(boolean flattened) {
+            ComponentType.this.flattened = flattened;
             return this;
         }
 

@@ -49,6 +49,8 @@ public abstract class ItemStat<C extends StatComponent> {
      * However, that does not mean they have no corresponding JSON formatting.
      * MMOItems still needs to keep the history of these stats. No NBT cache tag
      * is formed, but stat history still keeps track of it.
+     * <p>
+     * TODO replace by a StatHistory policy that makes sense.
      */
     private boolean itemMetaSaved = true;
 
@@ -56,8 +58,6 @@ public abstract class ItemStat<C extends StatComponent> {
      * Template options save no data whatsoever onto items.
      */
     private boolean templateOption;
-
-    private boolean mergeable;
 
     private boolean gemstoneTransferable = true;
 
@@ -136,12 +136,12 @@ public abstract class ItemStat<C extends StatComponent> {
         this.displayInLore = displayInLore;
     }
 
-    public boolean isMergeable() {
-        return mergeable;
+    public boolean isTemplateOption() {
+        return templateOption;
     }
 
-    public void setMergeable(boolean mergeable) {
-        this.mergeable = mergeable;
+    public void setTemplateOption(boolean templateOption) {
+        this.templateOption = templateOption;
     }
 
     public boolean isRemovedOnReload() {
@@ -182,6 +182,7 @@ public abstract class ItemStat<C extends StatComponent> {
         this.legacyLanguagePath = legacyLanguagePath;
     }
 
+    @NotNull
     public ComponentType getComponentType() {
         return componentType;
     }
@@ -213,33 +214,29 @@ public abstract class ItemStat<C extends StatComponent> {
 
     /**
      * Directly writes data to a live generated MMOItem. This is used both when
-     * TODO finish description after understanding when this is even used
-     * <p>
-     * TODO check all implementations and maybe create a function #isEmpty() for components first for readability?
      *
      * @param builder   Item being built
      * @param component Component to be applied onto the item
      */
     public abstract void write(ItemStackBuilder builder, @NotNull C component);
 
-    // TODO allow to load from a nbttag directly to allow for better complexity when loading an entire item.
-
     /**
-     * Not used in every stat
-     * TODO remove it from useless classes
-     * TODO honestly it's ok
+     * Used by most primitive type-based stats, including all numerical,
+     * boolean and string item stats. Composite types like array- or
+     * object-based types don't use it, but it's so efficient it's okay.
      */
     protected String generalStatFormat;
+
+    @NotNull
+    public String getGeneralStatFormat() {
+        return generalStatFormat;
+    }
 
     public void readTranslationFile(@NotNull ConfigurationSection translationFile) {
         String path = getPath();
         Object obj = translationFile.get(path);
         if (obj == null && legacyLanguagePath != null) obj = translationFile.get(legacyLanguagePath);
         generalStatFormat = obj == null ? "<TranslationNotFound:" + path + ">" : String.valueOf(obj);
-    }
-
-    public String getGeneralStatFormat() {
-        return generalStatFormat;
     }
 
     @Nullable

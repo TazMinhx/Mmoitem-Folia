@@ -157,7 +157,6 @@ public class StringComponentType extends ComponentType<StringModel, StringCompon
         return new StringComponentType().new Builder().adaptor(input -> {
             input = UtilityMethods.enumName(input);
             valueSupplier.apply(input); // Ignore result, just trigger an error if necessary
-            Particle.valueOf(input);
             return input;
         }).valueIndicator(valuesSupplier);
     }

@@ -18,7 +18,7 @@ import net.Indyuce.mmoitems.api.event.PlayerUseCraftingStationEvent;
 import net.Indyuce.mmoitems.api.item.util.ConfigItems;
 import net.Indyuce.mmoitems.api.util.message.Message;
 import net.Indyuce.mmoitems.comp.eco.MoneyCondition;
-import net.Indyuce.mmoitems.listener.CustomSoundListener;
+import net.Indyuce.mmoitems.stat.SoundStat;
 import net.Indyuce.mmoitems.util.MMOUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
@@ -201,7 +201,7 @@ public class CraftingStationView extends PluginInventory {
                 recipe.whenClaimed().forEach(trigger -> trigger.whenCrafting(playerData));
 
                 // Play sounds
-                CustomSoundListener.playSound(result, CustomSound.ON_CRAFT, player);
+                SoundStat.playSound(result, CustomSound.ON_CRAFT, player);
                 if (!recipe.hasOption(Recipe.RecipeOption.SILENT_CRAFT))
                     player.playSound(player.getLocation(), station.getSound(), 1, 1);
 

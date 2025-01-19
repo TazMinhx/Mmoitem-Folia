@@ -31,6 +31,7 @@ public class StatCategories {
             GENERAL = new StatCategory("GENERAL", "General", "General"),
             SPECIAL = new StatCategory("SPECIAL", "Special", "Special"),
             TOGGLES = new StatCategory("TOGGLES", "Toggles", "Toggles"),
+            SOUNDS = new StatCategory("SOUNDS", "Sounds", "Item Sounds"),
             MMOCORE_PROFESSIONS = new StatCategory("MMOCORE_PROFESSIONS", "MMOCore Professions", "MMOCore Professions", true),
             MMOCORE_ATTRIBUTES = new StatCategory("MMOCORE_ATTRIBUTES", "MMOCore Attributes", "MMOCore Attributes", true),
             ITEM = new StatCategory("ITEM", "Item & Texture", "Item & Texture");

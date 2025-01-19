@@ -28,8 +28,6 @@ public class IntegerStat extends ItemStat<IntegerComponent> implements Previewab
                 .icon(mat)
                 .trimdesc(lore)
                 .build());
-
-        setMergeable(true);
     }
 
     @Nullable

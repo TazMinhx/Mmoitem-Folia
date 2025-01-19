@@ -15,6 +15,7 @@ import net.Indyuce.mmoitems.api.player.RPGPlayer;
 import net.Indyuce.mmoitems.api.util.NumericStatFormula;
 import net.Indyuce.mmoitems.api.util.message.FFPMMOItems;
 import net.Indyuce.mmoitems.stat.component.model.Model;
+import net.Indyuce.mmoitems.stat.component.type.builtin.VoidComponentType;
 import net.Indyuce.mmoitems.stat.data.random.RandomStatData;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
 import org.apache.commons.lang.Validate;
@@ -28,6 +29,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.logging.Level;
 
 public class MMOItemTemplate implements ItemReference, PreloadedObject {
     private final Type type;
@@ -77,11 +79,16 @@ public class MMOItemTemplate implements ItemReference, PreloadedObject {
             try {
                 final String id = UtilityMethods.enumName(key);
                 final ItemStat<?> stat = MMOItems.plugin.getStats().get(id);
-                Validate.notNull(stat, FriendlyFeedbackProvider.quickForConsole(FFPMMOItems.get(), "Could not find stat with ID '$i{0}$b'", id));
 
-                // Check for a block with alternative syntax
-                boolean alternativeSyntax = MMOItems.plugin.getStats().checkAlternateYAMLSyntax(MMOItemTemplate.this, key, config::get);
-                if (alternativeSyntax) continue;
+                // [BACKWARDS COMPATIBILITY] Check for a block with alternative syntax
+                if (stat == null) {
+                    boolean alternativeSyntax = MMOItems.plugin.getStats().checkAlternateYAMLSyntax(MMOItemTemplate.this, key, config.get("base." + key));
+                    if (alternativeSyntax) continue;
+                    throw new RuntimeException(String.format("Could not find stat with ID '%s'", id));
+                }
+
+                // Don't load anything
+                if (stat.getComponentType() instanceof VoidComponentType) continue;
 
                 // Load a model
                 Model<?> model = stat.getComponentType().fromConfig(config.get("base." + key));
@@ -91,6 +98,8 @@ public class MMOItemTemplate implements ItemReference, PreloadedObject {
 
                 // Log
                 ffp.log(FriendlyFeedbackCategory.INFORMATION, "Could not load base item data '$f{0}$b': {1}", key, exception.getMessage());
+                MMOItems.plugin.getLogger().log(Level.INFO, "Could not load base item data '" + key + "'");
+                exception.printStackTrace();
             }
 
         // Print all failures

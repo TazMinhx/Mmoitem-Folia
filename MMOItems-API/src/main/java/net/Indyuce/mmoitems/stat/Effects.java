@@ -40,7 +40,7 @@ public class Effects extends ItemStat<ArrayComponent<ObjectComponent>> implement
     public static ComponentType<?, ?> potionEffectComponentType() {
         return ObjectComponentType.init()
                 .implementation(PotionEffectComponent::new)
-                .stringSeparatedStringFormat(" ")
+                .stringSeparatedStringFormat(" ", false)
                 .addField("Type", StringComponentType.potionEffectType()
                         .icon(Material.POTION)
                         .name("Potion Effect Type")

@@ -1,215 +1,132 @@
 package net.Indyuce.mmoitems.stat;
 
-import net.Indyuce.mmoitems.stat.type.StringStat;
+import io.lumine.mythic.lib.api.item.ItemTag;
+import io.lumine.mythic.lib.api.item.NBTItem;
+import io.lumine.mythic.lib.util.annotation.BackwardsCompatibility;
+import net.Indyuce.mmoitems.MMOItems;
+import net.Indyuce.mmoitems.api.CustomSound;
+import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
+import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
+import net.Indyuce.mmoitems.api.util.SoundReader;
+import net.Indyuce.mmoitems.stat.annotation.HasCategory;
+import net.Indyuce.mmoitems.stat.component.builtin.DoubleComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.ObjectComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.ObjectComponentImpl;
+import net.Indyuce.mmoitems.stat.component.builtin.StringComponent;
+import net.Indyuce.mmoitems.stat.component.type.builtin.NumberComponentType;
+import net.Indyuce.mmoitems.stat.component.type.builtin.ObjectComponentType;
+import net.Indyuce.mmoitems.stat.component.type.builtin.StringComponentType;
+import net.Indyuce.mmoitems.stat.type.ItemStat;
+import net.Indyuce.mmoitems.stat.yaml.SyntaxAdapter;
+import org.apache.commons.lang.Validate;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.Sound;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-public class SoundStat extends StringStat {
-    public SoundStat(String id, String[] types) {
-        super("SOUND", null);
+import java.util.logging.Level;
+
+/**
+ * The only not directly mapped stat.
+ */
+@HasCategory(cat = "sounds")
+public class SoundStat extends ItemStat<ObjectComponent> {
+    private final String pathSound, pathVolume, pathPitch;
+
+    public SoundStat(CustomSound sound) {
+        super(String.format("MMOITEMS_SOUND_%s", sound.name()), null);
+
+        pathSound = getNBTPath();
+        pathVolume = getNBTPath() + "_VOL";
+        pathPitch = getNBTPath() + "_PIT";
+
+        setComponentType(ObjectComponentType.init()
+                .addField("Sound", StringComponentType.init().build())
+                .addField("Volume", NumberComponentType.decimal().build())
+                .addField("Pitch", NumberComponentType.decimal().build())
+                .stringSeparatedStringFormat(" ", false)
+
+                .icon(Material.NOTE_BLOCK)
+                .name(String.format("%s Sound", sound.getName()))
+                .inputable(true)
+                .trimdesc(sound.getLore())
+                .build());
+
+        setDisplayInLore(false);
+        registerAlternateYAMLSyntax(LEGACY_SYNTAX);
     }
 
-
-/*
-@HasCategory(cat = "misc")
-public class CustomSounds extends ItemStat<SoundListData, SoundListData> implements GemStoneStat, PlayerConsumable {
-    public CustomSounds() {
-        super("SOUNDS", Material.JUKEBOX, "Custom Sounds", new String[]{"The custom sounds your item will use."},
-                new String[0]);
-    }
-
-    @Override
-    public SoundListData whenInitialized(Object object) {
-        Validate.isTrue(object instanceof ConfigurationSection, "Must specify a config section");
+    private static final SyntaxAdapter LEGACY_SYNTAX = new SyntaxAdapter("sounds", (template, object) -> {
+        MMOItems.plugin.getLogger().log(Level.INFO, "got: " + object.toString());
+        Validate.isTrue(object instanceof ConfigurationSection, "Expecting a config section");
         ConfigurationSection config = (ConfigurationSection) object;
-
-        SoundListData sounds = new SoundListData();
 
         for (CustomSound sound : CustomSound.values()) {
             String path = sound.name().replace("_", "-").toLowerCase();
-            if (config.contains(path))
-                sounds.set(sound, new SoundData(config.get(path)));
+            Object configObject = config.get(path);
+            if (configObject == null) continue;
+
+            String statId = String.format("MMOITEMS_SOUND_%s", sound.name());
+            ItemStat<ObjectComponent> soundStat = (ItemStat<ObjectComponent>) MMOItems.plugin.getStats().get(statId);
+            Validate.notNull(soundStat, String.format("Could not find sound stat with ID '%s'", statId));
+            template.getModels().put(soundStat, soundStat.getComponentType().fromConfig(configObject));
+        }
+    });
+
+    @Nullable
+    @Override
+    @BackwardsCompatibility(version = "7.0")
+    public ObjectComponent read(ReadMMOItem mmoitem) {
+
+        String found = mmoitem.getNBT().getString(pathSound);
+        if (found != null && !found.isEmpty()) {
+            ObjectComponent comp = new ObjectComponentImpl();
+
+            comp.set("Sound", new StringComponent(found));
+            comp.set("Volume", new DoubleComponent(mmoitem.getNBT().getDouble(pathVolume)));
+            comp.set("Pitch", new DoubleComponent(mmoitem.getNBT().getDouble(pathPitch)));
+
+            return comp;
         }
 
-        return sounds;
-    }
-
-    @Deprecated
-    public void whenInput(@NotNull EditionInventory inv, @NotNull String message, Object... info) {
-        String soundsPath = (String) info[0];
-        String[] split = message.split(" ");
-        Validate.isTrue(split.length == 3, message + " is not a valid [SOUND NAME] [VOLUME] [PITCH].");
-
-        String soundName = split[0].replace("-", "_");
-        double volume = MMOUtils.parseDouble(split[1]);
-        double pitch = MMOUtils.parseDouble(split[2]);
-
-        inv.getEditedSection().set("sounds." + soundsPath + ".sound", soundName);
-        inv.getEditedSection().set("sounds." + soundsPath + ".volume", volume);
-        inv.getEditedSection().set("sounds." + soundsPath + ".pitch", pitch);
-
-        inv.registerTemplateEdition();
-        inv.getPlayer().sendMessage(MMOItems.plugin.getPrefix() + ChatColor.RED + UtilityMethods.caseOnWords(soundsPath.replace(".", " ")) + ChatColor.GRAY
-                + " successfully changed to '" + soundName + "'.");
-    }
-
-    public void whenDisplayed(List<String> lore, Optional<SoundListData> statData) {
-
-        if (statData.isPresent()) {
-            lore.add(ChatColor.GRAY + "Current Value:");
-            SoundListData data = (SoundListData) statData.get();
-            data.mapData()
-                    .forEach((sound,
-                              soundData) -> lore.add(ChatColor.GRAY + "* " + ChatColor.GREEN
-                            + UtilityMethods.caseOnWords(sound.getName().toLowerCase().replace("-", " ").replace("_", " ")) + ChatColor.GRAY + ": "
-                            + ChatColor.RED + soundData.getVolume() + " " + soundData.getPitch()));
-        } else
-            lore.add(ChatColor.GRAY + "Current Value: " + ChatColor.RED + "None");
-
-        lore.add("");
-        lore.add(ChatColor.YELLOW + AltChar.listDash + " Click to access the sounds edition menu.");
-        lore.add(ChatColor.YELLOW + AltChar.listDash + " Right click to remove all custom sounds.");
+        return readJsonFromNbt(mmoitem);
     }
 
     @Override
-    public @NotNull SoundListData getClearStatData() {
-        return new SoundListData();
+    @BackwardsCompatibility(version = "7.0")
+    public void write(ItemStackBuilder builder, @NotNull ObjectComponent component) {
+        builder.addItemTag(new ItemTag(pathSound, component.get("Sound")));
+        builder.addItemTag(new ItemTag(pathVolume, component.get("Volume")));
+        builder.addItemTag(new ItemTag(pathPitch, component.get("Pitch")));
     }
 
-    @Override
-    public void whenApplied(@NotNull ItemStackBuilder item, @NotNull SoundListData data) {
-        item.addItemTag(getAppliedNBT(data));
+    public static void playSound(@Nullable ItemStack item, @NotNull CustomSound type, @NotNull Player player) {
+        playSound(item, type, player.getLocation(), null);
     }
 
-    @Override
-    public @NotNull ArrayList<ItemTag> getAppliedNBT(@NotNull SoundListData data) {
-
-        // Make Array
-        ArrayList<ItemTag> ret = new ArrayList<>();
-
-        // Well that
-        SoundListData sounds = (SoundListData) data;
-
-        // Add
-        sounds.getCustomSounds().forEach(sound -> {
-            SoundData value = sounds.get(sound);
-
-            ret.add(new ItemTag("MMOITEMS_SOUND_" + sound.name(), value.getSound()));
-            ret.add(new ItemTag("MMOITEMS_SOUND_" + sound.name() + "_VOL", value.getVolume()));
-            ret.add(new ItemTag("MMOITEMS_SOUND_" + sound.name() + "_PIT", value.getPitch()));
-        });
-
-        // Yes
-        return ret;
+    public static void playSound(@Nullable ItemStack item, @NotNull CustomSound type, @NotNull Player player, @Nullable Sound defaultSound) {
+        playSound(item, type, player.getLocation(), defaultSound);
     }
 
-    public @Nullable SoundListData getLoadedNBT(@NotNull ArrayList<ItemTag> data) {
-
-        // Something to build
-        SoundListData sounds = new SoundListData();
-
-        // For each value
-        for (CustomSound sound : CustomSound.values()) {
-
-            // Find tag?
-            ItemTag soundTag = ItemTag.getTagAtPath("MMOITEMS_SOUND_" + sound.name(), data);
-            ItemTag volumeTag = ItemTag.getTagAtPath("MMOITEMS_SOUND_" + sound.name() + "_VOL", data);
-            ItemTag pitchTag = ItemTag.getTagAtPath("MMOITEMS_SOUND_" + sound.name() + "_PIT", data);
-
-            // Not null righ
-            if (soundTag != null && volumeTag != null && pitchTag != null) {
-
-                // Get as String
-                String soundName = (String) soundTag.getValue();
-                Double volume = (Double) volumeTag.getValue();
-                Double pitch = (Double) pitchTag.getValue();
-
-                // If valid
-                if (!soundName.isEmpty()) {
-
-                    // Set
-                    sounds.set(sound, new SoundData(soundName, volume, pitch));
-                }
-            }
-        }
-
-        // Return that amount
-        if (sounds.getCustomSounds().size() > 0) {
-
-            // Yes
-            return sounds;
-        }
-
-        // Failure: No sounds
-        return null;
+    public static void playSound(@Nullable ItemStack item, @NotNull CustomSound type, @NotNull Location loc) {
+        playSound(item, type, loc, null);
     }
 
-    @Override
-    public void whenLoaded(@NotNull ReadMMOItem mmoitem) {
+    public static void playSound(@Nullable ItemStack item, @NotNull CustomSound type, @NotNull Location loc, @Nullable Sound defaultSound) {
+        if (item == null) return;
 
-        // Get tags
-        ArrayList<ItemTag> relevantTags = new ArrayList<>();
-
-        for (CustomSound sound : CustomSound.values()) {
-
-            // Find tag?
-            ItemTag soundTag = null;
-            ItemTag volumeTag = null;
-            ItemTag pitchTag = null;
-
-            if (mmoitem.getNBT().hasTag("MMOITEMS_SOUND_" + sound.name()))
-                soundTag = ItemTag.getTagAtPath("MMOITEMS_SOUND_" + sound.name(), mmoitem.getNBT(), SupportedNBTTagValues.STRING);
-
-            if (mmoitem.getNBT().hasTag("MMOITEMS_SOUND_" + sound.name() + "_VOL"))
-                volumeTag = ItemTag.getTagAtPath("MMOITEMS_SOUND_" + sound.name() + "_VOL", mmoitem.getNBT(), SupportedNBTTagValues.DOUBLE);
-
-            if (mmoitem.getNBT().hasTag("MMOITEMS_SOUND_" + sound.name() + "_PIT"))
-                pitchTag = ItemTag.getTagAtPath("MMOITEMS_SOUND_" + sound.name() + "_PIT", mmoitem.getNBT(), SupportedNBTTagValues.DOUBLE);
-
-            // All or none
-            if (soundTag != null && volumeTag != null && pitchTag != null) {
-
-                // Include
-                relevantTags.add(soundTag);
-                relevantTags.add(volumeTag);
-                relevantTags.add(pitchTag);
-            }
-        }
-
-        // Use that
-        SoundListData sounds = (SoundListData) getLoadedNBT(relevantTags);
-
-        // Valid?
-        if (sounds != null) {
-
-            // Set
-            mmoitem.setData(ItemStats.CUSTOM_SOUNDS, sounds);
-        }
-    }
-
-    @Override
-    public void onConsume(@NotNull VolatileMMOItem mmo, @NotNull Player player, boolean vanillaEating) {
-
-        // No sound, straight up default-yo
-        if (!mmo.hasData(ItemStats.CUSTOM_SOUNDS)) {
-            playDefaultSound(player);
+        final NBTItem nbt = NBTItem.get(item);
+        final String soundName = nbt.getString("MMOITEMS_SOUND_" + type.name());
+        if (soundName == null || soundName.isEmpty()) {
+            if (defaultSound != null) loc.getWorld().playSound(loc, defaultSound, 1, 1);
             return;
         }
 
-        // Find data
-        SoundListData slData = (SoundListData) mmo.getData(ItemStats.CUSTOM_SOUNDS);
-        SoundData cs = slData.get(CustomSound.ON_CONSUME);
-
-        // Default sound :sleep:
-        if (cs == null) playDefaultSound(player);
-
-            // Play custom sound lets go
-        else {
-            String fixedSoundName = cs.getSound().toLowerCase().replace("_", ".");
-            player.getWorld().playSound(player.getLocation(), fixedSoundName, (float) cs.getVolume(), (float) cs.getPitch());
-        }
+        final SoundReader sound = new SoundReader(soundName, defaultSound);
+        sound.play(loc, (float) nbt.getDouble("MMOITEMS_SOUND_" + type.name() + "_VOL"), (float) nbt.getDouble("MMOITEMS_SOUND_" + type.name() + "_PIT"));
     }
-
-    void playDefaultSound(@NotNull Player player) {
-        player.getWorld().playSound(player.getLocation(), Sound.ENTITY_GENERIC_EAT, 1, 1);
-    }
-    */
 }

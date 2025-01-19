@@ -51,6 +51,7 @@ public class ShieldPatternStat extends ItemStat<ShieldStyleComponent> {
                         .icon(Material.SHIELD)
                         .name("Layers")
                         .trimdesc("Edit pattern layers here")
+                        .flattened(true)
                         .build())
 
                 .icon(Material.SHIELD)

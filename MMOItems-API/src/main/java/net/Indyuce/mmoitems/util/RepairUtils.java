@@ -6,7 +6,7 @@ import net.Indyuce.mmoitems.api.event.item.RepairItemEvent;
 import net.Indyuce.mmoitems.api.interaction.Consumable;
 import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.Indyuce.mmoitems.api.util.message.Message;
-import net.Indyuce.mmoitems.listener.CustomSoundListener;
+import net.Indyuce.mmoitems.stat.SoundStat;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
@@ -56,7 +56,7 @@ public class RepairUtils {
                         "#item#", MMOUtils.getDisplayName(target.getItem()),
                         "#amount#", String.valueOf(repairAmount))
                 .send(player);
-        CustomSoundListener.playSound(consumable.getItem(), CustomSound.ON_CONSUME, player);
+        SoundStat.playSound(consumable.getItem(), CustomSound.ON_CONSUME, player);
         return true;
     }
 }
