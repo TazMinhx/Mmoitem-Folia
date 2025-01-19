@@ -242,9 +242,9 @@ public class StatManager {
         // Skip disabled stats.
         if (!stat.isEnabled()) return;
 
-        // TODO validate not null the stat component type once all are implemented
+        // Make sure the stat has a non-null component type
         if (stat.getComponentType() == null) {
-            MMOItems.plugin.getLogger().log(Level.WARNING, "Skipped registration of stat " + stat.getName() + " as it has no component type");
+            MMOItems.plugin.getLogger().log(Level.WARNING, "Skipped registration of stat " + stat.getId() + " as it has no component type");
             return;
         }
 

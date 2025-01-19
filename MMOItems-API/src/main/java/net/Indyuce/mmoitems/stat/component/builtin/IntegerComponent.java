@@ -1,6 +1,7 @@
 package net.Indyuce.mmoitems.stat.component.builtin;
 
 import net.Indyuce.mmoitems.stat.component.type.builtin.NumberComponentType;
+import org.jetbrains.annotations.Nullable;
 
 public class IntegerComponent extends NumberComponent {
     private int value;
@@ -68,5 +69,9 @@ public class IntegerComponent extends NumberComponent {
             default:
                 throw new RuntimeException("Merge method not implemented");
         }
+    }
+
+    public static int asInteger(@Nullable IntegerComponent component) {
+        return component == null ? 0 : component.value;
     }
 }

@@ -13,6 +13,7 @@ import net.Indyuce.mmoitems.api.util.message.FFPMMOItems;
 import net.Indyuce.mmoitems.comp.enchants.EnchantPlugin;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.component.builtin.IntegerComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.NumberComponent;
 import net.Indyuce.mmoitems.stat.component.builtin.composite.EnchantMapComponent;
 import net.Indyuce.mmoitems.stat.component.type.builtin.MapComponentType;
 import net.Indyuce.mmoitems.stat.component.type.builtin.NumberComponentType;
@@ -155,8 +156,8 @@ public class Enchants extends ItemStat<EnchantMapComponent> implements Upgradabl
     @Override
     public void write(ItemStackBuilder builder, @NotNull EnchantMapComponent component) {
 
-        for (Map.Entry<String, IntegerComponent> entry : component.asMap().entrySet()) {
-            int lvl = entry.getValue().getValue();
+        for (Map.Entry<String, NumberComponent> entry : component.asMap().entrySet()) {
+            int lvl = entry.getValue().intValue();
             Enchantment enchant = Enchants.getEnchant(entry.getKey());
             Validate.notNull(enchant, String.format("Could not find enchant with ID '%s'", entry.getKey()));
 

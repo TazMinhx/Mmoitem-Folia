@@ -2,8 +2,9 @@ package net.Indyuce.mmoitems.stat.component.builtin.composite;
 
 import net.Indyuce.mmoitems.stat.annotation.InvalidComponentKeyException;
 import net.Indyuce.mmoitems.stat.component.StatComponent;
-import net.Indyuce.mmoitems.stat.component.builtin.DoubleComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.IntegerComponent;
 import net.Indyuce.mmoitems.stat.component.builtin.ObjectComponent;
+import net.Indyuce.mmoitems.stat.component.type.builtin.ObjectComponentType;
 import org.bukkit.Color;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -12,8 +13,11 @@ import java.util.Collection;
 import java.util.List;
 import java.util.function.BiConsumer;
 
+/**
+ * @see ObjectComponentType#color()
+ */
 public class ColorComponent extends ObjectComponent {
-    private DoubleComponent red, green, blue;
+    private IntegerComponent red, green, blue;
 
     private static final String RED = "Red";
     private static final String GREEN = "Green";
@@ -24,15 +28,40 @@ public class ColorComponent extends ObjectComponent {
     }
 
     public ColorComponent(Color color) {
-        red = new DoubleComponent(color.getRed());
-        green = new DoubleComponent(color.getGreen());
-        blue = new DoubleComponent(color.getBlue());
+        red = new IntegerComponent(color.getRed());
+        green = new IntegerComponent(color.getGreen());
+        blue = new IntegerComponent(color.getBlue());
     }
 
     //region API
 
+    public int getRed() {
+        return IntegerComponent.asInteger(red);
+    }
+
+    public void setRed(int red) {
+        this.red = red <= 0 ? null : new IntegerComponent(red);
+    }
+
+    public int getGreen() {
+        return IntegerComponent.asInteger(green);
+    }
+
+    public void setGreen(int green) {
+        this.green = green <= 0 ? null : new IntegerComponent(green);
+    }
+
+    public int getBlue() {
+        return IntegerComponent.asInteger(blue);
+    }
+
+    public void setBlue(int blue) {
+        this.blue = blue <= 0 ? null : new IntegerComponent(blue);
+    }
+
+    @NotNull
     public Color toColor() {
-        return Color.fromRGB((int) red.getValue(), (int) green.getValue(), (int) blue.getValue());
+        return Color.fromRGB(getRed(), getGreen(), getBlue());
     }
 
     //endregion
@@ -43,13 +72,13 @@ public class ColorComponent extends ObjectComponent {
     public void set(@NotNull String key, @NotNull StatComponent component) {
         switch (key) {
             case RED:
-                red = (DoubleComponent) component;
+                red = (IntegerComponent) component;
                 return;
             case GREEN:
-                green = (DoubleComponent) component;
+                green = (IntegerComponent) component;
                 return;
             case BLUE:
-                blue = (DoubleComponent) component;
+                blue = (IntegerComponent) component;
                 return;
             default:
                 throw new InvalidComponentKeyException(this, key);

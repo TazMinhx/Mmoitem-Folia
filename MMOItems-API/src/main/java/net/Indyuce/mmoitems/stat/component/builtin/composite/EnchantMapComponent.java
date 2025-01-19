@@ -2,16 +2,17 @@ package net.Indyuce.mmoitems.stat.component.builtin.composite;
 
 import net.Indyuce.mmoitems.stat.component.builtin.IntegerComponent;
 import net.Indyuce.mmoitems.stat.component.builtin.MapComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.NumberComponent;
 import org.bukkit.enchantments.Enchantment;
 import org.jetbrains.annotations.NotNull;
 
-public class EnchantMapComponent extends MapComponent<IntegerComponent> {
+public class EnchantMapComponent extends MapComponent<NumberComponent> {
 
     //region API
 
     public int getLevel(@NotNull Enchantment enchantment) {
-        IntegerComponent found = super.asMap().get(enchantment.getKey().toString());
-        return found == null ? 0 : found.getValue();
+        NumberComponent found = super.asMap().get(enchantment.getKey().toString());
+        return found == null ? 0 : found.intValue();
     }
 
     public void setLevel(@NotNull Enchantment enchantment, int level) {
@@ -20,4 +21,13 @@ public class EnchantMapComponent extends MapComponent<IntegerComponent> {
     }
 
     //endregion
+
+    @Override
+    public EnchantMapComponent clone() {
+        EnchantMapComponent clone = new EnchantMapComponent();
+
+        asMap().forEach((key, val) -> clone.asMap().put(key, (NumberComponent) val.clone()));
+
+        return clone;
+    }
 }

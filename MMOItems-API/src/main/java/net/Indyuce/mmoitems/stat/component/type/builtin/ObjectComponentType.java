@@ -22,6 +22,7 @@ import java.util.function.Supplier;
 public class ObjectComponentType extends ComponentType<ObjectModel, ObjectComponent> {
     private final Map<String, ComponentType<?, ?>> fields = new LinkedHashMap<>();
 
+    @NotNull
     private Supplier<ObjectComponent> componentInstanciator = ObjectComponentImpl::new;
     //private Supplier<ObjectModel> modelInstanciator = ObjectModel::new;
 
@@ -157,7 +158,7 @@ public class ObjectComponentType extends ComponentType<ObjectModel, ObjectCompon
     public ObjectComponent generateEmptyComponent() {
         //for (Map.Entry<String, ComponentType<?, ?>> entry : fields.entrySet())
         //    comp.set(entry.getKey(), entry.getValue().generateEmptyComponent());
-        return componentInstanciator == null ? new ObjectComponentImpl() : componentInstanciator.get();
+        return componentInstanciator.get();
     }
 
     @Override
@@ -202,12 +203,40 @@ public class ObjectComponentType extends ComponentType<ObjectModel, ObjectCompon
                 .stringSeparatedStringFormat(" ");
     }
 
+    @NotNull
+    @Deprecated
+    public static ObjectComponentType.Builder compile(Class<?> componentClass) {
+        /*
+        Builder builder = new ObjectComponentType().new Builder();
+
+        GenerateObjectComponentType annot = componentClass.getAnnotation(GenerateObjectComponentType.class);
+        Validate.notNull(annot, "Component class is not annotated");
+
+        // Add fields
+        for (Field field : componentClass.getDeclaredFields()) {
+            net.Indyuce.mmoitems.stat.annotation.Field fieldAnnot = field.getAnnotation();
+            if (fieldAnnot == null) continue;
+
+            // TODO once we can serialize component types into JSON
+            builder.addField(fieldAnnot.id(), )
+        }
+
+        // String separator
+        if (!annot.stringSeparator().isEmpty()) builder.stringSeparatedStringFormat(annot.stringSeparator());
+
+        return builder;
+        */
+        throw new RuntimeException("Not implemented");
+    }
+
     public class Builder extends ComponentType<ObjectModel, ObjectComponent>.Builder {
         Builder() {
             //setActionLoreTags("Left click to edit this material.", "Right click to remove this option.");
         }
 
-        public Builder implementation(Supplier<ObjectComponent> componentInstanciator) {
+        public Builder implementation(@NotNull Supplier<ObjectComponent> componentInstanciator) {
+            Validate.notNull(componentInstanciator, "Component instanciator cannot be null");
+
             ObjectComponentType.this.componentInstanciator = componentInstanciator;
             return this;
         }

@@ -6,7 +6,6 @@ import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.component.builtin.composite.ColorComponent;
 import net.Indyuce.mmoitems.stat.component.type.builtin.ObjectComponentType;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
-import org.bukkit.Color;
 import org.bukkit.Material;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.LeatherArmorMeta;
@@ -43,13 +42,6 @@ public class DyeColor extends ItemStat<ColorComponent> {
     @Override
     public void write(ItemStackBuilder builder, @NotNull ColorComponent component) {
         if (builder.getMeta() instanceof LeatherArmorMeta)
-            ((LeatherArmorMeta) builder.getMeta()).setColor(toColor(component));
-    }
-
-    private Color toColor(ColorComponent component) {
-        int red = component.get("red").getAsInteger();
-        int green = component.get("green").getAsInteger();
-        int blue = component.get("blue").getAsInteger();
-        return Color.fromRGB(red, green, blue);
+            ((LeatherArmorMeta) builder.getMeta()).setColor(component.toColor());
     }
 }

@@ -32,7 +32,8 @@ public class MapComponentType<C extends StatComponent> extends ComponentType<Map
 
     private MergeMethod mergeMethod = MergeMethod.MERGE_EACH;
 
-    private Supplier<MapComponent> componentInstanciator = MapComponent::new;
+    @NotNull
+    private Supplier<? extends MapComponent<C>> componentInstanciator = MapComponent::new;
 
     public ComponentType<?, C> getSubtype() {
         return subtype;
@@ -93,7 +94,7 @@ public class MapComponentType<C extends StatComponent> extends ComponentType<Map
 
     @Override
     public MapComponent<C> generateEmptyComponent() {
-        return new MapComponent<>();
+        return componentInstanciator.get();
     }
 
     @Override
@@ -157,7 +158,9 @@ public class MapComponentType<C extends StatComponent> extends ComponentType<Map
             return this;
         }
 
-        public Builder implementation(Supplier<MapComponent> componentInstanciator) {
+        public Builder implementation(@NotNull Supplier<? extends MapComponent<C>> componentInstanciator) {
+            Validate.notNull(componentInstanciator, "Component instanciator cannot be null");
+
             MapComponentType.this.componentInstanciator = componentInstanciator;
             return this;
         }
