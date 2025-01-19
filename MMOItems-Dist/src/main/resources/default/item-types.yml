@@ -12,7 +12,7 @@ MUSKET:
   modifier-source: RANGED_WEAPON
   disable-melee-attacks: true
   # Lutes and muskets attack effects are hardcoded as
-  # of MI 7  and cannot be modified at the moment.
+  # of MI 7 and cannot be modified at the moment.
 
 LUTE:
   display: NAME_TAG

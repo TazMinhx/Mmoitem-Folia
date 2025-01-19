@@ -30,7 +30,7 @@ public class Lore extends StringListStat {
                 .trimdesc("Give some tooltip lore to your item. You can't change the whole lore format from here.")
                 .build());
 
-        setGemstoneTransferrable(false);
+        setGemstoneTransferable(false);
     }
 
     @Override

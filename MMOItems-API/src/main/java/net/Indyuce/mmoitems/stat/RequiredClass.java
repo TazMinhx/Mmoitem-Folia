@@ -31,7 +31,7 @@ public class RequiredClass extends StringListStat implements ItemRestriction {
                 .noExploration(true)
                 .build());
 
-        setGemstoneTransferrable(false);
+        setGemstoneTransferable(false);
     }
 
     @Override

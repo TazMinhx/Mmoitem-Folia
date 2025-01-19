@@ -93,6 +93,7 @@ public class StatManager {
                     action.accept((T) fieldValue);
             } catch (Exception exception) {
                 MMOItems.plugin.getLogger().log(Level.SEVERE, String.format(errorMessage, field.getName(), exception.getMessage()));
+                exception.printStackTrace();
             }
     }
 
@@ -257,7 +258,9 @@ public class StatManager {
         for (String alias : stat.getAliases()) legacyAliases.put(alias, stat);
 
         // Use-case specific registries
-        if (stat.getComponentType() instanceof NumberComponentType && stat.isGemstoneTransferrable())
+        if (stat.getComponentType() instanceof NumberComponentType
+                && !((NumberComponentType) stat.getComponentType()).isInteger()
+                && stat.isGemstoneTransferable())
             numericStats.add((DoubleStat) stat);
         if (stat instanceof ItemRestriction) itemRestrictions.add((ItemRestriction) stat);
         if (stat instanceof ConsumableItemInteraction) consumableActions.add((ConsumableItemInteraction) stat);

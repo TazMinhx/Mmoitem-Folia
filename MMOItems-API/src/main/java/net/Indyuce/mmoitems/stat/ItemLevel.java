@@ -14,5 +14,6 @@ public class ItemLevel extends IntegerStat {
                 .build());
 
         // Can display in lore just fine
+        setGemstoneTransferable(false);
     }
 }

@@ -30,6 +30,6 @@ public class GemUpgradeScaling extends StringStat {
                 .trimdesc("Gem stones add their stats to items, but you may also upgrade your items via crafting stations or consumables.\n\u00a76Should this gem stone stats be affected by upgrading?")
                 .build());
 
-        setGemstoneTransferrable(false);
+        setGemstoneTransferable(false);
     }
 }

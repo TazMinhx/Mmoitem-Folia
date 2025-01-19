@@ -38,7 +38,7 @@ public class ArmorTrimStat extends ItemStat<ObjectComponent> {
         setAliases("TRIM");
 
         setItemMetaSaved(true);
-        setGemstoneTransferrable(false);
+        setGemstoneTransferable(false);
 
         if (!isEnabled()) return;
         // VERSION DEPENDENT CODE AHEAD!!

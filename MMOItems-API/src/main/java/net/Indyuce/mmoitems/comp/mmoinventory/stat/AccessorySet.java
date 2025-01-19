@@ -18,6 +18,6 @@ public class AccessorySet extends StringStat {
 
         setDisplayInLore(false);
 
-        setGemstoneTransferrable(false);
+        setGemstoneTransferable(false);
     }
 }

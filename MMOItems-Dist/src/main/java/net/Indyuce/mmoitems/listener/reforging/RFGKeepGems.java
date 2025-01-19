@@ -139,7 +139,7 @@ public class RFGKeepGems implements Listener {
                         for (ItemStat stat : gemResult.getStats()) {
 
                             // Skip non-transferrable
-                            if (!stat.isGemstoneTransferrable()) continue;
+                            if (!stat.isGemstoneTransferable()) continue;
 
                             // Get the stat data
                             StatComponent data = gemResult.getComponent(stat);

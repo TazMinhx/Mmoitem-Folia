@@ -21,7 +21,7 @@ public class ItemSetStat extends StringStat {
                 .trimdesc("Item sets can give to the player extra bonuses that depend on how many items from the same set your wear.")
                 .build());
 
-        setGemstoneTransferrable(false);
+        setGemstoneTransferable(false);
     }
 
     @Override

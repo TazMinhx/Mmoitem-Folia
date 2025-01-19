@@ -123,7 +123,7 @@ public class GemStone extends UseItem {
         for (ItemStat stat : gemMMOItem.getStats()) {
 
             // Skip non transferrable stats
-            if (!stat.isGemstoneTransferrable()) continue;
+            if (!stat.isGemstoneTransferable()) continue;
 
             final StatData data = gemMMOItem.getData(stat);
             if (data instanceof Mergeable)

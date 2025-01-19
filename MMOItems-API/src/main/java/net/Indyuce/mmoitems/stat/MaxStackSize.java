@@ -15,7 +15,7 @@ public class MaxStackSize extends IntegerStat {
         super("MAX_STACK_SIZE", Material.CHEST, "Max Stack Size", "Maximum amount of items which can be stacked together (1.20.5+). Maximum value is 99.", new String[]{"all"});
 
         setItemMetaSaved(true);
-        setGemstoneTransferrable(false);
+        setGemstoneTransferable(false);
     }
 
     @Override

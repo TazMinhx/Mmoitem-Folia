@@ -17,6 +17,6 @@ public class DisplayNamePrefixes extends StringListStat {
                 .build());
 
         setDisplayInLore(false);
-        setGemstoneTransferrable(false);
+        setGemstoneTransferable(false);
     }
 }

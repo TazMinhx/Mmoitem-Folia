@@ -21,7 +21,7 @@ public class CustomModelData extends IntegerStat {
 
         setDisplayInLore(false);
         setItemMetaSaved(true);
-        setGemstoneTransferrable(false);
+        setGemstoneTransferable(false);
     }
 
     @Override

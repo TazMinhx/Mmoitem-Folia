@@ -11,6 +11,6 @@ public class DisplayedType extends StringStat {
                 "This option will only affect the type displayed on the item lore.",
                 null);
 
-        setGemstoneTransferrable(false);
+        setGemstoneTransferable(false);
     }
 }

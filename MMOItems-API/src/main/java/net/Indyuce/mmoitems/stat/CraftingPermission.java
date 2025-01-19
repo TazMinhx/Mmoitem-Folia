@@ -12,6 +12,6 @@ public class CraftingPermission extends StringStat implements TemplateOption {
                 "The permission needed to craft this item. Changing this value requires &o/mi reload recipes&7.",
                 null);
 
-        setGemstoneTransferrable(false);
+        setGemstoneTransferable(false);
     }
 }

@@ -17,6 +17,6 @@ public class DisplayNameSuffixes extends StringListStat {
                 .build());
 
         setDisplayInLore(false);
-        setGemstoneTransferrable(false);
+        setGemstoneTransferable(false);
     }
 }

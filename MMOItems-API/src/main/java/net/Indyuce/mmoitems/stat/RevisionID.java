@@ -29,7 +29,7 @@ public class RevisionID extends DoubleStat {
                 .build());
 
         setDisplayInLore(false);
-        setGemstoneTransferrable(false);
+        setGemstoneTransferable(false);
     }
 
     // TODO

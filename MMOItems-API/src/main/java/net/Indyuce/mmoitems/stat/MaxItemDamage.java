@@ -25,7 +25,7 @@ public class MaxItemDamage extends IntegerStat {
                 .trimdesc("(Only available in 1.20.5+) Maximum amount of durability on your item. This works using vanilla durability and is much more stable than Custom Durability.")
                 .build());
 
-        setGemstoneTransferrable(false);
+        setGemstoneTransferable(false);
     }
 
     @Override

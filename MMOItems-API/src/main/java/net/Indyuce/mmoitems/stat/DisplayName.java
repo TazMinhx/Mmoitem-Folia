@@ -31,7 +31,7 @@ public class DisplayName extends StringStat {
 
         setHistoryPolicy(HistoryPolicy.SAVE_BASE);
 
-        setGemstoneTransferrable(false);
+        setGemstoneTransferable(false);
     }
 
     @Override

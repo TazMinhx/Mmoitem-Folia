@@ -12,6 +12,6 @@ public class GemColor extends StringStat {
                 new String[]{"gem_stone"});
 
         setDisplayInLore(false);
-        setGemstoneTransferrable(false);
+        setGemstoneTransferable(false);
     }
 }

@@ -23,6 +23,6 @@ public class LoreFormat extends StringStat {
                 .build());
 
         setDisplayInLore(false);
-        setGemstoneTransferrable(false);
+        setGemstoneTransferable(false);
     }
 }

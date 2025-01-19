@@ -24,7 +24,7 @@ public class LuteAttackEffectStat extends StringStat {
                 "Changes how your lute behaves when right clicked. Command 'mi list lute' displays all available lute attack effects.",
                 new String[]{"lute"});
 
-        setGemstoneTransferrable(false);
+        setGemstoneTransferable(false);
     }
 
     @Override

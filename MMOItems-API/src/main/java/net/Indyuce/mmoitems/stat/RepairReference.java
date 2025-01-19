@@ -11,6 +11,6 @@ public class RepairReference extends StringStat  {
                 "A repair consumable may only be used onto an item with the same repair reference.",
                 null);
 
-        setGemstoneTransferrable(false);
+        setGemstoneTransferable(false);
     }
 }

@@ -32,7 +32,7 @@ public class MaximumDurability extends IntegerStat implements ItemRestriction, U
                 "The amount of uses before your item becomes unusable/breaks.",
                 new String[]{"!block", "all"});
 
-        setGemstoneTransferrable(false);
+        setGemstoneTransferable(false);
     }
 
     @Override

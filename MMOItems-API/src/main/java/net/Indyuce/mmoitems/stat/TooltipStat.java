@@ -25,6 +25,6 @@ public class TooltipStat extends StringStat {
                 .build());
 
         setDisplayInLore(false);
-        setGemstoneTransferrable(false);
+        setGemstoneTransferable(false);
     }
 }

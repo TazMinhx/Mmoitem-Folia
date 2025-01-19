@@ -25,7 +25,7 @@ public abstract class RequirementStat extends IntegerStat implements ItemRestric
                 .trimdesc(lore)
                 .build());
 
-        setGemstoneTransferrable(false);
+        setGemstoneTransferable(false);
     }
 
     // small fuckup

@@ -31,7 +31,7 @@ public class ItemDamage extends IntegerStat {
         setLegacyLanguagePath("durability");
         setItemMetaSaved(true);
         setHistoryPolicy(HistoryPolicy.NONE);
-        setGemstoneTransferrable(false);
+        setGemstoneTransferable(false);
     }
 
     @Nullable

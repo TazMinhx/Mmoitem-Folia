@@ -106,6 +106,10 @@ public class NumberComponentType extends ComponentType<NumberModel, NumberCompon
         return player.getAttribute(attribute).getBaseValue();
     }
 
+    public boolean isInteger() {
+        return integerValue;
+    }
+
     @Override
     public Object inputToConfig(@NotNull String playerInput) {
         return new NumericStatFormula(playerInput).toBukkitConfigurationObject(keepZeroValues);

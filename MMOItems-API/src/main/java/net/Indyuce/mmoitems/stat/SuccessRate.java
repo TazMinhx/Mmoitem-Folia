@@ -17,6 +17,6 @@ public class SuccessRate extends DoubleStat {
                 new String[]{"The chance of your gem/skin to successfully", "apply onto an item. This value is 100%", "by default. If it is not successfully", "applied, the gem/skin will be lost."},
                 new String[]{"gem_stone", "skin"});
 
-        setGemstoneTransferrable(false);
+        setGemstoneTransferable(false);
     }
 }

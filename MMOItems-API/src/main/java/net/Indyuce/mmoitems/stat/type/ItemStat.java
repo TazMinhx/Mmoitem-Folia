@@ -4,6 +4,7 @@ import io.lumine.mythic.lib.MythicLib;
 import io.lumine.mythic.lib.api.item.ItemTag;
 import io.lumine.mythic.lib.gson.JsonElement;
 import io.lumine.mythic.lib.gson.JsonParser;
+import io.lumine.mythic.lib.player.modifier.ModifierSource;
 import io.lumine.mythic.lib.util.annotation.BackwardsCompatibility;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.Type;
@@ -26,21 +27,16 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 
 public abstract class ItemStat<C extends StatComponent> {
     private final String id, languagePath, nbtPath;
+    private final List<String> compatibleTypes = new ArrayList<>();
 
     private ComponentType<?, C> componentType;
 
     @Nullable
-    private List<String> compatibleTypes;
-
-    @Nullable
-    private List<Material> compatibleMaterials = new ArrayList<>();
+    private List<Material> compatibleMaterials;
 
     @NotNull
     private String[] aliases = {};
@@ -63,7 +59,7 @@ public abstract class ItemStat<C extends StatComponent> {
 
     private boolean mergeable;
 
-    private boolean gemstoneTransferrable = true;
+    private boolean gemstoneTransferable = true;
 
     private boolean removeOnReload;
 
@@ -100,15 +96,21 @@ public abstract class ItemStat<C extends StatComponent> {
      */
     public ItemStat(@NotNull String id, @Nullable String[] types) {
         this.id = id;
-        this.compatibleTypes = types == null ? new ArrayList<>() : Arrays.asList(types);
         this.languagePath = id.toLowerCase().replace("_", "-");
         this.nbtPath = "MMOITEMS_" + id;
+
+        // Compatible types
+        if (types != null) Collections.addAll(this.compatibleTypes, types);
 
         // Version dependency
         if (getClass().isAnnotationPresent(VersionDependant.class)) {
             final VersionDependant implVersion = getClass().getAnnotation(VersionDependant.class);
             if (MythicLib.plugin.getVersion().isUnder(implVersion.version())) disable();
         }
+
+        // In order to be transferable by gemstone, it
+        // should first be compatible with gemstones.
+        gemstoneTransferable = isCompatible("gem_stone", ModifierSource.VOID);
     }
 
     @Deprecated
@@ -118,12 +120,12 @@ public abstract class ItemStat<C extends StatComponent> {
         if (materials != null) setCompatibleMaterials(materials);
     }
 
-    public boolean isGemstoneTransferrable() {
-        return gemstoneTransferrable;
+    public boolean isGemstoneTransferable() {
+        return gemstoneTransferable;
     }
 
-    public void setGemstoneTransferrable(boolean gemstoneTransferrable) {
-        this.gemstoneTransferrable = gemstoneTransferrable;
+    public void setGemstoneTransferable(boolean gemstoneTransferable) {
+        this.gemstoneTransferable = gemstoneTransferable;
     }
 
     public boolean isInternal() {
@@ -344,28 +346,33 @@ public abstract class ItemStat<C extends StatComponent> {
      * @return If a certain item type is compatible with this item stat
      */
     public boolean isCompatible(@NotNull Type type) {
+        String lower = type.getSupertype().getId().toLowerCase();
+        ModifierSource modifierSource = type.getModifierSource();
+        return isCompatible(lower, modifierSource);
+    }
+
+    private boolean isCompatible(@NotNull String typeLowerCaseId, @NotNull ModifierSource modifierSource) {
 
         // By default, compatible with anything
-        if (compatibleTypes == null || compatibleTypes.isEmpty()) return true;
+        if (compatibleTypes.isEmpty()) return true;
 
         // Blacklist
-        final String lower = type.getSupertype().getId().toLowerCase();
-        if (compatibleTypes.contains("!" + lower)) return false;
+        if (compatibleTypes.contains("!" + typeLowerCaseId)) return false;
 
         // Compatible with anything
         if (compatibleTypes.contains("all")) return true;
 
         // Hard-Coded rules
-        if (type.getModifierSource().isWeapon() && compatibleTypes.contains("weapon")) return true;
-        if (type.getModifierSource().isEquipment() && compatibleTypes.contains("equipment")) return true;
-        if (type.getModifierSource().isHandheld() && compatibleTypes.contains("handheld")) return true;
+        if (modifierSource.isWeapon() && compatibleTypes.contains("weapon")) return true;
+        if (modifierSource.isEquipment() && compatibleTypes.contains("equipment")) return true;
+        if (modifierSource.isHandheld() && compatibleTypes.contains("handheld")) return true;
 
         // Supertype/parent/root type
-        return compatibleTypes.contains(lower);
+        return compatibleTypes.contains(typeLowerCaseId);
     }
 
     public boolean hasValidMaterial(ItemStack item) {
-        return compatibleMaterials.isEmpty() || compatibleMaterials.contains(item.getType());
+        return compatibleMaterials == null || compatibleMaterials.isEmpty() || compatibleMaterials.contains(item.getType());
     }
 
     public void disable() {

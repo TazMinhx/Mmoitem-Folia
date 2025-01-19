@@ -40,7 +40,7 @@ public class Amphibian extends StringStat implements ItemRestriction {
                 .trimdesc("May this item only be used in specific environments regarding liquids?")
                 .build());
 
-        setGemstoneTransferrable(false);
+        setGemstoneTransferable(false);
 
         // TODO make sure string stat with default choices have an empty component with default value
     }

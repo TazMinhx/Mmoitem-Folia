@@ -13,6 +13,6 @@ public class GrantedPermissions extends StringListStat {
                 "A list of permissions that will be granted by the item.",
                 null);
 
-        setGemstoneTransferrable(false);
+        setGemstoneTransferable(false);
     }
 }
