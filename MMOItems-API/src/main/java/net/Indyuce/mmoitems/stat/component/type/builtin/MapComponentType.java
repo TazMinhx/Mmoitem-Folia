@@ -1,6 +1,5 @@
 package net.Indyuce.mmoitems.stat.component.type.builtin;
 
-import dev.aurelium.slate.util.Validate;
 import io.lumine.mythic.lib.gson.JsonElement;
 import io.lumine.mythic.lib.gson.JsonObject;
 import net.Indyuce.mmoitems.api.item.build.MMOItemBuilder;
@@ -10,6 +9,7 @@ import net.Indyuce.mmoitems.stat.component.builtin.MapComponent;
 import net.Indyuce.mmoitems.stat.component.model.Model;
 import net.Indyuce.mmoitems.stat.component.model.builtin.MapModel;
 import net.Indyuce.mmoitems.stat.component.type.ComponentType;
+import org.apache.commons.lang.Validate;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

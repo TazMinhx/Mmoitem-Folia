@@ -1,6 +1,5 @@
 package net.Indyuce.mmoitems.stat.type;
 
-import dev.aurelium.slate.util.Validate;
 import io.lumine.mythic.lib.MythicLib;
 import io.lumine.mythic.lib.api.item.ItemTag;
 import io.lumine.mythic.lib.gson.JsonElement;
@@ -20,6 +19,7 @@ import net.Indyuce.mmoitems.stat.component.model.Model;
 import net.Indyuce.mmoitems.stat.component.type.ComponentType;
 import net.Indyuce.mmoitems.stat.history.HistoryPolicy;
 import net.Indyuce.mmoitems.stat.yaml.SyntaxAdapter;
+import org.apache.commons.lang.Validate;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.inventory.ItemStack;

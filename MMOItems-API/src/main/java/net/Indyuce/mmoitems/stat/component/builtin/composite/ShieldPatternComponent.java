@@ -1,10 +1,10 @@
 package net.Indyuce.mmoitems.stat.component.builtin.composite;
 
-import dev.aurelium.slate.util.Validate;
 import net.Indyuce.mmoitems.stat.annotation.InvalidComponentKeyException;
 import net.Indyuce.mmoitems.stat.component.StatComponent;
 import net.Indyuce.mmoitems.stat.component.builtin.ObjectComponent;
 import net.Indyuce.mmoitems.stat.component.builtin.StringComponent;
+import org.apache.commons.lang.Validate;
 import org.bukkit.DyeColor;
 import org.bukkit.block.banner.Pattern;
 import org.bukkit.block.banner.PatternType;
