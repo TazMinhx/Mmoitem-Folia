@@ -1,15 +1,10 @@
 package net.Indyuce.mmoitems.stat;
 
-import io.lumine.mythic.lib.api.util.ui.FriendlyFeedbackCategory;
-import io.lumine.mythic.lib.api.util.ui.FriendlyFeedbackProvider;
-import io.lumine.mythic.lib.api.util.ui.PlusMinusPercent;
-import io.lumine.mythic.lib.api.util.ui.SilentNumbers;
 import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.MMOItem;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
-import net.Indyuce.mmoitems.api.util.message.FFPMMOItems;
 import net.Indyuce.mmoitems.comp.enchants.EnchantPlugin;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.component.builtin.IntegerComponent;
@@ -17,13 +12,9 @@ import net.Indyuce.mmoitems.stat.component.builtin.NumberComponent;
 import net.Indyuce.mmoitems.stat.component.builtin.composite.EnchantMapComponent;
 import net.Indyuce.mmoitems.stat.component.type.builtin.MapComponentType;
 import net.Indyuce.mmoitems.stat.component.type.builtin.NumberComponentType;
-import net.Indyuce.mmoitems.stat.data.EnchantListData;
-import net.Indyuce.mmoitems.stat.data.type.StatData;
-import net.Indyuce.mmoitems.stat.data.type.UpgradeInfo;
 import net.Indyuce.mmoitems.stat.history.HistoryPolicy;
 import net.Indyuce.mmoitems.stat.history.StatHistory;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
-import net.Indyuce.mmoitems.stat.type.extra.Upgradable;
 import org.apache.commons.lang.Validate;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -34,10 +25,11 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.*;
+import java.util.HashMap;
+import java.util.Map;
 
 @HasCategory(cat = "item")
-public class Enchants extends ItemStat<EnchantMapComponent> implements Upgradable {
+public class Enchants extends ItemStat<EnchantMapComponent> {
     public Enchants() {
         super("ENCHANTS", null);
 
@@ -67,46 +59,30 @@ public class Enchants extends ItemStat<EnchantMapComponent> implements Upgradabl
 
         setItemMetaSaved(true);
 
-        setHistoryPolicy(HistoryPolicy.SAVE_BASE);
+        setHistoryPolicy(HistoryPolicy.VANILLA_EDITABLE);
     }
 
     @Nullable
     @Override
     public EnchantMapComponent read(ReadMMOItem mmoitem) {
-
-        // Create enchant data from this items' enchantments
         EnchantMapComponent enchants = new EnchantMapComponent();
 
-        // Get the Item Meta
-        ItemStack item = mmoitem.getNBT().getItem();
-        if (item.hasItemMeta()) {
+        // Finally, item meta
+        ItemMeta itemMeta = mmoitem.getNBT().getItem().getItemMeta();
 
-            // Finally, item meta
-            ItemMeta itemMeta = item.getItemMeta();
-            if (itemMeta != null) {
+        // For each enchantment, in the usual way
+        for (Map.Entry<Enchantment, Integer> entry : itemMeta.getEnchants().entrySet())
+            enchants.asMap().put(entry.getKey().toString(), new IntegerComponent(entry.getValue()));
 
-                // For each enchantment, in the usual way
-                for (Map.Entry<Enchantment, Integer> entry : itemMeta.getEnchants().entrySet()) {
-                    enchants.asMap().put(entry.getKey().toString(), new IntegerComponent(entry.getValue()));
-                }
-
-                // For each enchantment 'stored' in the item
-                if (itemMeta instanceof EnchantmentStorageMeta) {
-
-                    // For each enchantment
-                    for (Map.Entry<Enchantment, Integer> entry : ((EnchantmentStorageMeta) itemMeta).getStoredEnchants().entrySet()) {
-
-                        // Add Level
-                        enchants.asMap().put(entry.getKey().toString(), new IntegerComponent(entry.getValue()));
-                    }
-                }
-            }
-        }
+        // For each enchantment 'stored' in the item
+        if (itemMeta instanceof EnchantmentStorageMeta)
+            for (Map.Entry<Enchantment, Integer> entry : ((EnchantmentStorageMeta) itemMeta).getStoredEnchants().entrySet())
+                enchants.asMap().put(entry.getKey().toString(), new IntegerComponent(entry.getValue()));
 
         return enchants.asMap().isEmpty() ? null : enchants;
 
         /*
-        TODO this code is fucking garbage
+        TODO this code is fucking garbage. rewrite this in the LiveItemEditor when reading the full item NBT
         // Regardless, the stat history must be kept.
         ItemTag hisTag = ItemTag.getTagAtPath(ItemStackBuilder.history_keyword + getId(), mmoitem.getNBT(), SupportedNBTTagValues.STRING);
         if (hisTag == null) {
@@ -128,8 +104,7 @@ public class Enchants extends ItemStat<EnchantMapComponent> implements Upgradabl
                  *    stat values are actually the original ones, they may be old
                  *    enchantments applied by players before StatHistory existed.
                  *
-                 *
-                mmoitem.computeStatHistory(ItemStats.ENCHANTS); // TODO remove?
+                mmoitem.computeStatHistory(ItemStats.ENCHANTS);
             }
         }
         */
@@ -185,6 +160,8 @@ public class Enchants extends ItemStat<EnchantMapComponent> implements Upgradabl
         writeJsonToNbt(builder, component);
     }
 
+    /*
+    TODO upgrading
     @NotNull
     @Override
     public UpgradeInfo loadUpgradeInfo(@Nullable Object obj) throws IllegalArgumentException {
@@ -265,6 +242,7 @@ public class Enchants extends ItemStat<EnchantMapComponent> implements Upgradabl
         // Upgraded
         return original;
     }
+    */
 
     /**
      * Players may enchant an item via 'vanilla' means (Not Gemstones, not Upgrades).
@@ -390,6 +368,7 @@ public class Enchants extends ItemStat<EnchantMapComponent> implements Upgradabl
         return Enchantment.getByName(key);
     }
 
+    /*
     public static class EnchantUpgradeInfo implements UpgradeInfo {
         @NotNull
         HashMap<Enchantment, PlusMinusPercent> perEnchantmentOperations = new HashMap<>();
@@ -407,7 +386,7 @@ public class Enchants extends ItemStat<EnchantMapComponent> implements Upgradabl
          *            <p><code>Enchantment PMP</code>
          *            </p><code>...</code>
          * @throws IllegalArgumentException If any part of the operation goes wrong (including reading any PMP).
-         */
+         *
         @NotNull
         public static EnchantUpgradeInfo GetFrom(@Nullable Object obj) throws IllegalArgumentException {
 
@@ -522,11 +501,6 @@ public class Enchants extends ItemStat<EnchantMapComponent> implements Upgradabl
         public EnchantUpgradeInfo() {
         }
 
-        /**
-         * The operation every level will perform.
-         *
-         * @see PlusMinusPercent
-         */
         @Nullable
         public PlusMinusPercent getPMP(@NotNull Enchantment ench) {
             return perEnchantmentOperations.get(ench);
@@ -534,17 +508,18 @@ public class Enchants extends ItemStat<EnchantMapComponent> implements Upgradabl
 
         /**
          * Includes an enchantment to be upgraded by this template.
-         */
+         *
         public void addEnchantmentOperation(@NotNull Enchantment e, @NotNull PlusMinusPercent op) {
             perEnchantmentOperations.put(e, op);
         }
 
         /**
          * Which enchantments have operations defined here?
-         */
+         *
         @NotNull
         public Set<Enchantment> getAffectedEnchantments() {
             return perEnchantmentOperations.keySet();
         }
     }
+    */
 }

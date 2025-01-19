@@ -12,7 +12,7 @@ import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.Indyuce.mmoitems.api.util.message.Message;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.behaviour.ConsumableItemInteraction;
-import net.Indyuce.mmoitems.stat.data.SoulboundData;
+import net.Indyuce.mmoitems.stat.component.builtin.composite.SoulboundComponent;
 import net.Indyuce.mmoitems.stat.type.DoubleStat;
 import net.Indyuce.mmoitems.util.MMOUtils;
 import org.bukkit.Bukkit;
@@ -52,12 +52,12 @@ public class SoulbindingChance extends DoubleStat implements ConsumableItemInter
 			return false;
 		}
 
-		MMOItem targetMMO = new VolatileMMOItem(target);
-		if (targetMMO.hasData(ItemStats.SOULBOUND)) {
-			SoulboundData data = (SoulboundData) targetMMO.getData(ItemStats.SOULBOUND);
-			Message.CANT_BIND_ITEM.format(ChatColor.RED, "#player#", data.getName(), "#level#", MMOUtils.intToRoman(data.getLevel())).send(player);
-			return false;
-		}
+        MMOItem targetMMO = new VolatileMMOItem(target);
+        SoulboundComponent soulboundComponent = targetMMO.getComponent(ItemStats.SOULBOUND);
+        if (soulboundComponent != null) {
+            Message.CANT_BIND_ITEM.format(ChatColor.RED, "#player#", soulboundComponent.getName(), "#level#", MMOUtils.intToRoman(soulboundComponent.getLevel())).send(player);
+            return false;
+        }
 
 		if (random.nextDouble() < soulbindingChance / 100) {
 			ApplySoulboundEvent called = new ApplySoulboundEvent(playerData, consumable.getMMOItem(), target);
@@ -66,8 +66,7 @@ public class SoulbindingChance extends DoubleStat implements ConsumableItemInter
 				return false;
 
 			int soulboundLevel = (int) Math.max(1, consumable.getNBTItem().getStat("SOULBOUND_LEVEL"));
-			(targetMMO = new LiveMMOItem(target)).setData(ItemStats.SOULBOUND,
-					new SoulboundData(player.getUniqueId(), player.getName(), soulboundLevel));
+            (targetMMO = new LiveMMOItem(target)).setComponent(ItemStats.SOULBOUND, new SoulboundComponent(player, soulboundLevel));
 			target.getItem().setItemMeta(targetMMO.newBuilder().build().getItemMeta());
 			Message.SUCCESSFULLY_BIND_ITEM
 					.format(ChatColor.YELLOW, "#item#", MMOUtils.getDisplayName(target.getItem()), "#level#", MMOUtils.intToRoman(soulboundLevel))

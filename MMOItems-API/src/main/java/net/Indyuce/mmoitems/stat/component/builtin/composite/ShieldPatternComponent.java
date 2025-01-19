@@ -11,8 +11,6 @@ import org.bukkit.block.banner.PatternType;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Collection;
-import java.util.List;
 import java.util.function.BiConsumer;
 
 public class ShieldPatternComponent extends ObjectComponent {
@@ -26,6 +24,8 @@ public class ShieldPatternComponent extends ObjectComponent {
         // Empty constructor
     }
 
+    //region API
+
     public ShieldPatternComponent(@Nullable PatternType patternType, @Nullable DyeColor dyeColor) {
         setDyeColor(dyeColor);
         setPatternType(patternType);
@@ -35,8 +35,6 @@ public class ShieldPatternComponent extends ObjectComponent {
         dyeColor = new StringComponent(pattern.getPattern().name());
         patternType = new StringComponent(pattern.getPattern().name());
     }
-
-    //region API
 
     @Nullable
     public DyeColor getDyeColor() {
@@ -68,7 +66,7 @@ public class ShieldPatternComponent extends ObjectComponent {
     //region ObjectComponent Interface
 
     @Override
-    public void set(@NotNull String key, @NotNull StatComponent component) {
+    public void set(@NotNull String key, @Nullable StatComponent component) {
         switch (key) {
             case DYE_COLOR:
                 dyeColor = (StringComponent) component;
@@ -100,18 +98,12 @@ public class ShieldPatternComponent extends ObjectComponent {
         if (patternType != null) action.accept(PATTERN_TYPE, patternType);
     }
 
-    @NotNull
-    @Override
-    public Collection<String> getComponentKeys() {
-        return List.of(DYE_COLOR, PATTERN_TYPE);
-    }
-
     @Override
     public StatComponent clone() {
         ShieldPatternComponent clone = new ShieldPatternComponent();
 
-        clone.dyeColor = StatComponent.clone(dyeColor);
-        clone.patternType = StatComponent.clone(patternType);
+        clone.dyeColor = clone(dyeColor);
+        clone.patternType = clone(patternType);
 
         return clone;
     }

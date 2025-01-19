@@ -10,6 +10,7 @@ import net.Indyuce.mmoitems.api.util.message.Message;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.behaviour.ItemRestriction;
 import net.Indyuce.mmoitems.stat.component.builtin.ObjectComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.composite.SoulboundComponent;
 import net.Indyuce.mmoitems.stat.component.type.builtin.NumberComponentType;
 import net.Indyuce.mmoitems.stat.component.type.builtin.ObjectComponentType;
 import net.Indyuce.mmoitems.stat.component.type.builtin.StringComponentType;
@@ -23,11 +24,12 @@ import org.jetbrains.annotations.Nullable;
 import java.util.regex.Pattern;
 
 @HasCategory(cat = "soulbound")
-public class Soulbound extends ItemStat<ObjectComponent> implements ItemRestriction {
+public class Soulbound extends ItemStat<SoulboundComponent> implements ItemRestriction {
     public Soulbound() {
         super("SOULBOUND", null);
 
         setComponentType(ObjectComponentType.init()
+                .implementation(SoulboundComponent::new)
                 .addField("UUID", StringComponentType.uuid().build())
                 .addField("Name", StringComponentType.init().build())
                 .addField("Level", NumberComponentType.decimal().build())
@@ -38,21 +40,18 @@ public class Soulbound extends ItemStat<ObjectComponent> implements ItemRestrict
 
     @Nullable
     @Override
-    public ObjectComponent read(ReadMMOItem mmoitem) {
+    public SoulboundComponent read(ReadMMOItem mmoitem) {
         return readJsonFromNbt(mmoitem);
     }
 
     @Override
-    public void write(ItemStackBuilder builder, @NotNull ObjectComponent component) {
+    public void write(ItemStackBuilder builder, @NotNull SoulboundComponent component) {
         writeJsonToNbt(builder, component);
-
-        String name = component.get("Name").getAsString();
-        int level = component.get("Level").getAsInteger();
 
         // Lore stuff
         String formattedLoreTag = Message.SOULBOUND_ITEM_LORE.getFormatted()
-                .replace("#player#", name)
-                .replace("#level#", MMOUtils.intToRoman(level));
+                .replace("#player#", component.getName())
+                .replace("#level#", MMOUtils.intToRoman(component.getLevel()));
         builder.getLore().insert("soulbound", formattedLoreTag.split(Pattern.quote("//")));
     }
 

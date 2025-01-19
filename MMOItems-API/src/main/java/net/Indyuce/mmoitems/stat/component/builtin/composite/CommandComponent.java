@@ -1,6 +1,5 @@
 package net.Indyuce.mmoitems.stat.component.builtin.composite;
 
-import com.sun.tools.javac.util.List;
 import net.Indyuce.mmoitems.stat.annotation.InvalidComponentKeyException;
 import net.Indyuce.mmoitems.stat.component.StatComponent;
 import net.Indyuce.mmoitems.stat.component.builtin.BooleanComponent;
@@ -10,7 +9,6 @@ import net.Indyuce.mmoitems.stat.component.builtin.StringComponent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Collection;
 import java.util.function.BiConsumer;
 
 public class CommandComponent extends ObjectComponent {
@@ -18,14 +16,14 @@ public class CommandComponent extends ObjectComponent {
     private DoubleComponent delay;
     private BooleanComponent console, op;
 
-    public CommandComponent() {
-        // Nothing
-    }
-
     private static final String COMMAND = "Command";
     private static final String DELAY = "Delay";
     private static final String CONSOLE = "Console";
     private static final String OP = "Op";
+
+    public CommandComponent() {
+        // Nothing
+    }
 
     //region API
 
@@ -51,7 +49,7 @@ public class CommandComponent extends ObjectComponent {
     //region ObjectComponent Interface
 
     @Override
-    public void set(@NotNull String key, @NotNull StatComponent component) {
+    public void set(@NotNull String key, @Nullable StatComponent component) {
         switch (key) {
             case COMMAND:
                 command = (StringComponent) component;
@@ -95,20 +93,14 @@ public class CommandComponent extends ObjectComponent {
         if (op != null) action.accept(OP, op);
     }
 
-    @NotNull
-    @Override
-    public Collection<String> getComponentKeys() {
-        return List.of(COMMAND, DELAY, CONSOLE, OP);
-    }
-
     @Override
     public StatComponent clone() {
         CommandComponent clone = new CommandComponent();
 
-        clone.command = StatComponent.clone(command);
-        clone.delay = StatComponent.clone(delay);
-        clone.console = StatComponent.clone(console);
-        clone.op = StatComponent.clone(op);
+        clone.command = clone(command);
+        clone.delay = clone(delay);
+        clone.console = clone(console);
+        clone.op = clone(op);
 
         return clone;
     }

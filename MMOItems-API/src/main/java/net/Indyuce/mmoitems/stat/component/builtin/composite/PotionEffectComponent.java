@@ -11,8 +11,6 @@ import org.bukkit.potion.PotionEffectType;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Collection;
-import java.util.List;
 import java.util.Objects;
 import java.util.function.BiConsumer;
 
@@ -21,21 +19,21 @@ public class PotionEffectComponent extends ObjectComponent {
     private DoubleComponent duration;
     private IntegerComponent level;
 
+    private static final String TYPE = "Type";
+    private static final String DURATION = "Duration";
+    private static final String LEVEL = "Level";
+
     public PotionEffectComponent() {
         // Empty constructor
     }
+
+    //region API
 
     public PotionEffectComponent(@NotNull PotionEffect effect) {
         type = new StringComponent(effect.getType().getName());
         setDuration(effect.getDuration() * 20);
         setLevel(effect.getAmplifier() + 1);
     }
-
-    private static final String TYPE = "Type";
-    private static final String DURATION = "Duration";
-    private static final String LEVEL = "Level";
-
-    //region API
 
     public void setType(@Nullable PotionEffectType type) {
         this.type = type == null ? null : new StringComponent(type.getName());
@@ -75,7 +73,7 @@ public class PotionEffectComponent extends ObjectComponent {
     //region ObjectComponent Interface
 
     @Override
-    public void set(@NotNull String key, @NotNull StatComponent component) {
+    public void set(@NotNull String key, @Nullable StatComponent component) {
         switch (key) {
             case TYPE:
                 type = (StringComponent) component;
@@ -113,19 +111,13 @@ public class PotionEffectComponent extends ObjectComponent {
         if (level != null) action.accept(LEVEL, level);
     }
 
-    @NotNull
-    @Override
-    public Collection<String> getComponentKeys() {
-        return List.of(TYPE, DURATION, LEVEL);
-    }
-
     @Override
     public StatComponent clone() {
         PotionEffectComponent clone = new PotionEffectComponent();
 
-        clone.type = StatComponent.clone(type);
-        clone.duration = StatComponent.clone(duration);
-        clone.level = StatComponent.clone(level);
+        clone.type = clone(type);
+        clone.duration = clone(duration);
+        clone.level = clone(level);
 
         return clone;
     }

@@ -9,8 +9,6 @@ import org.bukkit.Color;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Collection;
-import java.util.List;
 import java.util.function.BiConsumer;
 
 /**
@@ -27,13 +25,13 @@ public class ColorComponent extends ObjectComponent {
         // Empty
     }
 
+    //region API
+
     public ColorComponent(Color color) {
         red = new IntegerComponent(color.getRed());
         green = new IntegerComponent(color.getGreen());
         blue = new IntegerComponent(color.getBlue());
     }
-
-    //region API
 
     public int getRed() {
         return IntegerComponent.asInteger(red);
@@ -69,7 +67,7 @@ public class ColorComponent extends ObjectComponent {
     //region
 
     @Override
-    public void set(@NotNull String key, @NotNull StatComponent component) {
+    public void set(@NotNull String key, @Nullable StatComponent component) {
         switch (key) {
             case RED:
                 red = (IntegerComponent) component;
@@ -107,20 +105,13 @@ public class ColorComponent extends ObjectComponent {
         if (red != null) action.accept(BLUE, red);
     }
 
-    @NotNull
-    @Override
-    public Collection<String> getComponentKeys() {
-        return List.of(RED, GREEN, BLUE);
-    }
-
-
     @Override
     public StatComponent clone() {
         ColorComponent clone = new ColorComponent();
 
-        clone.red = StatComponent.clone(red);
-        clone.green = StatComponent.clone(green);
-        clone.blue = StatComponent.clone(blue);
+        clone.red = clone(red);
+        clone.green = clone(green);
+        clone.blue = clone(blue);
 
         return clone;
     }

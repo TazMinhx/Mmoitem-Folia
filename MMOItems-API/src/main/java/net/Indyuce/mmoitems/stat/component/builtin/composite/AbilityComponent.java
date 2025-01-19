@@ -13,8 +13,6 @@ import net.Indyuce.mmoitems.util.PlayerAbility;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Collection;
-import java.util.List;
 import java.util.function.BiConsumer;
 
 public class AbilityComponent extends ObjectComponent {
@@ -22,13 +20,13 @@ public class AbilityComponent extends ObjectComponent {
     private StringComponent castingMode;
     private MapComponent<DoubleComponent> modifiers;
 
-    public AbilityComponent() {
-        // Nothing
-    }
-
     private static final String SKILL = "Id";
     private static final String MODIFIERS = "Modifiers";
     private static final String CASTING_MODE = "CastMode";
+
+    public AbilityComponent() {
+        // Nothing
+    }
 
     //region API
 
@@ -62,7 +60,7 @@ public class AbilityComponent extends ObjectComponent {
     //region ObjectComponent Interface
 
     @Override
-    public void set(@NotNull String key, @NotNull StatComponent component) {
+    public void set(@NotNull String key, @Nullable StatComponent component) {
         switch (key) {
             case SKILL:
                 skill = (StringComponent) component;
@@ -100,19 +98,13 @@ public class AbilityComponent extends ObjectComponent {
         if (modifiers != null) action.accept(MODIFIERS, modifiers);
     }
 
-    @NotNull
-    @Override
-    public Collection<String> getComponentKeys() {
-        return List.of(SKILL, CASTING_MODE, MODIFIERS);
-    }
-
     @Override
     public StatComponent clone() {
         AbilityComponent clone = new AbilityComponent();
 
-        clone.skill = StatComponent.clone(skill);
-        clone.castingMode = StatComponent.clone(castingMode);
-        clone.modifiers = StatComponent.clone(modifiers);
+        clone.skill = clone(skill);
+        clone.castingMode = clone(castingMode);
+        clone.modifiers = clone(modifiers);
 
         return clone;
     }

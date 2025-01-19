@@ -2,7 +2,7 @@ package net.Indyuce.mmoitems.listener.reforging;
 
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.event.MMOItemReforgeEvent;
-import net.Indyuce.mmoitems.stat.data.EnchantListData;
+import net.Indyuce.mmoitems.stat.component.builtin.composite.EnchantMapComponent;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -65,8 +65,7 @@ public class RFGKeepEnchantments implements Listener {
         */
     }
 
-
-    void log(@NotNull EnchantListData enchList, @NotNull String title) {
+    void log(@NotNull EnchantMapComponent enchList, @NotNull String title) {
         MMOItems.print(null, "  \u00a73> \u00a77" + title + ":", null);
         for (Enchantment e : enchList.getEnchants()) {
             MMOItems.print(null, "  \u00a7b * \u00a77" + e.getName() + " \u00a7f" + enchList.getLevel(e), null);

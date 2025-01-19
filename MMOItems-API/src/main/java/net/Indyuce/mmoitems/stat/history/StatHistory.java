@@ -13,7 +13,6 @@ import net.Indyuce.mmoitems.api.util.message.FFPMMOItems;
 import net.Indyuce.mmoitems.stat.component.StatComponent;
 import net.Indyuce.mmoitems.stat.component.builtin.composite.GemstoneComponent;
 import net.Indyuce.mmoitems.stat.component.builtin.composite.GemstonesComponent;
-import net.Indyuce.mmoitems.stat.data.type.Mergeable;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
 import org.apache.commons.lang.Validate;
 import org.jetbrains.annotations.NotNull;
@@ -77,7 +76,7 @@ public class StatHistory<C extends StatComponent> {
     public boolean isEmpty() {
 
         // Important assumption for stats like Enchants and Display Name
-        if (getItemStat().getHistoryPolicy() == HistoryPolicy.SAVE_BASE && !getOriginalData().isEmpty())
+        if (getItemStat().getHistoryPolicy() == HistoryPolicy.VANILLA_EDITABLE && !getOriginalData().isEmpty())
             return false;
 
         // Any gemstones or external SH? Then its NOT CLEAR
@@ -230,7 +229,7 @@ public class StatHistory<C extends StatComponent> {
 
         // Create Clear
         C theEXSH = getItemStat().generateEmptyComponent();
-        for (C ex : getExternalData()) ((Mergeable) theEXSH).mergeWith((Mergeable) ex);
+        for (C ex : getExternalData()) itemStat.getComponentType().mergeComponents(theEXSH, ex);
 
         // Clear and Register
         getExternalData().clear();
@@ -374,14 +373,8 @@ public class StatHistory<C extends StatComponent> {
         // To know the stat it was
         object.addProperty(ENC_STAT, getItemStat().getId());
 
-        /*
-         * Save the original data. It is redundant to save if it is clear though.
-         *
-         * Except for some class of stats, like Enchants or Item Name, which can be modified
-         * through vanilla means. Keeping track of the base item data allows to distinguish
-         * vanilla modifications and other modifications.
-         */
-        if (!getOriginalData().isEmpty() || getItemStat().getHistoryPolicy() == HistoryPolicy.SAVE_BASE)
+        // Save the original data. It is redundant to save if it is clear though.
+        if (!getOriginalData().isEmpty())
             object.add(ENC_OGS, getItemStat().getComponentType().toJson(getOriginalData()));
 
         // Data from gems

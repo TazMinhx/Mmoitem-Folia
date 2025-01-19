@@ -11,10 +11,10 @@ import net.Indyuce.mmoitems.stat.component.builtin.StringComponent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Collection;
-import java.util.List;
 import java.util.function.BiConsumer;
 
+// TODO Finish
+@Deprecated
 public class UpgradeComponent extends ObjectComponent {
     private IntegerComponent level, min, max;
     private StringComponent template;
@@ -115,7 +115,7 @@ return template==null ? null
     //region ObjectComponent Interface
 
     @Override
-    public void set(@NotNull String key, @NotNull StatComponent component) {
+    public void set(@NotNull String key, @Nullable StatComponent component) {
         switch (key) {
             default:
                 throw new InvalidComponentKeyException(this, key);
@@ -134,12 +134,6 @@ return template==null ? null
     @Override
     public void forEachComponent(@NotNull BiConsumer<String, StatComponent> action) {
 
-    }
-
-    @NotNull
-    @Override
-    public Collection<String> getComponentKeys() {
-        return List.of();
     }
 
     //endregion

@@ -10,10 +10,9 @@ import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.Indyuce.mmoitems.api.util.message.Message;
 import net.Indyuce.mmoitems.stat.Enchants;
 import net.Indyuce.mmoitems.stat.GemUpgradeScaling;
+import net.Indyuce.mmoitems.stat.component.StatComponent;
 import net.Indyuce.mmoitems.stat.component.builtin.composite.GemstoneComponent;
 import net.Indyuce.mmoitems.stat.component.builtin.composite.GemstonesComponent;
-import net.Indyuce.mmoitems.stat.data.type.Mergeable;
-import net.Indyuce.mmoitems.stat.data.type.StatData;
 import net.Indyuce.mmoitems.stat.history.StatHistory;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
 import net.Indyuce.mmoitems.util.MMOUtils;
@@ -120,15 +119,12 @@ public class GemStone extends UseItem {
         }
         gemData.setLevel(levelIdentified);
 
-        for (ItemStat stat : gemMMOItem.getStats()) {
-
-            // Skip non transferrable stats
-            if (!stat.isGemstoneTransferable()) continue;
-
-            final StatData data = gemMMOItem.getData(stat);
-            if (data instanceof Mergeable)
-                targetMMO.mergeData(stat, data, gemData.getUniqueId());
-        }
+        // Skip non-transferable stats
+        for (ItemStat stat : gemMMOItem.getStats())
+            if (stat.isGemstoneTransferable()) {
+                final StatComponent data = gemMMOItem.getComponent(stat);
+                targetMMO.addComponent(stat, data, gemData.getUniqueId());
+            }
 
         if (!silent) {
             player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1, 2);

@@ -30,7 +30,7 @@ public abstract class ReadMMOItem extends MMOItem {
     public int getDamage() {
 
         // Does it use custom durability?
-        if (hasData(ItemStats.MAX_DURABILITY))
+        if (hasComponent(ItemStats.MAX_DURABILITY))
             return getNBT().hasTag("MMOITEMS_DURABILITY") ? getNBT().getInteger("MMOITEMS_MAX_DURABILITY") - getNBT().getInteger("MMOITEMS_DURABILITY") : 0;
 
             // Its using vanilla durability-yo

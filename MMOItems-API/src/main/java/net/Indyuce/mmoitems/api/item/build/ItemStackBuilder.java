@@ -12,9 +12,8 @@ import net.Indyuce.mmoitems.api.event.GenerateLoreEvent;
 import net.Indyuce.mmoitems.api.event.ItemBuildEvent;
 import net.Indyuce.mmoitems.api.item.mmoitem.MMOItem;
 import net.Indyuce.mmoitems.stat.component.builtin.MaterialComponent;
-import net.Indyuce.mmoitems.stat.data.MaterialData;
-import net.Indyuce.mmoitems.stat.type.ItemStat;
 import net.Indyuce.mmoitems.stat.history.StatHistory;
+import net.Indyuce.mmoitems.stat.type.ItemStat;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -139,53 +138,25 @@ public class ItemStackBuilder {
      * @return Returns built NBTItem with applied tags and lore
      */
     public NBTItem buildNBT(boolean forDisplay) {
-        // Clone as to not conflict in any way
-        MMOItem builtMMOItem = mmoitem.clone();
-        //GEM//MMOItems.log("\u00a7e+ \u00a77Building \u00a7c" + mmoitem.getType().getName() + " " + mmoitem.getId() + "\u00a77 (Size \u00a7e" + mmoitem.getStatHistories().size() + "\u00a77 Historic)");
+        MMOItem builtMMOItem = mmoitem.clone(); // TODO useless cloning?
 
-        /*
-         * As an assumption for several enchantment recognition operations,
-         * Enchantment data must never be clear and lack history. This is
-         * the basis for when an item is 'old'
-         */
-        builtMMOItem.computeComponent(ItemStats.ENCHANTS);
-        builtMMOItem.computeStatHistory(ItemStats.ENCHANTS);
-        //GEM// else {MMOItems.log("\u00a73 -?- \u00a77Apparently found enchantment data \u00a7b" + (mmoitem.getData(ItemStats.ENCHANTS) == null ? "null" : ((EnchantListData) mmoitem.getData(ItemStats.ENCHANTS)).getEnchants().size())); }
-
-        /*
-         * Similar to how enchantments are saved because they can be modified
-         * through non-MMOItems supported sources, the name can be changed in
-         * an anvil, so the very original name must be saved.
-         */
-        builtMMOItem.computeComponent(ItemStats.NAME);
-        builtMMOItem.computeStatHistory(ItemStats.NAME);
+        // [BACKWARDS COMPATIBILITY] Vanilla-modifiable stats must always save a non-empty stat history
+        // An important assumption is that items with no stat history on these stats are outdated, MI
+        // has a special script to try and break as little things as possible.
+        for (ItemStat<?> vanillaEditable : MMOItems.plugin.getStats().getVanillaEditableStats())
+            builtMMOItem.computeStatHistory(vanillaEditable);
 
         // For every stat within this item
         for (ItemStat stat : builtMMOItem.getStats())
-
-            // Attempt to add
             try {
-                //GEM//MMOItems.log("\u00a7e -+- \u00a77Applying \u00a76" + stat.getNBTPath());
 
-                // Does the item have any stat history regarding thay?
-                StatHistory s = builtMMOItem.getStatHistory(stat);
-
-                // Found it?
-                if (s != null) {
-                    int l = mmoitem.getUpgradeLevel();
-                    //GEM//MMOItems.log("\u00a7a -+- \u00a77History exists...");
-                    //GEM//s.log();
-
-                    // Recalculate
-                    //GEM//MMOItems.log(" \u00a73-\u00a7a- \u00a77ItemStack Building Recalculation \u00a73-\u00a7a-\u00a73-\u00a7a-\u00a73-\u00a7a-\u00a73-\u00a7a-");
-                    builtMMOItem.setComponent(stat, s.recalculate(l));
-
-                    // Add to NBT, if the gemstones were not purged
-                    if (!s.isEmpty()) {
-
-                        //GEM//MMOItems.log("\u00a7a -+- \u00a77Recording History");
-                        addItemTag(new ItemTag(history_keyword + stat.getId(), s.toNBTString()));
-                    }
+                // Handle stat history of said stat
+                StatHistory statHistory = builtMMOItem.getStatHistory(stat);
+                if (statHistory != null) {
+                    int upgradeLevel = mmoitem.getUpgradeLevel();
+                    builtMMOItem.setComponent(stat, statHistory.recalculate(upgradeLevel)); // Recalculate
+                    if (!statHistory.isEmpty()) // Apply to NBT
+                        addItemTag(new ItemTag(history_keyword + stat.getId(), statHistory.toNBTString()));
                 }
 
                 // TODO preview
@@ -210,8 +181,6 @@ public class ItemStackBuilder {
 
                 // Something went wrong...
             } catch (IllegalArgumentException | NullPointerException exception) {
-
-                // That
                 MMOItems.print(Level.SEVERE, "An error occurred while trying to generate item '$f{0}$b' with stat '$f{1}$b': {2}",
                         "ItemStackBuilder", builtMMOItem.getId(), stat.getId(), exception.getMessage());
             }

@@ -223,7 +223,7 @@ public class ItemStats {
     // Internal Stats
     public static final ItemStat<ArrayComponent<StringComponent>> NAME_PREFIXES = new DisplayNamePrefixes();
     public static final ItemStat<ArrayComponent<StringComponent>> NAME_SUFFIXES = new DisplayNameSuffixes();
-    public static final ItemStat<ObjectComponent> SOULBOUND = new Soulbound();
+    public static final Soulbound SOULBOUND = new Soulbound();
     public static final IntegerStat CUSTOM_DURABILITY = new CustomDurability();
     public static final IntegerStat ITEM_LEVEL = new ItemLevel();
     public static final IntegerStat BROWSER_DISPLAY_IDX = new BrowserDisplayIDX();

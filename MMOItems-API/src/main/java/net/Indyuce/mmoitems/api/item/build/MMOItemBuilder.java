@@ -12,8 +12,8 @@ import net.Indyuce.mmoitems.stat.component.StatComponent;
 import net.Indyuce.mmoitems.stat.component.builtin.IntegerComponent;
 import net.Indyuce.mmoitems.stat.component.builtin.StringComponent;
 import net.Indyuce.mmoitems.stat.component.model.builtin.StringModel;
-import net.Indyuce.mmoitems.stat.data.type.Mergeable;
-import net.Indyuce.mmoitems.stat.data.type.StatData;
+import net.Indyuce.mmoitems.stat.history.HistoryPolicy;
+import net.Indyuce.mmoitems.stat.history.StatHistory;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
 import net.Indyuce.mmoitems.util.Buildable;
 import org.jetbrains.annotations.NotNull;
@@ -63,7 +63,7 @@ public class MMOItemBuilder extends Buildable<MMOItem> {
         mmoitem = new MMOItem(template.getType(), template.getId());
 
         // Apply base item data
-        template.getModels().forEach((stat, model) -> applyComponent((ItemStat) stat, stat.getComponentType().randomize(model, this)));
+        template.getModels().forEach((stat, model) -> mmoitem.setComponent((ItemStat) stat, stat.getComponentType().randomize(model, this)));
 
         // Apply tier
         if (tier != null) mmoitem.setComponent(ItemStats.TIER, new StringComponent(tier.getId()));
@@ -115,7 +115,7 @@ public class MMOItemBuilder extends Buildable<MMOItem> {
     @Override
     protected MMOItem whenBuilt() {
         /*
-        TODO name
+        TODO Name
         if (!nameModifiers.isEmpty()) {
 
             // Get name data
@@ -143,29 +143,25 @@ public class MMOItemBuilder extends Buildable<MMOItem> {
     }
 
     /**
-     * Applies statData to the builder, either merges it if statData is
-     * mergeable like lore, abilities.. or entirely replaces current data
+     * Registers data from a modifier onto the item
      *
      * @param stat      Stat owning the data
-     * @param component Stat component to apply
+     * @param component Stat data to apply
+     * @see MMOItem#addComponent(ItemStat, StatComponent, UUID)
      */
-    public <C extends StatComponent> void applyComponent(@NotNull ItemStat<C> stat, @NotNull C component) {
-        final StatData found = mmoitem.getData(stat);
-        if (found != null && found instanceof Mergeable) ((Mergeable) found).mergeWith((Mergeable) component);
-        else mmoitem.setComponent(stat, component);
-    }
+    public <C extends StatComponent> void addModifierComponent(@NotNull ItemStat<C> stat, @NotNull C component, @NotNull UUID modifierId) {
 
-    /**
-     * Registers the modifier onto the item
-     *
-     * @param stat Stat owning the data
-     * @param data StatData to apply
-     */
-    public <C extends StatComponent> void addModifierData(@NotNull ItemStat<C> stat, @NotNull C data, @NotNull UUID uuid) {
-        // TODO Merging
-        //if (stat.getClearStatData() instanceof Mergeable)
-        mmoitem.computeStatHistory(stat).registerModifierBonus(uuid, data);
-        //else mmoitem.setData(stat, data);
+        // No stat history policy. Simply set/replace component
+        if (stat.getHistoryPolicy() == HistoryPolicy.NONE) {
+            mmoitem.setComponent(stat, component);
+        }
+
+        // Add to stat history
+        else {
+            StatHistory<C> sHistory = mmoitem.computeStatHistory(stat);
+            sHistory.registerModifierBonus(modifierId, component);
+            mmoitem.setComponent(stat, sHistory.recalculate(mmoitem.getUpgradeLevel()));
+        }
     }
 
     /**

@@ -6,6 +6,8 @@ import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.particle.api.ParticleType;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.component.builtin.ObjectComponent;
+import net.Indyuce.mmoitems.stat.component.type.builtin.MapComponentType;
+import net.Indyuce.mmoitems.stat.component.type.builtin.NumberComponentType;
 import net.Indyuce.mmoitems.stat.component.type.builtin.ObjectComponentType;
 import net.Indyuce.mmoitems.stat.component.type.builtin.StringComponentType;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
@@ -35,7 +37,10 @@ public class ItemParticles extends ItemStat<ObjectComponent> {
                         .name("Color")
                         .trimdesc("When using a colorable particle like REDSTONE, you also need to specify a particle color.")
                         .build())
-                .addField("Modifiers", ObjectComponentType.init().build())
+                .addField("Modifiers", MapComponentType.mapOf(NumberComponentType.decimal().build())
+                        .icon(Material.PINK_STAINED_GLASS)
+                        .name("Particle Type Modifiers")
+                        .build())
 
                 .icon(Material.PINK_STAINED_GLASS)
                 .name("Item Particle Effect")
@@ -44,9 +49,7 @@ public class ItemParticles extends ItemStat<ObjectComponent> {
 
         setDisplayInLore(false);
 
-        // TODO keys: type, color{red,green,blue}, particle, <any other value wrt the type>
-        // TODO syntax adapting for the modifiers
-        // TODO add modifiers once MapComponent exists
+        // TODO syntax adapting for config (modifiers!!)
     }
 
     private static final Lazy<List<HintedString>> PARTICLE_TYPE_NAMES = Lazy.of(() -> Arrays.stream(ParticleType.values()).map(tt -> new HintedString(tt.name())).collect(Collectors.toList()));

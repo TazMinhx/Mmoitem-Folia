@@ -13,7 +13,7 @@ public class ObjectComponentImpl extends ObjectComponent {
     private final Map<String, StatComponent> components = new HashMap<>();
 
     @Override
-    public void set(@NotNull String key, @NotNull StatComponent component) {
+    public void set(@NotNull String key, @Nullable StatComponent component) {
         components.put(key, component);
     }
 
@@ -26,12 +26,6 @@ public class ObjectComponentImpl extends ObjectComponent {
     @Override
     public void forEachComponent(@NotNull BiConsumer<String, StatComponent> action) {
         components.forEach(action);
-    }
-
-    @NotNull
-    @Override
-    public Set<String> getComponentKeys() {
-        return components.keySet();
     }
 
     @Override

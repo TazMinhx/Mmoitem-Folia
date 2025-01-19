@@ -13,7 +13,7 @@ import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.Indyuce.mmoitems.api.util.RandomAmount;
 import net.Indyuce.mmoitems.api.util.message.Message;
 import net.Indyuce.mmoitems.command.MMOItemsCommandTreeRoot;
-import net.Indyuce.mmoitems.stat.data.SoulboundData;
+import net.Indyuce.mmoitems.stat.component.builtin.composite.SoulboundComponent;
 import net.Indyuce.mmoitems.util.MMOUtils;
 import org.apache.commons.lang.Validate;
 import org.bukkit.Bukkit;
@@ -72,7 +72,7 @@ public class GiveCommandTreeNode extends CommandTreeNode {
 
 			// roll soulbound
 			if (random.nextDouble() < soulbound)
-				mmoitem.setData(ItemStats.SOULBOUND, new SoulboundData(target, 1));
+				mmoitem.setComponent(ItemStats.SOULBOUND, new SoulboundComponent(target, 1));
 
 			// generate item
 			ItemStack item = mmoitem.newBuilder().build();

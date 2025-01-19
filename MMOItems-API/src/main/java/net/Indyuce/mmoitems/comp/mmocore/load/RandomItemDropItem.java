@@ -15,7 +15,7 @@ import net.Indyuce.mmoitems.api.item.template.explorer.TierFilter;
 import net.Indyuce.mmoitems.api.item.template.explorer.TypeFilter;
 import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.Indyuce.mmoitems.api.player.RPGPlayer;
-import net.Indyuce.mmoitems.stat.data.SoulboundData;
+import net.Indyuce.mmoitems.stat.component.builtin.composite.SoulboundComponent;
 import org.apache.commons.lang.Validate;
 import org.bukkit.inventory.ItemStack;
 
@@ -73,7 +73,7 @@ public class RandomItemDropItem extends ItemGenerationDropItem {
 		MMOItem rolled = rollMMOItem(optional.get(), rpgPlayer);
 
 		if (rollSoulbound())
-			rolled.setData(ItemStats.SOULBOUND, new SoulboundData(rpgPlayer.getPlayer(), 1));
+			rolled.setComponent(ItemStats.SOULBOUND, new SoulboundComponent(rpgPlayer.getPlayer(), 1));
 
 		ItemStack stack = rollUnidentification(rolled);
 		stack.setAmount(rollAmount());

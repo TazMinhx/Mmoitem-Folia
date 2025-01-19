@@ -28,6 +28,8 @@ public class ObjectComponentType extends ComponentType<ObjectModel, ObjectCompon
 
     private String stringFormatSeparatorPattern;
 
+    private MergeMethod mergeMethod = MergeMethod.MERGE_EACH;
+
     /**
      * There are some stats
      *
@@ -181,7 +183,27 @@ public class ObjectComponentType extends ComponentType<ObjectModel, ObjectCompon
 
     @Override
     public void mergeComponents(@NotNull ObjectComponent base, @NotNull ObjectComponent extra) {
-        base.mergeWith(this, extra);
+        base.mergeWith(mergeMethod, this, extra);
+    }
+
+    public static enum MergeMethod {
+
+        /**
+         * Fully replace base component by the new component
+         */
+        REPLACE,
+
+        /**
+         * Object keys are merged, old values are ignored in case of collision,
+         * only newest values are taken into account.
+         */
+        REPLACE_EACH,
+
+        /**
+         * Object keys are kept and value pairs are merged in case of collision.
+         * Default merge method and most logical in most scenarios.
+         */
+        MERGE_EACH,
     }
 
     //endregion

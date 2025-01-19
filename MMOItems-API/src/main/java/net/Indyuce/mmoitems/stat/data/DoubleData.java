@@ -1,10 +1,9 @@
 package net.Indyuce.mmoitems.stat.data;
 
-import net.Indyuce.mmoitems.stat.data.type.Mergeable;
 import net.Indyuce.mmoitems.stat.data.type.StatData;
 
 @Deprecated
-public class DoubleData implements StatData, Mergeable<DoubleData> {
+public class DoubleData implements StatData {
 	private double value;
 
 	public DoubleData(double value) {
@@ -27,7 +26,6 @@ public class DoubleData implements StatData, Mergeable<DoubleData> {
 		value *= 1 + coef;
 	}
 
-	@Override
 	public void mergeWith(DoubleData data) {
 		value += data.value;
 	}

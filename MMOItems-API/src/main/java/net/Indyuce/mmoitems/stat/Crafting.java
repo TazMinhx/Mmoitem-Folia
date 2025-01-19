@@ -42,6 +42,12 @@ public class Crafting extends ItemStat<VoidComponent> implements TemplateOption 
         throw new RuntimeException("Not supported");
     }
 
+    @Nullable
+    @Override
+    public VoidComponent read(ReadMMOItem mmoitem) {
+        throw new RuntimeException("Not supported");
+    }
+
     @Deprecated
     public void whenClicked(@NotNull EditionInventory inv, @NotNull InventoryClickEvent event) {
         if (event.getAction() == InventoryAction.PICKUP_ALL)
@@ -54,12 +60,6 @@ public class Crafting extends ItemStat<VoidComponent> implements TemplateOption 
                     .sendMessage(MMOItems.plugin.getPrefix() + "Crafting recipes successfully removed. Make sure you reload active recipes using "
                             + ChatColor.RED + "/mi reload recipes" + ChatColor.GRAY + ".");
         }
-    }
-
-    @Nullable
-    @Override
-    public VoidComponent read(ReadMMOItem mmoitem) {
-        throw new RuntimeException("Not supported");
     }
 
     @Deprecated

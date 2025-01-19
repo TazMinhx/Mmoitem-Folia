@@ -8,6 +8,8 @@ import org.apache.commons.lang.NotImplementedException;
 import org.apache.commons.lang.Validate;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.UUID;
+
 public class StringComponent extends StatComponent {
     private String value;
 
@@ -65,6 +67,11 @@ public class StringComponent extends StatComponent {
 
     @Nullable
     public static String getValue(@Nullable StringComponent component) {
-        return component == null ? null : component.getValue();
+        return component == null ? null : component.value;
+    }
+
+    @Nullable
+    public static UUID asUniqueId(@Nullable StringComponent component) {
+        return component == null ? null : UUID.fromString(component.toString());
     }
 }

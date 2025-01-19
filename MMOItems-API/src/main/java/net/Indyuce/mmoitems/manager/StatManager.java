@@ -17,6 +17,7 @@ import net.Indyuce.mmoitems.stat.behaviour.ItemRestriction;
 import net.Indyuce.mmoitems.stat.behaviour.PlayerConsumable;
 import net.Indyuce.mmoitems.stat.category.StatCategory;
 import net.Indyuce.mmoitems.stat.component.type.builtin.NumberComponentType;
+import net.Indyuce.mmoitems.stat.history.HistoryPolicy;
 import net.Indyuce.mmoitems.stat.type.*;
 import net.Indyuce.mmoitems.stat.yaml.SyntaxAdapter;
 import net.Indyuce.mmoitems.util.ElementStatType;
@@ -50,10 +51,11 @@ public class StatManager {
     private final Map<String, SyntaxAdapter> yamlSyntaxAdapters = new HashMap<>();
 
     /*
-     * These lists are sets of stats collected when the stats are registered for
-     * the first time to make their access easier. Check the classes
-     * individually to understand better
+     * These lists are sets of stats collected when the stats are registered
+     * for the first time to make their access easier. Check the classes
+     * individually to understand better.
      */
+    private final List<ItemStat<?>> vanillaEditableStats = new ArrayList<>();
     private final List<DoubleStat> numericStats = new ArrayList<>();
     private final List<ItemRestriction> itemRestrictions = new ArrayList<>();
     private final List<ConsumableItemInteraction> consumableActions = new ArrayList<>();
@@ -93,7 +95,6 @@ public class StatManager {
                     action.accept((T) fieldValue);
             } catch (Exception exception) {
                 MMOItems.plugin.getLogger().log(Level.SEVERE, String.format(errorMessage, field.getName(), exception.getMessage()));
-                exception.printStackTrace();
             }
     }
 
@@ -160,6 +161,11 @@ public class StatManager {
     }
 
     @NotNull
+    public List<ItemStat<?>> getVanillaEditableStats() {
+        return vanillaEditableStats;
+    }
+
+    @NotNull
     public StatCategory getCategory(@NotNull String id) {
         return Objects.requireNonNull(categories.get(id), "No stat category found with ID '" + id + "'");
     }
@@ -218,11 +224,7 @@ public class StatManager {
         ItemStat<?> stat = stats.get(id);
         if (stat != null) return stat;
 
-        // Numeric registry TODO remove this useless registry once elements are properly implemented
-        stat = numericStats.stream().filter(doubleStat -> doubleStat.getId().equals(id)).findFirst().orElse(null);
-        if (stat != null) return stat;
-
-        // Legacy liases
+        // Legacy aliases
         stat = legacyAliases.get(id);
         if (stat != null) return stat;
 
@@ -265,6 +267,7 @@ public class StatManager {
         if (stat instanceof ItemRestriction) itemRestrictions.add((ItemRestriction) stat);
         if (stat instanceof ConsumableItemInteraction) consumableActions.add((ConsumableItemInteraction) stat);
         if (stat instanceof PlayerConsumable) playerConsumables.add((PlayerConsumable) stat);
+        if (stat.getHistoryPolicy() == HistoryPolicy.VANILLA_EDITABLE) vanillaEditableStats.add(stat);
 
         // Stat category
         HasCategory statCatAnnot = stat.getClass().getAnnotation(HasCategory.class);

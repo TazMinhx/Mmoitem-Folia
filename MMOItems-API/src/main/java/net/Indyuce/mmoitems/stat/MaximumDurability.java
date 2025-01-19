@@ -3,7 +3,6 @@ package net.Indyuce.mmoitems.stat;
 import io.lumine.mythic.lib.api.item.NBTItem;
 import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
-import net.Indyuce.mmoitems.api.item.mmoitem.MMOItem;
 import net.Indyuce.mmoitems.api.player.RPGPlayer;
 import net.Indyuce.mmoitems.api.util.NumericStatFormula;
 import net.Indyuce.mmoitems.api.util.message.Message;
@@ -11,9 +10,7 @@ import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.behaviour.ItemRestriction;
 import net.Indyuce.mmoitems.stat.component.builtin.IntegerComponent;
 import net.Indyuce.mmoitems.stat.data.DoubleData;
-import net.Indyuce.mmoitems.stat.data.MaterialData;
 import net.Indyuce.mmoitems.stat.type.IntegerStat;
-import net.Indyuce.mmoitems.stat.type.extra.Upgradable;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.Sound;
@@ -26,7 +23,7 @@ import org.jetbrains.annotations.NotNull;
  * @author indyuce
  */
 @HasCategory(cat = "durability")
-public class MaximumDurability extends IntegerStat implements ItemRestriction, Upgradable {
+public class MaximumDurability extends IntegerStat implements ItemRestriction {
     public MaximumDurability() {
         super("MAX_DURABILITY", Material.SHEARS, "Maximum Custom Durability",
                 "The amount of uses before your item becomes unusable/breaks.",
@@ -58,17 +55,19 @@ public class MaximumDurability extends IntegerStat implements ItemRestriction, U
         previewPlaceholderTodo(item);
     }
 
+    /*
+    TODO Upgrading
     @Override
     public void preprocess(@NotNull MMOItem item) {
 
         // If this has no Max Upgrade Data
-        if (!item.hasData(ItemStats.MAX_DURABILITY)) {
+        if (!item.hasComponent(ItemStats.MAX_DURABILITY)) {
 
             // What durability will it have?
             int base = 400;
 
             // I mean bruh
-            if (item.hasData(ItemStats.MATERIAL)) {
+            if (item.hasComponent(ItemStats.MATERIAL)) {
 
                 // Use vanilla max durability
                 MaterialData data = (MaterialData) item.getData(ItemStats.MATERIAL);
@@ -84,9 +83,10 @@ public class MaximumDurability extends IntegerStat implements ItemRestriction, U
 
             // Set max dura
             item.setData(ItemStats.MAX_DURABILITY, new DoubleData(base));
-            /*item.setData(ItemStats.CUSTOM_DURABILITY, new DoubleData(base));*/
+            //item.setData(ItemStats.CUSTOM_DURABILITY, new DoubleData(base));
         }
     }
+    */
 
     @Override
     public boolean canUse(RPGPlayer player, NBTItem item, boolean message) {

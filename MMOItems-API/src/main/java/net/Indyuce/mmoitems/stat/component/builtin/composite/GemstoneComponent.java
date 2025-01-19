@@ -10,8 +10,6 @@ import net.Indyuce.mmoitems.util.MMOUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Collection;
-import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.function.BiConsumer;
@@ -24,9 +22,18 @@ public class GemstoneComponent extends ObjectComponent {
     private StringComponent socketColor;
     private IntegerComponent level;
 
+    private static final String NAME = "Name";
+    private static final String HISTORIC_UUID = "History";
+    private static final String MMOITEM_TYPE = "Type";
+    private static final String MMOITEM_ID = "Id";
+    private static final String LEVEL = "Level";
+    private static final String SOCKET_COLOR = "Color";
+
     public GemstoneComponent() {
         // Nothing
     }
+
+    //region API
 
     public GemstoneComponent(@NotNull LiveMMOItem gemStoneMMOItem, @Nullable String color) {
         this(gemStoneMMOItem, color, UUID.randomUUID());
@@ -40,14 +47,6 @@ public class GemstoneComponent extends ObjectComponent {
         setSocketColor(color);
     }
 
-    private static final String NAME = "Name";
-    private static final String HISTORIC_UUID = "History";
-    private static final String MMOITEM_TYPE = "Type";
-    private static final String MMOITEM_ID = "Id";
-    private static final String LEVEL = "Level";
-    private static final String SOCKET_COLOR = "Color";
-
-    //region API
     @NotNull
     public String getName() {
         return Objects.requireNonNull(name).toString();
@@ -117,7 +116,7 @@ public class GemstoneComponent extends ObjectComponent {
     //region ObjectComponent Interface
 
     @Override
-    public void set(@NotNull String key, @NotNull StatComponent component) {
+    public void set(@NotNull String key, @Nullable StatComponent component) {
         switch (key) {
             case NAME:
                 name = (StringComponent) component;
@@ -173,22 +172,16 @@ public class GemstoneComponent extends ObjectComponent {
         if (level != null) action.accept(LEVEL, level);
     }
 
-    @NotNull
-    @Override
-    public Collection<String> getComponentKeys() {
-        return List.of(NAME, HISTORIC_UUID, MMOITEM_TYPE, MMOITEM_ID, SOCKET_COLOR, LEVEL);
-    }
-
     @Override
     public StatComponent clone() {
         GemstoneComponent clone = new GemstoneComponent();
 
-        clone.name = StatComponent.clone(name);
-        clone.uuid = StatComponent.clone(uuid);
-        clone.mmoitemType = StatComponent.clone(mmoitemType);
-        clone.mmoitemId = StatComponent.clone(mmoitemId);
-        clone.socketColor = StatComponent.clone(socketColor);
-        clone.level = StatComponent.clone(level);
+        clone.name = clone(name);
+        clone.uuid = clone(uuid);
+        clone.mmoitemType = clone(mmoitemType);
+        clone.mmoitemId = clone(mmoitemId);
+        clone.socketColor = clone(socketColor);
+        clone.level = clone(level);
 
         return clone;
     }

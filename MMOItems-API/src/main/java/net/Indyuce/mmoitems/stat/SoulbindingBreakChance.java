@@ -12,7 +12,7 @@ import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.Indyuce.mmoitems.api.util.message.Message;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.behaviour.ConsumableItemInteraction;
-import net.Indyuce.mmoitems.stat.data.SoulboundData;
+import net.Indyuce.mmoitems.stat.component.builtin.composite.SoulboundComponent;
 import net.Indyuce.mmoitems.stat.type.DoubleStat;
 import net.Indyuce.mmoitems.util.MMOUtils;
 import org.bukkit.Bukkit;
@@ -51,8 +51,8 @@ public class SoulbindingBreakChance extends DoubleStat implements ConsumableItem
 			return false;
 		}
 
-		// check for soulbound level
-		SoulboundData soulbound = (SoulboundData) targetMMO.getData(ItemStats.SOULBOUND);
+		// Check for soulbound level
+		SoulboundComponent soulbound = targetMMO.getComponent(ItemStats.SOULBOUND);
 		if (Math.max(1, consumable.getNBTItem().getStat(ItemStats.SOULBOUND_LEVEL.getId())) < soulbound.getLevel()) {
 			Message.LOW_SOULBOUND_LEVEL.format(ChatColor.RED, "#level#", MMOUtils.intToRoman(soulbound.getLevel())).send(player);
 			return false;

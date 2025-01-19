@@ -10,13 +10,13 @@ import net.Indyuce.mmoitems.api.item.ItemReference;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.util.MMOItemReforger;
 import net.Indyuce.mmoitems.stat.component.StatComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.IntegerComponent;
 import net.Indyuce.mmoitems.stat.component.builtin.StringComponent;
 import net.Indyuce.mmoitems.stat.component.builtin.composite.GemstoneComponent;
 import net.Indyuce.mmoitems.stat.component.builtin.composite.GemstonesComponent;
 import net.Indyuce.mmoitems.stat.component.builtin.composite.UpgradeComponent;
-import net.Indyuce.mmoitems.stat.data.DoubleData;
-import net.Indyuce.mmoitems.stat.data.type.Mergeable;
 import net.Indyuce.mmoitems.stat.data.type.StatData;
+import net.Indyuce.mmoitems.stat.history.HistoryPolicy;
 import net.Indyuce.mmoitems.stat.history.StatHistory;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
 import net.Indyuce.mmoitems.tooltip.TooltipTexture;
@@ -35,11 +35,19 @@ public class MMOItem implements ItemReference {
 
     /**
      * Where data about all the item stats is stored. When the item is
-     * generated, this map is read and all the stats are applied. The order in
-     * which stats are added is not very important anymore
+     * generated, this map is read and all the stats are applied. The
+     * order in which stats get applied is not relevant.
      */
     @NotNull
     private final Map<ItemStat<?>, StatComponent> components = new HashMap<>();
+
+    /**
+     * When merging stats (like applying a gemstone), the item must remember which were
+     * its original stats, and from which gemstone came each stat, in order to allow
+     * removal of gemstones in the future. This is where that is remembered.
+     */
+    @NotNull
+    private final Map<ItemStat<?>, StatHistory<?>> statHistories = new HashMap<>();
 
     /**
      * Constructor used to generate an ItemStack based on some stat data
@@ -92,38 +100,31 @@ public class MMOItem implements ItemReference {
         return (C) components.computeIfAbsent(stat, ItemStat::generateEmptyComponent);
     }
 
-    public <C extends StatComponent> void mergeComponentInto(@NotNull ItemStat<C> stat, @NotNull C component, @Nullable UUID associatedGemStone) {
+    /**
+     * Register data from either a gemstone, or external data, onto the item
+     *
+     * @param stat               Stat owning the data
+     * @param component          Stat data to apply
+     * @param associatedGemStone The gemstone historic UUID, otherwise null for external data
+     * @see net.Indyuce.mmoitems.api.item.build.MMOItemBuilder#addModifierComponent(ItemStat, StatComponent, UUID)
+     */
+    public <C extends StatComponent> void addComponent(@NotNull ItemStat<C> stat, @NotNull C component, @Nullable UUID associatedGemStone) {
 
+        // No stat history policy. Simply set/replace component
+        if (stat.getHistoryPolicy() == HistoryPolicy.NONE) {
+            setComponent(stat, component);
+        }
 
+        // Add to stat history
+        else {
+            StatHistory<C> sHistory = computeStatHistory(stat);
+            if (associatedGemStone != null) sHistory.registerGemstoneData(associatedGemStone, component);
+            else sHistory.registerExternalData(component);
+            setComponent(stat, sHistory.recalculate(getUpgradeLevel()));
+        }
     }
 
     //region Deprecated
-
-    /**
-     * Will merge that data into this item:
-     * <p></p>
-     * If the item does not have this stat yet, it will be set with <code>MMOItem.setData()</code>
-     * <p>If this data is not <code>Mergeable</code>, it will also be set</p>
-     * <p></p>
-     * Otherwise, the data will be merged with the previous. If an UUID is provided, it will also be
-     * stored as a GemStone in the history, allowing to be removed from the item with that same UUID.
-     */
-    @Deprecated
-    public void mergeData(@NotNull ItemStat stat, @NotNull StatData data, @Nullable UUID associatedGemStone) {
-
-        /*
-        TODO
-        // Merge if possible, otherwise write over
-        if (data instanceof Mergeable) {
-
-            // Prepare to merge, gather history
-            StatHistory sHistory = computeStatHistory(stat);
-            if (associatedGemStone != null) sHistory.registerGemstoneData(associatedGemStone, data);
-            else sHistory.registerExternalData(data);
-            setData(stat, sHistory.recalculate(getUpgradeLevel()));
-        } else setData(stat, data);
-         */
-    }
 
     @Deprecated
     public void setData(@NotNull ItemStat stat, @NotNull StatData data) {
@@ -153,7 +154,6 @@ public class MMOItem implements ItemReference {
 
     //endregion
 
-
     //region Building
 
     /**
@@ -164,7 +164,7 @@ public class MMOItem implements ItemReference {
         return new ItemStackBuilder(this);
     }
 
-    /***
+    /**
      * @return A cloned instance of this mmoitem. This does NOT clone the
      *         StatData instances! If you edit these statDatas, the previous
      *         mmoitem will be edited as well.
@@ -178,32 +178,27 @@ public class MMOItem implements ItemReference {
         clone.components.putAll(this.components);
 
         // Clone stat histories
-        mergeableStatHistory.forEach((stat, hist) -> clone.mergeableStatHistory.put(stat, hist.clone().setParent(clone)));
+        statHistories.forEach((stat, hist) -> clone.statHistories.put(stat, hist.clone().setParent(clone)));
 
         return clone;
     }
+
     //endregion
 
-    //region Stat History Stuff
-    /**
-     * When merging stats (like applying a gemstone), the item must remember which were
-     * its original stats, and from which gem stone came each stat, in order to allow
-     * removal of gem stones in the future. This is where that is remembered.
-     */
-    @NotNull
-    private final Map<ItemStat<?>, StatHistory<?>> mergeableStatHistory = new HashMap<>();
+    //region Stat History
 
+    /**
+     * @see #getStatHistory(ItemStat)
+     * @deprecated
+     */
+    @Deprecated
     public boolean hasStatHistory(@NotNull ItemStat<?> stat) {
-        return stat instanceof Mergeable && mergeableStatHistory.containsKey(stat);
+        return stat.getHistoryPolicy() != HistoryPolicy.NONE && statHistories.containsKey(stat);
     }
 
     @Nullable
     public <C extends StatComponent> StatHistory<C> getStatHistory(@NotNull ItemStat<C> stat) {
-
-        // TODO refactor
-        if (stat.equals(ItemStats.ENCHANTS)) return computeStatHistory(stat);
-
-        return (StatHistory<C>) mergeableStatHistory.get(stat);
+        return stat.getHistoryPolicy() == HistoryPolicy.NONE ? null : (StatHistory<C>) statHistories.get(stat);
     }
 
     /**
@@ -214,7 +209,7 @@ public class MMOItem implements ItemReference {
      */
     @NotNull
     public <C extends StatComponent> StatHistory<C> computeStatHistory(@NotNull ItemStat<C> stat) {
-        return (StatHistory<C>) mergeableStatHistory.computeIfAbsent(stat, ignore -> {
+        return (StatHistory<C>) statHistories.computeIfAbsent(stat, ignore -> {
             final C currentData = computeComponent(stat);
             //Validate.isTrue(currentData instanceof Mergeable, "Stat " + itemStat.getId() + " is not mergeable");
             return new StatHistory<>(this, stat, currentData);
@@ -223,7 +218,7 @@ public class MMOItem implements ItemReference {
 
     @NotNull
     public ArrayList<StatHistory> getStatHistories() {
-        return new ArrayList<>(mergeableStatHistory.values());
+        return new ArrayList<>(statHistories.values());
     }
 
     /**
@@ -233,9 +228,11 @@ public class MMOItem implements ItemReference {
      * from when it was created, its gemstone stats, those
      * added by which gem, and its upgrade bonuses.
      */
-    public void setStatHistory(@NotNull ItemStat stat, @NotNull StatHistory hist) {
-        mergeableStatHistory.put(stat, hist);
+    public <C extends StatComponent> void setStatHistory(@NotNull ItemStat<C> stat, @NotNull StatHistory<C> hist) {
+        statHistories.put(stat, hist);
     }
+
+    //endregion
 
     //region Other API
 
@@ -308,20 +305,20 @@ public class MMOItem implements ItemReference {
             NBTItem nbtItem = newBuilder().buildNBT();
 
             // Durability
-            setData(ItemStats.CUSTOM_DURABILITY, new DoubleData(maxDurability - damage));
+            setComponent(ItemStats.CUSTOM_DURABILITY, new IntegerComponent(maxDurability - damage));
 
             // Scale damage
             Material mat = hasComponent(ItemStats.MATERIAL) ? Objects.requireNonNull(getComponent(ItemStats.MATERIAL).getMaterial(), "Internal error") : Material.GOLD_INGOT;
-            double multiplier = ((double) damage) * ((double) mat.getMaxDurability()) / ((double) maxDurability);
+            int multiplier = (int) Math.floor(((double) damage) * ((double) mat.getMaxDurability()) / ((double) maxDurability));
             if (multiplier == 0) return;
 
             // Set to some decent amount of damage
-            setData(ItemStats.ITEM_DAMAGE, new DoubleData(multiplier));
+            setComponent(ItemStats.ITEM_DAMAGE, new IntegerComponent(multiplier));
 
         } else {
 
             // Use vanilla durability
-            setData(ItemStats.ITEM_DAMAGE, new DoubleData(damage));
+            setComponent(ItemStats.ITEM_DAMAGE, new IntegerComponent(damage));
         }
     }
     //endregion
@@ -428,7 +425,7 @@ public class MMOItem implements ItemReference {
         if (MMOItemReforger.gemstonesRevIDWhenUnsocket) return pairs;
 
         // Identify actual stats
-        for (StatHistory hist : mergeableStatHistory.values())
+        for (StatHistory hist : statHistories.values())
             for (Pair<GemstoneComponent, MMOItem> gem : pairs) {
                 final StatComponent historicGemData = hist.getGemstoneData(gem.getKey().getUniqueId());
                 if (historicGemData != null) gem.getValue().setComponent(hist.getItemStat(), historicGemData);
@@ -456,7 +453,7 @@ public class MMOItem implements ItemReference {
         if (MMOItemReforger.gemstonesRevIDWhenUnsocket) return restored;
 
         // Identify actual stats
-        for (StatHistory hist : mergeableStatHistory.values()) {
+        for (StatHistory hist : statHistories.values()) {
             final StatComponent historicGemData = hist.getGemstoneData(gem.getUniqueId());
             if (historicGemData != null) restored.setComponent(hist.getItemStat(), historicGemData);
         }

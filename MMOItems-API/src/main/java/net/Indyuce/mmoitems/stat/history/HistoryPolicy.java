@@ -17,14 +17,16 @@ public enum HistoryPolicy {
     /**
      * Always save base item data stat history, even when it is empty. This is necessary
      * for options like enchants or item name, which are stats which can be modified by
-     * the player in-game without notifying MMOItems.
+     * the player in-game without notifying MMOItems. For instance:
+     * - renaming an item through the anvil modifies its display name
+     * - enchanting an item through the anvil/enchanting table modifies its enchants
      */
-    SAVE_BASE,
+    VANILLA_EDITABLE,
 
     /**
      * No stat history whatsoever will be saved. This is useful for dynamic stats like
-     * durability, item level or experience... Or even stats which could have stat history
-     * but don't for simplicity.
+     * durability, item level or experience... Or even stats which could have stat history,
+     * but don't, for sake of simplicity.
      */
-    NONE,
+    NONE;
 }

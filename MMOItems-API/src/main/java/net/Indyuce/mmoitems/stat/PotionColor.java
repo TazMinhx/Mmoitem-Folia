@@ -18,7 +18,6 @@ public class PotionColor extends ItemStat<ColorComponent> {
         super("POTION_COLOR", null);
 
         setComponentType(ObjectComponentType.color()
-                .implementation(ColorComponent::new)
                 .name("Potion Color")
                 .icon(Material.POTION)
                 .trimdesc("The potion of your color. It is purely a cosmetic option and has no effect whatsoever on the potion effects.")

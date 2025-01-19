@@ -29,17 +29,13 @@ public class DisplayName extends StringStat {
                 .trimdesc("The item display name.")
                 .build());
 
-        setHistoryPolicy(HistoryPolicy.SAVE_BASE);
+        setHistoryPolicy(HistoryPolicy.VANILLA_EDITABLE);
 
         setGemstoneTransferable(false);
     }
 
     @Override
     public void write(ItemStackBuilder builder, @NotNull StringComponent component) {
-
-        // Make sure stat history exists
-        // TODO remove?
-        builder.getMMOItem().computeStatHistory(this);
 
         // Get prefixes and suffixes
         ArrayComponent<StringComponent> prefixes = builder.getMMOItem().getComponent(ItemStats.NAME_PREFIXES);

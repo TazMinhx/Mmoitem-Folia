@@ -207,7 +207,7 @@ public class ModifierNode implements PreloadedObject {
 
         // VANILLA MODIFIER SECTION
 
-        models.forEach((stat, model) -> builder.addModifierData((ItemStat) stat, stat.getComponentType().randomize(model, builder), modifierId));
+        models.forEach((stat, model) -> builder.addModifierComponent((ItemStat) stat, stat.getComponentType().randomize(model, builder), modifierId));
 
         // MODIFIER GROUP SECTION
 

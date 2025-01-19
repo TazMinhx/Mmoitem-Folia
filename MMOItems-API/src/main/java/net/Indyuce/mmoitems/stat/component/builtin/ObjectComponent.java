@@ -6,7 +6,6 @@ import net.Indyuce.mmoitems.stat.component.type.builtin.ObjectComponentType;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Collection;
 import java.util.function.BiConsumer;
 
 /**
@@ -21,7 +20,7 @@ import java.util.function.BiConsumer;
  */
 public abstract class ObjectComponent extends StatComponent {
 
-    public abstract void set(@NotNull String key, @NotNull StatComponent component);
+    public abstract void set(@NotNull String key, @Nullable StatComponent component);
 
     @Nullable
     public abstract StatComponent get(@NotNull String key);
@@ -33,20 +32,33 @@ public abstract class ObjectComponent extends StatComponent {
      */
     public abstract void forEachComponent(@NotNull BiConsumer<String, StatComponent> action);
 
-    @NotNull
-    public abstract Collection<String> getComponentKeys();
-
     @Override
     public boolean isEmpty() {
         // By principle, objects are never empty. Can be overriden if needed
         return false;
     }
 
-    public void mergeWith(ObjectComponentType componentType, ObjectComponent extra) {
-        extra.forEachComponent((key, rhs) -> {
-            StatComponent lhs = get(key);
-            if (lhs == null) set(key, rhs); // Replace if LHS has no value
-            else ((ComponentType) componentType.getChildType(key)).mergeComponents(lhs, rhs); // Merge both
-        });
+    public void mergeWith(ObjectComponentType.MergeMethod mergeMethod, ObjectComponentType componentType, ObjectComponent extra) {
+        switch (mergeMethod) {
+            case MERGE_EACH:
+                extra.forEachComponent((key, rhs) -> {
+                    StatComponent lhs = get(key);
+                    if (lhs == null) set(key, rhs); // Replace if LHS has no value
+                    else ((ComponentType) componentType.getChildType(key)).mergeComponents(lhs, rhs); // Merge both
+                });
+                return;
+
+            case REPLACE_EACH:
+                extra.forEachComponent(this::set);
+                return;
+
+            case REPLACE:
+                forEachComponent((key, val) -> set(key, null)); // Clear LHS
+                extra.forEachComponent(this::set); // Set RHS
+                return;
+
+            default:
+                throw new RuntimeException("Merge method not implemented");
+        }
     }
 }
