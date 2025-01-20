@@ -83,9 +83,8 @@ public class ItemEdition extends EditionInventory {
         // If topmost is null, we're not exploring any stat/component
         if (topmost == null)
             return new ArrayList<>(getEdited().getType().getAvailableStats()).stream()
-                    .filter(stat -> stat.getComponentType() != null) // TODO remove this line.
                     .filter(stat -> stat.hasValidMaterial(getCachedItem()) && !stat.isInternal())
-                    .map(stat -> new Entry(stat.getId().toLowerCase(), stat.getCategory(), stat.getComponentType(), template.getModels().get(stat)))
+                    .map(stat -> new Entry(stat.getId(), stat.getCategory(), stat.getComponentType(), template.getModels().get(stat)))
                     .collect(Collectors.toList());
 
         // TODO abstraction over objects, arrays and dicts
@@ -299,12 +298,16 @@ public class ItemEdition extends EditionInventory {
         StringBuilder fullPath = new StringBuilder();
         for (Entry entry : explored) {
             if (!fullPath.isEmpty()) fullPath.append(".");
-            fullPath.append(entry.key.replace("_", "-"));
+            fullPath.append(ymlSnakeCaseFormat(entry.key));
         }
 
         if (!fullPath.isEmpty()) fullPath.append(".");
-        fullPath.append(lastKey.replace("_", "-"));
+        fullPath.append(ymlSnakeCaseFormat(lastKey));
 
         return fullPath.toString();
+    }
+
+    private String ymlSnakeCaseFormat(String input) {
+        return input.replace("_", "-").toLowerCase();
     }
 }
