@@ -37,28 +37,6 @@ public class ObjectComponentType extends ComponentType<ObjectModel, ObjectCompon
 
     private MergeMethod mergeMethod = MergeMethod.MERGE_EACH;
 
-    /*
-    @Override
-    @SuppressWarnings({"unchecked", "rawtypes"})
-    public void flatten(@NotNull List<Pair<ComponentType<?>, StatComponent>> list, @Nullable ObjectComponent statComponent) {
-
-        // Do not collect this item, only collect its children
-        fields.forEach((key, type) -> {
-            StatComponent subcomponent = statComponent == null ? null : statComponent.get(key);
-            ((ComponentType) type).flatten(list, subcomponent);
-        });
-    }
-     */
-
-    @Override
-    public boolean isTerminal() {
-
-        // If input from a string is allowed, should be considered terminal
-        //if (stringFormatSeparatorPattern != null) return true;
-
-        return super.isTerminal();
-    }
-
     public Map<String, ComponentType<?, ?>> getFields() {
         return fields;
     }
@@ -116,7 +94,7 @@ public class ObjectComponentType extends ComponentType<ObjectModel, ObjectCompon
             String format = object.toString();
             String[] split = format.split(stringFormatSeparatorPattern);
             if (strictSeparatedStringFormat)
-                Validate.isTrue(split.length == fields.size(), "Invalid number of parameters");
+                Validate.isTrue(split.length == fields.size(), "Invalid number of parameters"); //TODO here
 
             ObjectModel comp = new ObjectModel();
 

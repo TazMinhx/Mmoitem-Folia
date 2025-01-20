@@ -1,6 +1,5 @@
 package net.Indyuce.mmoitems.stat.component.type;
 
-import io.lumine.mythic.lib.api.item.NBTItem;
 import io.lumine.mythic.lib.gson.JsonElement;
 import net.Indyuce.mmoitems.api.item.build.MMOItemBuilder;
 import net.Indyuce.mmoitems.stat.annotation.TerminalComponentException;
@@ -17,7 +16,6 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
 import java.util.List;
-import java.util.function.BiFunction;
 import java.util.function.Function;
 
 public abstract class ComponentType<M extends Model<C>, C extends StatComponent> {
@@ -60,8 +58,6 @@ public abstract class ComponentType<M extends Model<C>, C extends StatComponent>
     private List<String> actionLoreTags = Arrays.asList("Left click to change this value.", "Right click to reset this value.");
 
     public boolean isTerminal() {
-
-        BiFunction<NBTItem, String, String> test = NBTItem::getString;
         return terminal;
     }
 

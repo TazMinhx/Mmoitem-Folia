@@ -28,8 +28,6 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.logging.Level;
-
 /**
  * The only not directly mapped stat.
  */
@@ -61,7 +59,6 @@ public class SoundStat extends ItemStat<ObjectComponent> {
     }
 
     private static final SyntaxAdapter LEGACY_SYNTAX = new SyntaxAdapter("sounds", (template, object) -> {
-        MMOItems.plugin.getLogger().log(Level.INFO, "got: " + object.toString());
         Validate.isTrue(object instanceof ConfigurationSection, "Expecting a config section");
         ConfigurationSection config = (ConfigurationSection) object;
 
