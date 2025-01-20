@@ -1,16 +1,17 @@
 package net.Indyuce.mmoitems.stat.yaml;
 
-import net.Indyuce.mmoitems.api.item.template.MMOItemTemplate;
+import io.lumine.mythic.lib.UtilityMethods;
+import net.Indyuce.mmoitems.api.item.template.ModelContainer;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.function.BiConsumer;
 
 public class SyntaxAdapter {
     private final String key;
-    private final BiConsumer<MMOItemTemplate, Object> adapter;
+    private final BiConsumer<ModelContainer, Object> adapter;
 
-    public SyntaxAdapter(String key, BiConsumer<MMOItemTemplate, Object> adapter) {
-        this.key = key;
+    public SyntaxAdapter(String key, BiConsumer<ModelContainer, Object> adapter) {
+        this.key = UtilityMethods.enumName(key);
         this.adapter = adapter;
     }
 
@@ -18,7 +19,7 @@ public class SyntaxAdapter {
         return key;
     }
 
-    public void adapt(@NotNull MMOItemTemplate template, @NotNull Object obj) {
+    public void adapt(@NotNull ModelContainer template, @NotNull Object obj) {
         adapter.accept(template, obj);
     }
 }

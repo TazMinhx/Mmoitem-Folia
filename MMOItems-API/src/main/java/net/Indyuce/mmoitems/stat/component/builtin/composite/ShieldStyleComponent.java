@@ -17,7 +17,7 @@ import java.util.function.BiConsumer;
 
 public class ShieldStyleComponent extends ObjectComponent {
     private StringComponent baseColor;
-    private ArrayComponent<ShieldPatternComponent> layers;
+    private ArrayComponent<ShieldLayerComponent> layers;
 
     private static final String BASE_COLOR = "Color";
     private static final String LAYERS = "Layers";
@@ -46,19 +46,19 @@ public class ShieldStyleComponent extends ObjectComponent {
         return baseColor == null ? null : DyeColor.valueOf(baseColor.getValue());
     }
 
-    public void setLayers(@Nullable ArrayComponent<ShieldPatternComponent> layers) {
+    public void setLayers(@Nullable ArrayComponent<ShieldLayerComponent> layers) {
         this.layers = layers;
     }
 
     @Nullable
-    public ArrayComponent<ShieldPatternComponent> getLayers() {
+    public ArrayComponent<ShieldLayerComponent> getLayers() {
         return layers;
     }
 
     @NotNull
     public List<Pattern> patternsToBukkit() {
         List<Pattern> list = new ArrayList<>();
-        if (layers != null) for (ShieldPatternComponent layer : layers.asList())
+        if (layers != null) for (ShieldLayerComponent layer : layers.asList())
             try {
                 list.add(layer.toBukkit());
             } catch (NullPointerException exception) {
@@ -70,7 +70,7 @@ public class ShieldStyleComponent extends ObjectComponent {
     public void patternsFromBukkit(List<Pattern> patterns) {
         this.layers = new ArrayComponent<>();
         for (Pattern pattern : patterns)
-            this.layers.asList().add(new ShieldPatternComponent(pattern));
+            this.layers.asList().add(new ShieldLayerComponent(pattern));
     }
 
     //endregion
@@ -84,7 +84,7 @@ public class ShieldStyleComponent extends ObjectComponent {
                 baseColor = (StringComponent) component;
                 return;
             case LAYERS:
-                layers = (ArrayComponent<ShieldPatternComponent>) component;
+                layers = (ArrayComponent<ShieldLayerComponent>) component;
                 return;
             default:
                 throw new InvalidComponentKeyException(this, key);

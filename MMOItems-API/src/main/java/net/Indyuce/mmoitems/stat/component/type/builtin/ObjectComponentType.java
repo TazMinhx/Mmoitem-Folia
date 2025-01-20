@@ -23,6 +23,8 @@ import java.util.function.Supplier;
 
 public class ObjectComponentType extends ComponentType<ObjectModel, ObjectComponent> {
     private final Map<String, ComponentType<?, ?>> fields = new LinkedHashMap<>();
+
+    @BackwardsCompatibility(version = "7.0")
     private final Map<String, String> legacyConfigKeys = new HashMap<>();
 
     @NotNull

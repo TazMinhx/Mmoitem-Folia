@@ -13,25 +13,25 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.function.BiConsumer;
 
-public class ShieldPatternComponent extends ObjectComponent {
+public class ShieldLayerComponent extends ObjectComponent {
     private StringComponent dyeColor;
     private StringComponent patternType;
 
     private static final String DYE_COLOR = "Color";
     private static final String PATTERN_TYPE = "Pattern";
 
-    public ShieldPatternComponent() {
+    public ShieldLayerComponent() {
         // Empty constructor
     }
 
     //region API
 
-    public ShieldPatternComponent(@Nullable PatternType patternType, @Nullable DyeColor dyeColor) {
+    public ShieldLayerComponent(@Nullable PatternType patternType, @Nullable DyeColor dyeColor) {
         setDyeColor(dyeColor);
         setPatternType(patternType);
     }
 
-    public ShieldPatternComponent(@NotNull Pattern pattern) {
+    public ShieldLayerComponent(@NotNull Pattern pattern) {
         dyeColor = new StringComponent(pattern.getPattern().name());
         patternType = new StringComponent(pattern.getPattern().name());
     }
@@ -100,7 +100,7 @@ public class ShieldPatternComponent extends ObjectComponent {
 
     @Override
     public StatComponent clone() {
-        ShieldPatternComponent clone = new ShieldPatternComponent();
+        ShieldLayerComponent clone = new ShieldLayerComponent();
 
         clone.dyeColor = clone(dyeColor);
         clone.patternType = clone(patternType);

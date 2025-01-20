@@ -58,23 +58,23 @@ public class RestoreFood extends DoubleStat implements PlayerConsumable {
     }
 
     @BackwardsCompatibility(version = "6.7ish")
-    public static final SyntaxAdapter ALTERNATE_SYNTAX = new SyntaxAdapter("restore", (template, obj) -> {
+    public static final SyntaxAdapter ALTERNATE_SYNTAX = new SyntaxAdapter("restore", (container, obj) -> {
         Validate.isTrue(obj instanceof ConfigurationSection, "Not a configuration section");
         ConfigurationSection config = (ConfigurationSection) obj;
 
         Object configObject = config.get("food");
-        if (configObject != null) readModelFromConfig(ItemStats.RESTORE_FOOD, template, configObject);
+        if (configObject != null) readModelFromConfig(ItemStats.RESTORE_FOOD, container, configObject);
 
         configObject = config.get("health");
-        if (configObject != null) readModelFromConfig(ItemStats.RESTORE_HEALTH, template, configObject);
+        if (configObject != null) readModelFromConfig(ItemStats.RESTORE_HEALTH, container, configObject);
 
         configObject = config.get("mana");
-        if (configObject != null) readModelFromConfig(ItemStats.RESTORE_FOOD, template, configObject);
+        if (configObject != null) readModelFromConfig(ItemStats.RESTORE_FOOD, container, configObject);
 
         configObject = config.get("saturation");
-        if (configObject != null) readModelFromConfig(ItemStats.RESTORE_FOOD, template, configObject);
+        if (configObject != null) readModelFromConfig(ItemStats.RESTORE_FOOD, container, configObject);
 
         configObject = config.get("stamina");
-        if (configObject != null) readModelFromConfig(ItemStats.RESTORE_STAMINA, template, configObject);
+        if (configObject != null) readModelFromConfig(ItemStats.RESTORE_STAMINA, container, configObject);
     });
 }

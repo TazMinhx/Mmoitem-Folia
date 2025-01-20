@@ -263,11 +263,11 @@ TALISMAN:
 WAND:
   display: STICK
   name: 'Wand'
-  modifier-source: RANGED_WEAPON
   disable-melee-attacks: true
   on-left-click: staff_default
   attack-cooldown-key: "staff"
   on-entity-interact: staff_special_attack # Special action when right-clicking entities
+  modifier-source: RANGED_WEAPON
 
 GREATBOW:
   display: BOW

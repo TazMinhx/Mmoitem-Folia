@@ -58,7 +58,7 @@ public class SoundStat extends ItemStat<ObjectComponent> {
         registerAlternateYAMLSyntax(LEGACY_SYNTAX);
     }
 
-    private static final SyntaxAdapter LEGACY_SYNTAX = new SyntaxAdapter("sounds", (template, object) -> {
+    private static final SyntaxAdapter LEGACY_SYNTAX = new SyntaxAdapter("sounds", (container, object) -> {
         Validate.isTrue(object instanceof ConfigurationSection, "Expecting a config section");
         ConfigurationSection config = (ConfigurationSection) object;
 
@@ -70,7 +70,7 @@ public class SoundStat extends ItemStat<ObjectComponent> {
             String statId = String.format("MMOITEMS_SOUND_%s", sound.name());
             ItemStat<ObjectComponent> soundStat = (ItemStat<ObjectComponent>) MMOItems.plugin.getStats().get(statId);
             Validate.notNull(soundStat, String.format("Could not find sound stat with ID '%s'", statId));
-            template.getModels().put(soundStat, soundStat.getComponentType().fromConfig(configObject));
+            container.setModel(soundStat, soundStat.getComponentType().fromConfig(configObject));
         }
     });
 

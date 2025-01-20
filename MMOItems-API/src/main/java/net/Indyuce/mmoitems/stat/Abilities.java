@@ -39,11 +39,11 @@ public class Abilities extends ItemStat<ArrayComponent<AbilityComponent>> {
                         .name("Trigger").build())
 
                 .addField("Modifiers", MapComponentType.mapOf(NumberComponentType.decimal().build())
-                        .validateKeys(str -> !str.equals("mode") && !str.equals("type")) // Backwards compatibility
+                        .validateConfigKeys(str -> !str.equals("mode") && !str.equals("type")) // Syntax backwards compatibility
                         .name("Ability Modifiers")
                         .icon(Material.BLAZE_POWDER)
                         .trimdesc("Edit cooldown, mana usage, damage dealt, duration... or any other numerical parameter of your skill.")
-                        .flattened(true)
+                        .flattened(true) // Syntax backwards compatibility
                         .build())
 
                 .icon(Material.FIRE_CHARGE)

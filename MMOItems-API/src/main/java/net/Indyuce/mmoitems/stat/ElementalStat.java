@@ -5,6 +5,7 @@ import io.lumine.mythic.lib.util.annotation.BackwardsCompatibility;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.util.NumericStatFormula;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
+import net.Indyuce.mmoitems.stat.component.builtin.NumberComponent;
 import net.Indyuce.mmoitems.stat.component.model.builtin.NumberModel;
 import net.Indyuce.mmoitems.stat.type.DoubleStat;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
@@ -35,7 +36,7 @@ public class ElementalStat extends DoubleStat {
     }
 
     @BackwardsCompatibility(version = "7.0")
-    public static final SyntaxAdapter ALTERNATE_SYNTAX = new SyntaxAdapter("element", (template, obj) -> {
+    public static final SyntaxAdapter ALTERNATE_SYNTAX = new SyntaxAdapter("element", (container, obj) -> {
         Validate.isTrue(obj instanceof ConfigurationSection, "Not a configuration section");
 
         ConfigurationSection config = (ConfigurationSection) obj;
@@ -45,11 +46,11 @@ public class ElementalStat extends DoubleStat {
                 if (!config.contains(path)) continue;
 
                 String statId = statType.getConcatenatedTagPath(element); //
-                ItemStat<?> stat = MMOItems.plugin.getStats().get(statId);
+                ItemStat<NumberComponent> stat = (ItemStat<NumberComponent>) MMOItems.plugin.getStats().get(statId);
                 Validate.notNull(stat, "Could not find elemental stat with ID '" + statId + "'");
 
                 NumberModel model = new NumberModel(new NumericStatFormula(config.get(path)));
-                template.getModels().put(stat, model);
+                container.setModel(stat, model);
             }
     });
 

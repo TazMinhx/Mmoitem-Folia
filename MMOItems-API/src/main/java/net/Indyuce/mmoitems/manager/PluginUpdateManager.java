@@ -16,6 +16,7 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import java.io.File;
 import java.io.IOException;
 import java.util.*;
+import java.util.function.BiConsumer;
 import java.util.logging.Level;
 
 public class PluginUpdateManager {
@@ -288,4 +289,28 @@ public class PluginUpdateManager {
 		}
 	}
 
+	/**
+	 * @deprecated Not tested
+	 */
+	@Deprecated
+    private static void forEachStatSyntaxBlock(BiConsumer<ConfigurationSection, String> action) {
+
+        // For all types
+        for (Type type : MMOItems.plugin.getTypes().getAll()) {
+            ConfigFile typeConfigFile = type.getConfigFile();
+
+            // For all items in that type
+            for (String itemId : typeConfigFile.getConfig().getKeys(false)) {
+                ConfigurationSection itemConfig = typeConfigFile.getConfig().getConfigurationSection(itemId + ".base");
+                if (itemConfig == null) continue;
+
+                // For all stat block in that item
+                for (String key : itemConfig.getKeys(false)) {
+                    action.accept(itemConfig, key);
+                }
+            }
+        }
+
+		//TODO check modifiers as well
+    }
 }

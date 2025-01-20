@@ -2,6 +2,7 @@ package net.Indyuce.mmoitems.stat.component.type.builtin;
 
 import io.lumine.mythic.lib.gson.JsonArray;
 import io.lumine.mythic.lib.gson.JsonElement;
+import io.lumine.mythic.lib.util.annotation.BackwardsCompatibility;
 import net.Indyuce.mmoitems.api.item.build.MMOItemBuilder;
 import net.Indyuce.mmoitems.stat.component.LoreWrapper;
 import net.Indyuce.mmoitems.stat.component.StatComponent;
@@ -17,6 +18,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.function.Predicate;
 
 public class ArrayComponentType<C extends StatComponent> extends ComponentType<ArrayModel<C>, ArrayComponent<C>> {
 
@@ -30,6 +32,13 @@ public class ArrayComponentType<C extends StatComponent> extends ComponentType<A
     private boolean fullUiDisplay;
 
     private MergeMethod mergeMethod = MergeMethod.APPEND;
+
+    /**
+     * Ignores some keys in the configuration section. This helps
+     * when parsing flattened subcomponents.
+     */
+    @BackwardsCompatibility(version = "7.0")
+    private Predicate<String> keyValidator;
 
     /**
      *
@@ -88,6 +97,10 @@ public class ArrayComponentType<C extends StatComponent> extends ComponentType<A
             ArrayModel<C> model = new ArrayModel<>();
 
             for (String key : ((ConfigurationSection) object).getKeys(false)) {
+
+                // Validate key
+                if (keyValidator != null && !keyValidator.test(key)) continue;
+
                 Object value = ((ConfigurationSection) object).get(key);
                 Validate.notNull(value, "Null value while constructing array model");
                 model.getKeyedModels().add(Pair.of(key, subtype.fromConfig(value)));
@@ -202,6 +215,11 @@ public class ArrayComponentType<C extends StatComponent> extends ComponentType<A
 
         public <M extends Model<C>> Builder of(@NotNull ComponentType<M, C> subtype) {
             ArrayComponentType.this.subtype = subtype;
+            return this;
+        }
+
+        public Builder validateConfigKeys(Predicate<String> keyValidator) {
+            ArrayComponentType.this.keyValidator = keyValidator;
             return this;
         }
 

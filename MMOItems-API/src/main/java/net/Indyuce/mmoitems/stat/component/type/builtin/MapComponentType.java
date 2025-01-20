@@ -2,6 +2,7 @@ package net.Indyuce.mmoitems.stat.component.type.builtin;
 
 import io.lumine.mythic.lib.gson.JsonElement;
 import io.lumine.mythic.lib.gson.JsonObject;
+import io.lumine.mythic.lib.util.annotation.BackwardsCompatibility;
 import net.Indyuce.mmoitems.api.item.build.MMOItemBuilder;
 import net.Indyuce.mmoitems.stat.component.LoreWrapper;
 import net.Indyuce.mmoitems.stat.component.StatComponent;
@@ -31,6 +32,11 @@ public class MapComponentType<C extends StatComponent> extends ComponentType<Map
      */
     private ComponentType<?, C> subtype;
 
+    /**
+     * Ignores some keys in the configuration section. This helps
+     * when parsing flattened subcomponents.
+     */
+    @BackwardsCompatibility(version = "7.0")
     private Predicate<String> keyValidator;
 
     private MergeMethod mergeMethod = MergeMethod.MERGE_EACH;
@@ -166,7 +172,7 @@ public class MapComponentType<C extends StatComponent> extends ComponentType<Map
             return this;
         }
 
-        public Builder validateKeys(Predicate<String> keyValidator) {
+        public Builder validateConfigKeys(Predicate<String> keyValidator) {
             MapComponentType.this.keyValidator = keyValidator;
             return this;
         }

@@ -19,6 +19,7 @@ import net.Indyuce.mmoitems.stat.component.type.ComponentType;
 import net.Indyuce.mmoitems.util.HintedString;
 import net.Indyuce.mmoitems.util.MMOUtils;
 import org.apache.commons.lang.Validate;
+import org.bukkit.DyeColor;
 import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.enchantments.Enchantment;
@@ -139,11 +140,11 @@ public class StringComponentType extends ComponentType<StringModel, StringCompon
 
     //region Build
 
-    public static StringComponentType.Builder init() {
+    public static Builder init() {
         return new StringComponentType().new Builder();
     }
 
-    public static StringComponentType.Builder skillHandler() {
+    public static Builder skillHandler() {
         return new StringComponentType().new Builder().adaptor(input -> {
             input = UtilityMethods.enumName(input);
             MythicLib.plugin.getSkills().getHandlerOrThrow(input); // Validate
@@ -152,7 +153,7 @@ public class StringComponentType extends ComponentType<StringModel, StringCompon
         // TODO Add an option to provide a list of possible skill handlers? list might be long af
     }
 
-    public static <M> StringComponentType.Builder fromEnum(@NotNull Function<String, M> valueSupplier, @NotNull Lazy<List<HintedString>> valuesSupplier) {
+    public static <M> Builder fromEnum(@NotNull Function<String, M> valueSupplier, @NotNull Lazy<List<HintedString>> valuesSupplier) {
 
         return new StringComponentType().new Builder().adaptor(input -> {
             input = UtilityMethods.enumName(input);
@@ -163,8 +164,8 @@ public class StringComponentType extends ComponentType<StringModel, StringCompon
 
     private static final Lazy<List<HintedString>> PARTICLE_NAMES = Lazy.of(() -> Arrays.stream(Particle.values()).map(tt -> new HintedString(tt.name())).collect(Collectors.toList()));
 
-    public static StringComponentType.Builder particleEnum() {
-        StringComponentType.Builder builder = fromEnum(Particle::valueOf, PARTICLE_NAMES);
+    public static Builder particleEnum() {
+        Builder builder = fromEnum(Particle::valueOf, PARTICLE_NAMES);
 
         builder.icon(Material.BLAZE_POWDER).name("Particle").trimdesc("The particle being spawned, such as FLAME, SMOKE...");
 
@@ -173,13 +174,13 @@ public class StringComponentType extends ComponentType<StringModel, StringCompon
 
     private static final Lazy<List<HintedString>> TRIGGER_TYPE_NAMES = Lazy.of(() -> TriggerType.values().stream().map(tt -> new HintedString(tt.name())).collect(Collectors.toList()));
 
-    public static StringComponentType.Builder triggerType() {
+    public static Builder triggerType() {
         return fromEnum(TriggerType::valueOf, TRIGGER_TYPE_NAMES);
     }
 
     private static final Lazy<List<HintedString>> ENCHANT_NAMES = Lazy.of(() -> Arrays.stream(PotionEffectType.values()).map(eff -> new HintedString(eff.getName())).collect(Collectors.toList()));
 
-    public static StringComponentType.Builder enchant() {
+    public static Builder enchant() {
         return new StringComponentType().new Builder().adaptor(input -> {
             Enchantment found = Enchants.getEnchant(input);
             if (found == null)
@@ -196,18 +197,24 @@ public class StringComponentType extends ComponentType<StringModel, StringCompon
 
     private static final Lazy<List<HintedString>> POTION_EFECT_TYPE_NAMES = Lazy.of(() -> Arrays.stream(PotionEffectType.values()).map(eff -> new HintedString(eff.getName())).collect(Collectors.toList()));
 
-    public static StringComponentType.Builder potionEffectType() {
+    public static Builder potionEffectType() {
         return fromEnum(MMOUtils::potionEffectTypeValueOf, POTION_EFECT_TYPE_NAMES);
     }
 
-    public static StringComponentType.Builder uuid() {
+    private static final Lazy<List<HintedString>> DYE_COLOR_NAMES = Lazy.of(() -> Arrays.stream(DyeColor.values()).map(tt -> new HintedString(tt.name())).collect(Collectors.toList()));
+
+    public static Builder dyeColor() {
+        return fromEnum(DyeColor::valueOf, DYE_COLOR_NAMES);
+    }
+
+    public static Builder uuid() {
         return new StringComponentType().new Builder().adaptor(input -> {
             UUID.fromString(input);
             return input;
         });
     }
 
-    public static StringComponentType.Builder itemType() {
+    public static Builder itemType() {
         return new StringComponentType().new Builder().adaptor(input -> {
             input = UtilityMethods.enumName(input);
             if (MMOItems.plugin.getTypes().get(input) == null)
@@ -222,7 +229,7 @@ public class StringComponentType extends ComponentType<StringModel, StringCompon
         });
     }
 
-    public static StringComponentType.Builder itemTier() {
+    public static Builder itemTier() {
         return new StringComponentType().new Builder().adaptor(input -> {
             input = UtilityMethods.enumName(input);
             if (MMOItems.plugin.getTiers().get(input) == null)
@@ -237,7 +244,7 @@ public class StringComponentType extends ComponentType<StringModel, StringCompon
         });
     }
 
-    public static StringComponentType.Builder itemSet() {
+    public static Builder itemSet() {
         return new StringComponentType().new Builder().adaptor(input -> {
             input = UtilityMethods.enumName(input);
             if (MMOItems.plugin.getSets().get(input) == null)
@@ -252,11 +259,11 @@ public class StringComponentType extends ComponentType<StringModel, StringCompon
         });
     }
 
-    public static StringComponentType.Builder withChoices(@NotNull HintedString... candidates) {
+    public static Builder withChoices(@NotNull HintedString... candidates) {
         return withChoices(Arrays.asList(candidates));
     }
 
-    public static StringComponentType.Builder withChoices(@NotNull List<HintedString> candidates) {
+    public static Builder withChoices(@NotNull List<HintedString> candidates) {
         return new StringComponentType().new Builder().adaptor(input -> {
             // Upper case always? Might be made an option later
             input = UtilityMethods.enumName(input);

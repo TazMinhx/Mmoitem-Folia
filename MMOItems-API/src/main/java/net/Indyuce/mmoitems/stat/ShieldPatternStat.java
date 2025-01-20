@@ -4,6 +4,7 @@ import io.lumine.mythic.lib.util.Lazy;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
+import net.Indyuce.mmoitems.stat.component.builtin.composite.ShieldLayerComponent;
 import net.Indyuce.mmoitems.stat.component.builtin.composite.ShieldStyleComponent;
 import net.Indyuce.mmoitems.stat.component.type.ComponentType;
 import net.Indyuce.mmoitems.stat.component.type.builtin.ArrayComponentType;
@@ -35,23 +36,27 @@ public class ShieldPatternStat extends ItemStat<ShieldStyleComponent> {
         super("SHIELD_PATTERN", null);
 
         ComponentType<?, ?> layerComponentType = ObjectComponentType.init()
+                .implementation(ShieldLayerComponent::new)
                 .addField("Pattern", StringComponentType.fromEnum(PatternType::valueOf, PATTERN_TYPE_NAMES).build())
-                .addField("Color", ObjectComponentType.color().build())
+                .addField("Color", StringComponentType.dyeColor().build())
                 .inputable(true)
                 .build();
 
         setComponentType(ObjectComponentType.init()
-                .addField("Color", ObjectComponentType.color()
+                .implementation(ShieldStyleComponent::new)
+
+                .addField("Color", StringComponentType.dyeColor()
                         .icon(Material.RED_WOOL)
                         .name("Base Color")
                         .trimdesc("The base/background color of your shield.")
                         .build())
 
                 .addField("Layers", ArrayComponentType.arrayOf(layerComponentType)
+                        .validateConfigKeys(key -> !key.equals("color")) // Syntax backwards compatibility
                         .icon(Material.SHIELD)
                         .name("Layers")
                         .trimdesc("Edit pattern layers here")
-                        .flattened(true)
+                        .flattened(true) // Syntax backwards compatibility
                         .build())
 
                 .icon(Material.SHIELD)
@@ -63,34 +68,7 @@ public class ShieldPatternStat extends ItemStat<ShieldStyleComponent> {
         setItemMetaSaved(true);
 
         setCompatibleMaterials(Material.SHIELD);
-
     }
-
-    /*
-        // TODO need a YAML syntax adapter. layers are at the same level as color, as if array 'Layers' did not exist
-    @Override
-    public ShieldPatternData whenInitialized(Object object) {
-        Validate.isTrue(object instanceof ConfigurationSection, "Must specify a config section");
-        ConfigurationSection config = (ConfigurationSection) object;
-
-        ShieldPatternData shieldPattern = new ShieldPatternData(
-                config.contains("color") ? DyeColor.valueOf(config.getString("color").toUpperCase().replace("-", "_").replace(" ", "_")) : null);
-
-        // Apply patterns
-        for (String key : config.getKeys(false))
-            if (!key.equalsIgnoreCase("color")) {
-                String format = config.getString(key + ".pattern").toUpperCase().replace("-", "_").replace(" ", "_");
-                PatternType type = PatternType.valueOf(format);
-
-                format = config.getString(key + ".color").toUpperCase().replace("-", "_").replace(" ", "_");
-                DyeColor color = DyeColor.valueOf(format);
-
-                shieldPattern.add(new Pattern(color, type));
-            }
-
-        return shieldPattern;
-    }
-    */
 
     @Override
     public void write(ItemStackBuilder builder, @NotNull ShieldStyleComponent component) {

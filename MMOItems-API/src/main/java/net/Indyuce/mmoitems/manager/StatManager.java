@@ -10,8 +10,7 @@ import net.Indyuce.mmoitems.StatCategories;
 import net.Indyuce.mmoitems.api.ConfigFile;
 import net.Indyuce.mmoitems.api.CustomSound;
 import net.Indyuce.mmoitems.api.Type;
-import net.Indyuce.mmoitems.api.item.mmoitem.MMOItem;
-import net.Indyuce.mmoitems.api.item.template.MMOItemTemplate;
+import net.Indyuce.mmoitems.api.item.template.ModelContainer;
 import net.Indyuce.mmoitems.stat.ElementalStat;
 import net.Indyuce.mmoitems.stat.SoundStat;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
@@ -35,8 +34,6 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Modifier;
 import java.util.*;
 import java.util.function.Consumer;
-import java.util.function.Function;
-import java.util.function.Supplier;
 import java.util.logging.Level;
 
 public class StatManager {
@@ -161,12 +158,12 @@ public class StatManager {
     }
 
     @BackwardsCompatibility(version = "6.10.1")
-    public boolean checkAlternateYAMLSyntax(@NotNull MMOItemTemplate template,
+    public boolean checkAlternateYAMLSyntax(@NotNull ModelContainer container,
                                             @NotNull String configKey,
                                             @NotNull Object syntaxBlock) {
-        final SyntaxAdapter adapter = yamlSyntaxAdapters.get(UtilityMethods.enumName(configKey).toLowerCase()); // Snake case
+        final SyntaxAdapter adapter = yamlSyntaxAdapters.get(UtilityMethods.enumName(configKey));
         final boolean result = adapter != null;
-        if (result) adapter.adapt(template, syntaxBlock);
+        if (result) adapter.adapt(container, syntaxBlock);
         return result;
     }
 

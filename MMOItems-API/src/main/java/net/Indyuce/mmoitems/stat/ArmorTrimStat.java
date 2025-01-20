@@ -1,5 +1,7 @@
 package net.Indyuce.mmoitems.stat;
 
+import io.lumine.mythic.lib.util.annotation.BackwardsCompatibility;
+import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
@@ -7,9 +9,13 @@ import net.Indyuce.mmoitems.stat.annotation.VersionDependant;
 import net.Indyuce.mmoitems.stat.component.builtin.ObjectComponent;
 import net.Indyuce.mmoitems.stat.component.builtin.ObjectComponentImpl;
 import net.Indyuce.mmoitems.stat.component.builtin.StringComponent;
+import net.Indyuce.mmoitems.stat.component.model.builtin.ObjectModel;
+import net.Indyuce.mmoitems.stat.component.model.builtin.StringModel;
+import net.Indyuce.mmoitems.stat.component.type.ComponentType;
 import net.Indyuce.mmoitems.stat.component.type.builtin.ObjectComponentType;
 import net.Indyuce.mmoitems.stat.component.type.builtin.StringComponentType;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
+import net.Indyuce.mmoitems.stat.yaml.SyntaxAdapter;
 import net.Indyuce.mmoitems.util.HintedString;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -63,8 +69,32 @@ public class ArmorTrimStat extends ItemStat<ObjectComponent> {
                 .trimdesc("Options for armor trim.")
                 .build());
 
-        // TODO syntax adapter from 'trim-material' and 'trim-pattern' instead. syntax of pre-MI7
+        // Support for older YML syntaxes
+        registerAlternateYAMLSyntax(LEGACY_SYNTAX_MATERIAL);
+        registerAlternateYAMLSyntax(LEGACY_SYNTAX_PATTERN);
     }
+
+    @BackwardsCompatibility(version = "7.0")
+    private static final SyntaxAdapter LEGACY_SYNTAX_PATTERN = new SyntaxAdapter("trim-pattern", (container, object) -> {
+
+        ObjectModel model = container.getModel(ItemStats.ARMOR_TRIM);
+        if (model == null) container.setModel(ItemStats.ARMOR_TRIM, model = new ObjectModel());
+
+        ComponentType<StringModel, StringComponent> patternComponentType = ItemStats.ARMOR_TRIM.getComponentType().getChildType("Pattern");
+        StringModel submodel = patternComponentType.fromConfig(object);
+        model.getModels().put("Pattern", submodel);
+    });
+
+    @BackwardsCompatibility(version = "7.0")
+    private static final SyntaxAdapter LEGACY_SYNTAX_MATERIAL = new SyntaxAdapter("trim-material", (container, object) -> {
+
+        ObjectModel model = container.getModel(ItemStats.ARMOR_TRIM);
+        if (model == null) container.setModel(ItemStats.ARMOR_TRIM, model = new ObjectModel());
+
+        ComponentType<StringModel, StringComponent> materialComponentType = ItemStats.ARMOR_TRIM.getComponentType().getChildType("Material");
+        StringModel submodel = materialComponentType.fromConfig(object);
+        model.getModels().put("Material", submodel);
+    });
 
     @Nullable
     @Override

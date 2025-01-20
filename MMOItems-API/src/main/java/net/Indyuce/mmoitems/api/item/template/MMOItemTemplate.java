@@ -14,6 +14,7 @@ import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.Indyuce.mmoitems.api.player.RPGPlayer;
 import net.Indyuce.mmoitems.api.util.NumericStatFormula;
 import net.Indyuce.mmoitems.api.util.message.FFPMMOItems;
+import net.Indyuce.mmoitems.stat.component.StatComponent;
 import net.Indyuce.mmoitems.stat.component.model.Model;
 import net.Indyuce.mmoitems.stat.component.type.builtin.VoidComponentType;
 import net.Indyuce.mmoitems.stat.data.random.RandomStatData;
@@ -28,10 +29,9 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.logging.Level;
 
-public class MMOItemTemplate implements ItemReference, PreloadedObject {
+public class MMOItemTemplate implements ItemReference, PreloadedObject, ModelContainer {
     private final Type type;
     private final String id;
     private final int revId;
@@ -44,8 +44,6 @@ public class MMOItemTemplate implements ItemReference, PreloadedObject {
     @Nullable
     private ModifierNode modifierGroup;
     private final Set<TemplateOption> options = new HashSet<>();
-
-    public static final AtomicBoolean TEST = new AtomicBoolean(true);
 
     private final PostLoadAction postLoadAction = new PostLoadAction(config -> {
         FriendlyFeedbackProvider ffp = new FriendlyFeedbackProvider(FFPMMOItems.get());
@@ -79,10 +77,11 @@ public class MMOItemTemplate implements ItemReference, PreloadedObject {
             try {
                 final String id = UtilityMethods.enumName(key);
                 final ItemStat<?> stat = MMOItems.plugin.getStats().get(id);
+                Object configObject = config.get("base." + key);
 
                 // [BACKWARDS COMPATIBILITY] Check for a block with alternative syntax
                 if (stat == null) {
-                    boolean alternativeSyntax = MMOItems.plugin.getStats().checkAlternateYAMLSyntax(MMOItemTemplate.this, key, config.get("base." + key));
+                    boolean alternativeSyntax = MMOItems.plugin.getStats().checkAlternateYAMLSyntax(MMOItemTemplate.this, key, configObject);
                     if (alternativeSyntax) continue;
                     throw new RuntimeException(String.format("Could not find stat with ID '%s'", id));
                 }
@@ -91,21 +90,23 @@ public class MMOItemTemplate implements ItemReference, PreloadedObject {
                 if (stat.getComponentType() instanceof VoidComponentType) continue;
 
                 // Load a model
-                Model<?> model = stat.getComponentType().fromConfig(config.get("base." + key));
+                Model<?> model = stat.getComponentType().fromConfig(configObject);
                 models.put(stat, model);
 
             } catch (RuntimeException exception) {
 
                 // Log
                 ffp.log(FriendlyFeedbackCategory.INFORMATION, "Could not load base item data '$f{0}$b': {1}", key, exception.getMessage());
-                MMOItems.plugin.getLogger().log(Level.INFO, "Could not load base item data '" + key + "'");
-                exception.printStackTrace();
+
+                // TODO Remove Debug Code!!!
+                if (!exception.getMessage().startsWith("Could not find stat")) {
+                    MMOItems.plugin.getLogger().log(Level.INFO, "Could not load base item data '" + key + "'");
+                    exception.printStackTrace();
+                }
             }
 
         // Print all failures
         ffp.sendTo(FriendlyFeedbackCategory.INFORMATION, MMOItems.getConsole());
-
-        TEST.set(false);
     });
 
     /**
@@ -152,6 +153,17 @@ public class MMOItemTemplate implements ItemReference, PreloadedObject {
     @NotNull
     public Map<ItemStat<?>, Model<?>> getModels() {
         return models;
+    }
+
+    @Override
+    public <C extends StatComponent> void setModel(@NotNull ItemStat<C> stat, @NotNull Model<C> model) {
+        models.put(stat, model);
+    }
+
+    @Nullable
+    @Override
+    public <C extends StatComponent, M extends Model<C>> M getModel(@NotNull ItemStat<C> stat) {
+        return (M) models.get(stat);
     }
 
     @Nullable

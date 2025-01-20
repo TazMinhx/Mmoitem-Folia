@@ -5,6 +5,7 @@ import io.lumine.mythic.lib.util.PostLoadAction;
 import io.lumine.mythic.lib.util.PreloadedObject;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.item.build.MMOItemBuilder;
+import net.Indyuce.mmoitems.stat.component.StatComponent;
 import net.Indyuce.mmoitems.stat.component.model.Model;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
 import org.apache.commons.lang.Validate;
@@ -22,7 +23,7 @@ import java.util.logging.Level;
  *
  * @author Jules
  */
-public class ModifierNode implements PreloadedObject {
+public class ModifierNode implements PreloadedObject, ModelContainer {
     private final String id;
     private final double chance, weight;
     private final int min, max;
@@ -65,9 +66,17 @@ public class ModifierNode implements PreloadedObject {
             try {
                 final String statId = UtilityMethods.enumName(key);
                 final ItemStat<?> stat = MMOItems.plugin.getStats().get(statId);
+                final Object configObject = statSection.get(key);
+
+                // [BACKWARDS COMPATIBILITY] Check for a block with alternative syntax
+                if (stat == null) {
+                    boolean alternativeSyntax = MMOItems.plugin.getStats().checkAlternateYAMLSyntax(ModifierNode.this, key, configObject);
+                    if (alternativeSyntax) continue;
+                    throw new RuntimeException(String.format("Could not find stat with ID '%s'", statId));
+                }
 
                 Validate.notNull(stat, "Could not find stat with ID '" + statId + "'");
-                ModifierNode.this.models.put(stat, stat.getComponentType().fromConfig(statSection.get(key)));
+                ModifierNode.this.models.put(stat, stat.getComponentType().fromConfig(configObject));
             } catch (IllegalArgumentException exception) {
                 MMOItems.plugin.getLogger().log(Level.SEVERE, "An error occurred while trying to load modifier node " + getId() + ": " + exception.getMessage());
             }
@@ -158,6 +167,17 @@ public class ModifierNode implements PreloadedObject {
     @NotNull
     public Map<ItemStat<?>, Model<?>> getModels() {
         return models;
+    }
+
+    @Override
+    public <C extends StatComponent> void setModel(@NotNull ItemStat<C> stat, @NotNull Model<C> model) {
+        models.put(stat, model);
+    }
+
+    @Nullable
+    @Override
+    public <C extends StatComponent, M extends Model<C>> M getModel(@NotNull ItemStat<C> stat) {
+        return (M) models.get(stat);
     }
 
     @Nullable

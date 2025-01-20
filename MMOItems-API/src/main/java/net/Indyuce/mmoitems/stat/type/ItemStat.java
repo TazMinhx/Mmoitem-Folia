@@ -11,6 +11,7 @@ import net.Indyuce.mmoitems.api.Type;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.api.item.template.MMOItemTemplate;
+import net.Indyuce.mmoitems.api.item.template.ModelContainer;
 import net.Indyuce.mmoitems.stat.annotation.VersionDependant;
 import net.Indyuce.mmoitems.stat.category.StatCategory;
 import net.Indyuce.mmoitems.stat.component.StatComponent;
@@ -493,8 +494,8 @@ public abstract class ItemStat<C extends StatComponent> {
     /**
      * @see SyntaxAdapter
      */
-    protected static void readModelFromConfig(@NotNull ItemStat<?> stat, @NotNull MMOItemTemplate template, @NotNull Object configObject) {
+    protected static void readModelFromConfig(@NotNull ItemStat<?> stat, @NotNull ModelContainer container, @NotNull Object configObject) {
         Model<?> model = stat.getComponentType().fromConfig(configObject);
-        if (model != null) template.getModels().put(stat, model);
+        if (model != null) container.setModel((ItemStat) stat, model);
     }
 }
