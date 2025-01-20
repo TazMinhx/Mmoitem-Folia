@@ -55,13 +55,17 @@ public class TypeBrowser extends PluginInventory {
             Type currentType = itemTypes.get(j);
 
             // Get number of items
+            int maxStackSize = MythicLib.plugin.getVersion().isAbove(1, 20, 5) ? 99 : 64;
             int items = MMOItems.plugin.getTemplates().getTemplates(currentType).size();
 
             // Display how many items are in the type
             final ItemStack item = currentType.getItem();
-            item.setAmount(Math.max(1, Math.min(64, items)));
+            item.setAmount(Math.max(1, Math.min(maxStackSize, items)));
             ItemMeta meta = item.getItemMeta();
-            if (MythicLib.plugin.getVersion().isAbove(1, 20, 5)) VersionUtils.addEmptyAttributeModifier(meta);
+            if (MythicLib.plugin.getVersion().isAbove(1, 20, 5)) {
+                VersionUtils.addEmptyAttributeModifier(meta);
+                meta.setMaxStackSize(maxStackSize);
+            }
             AdventureUtils.setDisplayName(meta, String.format("&a%s&8 (click to browse)", currentType.getName()));
             meta.addItemFlags(ItemFlag.values());
             List<String> lore = new ArrayList<>();

@@ -43,10 +43,10 @@ public class BrowserDisplayIDX extends IntegerStat {
 
             Double armorIDX = null;
             if (template.getType().getAvailableStats().contains(ItemStats.BROWSER_DISPLAY_IDX)) {
-                NumericStatFormula indexData = ((NumberModel) template.getModels().get(ItemStats.BROWSER_DISPLAY_IDX)).getFormula();
+                NumberModel indexData = (NumberModel) template.getModels().get(ItemStats.BROWSER_DISPLAY_IDX);
 
                 // Get value if it existed
-                if (indexData != null && indexData.getBase() != 0) { armorIDX = indexData.getBase(); }
+                if (indexData != null && indexData.getFormula().getBase() != 0) { armorIDX = indexData.getFormula().getBase(); }
             }
 
             // Get that map
