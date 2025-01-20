@@ -29,19 +29,35 @@ public class CommandComponent extends ObjectComponent {
 
     @Nullable
     public String getCommand() {
-        return command == null ? null : command.getValue();
+        return StringComponent.getValue(command);
+    }
+
+    public void setCommand(@Nullable String command) {
+        this.command = StringComponent.fromString(command);
     }
 
     public double getDelay() {
-        return delay == null ? 0 : delay.getValue();
+        return DoubleComponent.getValue(delay);
+    }
+
+    public void setDelay(double delay) {
+        this.delay = DoubleComponent.from(delay);
     }
 
     public boolean isConsoleCommand() {
-        return console != null && console.getValue();
+        return BooleanComponent.getValue(console);
+    }
+
+    public void setConsole(boolean console) {
+        this.console = BooleanComponent.from(console);
     }
 
     public boolean hasOpPerms() {
-        return op != null && op.getValue();
+        return BooleanComponent.getValue(op);
+    }
+
+    public void setOp(boolean op) {
+        this.op = BooleanComponent.from(op);
     }
 
     //endregion

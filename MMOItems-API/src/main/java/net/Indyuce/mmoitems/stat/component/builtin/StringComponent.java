@@ -71,6 +71,11 @@ public class StringComponent extends StatComponent {
     }
 
     @Nullable
+    public static StringComponent fromString(@Nullable String input) {
+        return input == null || input.isEmpty() ? null : new StringComponent(input);
+    }
+
+    @Nullable
     public static UUID asUniqueId(@Nullable StringComponent component) {
         return component == null ? null : UUID.fromString(component.toString());
     }

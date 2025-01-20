@@ -15,11 +15,15 @@ import net.Indyuce.mmoitems.stat.category.StatCategory;
 import net.Indyuce.mmoitems.stat.component.LoreWrapper;
 import net.Indyuce.mmoitems.stat.component.model.Model;
 import net.Indyuce.mmoitems.stat.component.model.builtin.ArrayModel;
+import net.Indyuce.mmoitems.stat.component.model.builtin.MapModel;
 import net.Indyuce.mmoitems.stat.component.type.ComponentType;
 import net.Indyuce.mmoitems.stat.component.type.builtin.ArrayComponentType;
+import net.Indyuce.mmoitems.stat.component.type.builtin.MapComponentType;
 import net.Indyuce.mmoitems.stat.component.type.builtin.ObjectComponentType;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
 import net.Indyuce.mmoitems.util.MMOUtils;
+import net.Indyuce.mmoitems.util.Pair;
+import org.apache.commons.lang.Validate;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -31,18 +35,17 @@ import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-import java.util.Stack;
-import java.util.concurrent.atomic.AtomicInteger;
+import java.util.*;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 public class ItemEdition extends EditionInventory {
     private static final int[] SLOTS = {19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43, 46, 47, 48, 49, 50, 51, 52};
     private static final NamespacedKey COMPONENT_KEY = new NamespacedKey(MMOItems.plugin, "component_key");
+    private static final NamespacedKey NEW_ELEMENT = new NamespacedKey(MMOItems.plugin, "new_element");
 
     private Stack<Entry> explored = new Stack<>();
 
@@ -63,18 +66,33 @@ public class ItemEdition extends EditionInventory {
     int downmostPage = 1;
 
     private static class Entry {
+        @NotNull
         final String key;
+        @Nullable
         final StatCategory category;
-        final ComponentType ctype;
+        @NotNull
+        final ComponentType componentType;
+        @Nullable
         final Model<?> model;
+
+        final boolean newElement;
 
         int page = 1;
 
-        private Entry(String key, StatCategory category, ComponentType<?, ?> ctype, Model<?> model) {
+        Entry(@NotNull String key, @Nullable StatCategory category, @NotNull ComponentType<?, ?> componentType, @Nullable Model<?> model) {
             this.key = key;
             this.category = category;
-            this.ctype = ctype;
+            this.componentType = componentType;
             this.model = model;
+            this.newElement = false;
+        }
+
+        Entry(@NotNull ComponentType<?, ?> componentType) {
+            this.key = "newItem";
+            this.category = null;
+            this.componentType = componentType;
+            this.model = null;
+            this.newElement = true;
         }
     }
 
@@ -87,26 +105,45 @@ public class ItemEdition extends EditionInventory {
                     .map(stat -> new Entry(stat.getId(), stat.getCategory(), stat.getComponentType(), template.getModels().get(stat)))
                     .collect(Collectors.toList());
 
-        // TODO abstraction over objects, arrays and dicts
-
         // If topmost is an object, explore its keys
-        if (topmost.ctype instanceof ObjectComponentType)
-            return ((ObjectComponentType) topmost.ctype).getChildrenTypes().stream()
+        if (topmost.componentType instanceof ObjectComponentType)
+            return ((ObjectComponentType) topmost.componentType).getChildrenTypes().stream()
                     .map(pair -> new Entry(pair.getKey(), null, pair.getValue(), topmost.model == null ? null : topmost.model.getModel(pair.getKey())))
                     .collect(Collectors.toList());
 
-        // If topmost is an array, explore its elements
-        if (topmost.ctype instanceof ArrayComponentType) {
-            AtomicInteger counter = new AtomicInteger();
-            ComponentType subtype = ((ArrayComponentType<?>) topmost.ctype).getSubType();
-            return topmost.model == null ? new ArrayList<>() :
-                    ((ArrayModel<?>) topmost.model).getKeyedModels().stream()
-                            .map(submodel -> new Entry(String.valueOf(counter.getAndIncrement()), null, subtype, submodel.getValue()))
-                            .collect(Collectors.toList());
-            //  return ((ArrayComponentType) topmost.ctype).get
+        if (topmost.componentType instanceof MapComponentType) {
+            ComponentType subtype = ((MapComponentType<?>) topmost.componentType).getSubtype();
+            List<Entry> entries = new ArrayList<>();
+
+            // Collect existing entries
+            if (topmost.model != null)
+                for (Map.Entry<String, Model<?>> entry : ((MapModel<?>) topmost.model).getModels().entrySet())
+                    entries.add(new Entry(entry.getKey(), null, subtype, entry.getValue()));
+
+            // Add "new element" entry
+            entries.add(new Entry(subtype));
+
+            return entries;
         }
 
-        throw new TerminalComponentException(topmost.ctype);
+        // If topmost is an array, explore its elements
+        if (topmost.componentType instanceof ArrayComponentType) {
+            ComponentType subtype = ((ArrayComponentType<?>) topmost.componentType).getSubType();
+            List<Entry> entries = new ArrayList<>();
+            ArrayModel<?> arrayModel = (ArrayModel<?>) topmost.model;
+
+            // Collect existing entries
+            if (topmost.model != null)
+                for (Pair<String, Model<?>> entry : arrayModel.getKeyedModels())
+                    entries.add(new Entry(entry.getKey(), null, subtype, entry.getValue()));
+
+            // Add "new element" entry
+            entries.add(new Entry(subtype));
+
+            return entries;
+        }
+
+        throw new TerminalComponentException(topmost.componentType);
     }
 
     @Override
@@ -125,41 +162,51 @@ public class ItemEdition extends EditionInventory {
         for (int j = min; j < max; j++) {
             Entry entry = entries.get(j);
 
-            ItemStack item = entry.ctype.provideIcon(entry.model);
+            ItemStack item = entry.componentType.provideIcon(entry.model);
             ItemMeta meta = item.getItemMeta();
-            meta.addItemFlags(ItemFlag.values());
             VersionUtils.addEmptyAttributeModifier(meta);
-            meta.setDisplayName(ChatColor.GREEN + entry.ctype.provideName(entry.model));
-            List<String> lore = new ArrayList<>();
-
-            // Display stat category
-            if (entry.category != null) {
-                lore.add(ChatColor.BLUE + entry.category.getLoreTag());
-            }
-
-            // Display component type lore
-            List<String> statDesc = (List<String>) entry.ctype.provideDescription(entry.model);
-            if (statDesc != null) {
-                lore.add("");
-                lore.addAll(MythicLib.plugin.parseColors(statDesc.stream().map(s -> ChatColor.GRAY + s).collect(Collectors.toList())));
-            }
-
-            // Display current value of main stat component
-            try {
-                entry.ctype.editionUiDisplay(new LoreWrapper(lore), entry.model);
-            } catch (Exception ignored) {
-                // Pass
-            }
-
-            // Lore action tags
-            lore.add("");
-            for (String loreActionTag : (List<String>) entry.ctype.getActionLoreTags())
-                lore.add(ChatColor.YELLOW + AltChar.listDash + " " + loreActionTag);
-
-            // Set NBT tag for exploration and edition
+            meta.addItemFlags(ItemFlag.values());
             meta.getPersistentDataContainer().set(COMPONENT_KEY, PersistentDataType.STRING, entry.key);
 
-            meta.setLore(lore);
+            // "Add New" entry
+            if (entry.newElement) {
+                meta.setDisplayName(ChatColor.GREEN + "Add New");
+                meta.getPersistentDataContainer().set(NEW_ELEMENT, PersistentDataType.BOOLEAN, true);
+            }
+
+            // Normal entry
+            else {
+
+                meta.setDisplayName(ChatColor.GREEN + entry.componentType.provideName(entry.model));
+                List<String> lore = new ArrayList<>();
+
+                // Display stat category
+                if (entry.category != null) {
+                    lore.add(ChatColor.BLUE + entry.category.getLoreTag());
+                }
+
+                // Display component type lore
+                List<String> statDesc = (List<String>) entry.componentType.provideDescription(entry.model);
+                if (statDesc != null) {
+                    lore.add("");
+                    lore.addAll(MythicLib.plugin.parseColors(statDesc.stream().map(s -> ChatColor.GRAY + s).collect(Collectors.toList())));
+                }
+
+                // Display current value of main stat component
+                try {
+                    entry.componentType.editionUiDisplay(new LoreWrapper(lore), entry.model);
+                } catch (Exception ignored) {
+                    // Pass
+                }
+
+                // Lore action tags
+                lore.add("");
+                for (String loreActionTag : (List<String>) entry.componentType.getActionLoreTags())
+                    lore.add(ChatColor.YELLOW + AltChar.listDash + " " + loreActionTag);
+
+                meta.setLore(lore);
+            }
+
             item.setItemMeta(meta);
             inventory.setItem(SLOTS[slotc++], item);
         }
@@ -192,21 +239,21 @@ public class ItemEdition extends EditionInventory {
         ItemStack item = event.getCurrentItem();
         if (!MMOUtils.isMetaItem(item, false) || event.getInventory().getItem(4) == null) return;
 
-        if (item.getItemMeta().getDisplayName().equals(ChatColor.GREEN + "Next Page")) {
+        if (Objects.equals(item.getItemMeta().getDisplayName(), ChatColor.GREEN + "Next Page")) {
             Entry topmost = explored.isEmpty() ? null : explored.peek();
             if (topmost == null) downmostPage++;
             else topmost.page++;
             refreshInventory();
         }
 
-        if (item.getItemMeta().getDisplayName().equals(ChatColor.GREEN + "Previous Page")) {
+        if (Objects.equals(item.getItemMeta().getDisplayName(), ChatColor.GREEN + "Previous Page")) {
             Entry topmost = explored.isEmpty() ? null : explored.peek();
             if (topmost == null) downmostPage--;
             else topmost.page--;
             refreshInventory();
         }
 
-        if (item.getItemMeta().getDisplayName().equals(ChatColor.GREEN + "Back")) {
+        if (Objects.equals(item.getItemMeta().getDisplayName(), ChatColor.GREEN + "Back")) {
 
             // Back to type browser
             if (explored.isEmpty()) {
@@ -220,14 +267,22 @@ public class ItemEdition extends EditionInventory {
             }
         }
 
+        ///////////////////////////////////////////////////////////////////////
+        //
+        // Reading Entry
+        //
+        ///////////////////////////////////////////////////////////////////////
+
         // Check tag
         final String tag = item.getItemMeta().getPersistentDataContainer().get(COMPONENT_KEY, PersistentDataType.STRING);
         if (tag == null) return;
 
         // Exploration
+        Entry topmost;
         ComponentType<?, ?> ctype;
         Model<?> model;
         String key;
+        boolean newElement;
 
         if (explored.isEmpty()) {
             ItemStat<?> stat = Objects.requireNonNull(MMOItems.plugin.getStats().get(tag.toUpperCase()), "No stat found with ID '" + tag + "'");
@@ -240,58 +295,128 @@ public class ItemEdition extends EditionInventory {
                 return;
             }
 
+            topmost = null;
             ctype = stat.getComponentType();
             model = template.getModels().get(stat);
             key = stat.getId().toLowerCase();
+            newElement = false;
 
         } else {
-            Entry topmost = explored.peek();
+            topmost = explored.peek();
 
-            ctype = topmost.ctype.getChildType(tag);
+            ctype = topmost.componentType.getChildType(tag);
             model = topmost.model == null ? null : topmost.model.getModel(tag);
-            key = tag;
+            key = "newItem";
+            newElement = item.getItemMeta().getPersistentDataContainer().has(NEW_ELEMENT);
         }
 
-        Bukkit.broadcastMessage("Clicked " + key + " " + ctype.isTerminal() + " " + ctype + " " + model);
+        ///////////////////////////////////////////////////////////////////////
+        //
+        // Player Input and Exploration
+        //
+        ///////////////////////////////////////////////////////////////////////
 
-        // Input handling
-        if (ctype.isTerminal()) {
+        Bukkit.broadcastMessage(String.format("Clicked key='%s' ctype_terminal=%b ctype=%s model=%s", key, ctype.isTerminal(), String.valueOf(ctype), String.valueOf(model)));
 
-            // Right click basic
-            if (event.getClick() == ClickType.RIGHT) {
-                getEditedSection().set(appendComponentPaths(key), null);
-                registerTemplateEdition();
-                player.sendMessage(ChatColor.GRAY + String.format("Successfully deleted %s", ((ComponentType) ctype).provideName(model)));
-                return;
+        // "Add New" Button
+        if (newElement) {
+
+            // Add new element to map
+            if (topmost.componentType instanceof MapComponentType) {
+                // TODO support non-inputable map value types. there are none atm
+                Validate.isTrue(ctype.isInputable(), "Non-inputable map value types are not supported yet");
+
+                playerInputWrapper(input -> {
+                    String[] firstSplit = input.split(" ", 2); // TODO edit splitter
+                    Validate.isTrue(firstSplit.length == 2, "Invalid format");
+                    String newKey = firstSplit[0];
+
+                    Object fromInput = ctype.inputToConfig(firstSplit[1]); // Read input from player
+                    getEditedSection().set(appendComponentPaths(newKey), fromInput); // Write to config
+                    registerTemplateEdition(); // Register edition
+                });
             }
 
-            // Left click basic input
-            PlayerInputProvider.input(navigator, playerInput -> {
-                try {
+            // Add new element to array
+            else if (topmost.componentType instanceof ArrayComponentType) {
+                //TODO support list format
 
-                    // Read input from player
-                    Object fromInput = ctype.inputToConfig(playerInput);
+                String newKey = topmost.model == null ? "1" : ((ArrayModel) topmost.model).findNewKey();
 
-                    // Write to config
-                    getEditedSection().set(appendComponentPaths(key), fromInput);
-                    registerTemplateEdition();
+                // If inputable OR terminal, input and add
+                if (ctype.isInputable() || ctype.isTerminal()) {
 
-                    player.sendMessage("{item_edition_input_success}");
-                    return true;
-
-                } catch (Exception exception) {
-                    player.sendMessage(ChatColor.RED + exception.getMessage());
-                    return null;
+                    playerInputWrapper(input -> {
+                        Object fromInput = ctype.inputToConfig(input);
+                        getEditedSection().set(appendComponentPaths(newKey), fromInput);
+                        registerTemplateEdition();
+                    });
                 }
-            }).enable("{begin_input_edition}");
 
+                // Otherwise, create and explore
+                else {
+                    getEditedSection().createSection(appendComponentPaths(newKey)); // Write to config
+                    registerTemplateEdition();
+                    callExploration(newKey, ctype, null);
+                }
+            }
+
+            // Not implemented
+            else throw new RuntimeException("Not implemented");
+        }
+
+        // Remove content
+        else if (event.getClick() == ClickType.RIGHT) {
+            getEditedSection().set(appendComponentPaths(key), null);
+            registerTemplateEdition();
+            player.sendMessage(ChatColor.GRAY + String.format("Successfully deleted %s", ((ComponentType) ctype).provideName(model)));
+        }
+
+        // Inputable Component
+        else if (ctype.isInputable()) {
+
+            // TODO remove last, input next for maps and dicts
+
+            // Shift-left click: explore instead of input non-terminal inputable
+            if (event.getClick() == ClickType.SHIFT_LEFT && !ctype.isTerminal() && model != null) {
+                callExploration(key, ctype, model);
+            }
+
+            // Simple player input
+            else callSimplePlayerInput(key, ctype);
         }
 
         // Exploration
         else {
-            explored.push(new Entry(key, null, ctype, model));
-            refreshInventory();
+            callExploration(key, ctype, model);
         }
+    }
+
+    private void callExploration(String key, ComponentType<?, ?> ctype, Model<?> model) {
+        explored.push(new Entry(key, null, ctype, model));
+        refreshInventory();
+    }
+
+    private void callSimplePlayerInput(String key, ComponentType<?, ?> componentType) {
+        playerInputWrapper(playerInput -> {
+            Object fromInput = componentType.inputToConfig(playerInput); // Read input from player
+            getEditedSection().set(appendComponentPaths(key), fromInput); // Write to config
+            registerTemplateEdition(); // Register edition
+        });
+    }
+
+    private void playerInputWrapper(Consumer<String> callback) {
+        PlayerInputProvider.input(navigator, playerInput -> {
+            try {
+                callback.accept(playerInput);
+                player.sendMessage("{item_edition_input_success}");
+                return true;
+
+            } catch (Exception exception) {
+                player.sendMessage(ChatColor.RED + exception.getMessage());
+                return false;
+            }
+        }).enable("{begin_input_edition}");
     }
 
     private String appendComponentPaths(String lastKey) {

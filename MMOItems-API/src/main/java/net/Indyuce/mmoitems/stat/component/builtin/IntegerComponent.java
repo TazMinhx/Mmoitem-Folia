@@ -71,7 +71,12 @@ public class IntegerComponent extends NumberComponent {
         }
     }
 
-    public static int asInteger(@Nullable IntegerComponent component) {
+    public static int getValue(@Nullable IntegerComponent component) {
         return component == null ? 0 : component.value;
+    }
+
+    @Nullable
+    public static IntegerComponent from(int value) {
+        return value == 0 ? null : new IntegerComponent(value);
     }
 }

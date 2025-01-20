@@ -43,7 +43,7 @@ public class SoulboundComponent extends ObjectComponent {
     }
 
     public int getLevel() {
-        return IntegerComponent.asInteger(level);
+        return IntegerComponent.getValue(level);
     }
 
     public void setLevel(int level) {

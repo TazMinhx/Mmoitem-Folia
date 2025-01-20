@@ -21,13 +21,13 @@ public class RFGKeepUpgrades implements Listener {
         if (!event.getOptions().shouldKeepUpgrades()
                 || upgrade == null
                 || newOne == null
-                || newOne.getMaxUpgrades() <= 0)
+                || newOne.getMax() <= 0)
             return;
 
         // Clone existing, set level and reset
         // TODO unnecessary cloning? Just edit current.
         UpgradeComponent processed = newOne.clone();
-        processed.setLevel(Math.min(upgrade.getLevel(), newOne.getMaxUpgrades()));
+        processed.setLevel(Math.min(upgrade.getLevel(), newOne.getMax()));
         event.getNewMMOItem().setComponent(ItemStats.UPGRADE, processed);
     }
 }

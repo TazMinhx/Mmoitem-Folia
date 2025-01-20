@@ -40,11 +40,6 @@ public class ArrayComponentType<C extends StatComponent> extends ComponentType<A
     @BackwardsCompatibility(version = "7.0")
     private Predicate<String> keyValidator;
 
-    /**
-     *
-     */
-    private boolean noExploration;
-
     private String listCountFormat = "Element Count: %s";
     private String listElementPrefix = "";
     private String emptyList = ChatColor.RED + "None";
@@ -228,11 +223,6 @@ public class ArrayComponentType<C extends StatComponent> extends ComponentType<A
             return this;
         }
 
-        public Builder noExploration(boolean val) {
-            ArrayComponentType.this.noExploration = val;
-            return this;
-        }
-
         public Builder uiFormat(@Nullable String listCountFormat, @Nullable String listElementPrefix, @Nullable String emptyList) {
             if (listCountFormat != null) ArrayComponentType.this.listCountFormat = listCountFormat;
             if (listElementPrefix != null) ArrayComponentType.this.listElementPrefix = listElementPrefix;
@@ -243,6 +233,12 @@ public class ArrayComponentType<C extends StatComponent> extends ComponentType<A
 
         public ArrayComponentType<C> build() {
             Validate.notNull(subtype, "Subtype cannot be null");
+
+            // Better action lore tags
+            if (actionLoreTags.equals(DEFAULT_ACTION_LORE_TAGS) && subtype.isInputable()) {
+                actionLoreTags("Left click to edit.", "Shift-left click to input one value.", "Right click to remove.", "Shift-right click to remove the last value.");
+            }
+
             return (ArrayComponentType<C>) super.build();
         }
     }

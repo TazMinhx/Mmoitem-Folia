@@ -12,6 +12,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 public class ArrayModel<C extends StatComponent> implements Model<ArrayComponent<C>> {
@@ -31,6 +32,14 @@ public class ArrayModel<C extends StatComponent> implements Model<ArrayComponent
         int index = Integer.parseInt(key); // Return exception if keying is wrong
         Pair<String, Model<?>> found = models.get(index);
         return found == null ? null : found.getValue();
+    }
+
+    public String findNewKey() {
+        AtomicInteger counter = new AtomicInteger(1);
+        while (models.stream().anyMatch(pair -> pair.getKey().equals(String.valueOf(counter.get())))) {
+            counter.incrementAndGet();
+        }
+        return String.valueOf(counter);
     }
 
     public ArrayComponent<C> randomize(ArrayComponentType<C> componentType, MMOItemBuilder builder) {

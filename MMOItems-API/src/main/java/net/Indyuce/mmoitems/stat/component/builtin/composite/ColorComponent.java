@@ -34,7 +34,7 @@ public class ColorComponent extends ObjectComponent {
     }
 
     public int getRed() {
-        return IntegerComponent.asInteger(red);
+        return IntegerComponent.getValue(red);
     }
 
     public void setRed(int red) {
@@ -42,7 +42,7 @@ public class ColorComponent extends ObjectComponent {
     }
 
     public int getGreen() {
-        return IntegerComponent.asInteger(green);
+        return IntegerComponent.getValue(green);
     }
 
     public void setGreen(int green) {
@@ -50,7 +50,7 @@ public class ColorComponent extends ObjectComponent {
     }
 
     public int getBlue() {
-        return IntegerComponent.asInteger(blue);
+        return IntegerComponent.getValue(blue);
     }
 
     public void setBlue(int blue) {

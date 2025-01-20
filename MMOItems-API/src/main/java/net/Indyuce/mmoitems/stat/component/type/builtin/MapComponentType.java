@@ -120,6 +120,13 @@ public class MapComponentType<C extends StatComponent> extends ComponentType<Map
         return comp;
     }
 
+    @NotNull
+    @Override
+    public ComponentType<?, ?> getChildType(String key) {
+        // No matter the key, subtype is always the same
+        return subtype;
+    }
+
     //region Merging
 
     @Override

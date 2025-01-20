@@ -2,6 +2,7 @@ package net.Indyuce.mmoitems.stat.component.builtin;
 
 import net.Indyuce.mmoitems.stat.component.type.builtin.NumberComponentType;
 import org.apache.commons.lang.NotImplementedException;
+import org.jetbrains.annotations.Nullable;
 
 public class DoubleComponent extends NumberComponent {
     private double value;
@@ -72,5 +73,14 @@ public class DoubleComponent extends NumberComponent {
             default:
                 throw new NotImplementedException();
         }
+    }
+
+    public static double getValue(@Nullable DoubleComponent component) {
+        return component == null ? 0 : component.value;
+    }
+
+    @Nullable
+    public static DoubleComponent from(double value) {
+        return value == 0 ? null : new DoubleComponent(value);
     }
 }

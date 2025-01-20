@@ -122,9 +122,9 @@ public class UpgradeStat extends ItemStat<UpgradeComponent> implements Consumabl
         builder.getLore().registerPlaceholder("upgrade_level", String.valueOf(component.getLevel()));
 
         // Write to lore
-        if (component.getMaxUpgrades() > 0)
+        if (component.getMax() > 0)
             builder.getLore().insert(getPath(),
-                    getGeneralStatFormat().replace("{value}", String.valueOf(component.getMaxUpgrades())));
+                    getGeneralStatFormat().replace("{value}", String.valueOf(component.getMax())));
     }
 
     @Deprecated

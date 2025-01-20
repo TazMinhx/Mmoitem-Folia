@@ -1,16 +1,20 @@
 package net.Indyuce.mmoitems.stat;
 
 import io.lumine.mythic.lib.api.item.NBTItem;
+import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
+import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.api.player.RPGPlayer;
 import net.Indyuce.mmoitems.api.util.message.Message;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.behaviour.ItemRestriction;
-import net.Indyuce.mmoitems.stat.component.type.builtin.ArrayComponentType;
-import net.Indyuce.mmoitems.stat.component.type.builtin.StringComponentType;
+import net.Indyuce.mmoitems.stat.component.builtin.ArrayComponent;
+import net.Indyuce.mmoitems.stat.component.builtin.StringComponent;
 import net.Indyuce.mmoitems.stat.type.StringListStat;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.Sound;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.regex.Pattern;
 
@@ -23,15 +27,18 @@ public class RequiredClass extends StringListStat implements ItemRestriction {
                 "The class you need to profess to use your item.",
                 new String[]{"!block", "all"});
 
-        // TODO fix old NBT syntax:
-        // this should be self explanatory:
-        //       ret.add(new ItemTag(getNBTPath(), String.join(", ", ((StringListData) data).getList())));
-
-        setComponentType(ArrayComponentType.arrayOf(StringComponentType.init().build())
-                .noExploration(true)
-                .build());
-
         setGemstoneTransferable(false);
+    }
+
+    @Nullable
+    @Override
+    public ArrayComponent<StringComponent> read(ReadMMOItem mmoitem) {
+        return readStringSeparatedStringArray(mmoitem, ", ");
+    }
+
+    @Override
+    public void write(ItemStackBuilder builder, @NotNull ArrayComponent<StringComponent> component) {
+        writeStringSeparatedStringArray(builder, component, ", ");
     }
 
     @Override

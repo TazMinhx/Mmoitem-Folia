@@ -55,10 +55,16 @@ public abstract class ComponentType<M extends Model<C>, C extends StatComponent>
     private Function<M, String> name;
     private Function<M, List<String>> description;
 
-    private List<String> actionLoreTags = Arrays.asList("Left click to change this value.", "Right click to reset this value.");
+    protected List<String> actionLoreTags = DEFAULT_ACTION_LORE_TAGS;
+
+    protected static final List<String> DEFAULT_ACTION_LORE_TAGS = Arrays.asList("Left click to change this value.", "Right click to reset this value.");
 
     public boolean isTerminal() {
         return terminal;
+    }
+
+    public boolean isInputable() {
+        return inputable;
     }
 
     @NotNull
