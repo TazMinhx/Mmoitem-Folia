@@ -194,10 +194,13 @@ public abstract class ComponentType<M extends Model<C>, C extends StatComponent>
     public abstract void mergeComponents(@NotNull C base, @NotNull C extra);
 
     public class Builder {
-        private static final int LORE_LINE_WIDTH = 50;
+        private static final int LORE_LINE_WIDTH = 30;
 
         public Builder terminal(boolean terminal) {
-            ComponentType.this.terminal = terminal;
+            if (terminal) {
+                ComponentType.this.terminal = true;
+                ComponentType.this.inputable = true;
+            }
             return this;
         }
 

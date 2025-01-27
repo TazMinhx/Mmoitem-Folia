@@ -66,6 +66,8 @@ public class ItemEdition extends EditionInventory {
     int downmostPage = 1;
 
     private static class Entry {
+        @Nullable
+        final ItemStat<?> stat;
         @NotNull
         final String key;
         @Nullable
@@ -73,21 +75,34 @@ public class ItemEdition extends EditionInventory {
         @NotNull
         final ComponentType componentType;
         @Nullable
-        final Model<?> model;
-
+        Model<?> model;
         final boolean newElement;
 
         int page = 1;
 
-        Entry(@NotNull String key, @Nullable StatCategory category, @NotNull ComponentType<?, ?> componentType, @Nullable Model<?> model) {
+        // Stat Component
+        Entry(@NotNull ItemStat<?> stat, @Nullable Model<?> model) {
+            this.stat = stat;
+            this.key = stat.getId();
+            this.category = stat.getCategory();
+            this.componentType = stat.getComponentType();
+            this.model = model;
+            this.newElement = false;
+        }
+
+        // Any Component
+        Entry(@NotNull String key, @NotNull ComponentType<?, ?> componentType, @Nullable Model<?> model) {
+            this.stat = null;
             this.key = key;
-            this.category = category;
+            this.category = null;
             this.componentType = componentType;
             this.model = model;
             this.newElement = false;
         }
 
+        // "Add New" entry
         Entry(@NotNull ComponentType<?, ?> componentType) {
+            this.stat = null;
             this.key = "newItem";
             this.category = null;
             this.componentType = componentType;
@@ -102,13 +117,13 @@ public class ItemEdition extends EditionInventory {
         if (topmost == null)
             return new ArrayList<>(getEdited().getType().getAvailableStats()).stream()
                     .filter(stat -> stat.hasValidMaterial(getCachedItem()) && !stat.isInternal())
-                    .map(stat -> new Entry(stat.getId(), stat.getCategory(), stat.getComponentType(), template.getModels().get(stat)))
+                    .map(stat -> new Entry(stat, template.getModels().get(stat)))
                     .collect(Collectors.toList());
 
         // If topmost is an object, explore its keys
         if (topmost.componentType instanceof ObjectComponentType)
             return ((ObjectComponentType) topmost.componentType).getChildrenTypes().stream()
-                    .map(pair -> new Entry(pair.getKey(), null, pair.getValue(), topmost.model == null ? null : topmost.model.getModel(pair.getKey())))
+                    .map(pair -> new Entry(pair.getKey(), pair.getValue(), topmost.model == null ? null : topmost.model.getModel(pair.getKey())))
                     .collect(Collectors.toList());
 
         if (topmost.componentType instanceof MapComponentType) {
@@ -118,7 +133,7 @@ public class ItemEdition extends EditionInventory {
             // Collect existing entries
             if (topmost.model != null)
                 for (Map.Entry<String, Model<?>> entry : ((MapModel<?>) topmost.model).getModels().entrySet())
-                    entries.add(new Entry(entry.getKey(), null, subtype, entry.getValue()));
+                    entries.add(new Entry(entry.getKey(), subtype, entry.getValue()));
 
             // Add "new element" entry
             entries.add(new Entry(subtype));
@@ -135,7 +150,7 @@ public class ItemEdition extends EditionInventory {
             // Collect existing entries
             if (topmost.model != null)
                 for (Pair<String, Model<?>> entry : arrayModel.getKeyedModels())
-                    entries.add(new Entry(entry.getKey(), null, subtype, entry.getValue()));
+                    entries.add(new Entry(entry.getKey(), subtype, entry.getValue()));
 
             // Add "new element" entry
             entries.add(new Entry(subtype));
@@ -278,6 +293,7 @@ public class ItemEdition extends EditionInventory {
         if (tag == null) return;
 
         // Exploration
+        ItemStat<?> stat;
         Entry topmost;
         ComponentType<?, ?> ctype;
         Model<?> model;
@@ -285,7 +301,7 @@ public class ItemEdition extends EditionInventory {
         boolean newElement;
 
         if (explored.isEmpty()) {
-            ItemStat<?> stat = Objects.requireNonNull(MMOItems.plugin.getStats().get(tag.toUpperCase()), "No stat found with ID '" + tag + "'");
+            stat = Objects.requireNonNull(MMOItems.plugin.getStats().get(tag.toUpperCase()), "No stat found with ID '" + tag + "'");
 
             // Check permission
             if (MMOItems.plugin.hasPermissions() && MMOItems.plugin.getLanguage().opStatsEnabled
@@ -302,6 +318,7 @@ public class ItemEdition extends EditionInventory {
             newElement = false;
 
         } else {
+            stat = null;
             topmost = explored.peek();
 
             ctype = topmost.componentType.getChildType(tag);
@@ -339,7 +356,6 @@ public class ItemEdition extends EditionInventory {
 
             // Add new element to array
             else if (topmost.componentType instanceof ArrayComponentType) {
-                //TODO support list format
 
                 String newKey = topmost.model == null ? "1" : ((ArrayModel) topmost.model).findNewKey();
 
@@ -348,16 +364,28 @@ public class ItemEdition extends EditionInventory {
 
                     playerInputWrapper(input -> {
                         Object fromInput = ctype.inputToConfig(input);
-                        getEditedSection().set(appendComponentPaths(newKey), fromInput);
+
+                        // List format
+                        if (((ArrayComponentType<?>) topmost.componentType).isYmlListFormat()) {
+                            String path = appendComponentPaths(null);
+                            List<String> list = getEditedSection().getStringList(path);
+                            list.add(String.valueOf(fromInput));
+                            getEditedSection().set(path, list);
+                        }
+
+                        // Section format
+                        else getEditedSection().set(appendComponentPaths(newKey), fromInput);
+
                         registerTemplateEdition();
                     });
                 }
 
                 // Otherwise, create and explore
                 else {
+                    //TODO support list format
                     getEditedSection().createSection(appendComponentPaths(newKey)); // Write to config
                     registerTemplateEdition();
-                    callExploration(newKey, ctype, null);
+                    callExploration(null, newKey, ctype, null);
                 }
             }
 
@@ -379,7 +407,7 @@ public class ItemEdition extends EditionInventory {
 
             // Shift-left click: explore instead of input non-terminal inputable
             if (event.getClick() == ClickType.SHIFT_LEFT && !ctype.isTerminal() && model != null) {
-                callExploration(key, ctype, model);
+                callExploration(stat, key, ctype, model);
             }
 
             // Simple player input
@@ -388,12 +416,32 @@ public class ItemEdition extends EditionInventory {
 
         // Exploration
         else {
-            callExploration(key, ctype, model);
+            callExploration(stat, key, ctype, model);
         }
     }
 
-    private void callExploration(String key, ComponentType<?, ?> ctype, Model<?> model) {
-        explored.push(new Entry(key, null, ctype, model));
+    @Override
+    public void registerTemplateEdition() {
+        super.registerTemplateEdition();
+
+        // Update entries
+        if (!explored.isEmpty()) {
+
+            // Update first entry
+            Entry entry = explored.get(0);
+            Model<?> lastNonNullModel = getEdited().getModel(Objects.requireNonNull(entry.stat));
+            entry.model = lastNonNullModel;
+
+            // Update subsequent
+            for (int i = 1; i < explored.size(); i++) {
+                entry = explored.get(i);
+                lastNonNullModel = (entry.model = lastNonNullModel == null ? null : lastNonNullModel.getModel(entry.key));
+            }
+        }
+    }
+
+    private void callExploration(ItemStat<?> stat, String key, ComponentType<?, ?> ctype, Model<?> model) {
+        explored.push(stat != null ? new Entry(stat, model) : new Entry(key, ctype, model));
         refreshInventory();
     }
 
@@ -419,15 +467,17 @@ public class ItemEdition extends EditionInventory {
         }).enable("{begin_input_edition}");
     }
 
-    private String appendComponentPaths(String lastKey) {
+    private String appendComponentPaths(@Nullable String lastKey) {
         StringBuilder fullPath = new StringBuilder();
         for (Entry entry : explored) {
             if (!fullPath.isEmpty()) fullPath.append(".");
             fullPath.append(ymlSnakeCaseFormat(entry.key));
         }
 
-        if (!fullPath.isEmpty()) fullPath.append(".");
-        fullPath.append(ymlSnakeCaseFormat(lastKey));
+        if (lastKey != null) {
+            if (!fullPath.isEmpty()) fullPath.append(".");
+            fullPath.append(ymlSnakeCaseFormat(lastKey));
+        }
 
         return fullPath.toString();
     }

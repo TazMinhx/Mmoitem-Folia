@@ -31,6 +31,8 @@ public class ArrayComponentType<C extends StatComponent> extends ComponentType<A
 
     private boolean fullUiDisplay;
 
+    private boolean ymlListFormat;
+
     private MergeMethod mergeMethod = MergeMethod.APPEND;
 
     /**
@@ -54,6 +56,10 @@ public class ArrayComponentType<C extends StatComponent> extends ComponentType<A
     public ComponentType<?, ?> getChildType(String key) {
         // No matter the key, subtype is always the same
         return subtype;
+    }
+
+    public boolean isYmlListFormat() {
+        return ymlListFormat;
     }
 
     @Override
@@ -89,6 +95,7 @@ public class ArrayComponentType<C extends StatComponent> extends ComponentType<A
 
         // Load from config section. Ignore keys and just take values
         if (object instanceof ConfigurationSection) {
+            Validate.isTrue(!ymlListFormat, "Expecting a config section");
             ArrayModel<C> model = new ArrayModel<>();
 
             for (String key : ((ConfigurationSection) object).getKeys(false)) {
@@ -106,6 +113,7 @@ public class ArrayComponentType<C extends StatComponent> extends ComponentType<A
 
         // Load from list. In YAML format, you can do lists of anything, including config sections for instance
         if (object instanceof List) {
+            Validate.isTrue(ymlListFormat, "Expecting a list");
             ArrayModel<C> model = new ArrayModel<>();
 
             int counter = 0;
@@ -124,13 +132,6 @@ public class ArrayComponentType<C extends StatComponent> extends ComponentType<A
         // TODO make it possible to input this
         throw new RuntimeException("Cannot directly input arrays");
     }
-
-    /*
-    @NotNull
-    public static <C extends StatComponent> ArrayComponentType<C>.Builder array() {
-        return new ArrayComponentType<C>().new Builder();
-    }
-    */
 
     @NotNull
     @Override
@@ -198,18 +199,21 @@ public class ArrayComponentType<C extends StatComponent> extends ComponentType<A
 
     public class Builder extends ComponentType<ArrayModel<C>, ArrayComponent<C>>.Builder {
         Builder() {
-            //setActionLoreTags("Left click to edit this material.", "Right click to remove this option.");
+        }
+
+        public <M extends Model<C>> Builder of(@NotNull ComponentType<M, C> subtype) {
+            ArrayComponentType.this.subtype = subtype;
+            if (subtype.isTerminal()) { // Default properties
+                ymlListFormat = true;
+                fullUiDisplay = true;
+            }
+            return this;
         }
 
         public Builder mergeMethod(@NotNull MergeMethod mergeMethod) {
             Validate.notNull(mergeMethod, "Merge method cannot be null");
 
             ArrayComponentType.this.mergeMethod = mergeMethod;
-            return this;
-        }
-
-        public <M extends Model<C>> Builder of(@NotNull ComponentType<M, C> subtype) {
-            ArrayComponentType.this.subtype = subtype;
             return this;
         }
 

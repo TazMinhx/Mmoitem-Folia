@@ -102,7 +102,6 @@ public class BooleanComponentType extends ComponentType<BooleanModel, BooleanCom
         Builder() {
             actionLoreTags("Left click to switch this value.", "Right click to choose a probability to have this option.");
             terminal(true);
-            inputable(true);
         }
 
         public Builder mergeMethod(@NotNull MergeMethod method) {

@@ -125,34 +125,4 @@ public class ArmorTrimStat extends ItemStat<ObjectComponent> {
     public static String fixNamespacedKey(String str) {
         return NamespacedKey.fromString(str.toLowerCase().replace("-", "_")).toString();
     }
-
-    /*
-
-      @Nullable
-    @Override
-    public HintedString getChoice(String id) {
-        return super.getChoice(fixNamespacedKey(id).toString());
-    }
-
-    @Override
-    public void whenApplied(@NotNull ItemStackBuilder item, @NotNull StringData data) {
-        if (!(item.getMeta() instanceof ArmorMeta)) return;
-
-        @Nullable TrimPattern pattern = Registry.TRIM_PATTERN.get(fixNamespacedKey(data.toString()));
-        if (pattern == null) return;
-
-        final ArmorMeta meta = (ArmorMeta) item.getMeta();
-        final ArmorTrim currentTrim = meta.hasTrim() ? meta.getTrim() : new ArmorTrim(TrimMaterial.AMETHYST, TrimPattern.COAST);
-        meta.setTrim(new ArmorTrim(currentTrim.getMaterial(), pattern));
-    }
-
-    @Override
-    public void whenLoaded(@NotNull ReadMMOItem mmoitem) {
-        if (!(mmoitem.getNBT().getItem().getItemMeta() instanceof ArmorMeta)) return;
-        final ArmorMeta meta = (ArmorMeta) mmoitem.getNBT().getItem().getItemMeta();
-        if (!meta.hasTrim()) return;
-        mmoitem.setData(this, new StringData(meta.getTrim().getPattern().getKey().toString()));
-    }
-
-     */
 }

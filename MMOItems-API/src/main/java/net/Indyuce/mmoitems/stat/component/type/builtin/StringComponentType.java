@@ -278,7 +278,6 @@ public class StringComponentType extends ComponentType<StringModel, StringCompon
         Builder() {
             actionLoreTags("Left click to edit this string.", "Right click to remove this option.");
             terminal(true);
-            inputable(true);
         }
 
         public Builder mergeMethod(MergeMethod mergeMethod) {

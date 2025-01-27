@@ -157,7 +157,7 @@ public class Navigator implements Listener {
 
                 // this refreshes the item if it's unstackable
                 if (NBTItem.get(event.getInventory().getItem(4)).getBoolean("MMOITEMS_UNSTACKABLE")) {
-                    ((EditionInventory) inventory).updateCachedItem();
+                    ((EditionInventory) inventory).flushItemCache();
                     event.getInventory().setItem(4, ((EditionInventory) inventory).getCachedItem());
                 }
             }
@@ -167,7 +167,7 @@ public class Navigator implements Listener {
                 for (ItemStack drop : player.getInventory().addItem(event.getInventory().getItem(4)).values())
                     player.getWorld().dropItemNaturally(player.getLocation(), drop);
 
-                ((EditionInventory) inventory).updateCachedItem();
+                ((EditionInventory) inventory).flushItemCache();
                 event.getInventory().setItem(4, ((EditionInventory) inventory).getCachedItem());
             }
         }

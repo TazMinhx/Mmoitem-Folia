@@ -182,24 +182,22 @@ public abstract class EditionInventory extends PluginInventory {
         template = MMOItems.plugin.getTemplates().getTemplate(template.getType(), template.getId());
         //editedModifier = editedModifier != null ? template.getModifier(editedModifier.getId()) : null;
 
-        updateCachedItem();
+        flushItemCache();
         refreshInventory();
         //open();
     }
 
     /**
-     * Method used when the player gets the item using the chest item so that he
-     * can reroll the stats.
+     * Method used when the player gets the item by clicking
+     * the chest item, so that the item stats are rerolled.
      */
-    public void updateCachedItem() {
-        cachedItem = template.newBuilder(PlayerData.get(getPlayer()).getRPG()).build().newBuilder().buildSilently();
+    public void flushItemCache() {
+        cachedItem = null;
     }
 
     public ItemStack getCachedItem() {
-        if (cachedItem != null)
-            return cachedItem;
-
-        updateCachedItem();
+        if (cachedItem == null)
+            cachedItem = template.newBuilder(PlayerData.get(getPlayer()).getRPG()).build().newBuilder().buildSilently();
         return cachedItem;
     }
 

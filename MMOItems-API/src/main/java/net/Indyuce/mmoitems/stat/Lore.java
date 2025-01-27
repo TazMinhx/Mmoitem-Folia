@@ -24,8 +24,10 @@ public class Lore extends StringListStat {
     public Lore() {
         super("LORE", null);
 
-        setComponentType(ArrayComponentType.arrayOf(StringComponentType.init().build())
-                .fullUiDisplay(true)
+        setComponentType(ArrayComponentType.arrayOf(StringComponentType.init()
+                        .icon(Material.PAPER)
+                        .name("Lore Line")
+                        .build())
                 .icon(Material.WRITABLE_BOOK)
                 .name("Lore")
                 .trimdesc("Give some tooltip lore to your item. You can't change the whole lore format from here.")

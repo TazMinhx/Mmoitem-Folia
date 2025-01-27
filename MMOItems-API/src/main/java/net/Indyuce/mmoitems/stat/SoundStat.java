@@ -70,7 +70,7 @@ public class SoundStat extends ItemStat<ObjectComponent> {
             String statId = String.format("MMOITEMS_SOUND_%s", sound.name());
             ItemStat<ObjectComponent> soundStat = (ItemStat<ObjectComponent>) MMOItems.plugin.getStats().get(statId);
             Validate.notNull(soundStat, String.format("Could not find sound stat with ID '%s'", statId));
-            container.setModel(soundStat, soundStat.getComponentType().fromConfig(configObject));
+            readModelFromConfig(soundStat, container, configObject);
         }
     });
 

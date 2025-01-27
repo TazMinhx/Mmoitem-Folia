@@ -95,7 +95,6 @@ public class SkullTextureComponent extends SimpleComponent<Object> implements Mo
             public Builder() {
                 actionLoreTags("Left click to input a skull texture.", "Right click to remove.");
                 terminal(true);
-                inputable(true);
             }
 
             public Type build() {

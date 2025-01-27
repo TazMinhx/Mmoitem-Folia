@@ -16,6 +16,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 public class ArrayModel<C extends StatComponent> implements Model<ArrayComponent<C>> {
+    // TODO use linkedhashset?
     private final List<Pair<String, Model<?>>> models = new ArrayList<>();
 
     public List<Pair<String, Model<?>>> getKeyedModels() {
@@ -29,9 +30,10 @@ public class ArrayModel<C extends StatComponent> implements Model<ArrayComponent
     @Nullable
     @Override
     public Model<?> getModel(@NotNull String key) {
-        int index = Integer.parseInt(key); // Return exception if keying is wrong
-        Pair<String, Model<?>> found = models.get(index);
-        return found == null ? null : found.getValue();
+        for (Pair<String, Model<?>> pair : models)
+            if (pair.getKey().equals(key))
+                return pair.getValue();
+        return null;
     }
 
     public String findNewKey() {
@@ -50,8 +52,8 @@ public class ArrayModel<C extends StatComponent> implements Model<ArrayComponent
             randomized.asList().add(c);
         }
 
-        // allow for some sort of syntax to pick a random number of elements from the list
-        // using weights just like drop tables. that would be a huge plus
+        // Allow for some sort of syntax to pick a random number of elements from
+        // the list using weights just like drop tables. that would be a huge plus
         return randomized;
     }
 }

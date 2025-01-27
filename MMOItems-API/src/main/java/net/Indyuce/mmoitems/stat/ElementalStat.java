@@ -48,9 +48,7 @@ public class ElementalStat extends DoubleStat {
                 String statId = statType.getConcatenatedTagPath(element); //
                 ItemStat<NumberComponent> stat = (ItemStat<NumberComponent>) MMOItems.plugin.getStats().get(statId);
                 Validate.notNull(stat, "Could not find elemental stat with ID '" + statId + "'");
-
-                NumberModel model = new NumberModel(new NumericStatFormula(config.get(path)));
-                container.setModel(stat, model);
+                readModelFromConfig(stat, container, config.get(path));
             }
     });
 
