@@ -20,12 +20,12 @@ BACK:
   name: '&aVolver'
   lore: [ ]
 CRAFTING_RECIPE_DISPLAY:
-  name: '&a&lCraft&f #name#'
+  name: '&a&lFabricar&f #name#'
   lore:
     - '{conditions}'
     - '{conditions}&8Condiciones:'
     - '{crafting_time}'
-    - '{crafting_time}&7Tiempo de Creación: &c#crafting-time#&7s'
+    - '{crafting_time}&7Tiempo de fabricación: &c#crafting-time#&7s'
     - ''
     - '&8Ingredientes:'
     - '#ingredients#'

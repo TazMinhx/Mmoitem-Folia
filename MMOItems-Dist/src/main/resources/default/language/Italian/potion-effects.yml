@@ -1,33 +1,39 @@
-speed: Speed
-slow: Slow
+speed: Velocità
+slow: Lentezza
 fast-digging: Fast Digging
 slow-digging: Slow Digging
 increase-damage: Increase Damage
-heal: Heal
-harm: Harm
+heal: Cura
+harm: Danno
 jump: Jump
 confusion: Confusion
-regeneration: Regeneration
-damage-resistance: Damage Resistance
-fire-resistance: Fire Resistance
-water-breathing: Water Breathing
-invisibility: Invisibility
-blindness: Blindness
-night-vision: Night Vision
-hunger: Hunger
-weakness: Weakness
-poison: Poison
-wither: Wither
-health-boost: Health Boost
-absorption: Absorption
-saturation: Saturation
-glowing: Glowing
-levitation: Levitation
-luck: Luck
+regeneration: Rigenerazione
+damage-resistance: Resistenza al danno
+fire-resistance: Resistenza al fuoco
+water-breathing: Respirazione Acquatica
+invisibility: Invisibilità
+blindness: Cecità
+night-vision: Visione notturna
+hunger: Fame
+weakness: Debolezza
+poison: Avvelenamento
+wither: Avvizzimento
+health-boost: Incremento salute
+absorption: Assorbimento
+saturation: Saturazione
+glowing: Luminoso
+levitation: Levitazione
+luck: Fortuna
 unluck: Unluck
-slow-falling: Slow Falling
-conduit-power: Conduit Power
-dolphins-grace: Dolphins Grace
-bad-omen: Bad Omen
-hero-of-the-village: Hero Of The Village
-darkness: Darkness
+slow-falling: Caduta lenta
+conduit-power: Potenza del condotto
+dolphins-grace: Grazia Dei Delfini
+bad-omen: Cattivo presagio
+hero-of-the-village: Eroe Del Villaggio
+darkness: Oscurità
+"minecraft:wind-charged": 'Wind Charged'
+"minecraft:raid-omen": 'Raid Omen'
+"minecraft:infested": 'Infested'
+"minecraft:weaving": 'Weaving'
+"minecraft:trial-omen": 'Trial Omen'
+"minecraft:oozing": 'Oozing'

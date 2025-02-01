@@ -1,0 +1,23 @@
+cast-mode:
+  cast: Cast
+  shoot-bow: Menembakkan Busur
+  shoot-trident: Menembakkan Trisula
+  sneak: Sneak
+  shift-left-click: Shift Klik Kiri
+  arrow-tick:
+  timer: Timer
+  death: Mati
+  trident-land: Trisula Mendarat
+  arrow-land: Anak Panah Mendarat
+  trident-tick: Trident Tick
+  kill-entity: Kill Entity
+  right-click: Klik Kanan
+  attack: Menyerang
+  arrow-hit: Arrow Hit
+  login: Login
+  api: API
+  damaged: Damaged
+  left-click: Klik Kiri
+  trident-hit: Trident Hit
+  damaged-by-entity: Damaged By Entity
+  shift-right-click: Shift Klik Kanan

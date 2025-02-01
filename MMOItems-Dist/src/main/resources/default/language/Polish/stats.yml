@@ -5,7 +5,7 @@ critical-strike-chance: '&3 &7■ Szansa na trafienie krytyczne: &f<plus>{value}
 critical-strike-power: '&3 &7■ Obrażenia trafienia krytycznego: &f<plus>{value}%'
 skill-critical-strike-chance: '&3 &7■ Szansa na trafienie krytyczne umiejętności: &f<plus>{value}%'
 skill-critical-strike-power: '&3 &7■ Obrażenia trafienia krytycznego umiejętności: &f<plus>{value}%'
-range: '&3 &7■ Zasięg: &f{value}'
+range: '&3 &7■ Zasięg: &f{value}' #Combat range for ranged weapons
 mana-cost: '&3 &7■ Zużywa &9{value} Many'
 stamina-cost: '&3 &7■ Zużywa &9{value} Energii'
 arrow-velocity: '&3 &7■ Prędkość strzały: &f{value}'
@@ -28,10 +28,16 @@ skill-damage: '&3 &7■ Obrażenia umiejętności: &f<plus>{value}%'
 physical-damage: '&3 &7■ Obrażenia fizyczne: &f<plus>{value}%'
 projectile-damage: '&3 &7■ Obrażenia pocisków: &f<plus>{value}%'
 faction-damage-undead: '&3 &7■ Obrażenia zadawane frakcji nieumarłych: &f<plus>{value}%'
-#Abilities
-ability-format: '&a>&8| &7{trigger} &8|&e|&8| &7&l{ability}'
-ability-modifier: ' &3>&8|&7 {modifier}&8: &f{value}'
-ability-splitter: '&8'
+#Abilities (changed in MI 6.9.5)
+ability:
+  general-format: "&8| &7{trigger} &8|&e|&8| &7&l{ability}"
+  modifier-if-any: "\n" #Appended to general-format if the skill has at least one modifier
+  modifier-foreach: "&7{modifier}&8: &f{value}"
+  modifier-splitter: " &8&l|&7 "
+  modifiers-per-line: 3
+  ability-splitter:
+    enabled: true
+    format: ''
 #Armor Stats
 block-power: '&3 &7■ Moc bloku: &f<plus>{value}%'
 block-rating: '&3 &7■ Ocena bloku: &f<plus>{value}%'
@@ -71,9 +77,29 @@ additional-experience-mining: '&7■ Dodatkowe doświadczenie górnicze: &f<plus
 additional-experience-smelting: '&7■ Dodatkowe doświadczenie w wytapianiu: &f<plus>{value}%'
 additional-experience-smithing: '&7■ Dodatkowe doświadczenie w kowalstwie: &f<plus>{value}%'
 additional-experience-woodcutting: '&7■ Dodatkowe doświadczenie w obróbce drewna: &f<plus>{value}%'
+#1.20.2+ Attributes
+block-break-speed: '&3 &7■ Mining Speed: &f<plus>{value}'
+block-interaction-range: '&3 &7■ Range: &f<plus>{value}' #Range for interacting with blocks & mining.
+entity-interaction-range: '&3 &7■ Combat Range: &f<plus>{value}'
+fall-damage-multiplier: '&3 &7■ Fall Damage: &f<plus>{value}%'
+gravity: '&3 &7■ Force of Gravity: &f<plus>{value}%'
+jump-strength: '&3 &7■ Jump Strength: &f<plus>{value}'
+max-absorption: '&3 &7■ Max Absorption: &f<plus>{value}'
+safe-fall-distance: '&3 &7■ Safe Fall Distance: &f<plus>{value}'
+scale: '&3 &7■ Size: &f<plus>{value}%'
+step-height: '&3 &7■ Smooth Walking: &f<plus>{value}'
+burning-time: '&3 &7■ Burning Time: &f<plus>{value}%'
+explosion-knockback-resistance: '&3 &7■ Explosion Knockback Resistance: &f<plus>{value}%'
+mining-efficiency: '&3 &7■ Mining Efficiency: &f<plus>{value}'
+movement-efficiency: '&3 &7■ Movement Efficiency: &f<plus>{value}%'
+oxygen-bonus: '&3 &7■ Waterbreathing: &f<plus>{value}'
+sneaking-speed: '&3 &7■ Sneaking Speed: &f<plus>{value}%'
+submerged-mining-speed: '&3 &7■ Underwater Mining Speed: &f<plus>{value}%'
+sweeping-damage-ratio: '&3 &7■ Sweeping Damage: &f<plus>{value}%'
+water-movement-efficiency: '&3 &7■ Underwater Movement Speed: &f<plus>{value}%'
 #Extra Options
-perm-effect: '&3 &7■ Stały &f{effect}'
-command: '&3 &7■ Komenda: &f{format} &3 &7(&f{cooldown}&3 &7s)'
+perm-effects: '&3 &7■ Permanent &f{effect}'
+commands: '&3 &7■ Command: &f{format} &3 &7(&f{cooldown}&3 &7s)'
 item-cooldown: '&3 &7■ &f{value}&3 &7s Czas odnowienia'
 arrow-potion-effects: '&3 &7■ Efekt strzały: &f{effect}'
 #Consumables
@@ -82,7 +108,7 @@ restore-food: '&3 &7■ Przywraca &f{value} &7Pożywienia'
 restore-saturation: '&3 &7■ Przywraca &f{value} &7Tlenu'
 restore-mana: '&3 &7■ Przywraca &f{value} &7Many'
 restore-stamina: '&3 &7■ Przywraca &f{value} &7Energii'
-effect: '&3 &7■ Przyznaje &f{effect} &7na &f{duration} &7s'
+effects: '&3 &7■ Grants &f{effect} &7for &f{duration} &7s'
 repair: '&3 &7■ Naprawa: &f{value}'
 repair-percent: '&3 &7■ Naprawia: &f{value}%'
 can-identify: '&3 &7■ Potrafi zidentyfikować przedmioty.'
@@ -91,10 +117,10 @@ can-deskin: '&3 &7■ Może usunąć skórkę z wyposażenia.'
 success-rate: '&3 &7■ Wskaźnik sukcesu: &a&l{value}%'
 max-consume: '&3 &7■ &f{value} &7Pozostałe użycia'
 #Gem Stones
-empty-gem-socket: '&a◆ Puste Gniazdo klejnotu'
-filled-gem-socket: '&a◆ {name}'
-when-applied: '&aGdy zastosowane:'
 gem-stone-lore: '&8&l[&2&l*&8&l] &aPrzeciągnij na element by &7Zaaplikować!'
+gem-sockets:
+  empty: '&a◆ Empty {name} Gem Socket'
+  filled: '&a◆ {name}'
 #Soulbound
 soulbinding-chance: '&3 &7■ Ma &a{value}% &7Szansa na związanie przedmiotu.'
 soulbound-break-chance: '&3 &7■ Ma &a{value}% &7szansę na zerwanie więzów dusz.'
@@ -116,20 +142,23 @@ required-intelligence: '&eWymaga &c{value} &eInteligencji'
 additional-dexterity: '&3 &7■ Dodatkowa Zręczność: &f<plus>{value}'
 additional-strength: '&3 &7■ Dodatkowa Siła: &f<plus>{value}'
 additional-intelligence: '&3 &7■ Dodatkowa Inteligencja: &f<plus>{value}'
-#Professions
+#MMOCore Professions
 profession-alchemy: '&ePoziom Alchemii: &c{value}'
 profession-enchanting: '&ePoziom Czarowania: &c{value}'
 profession-farming: '&ePoziom Rolnictwa: &c{value}'
 profession-fishing: '&ePoziom Wędkarstwa: &c{value}'
-profession-mining: '&ePoziom Górnictwa: &c{value}'
+profession-mining: '&ePoziom Wędkarstwa: &c{value}'
 profession-smelting: '&ePoziom Wytapiania: &c{value}'
 profession-smithing: '&ePoziom Kowalstwa: &c{value}'
 profession-woodcutting: '&ePoziom Obróbki Drewna: &c{value}'
-#Elemental Stat Format
-elemental-damage: '{color}{icon}&7 {value} {element} Obrażenia'
-elemental-damage-percent: '{color}{icon}&7 +{value}% {element} Obrażenia'
-elemental-defense: '{color}{icon}&7 {value} {element} Obrona'
-elemental-defense-percent: '{color}{icon}&7 +{value}% {element} Obrona'
-elemental-weakness: '{color}{icon}&7 {value}% {element} Osłabienie'
+#Heroes stats
+required-secondary-hero-level: '&eRequires 2nd Hero Lvl {value}'
+#Elemental Stat Formats
+element:
+  damage: '{color}{icon}&7 {value} {element} Damage'
+  damage-percent: '{color}{icon}&7 +{value}% {element} Damage'
+  defense: '{color}{icon}&7 {value} {element} Defense'
+  defense-percent: '{color}{icon}&7 +{value}% {element} Defense'
+  weakness: '{color}{icon}&7 {value}% {element} Weakness'
 #Custom stats
 custom-myluck: '&3 &7■ Szczęście: &f<plus>{value}'

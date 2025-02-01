@@ -1,22 +1,22 @@
 condition:
   profession:
-    positive: '&a✔ Requires #level# in #profession#'
-    negative: '&c✖ Requires #level# in #profession#'
+    positive: '&a✔ Требуется #level# уровень в #profession#'
+    negative: '&c✖ Требуется #level# уровень в #profession#'
   mana:
-    positive: '&a✔ Requires #mana# Mana'
-    negative: '&c✖ Requires #mana# Mana'
+    positive: '&a✔ Требуется #mana# маны'
+    negative: '&c✖ Требуется #mana# маны'
   money:
-    positive: '&a✔ Requires $#money#'
-    negative: '&c✖ Requires $#money#'
+    positive: '&a✔ Требуется $#money#'
+    negative: '&c✖ Требуется $#money#'
   level:
-    positive: '&a✔ Requires Level #level#'
-    negative: '&c✖ Requires Level #level#'
+    positive: '&a✔ Требуемый уровень #level#'
+    negative: '&c✖ Требуемый Уровень #level#'
   stellium:
-    positive: '&a✔ Requires #stellium# Stellium'
-    negative: '&c✖ Requires #stellium# Stellium'
+    positive: '&a✔ Требуется #stellium# стеллиума'
+    negative: '&c✖ Требуется #stellium# стеллиума'
   stamina:
-    positive: '&a✔ Requires #stamina# Stamina'
-    negative: '&c✖ Requires #stamina# Stamina'
+    positive: '&a✔ Требуется #stamina# выносливости'
+    negative: '&c✖ Требуется #stamina# выносливости'
   permission:
     positive: '&a✔ #display#'
     negative: '&c✖ #display#'
@@ -24,14 +24,14 @@ condition:
     positive: '&a✔ #display#'
     negative: '&c✖ #display#'
   attribute:
-    positive: '&a✔ Requires #points# #attribute#'
-    negative: '&c✖ Requires #points# #attribute#'
+    positive: '&a✔ Требуется #points# #attribute#'
+    negative: '&c✖ Требуется #points# #attribute#'
   class:
-    positive: '&a✔ Required Class: #class#'
-    negative: '&c✖ Required Class: #class#'
+    positive: '&a✔ Требуемый класс: #class#'
+    negative: '&c✖ Требуемый класс: #class#'
   food:
-    positive: '&a✔ Requires #food# Food'
-    negative: '&c✖ Requires #food# Food'
+    positive: '&a✔ Требуется #food# еды'
+    negative: '&c✖ Требуется #food# еды'
 ingredient:
   mmoitem:
     positive: '&8✔ &7#amount# #level##item#'

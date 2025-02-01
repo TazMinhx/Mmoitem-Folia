@@ -1,23 +1,23 @@
 cast-mode:
-  cast: Cast
-  shoot-bow: Shoot Bow
-  shoot-trident: Shoot Trident
-  sneak: Sneak
-  shift-left-click: Shift Left Click
-  arrow-tick: Arrow Tick
-  timer: Timer
-  death: Death
-  trident-land: Trident Land
-  arrow-land: Arrow Land
-  trident-tick: Trident Tick
-  kill-entity: Kill Entity
-  right-click: Right Click
-  attack: Attack
-  arrow-hit: Arrow Hit
-  login: Login
+  cast: Применение
+  shoot-bow: Стрельба из лука
+  shoot-trident: Выстрел Трезубцем
+  sneak: Присесть
+  shift-left-click: Shift+ЛКМ
+  arrow-tick: Тик стрелы
+  timer: Таймер
+  death: Смерть
+  trident-land: Приземление трезубца
+  arrow-land: Приземление стрелы
+  trident-tick: Тик Трезубца
+  kill-entity: Убить сущность
+  right-click: ПКМ
+  attack: Атака
+  arrow-hit: Попадание стрелы
+  login: Вход
   api: Api
-  damaged: Damaged
-  left-click: Left Click
-  trident-hit: Trident Hit
-  damaged-by-entity: Damaged By Entity
-  shift-right-click: Shift Right Click
+  damaged: Урон
+  left-click: ЛКМ
+  trident-hit: Попадание Трезубца
+  damaged-by-entity: Получение урона от сущности
+  shift-right-click: Shift+ПКМ

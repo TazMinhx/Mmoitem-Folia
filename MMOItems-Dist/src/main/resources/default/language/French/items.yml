@@ -25,7 +25,7 @@ CRAFTING_RECIPE_DISPLAY:
     - '{conditions}'
     - '{conditions}&8conditions:'
     - '{crafting_time}'
-    - '{crafting_time}&7Temps de Fabrication : &c#temps-de-fabrication#&7s'
+    - '{crafting_time}&7Temps de Fabrication : &c#crafting-time#&7s'
     - ''
     - '&8Ingrédients :'
     - '#ingredients#'

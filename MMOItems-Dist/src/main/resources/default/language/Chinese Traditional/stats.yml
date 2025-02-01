@@ -5,7 +5,7 @@ critical-strike-chance: '&7■ 暴擊機率: &f<plus>{value}%'
 critical-strike-power: '&7■ 暴擊傷害加成: &f<plus>{value}%'
 skill-critical-strike-chance: '&3 &7■ 技能暴擊率: &f<plus>{value}%'
 skill-critical-strike-power: '&3 &7■ 技能暴威力: &f<plus>{value}%'
-range: '&7■ 範圍: &f{value}'
+range: '&7■ 範圍: &f{value}' #Combat range for ranged weapons
 mana-cost: '&9■ 消耗 {value} 法力值'
 stamina-cost: '&9■ 消耗 {value} 體力'
 arrow-velocity: '&7■ 箭矢速度: &f{value}'
@@ -28,10 +28,16 @@ skill-damage: '&7■ 技能傷害加成: &f<plus>{value}%'
 physical-damage: '&7■ 物理傷害加成: &f<plus>{value}%'
 projectile-damage: '&7■ 投射物傷害: &f<plus>{value}%'
 faction-damage-undead: '&3 &7■ 亡靈陣營傷害: &f<plus>{value}%'
-#Abilities
-ability-format: '&a>&8| &7{trigger} &8|&e|&8| &7&l{ability}'
-ability-modifier: ' &3>&8|&7 {modifier}&8: &f{value}'
-ability-splitter: '&8'
+#Abilities (changed in MI 6.9.5)
+ability:
+  general-format: "&8| &7{trigger} &8|&e|&8| &7&l{ability}"
+  modifier-if-any: "\n" #Appended to general-format if the skill has at least one modifier
+  modifier-foreach: "&7{modifier}&8: &f{value}"
+  modifier-splitter: " &8&l|&7 "
+  modifiers-per-line: 3
+  ability-splitter:
+    enabled: true
+    format: ''
 #Armor Stats
 block-power: '&7■ 格擋: &f<plus>{value}%'
 block-rating: '&7■ 格擋機率: &f<plus>{value}%'
@@ -71,9 +77,29 @@ additional-experience-mining: '&7■ 額外的礦工經驗: &f<plus>{value}%'
 additional-experience-smelting: '&7■ 額外的冶煉經驗: &f<plus>{value}%'
 additional-experience-smithing: '&7■ 額外的鍛造經驗: &f<plus>{value}%'
 additional-experience-woodcutting: '&7■ 額外的 Woodcutting 經驗: &f<plus>{value}%'
+#1.20.2+ Attributes
+block-break-speed: '&3 &7■ 挖掘速度: &f<plus>{value}'
+block-interaction-range: '&3 &7■ 方塊互動距離: &f<plus>{value}' #Range for interacting with blocks & mining.
+entity-interaction-range: '&3 &7■ 戰鬥距離: &f<plus>{value}'
+fall-damage-multiplier: '&3 &7■ 摔落傷害: &f<plus>{value}%'
+gravity: '&3 &7■ 重力: &f<plus>{value}%'
+jump-strength: '&3 &7■ 跳躍強度: &f<plus>{value}'
+max-absorption: '&3 &7■ 最大吸收值: &f<plus>{value}'
+safe-fall-distance: '&3 &7■ 安全墜落距離: &f<plus>{value}'
+scale: '&3 &7■ 尺寸: &f<plus>{value}%'
+step-height: '&3 &7■ 平滑行走: &f<plus>{value}'
+burning-time: '&3 &7■ 燃燒時間： &f<plus>{value}%'
+explosion-knockback-resistance: '&3 &7■ 爆炸抗擊退： &f<plus>{value}%'
+mining-efficiency: '&3 &7■ 挖掘效率： &f<plus>{value}'
+movement-efficiency: '&3 &7■ 移動效率： &f<plus>{value}%'
+oxygen-bonus: '&3 &7■ 水下呼吸： &f<plus>{value}'
+sneaking-speed: '&3 &7■ 潛行速度： &f<plus>{value}%'
+submerged-mining-speed: '&3 &7■ 水下挖掘速度： &f<plus>{value}%'
+sweeping-damage-ratio: '&3 &7■ 橫掃傷害： &f<plus>{value}%'
+water-movement-efficiency: '&3 &7■ 水下移動速度： &f<plus>{value}%'
 #Extra Options
-perm-effect: '&7■ 效果 &f{effect}'
-command: '&7■ 指令: &f{format}c &7(&f{cooldown}d&7s)'
+perm-effects: '&3 &7■ 永久 &f{effect}'
+commands: '&3 &7■ 指令: &f{format} &3 &7(&f{cooldown}&3 &7s)'
 item-cooldown: '&7■ &f{value}&7 秒 冷卻'
 arrow-potion-effects: '&3 &7■ 箭矢效果: &f{effect}'
 #Consumables
@@ -82,7 +108,7 @@ restore-food: '&7■ 恢復 &f{value} &7飢餓值'
 restore-saturation: '&7■ 恢復 &f{value} &7飽和度'
 restore-mana: '&7■ 恢復 &f{value} &7法力值'
 restore-stamina: '&7■ 恢復 &f{value} &7法力值'
-effect: '&7■ 獲得 &f{effect}e &7持續 &f{duration}d&7 秒'
+effects: '&3 &7■ 賦予 &f{effect} &7 持續 &f{duration} &7 秒'
 repair: '&7■ 修復: &f{value}'
 repair-percent: '&3 &7■ 修復: &f{value}%'
 can-identify: '&7■ 可識別'
@@ -91,10 +117,10 @@ can-deskin: '&3 &7■ 可以去除帶有Skin的物品.'
 success-rate: '&7■ 成功機率: &a&l{value}%'
 max-consume: '&7■ 最大消耗: &f{value} &7uses'
 #Gem Stones
-empty-gem-socket: '&a◆ 可鑲嵌 {name} 寶石'
-filled-gem-socket: '&a◆ {name}'
-when-applied: '&a鑲嵌時間:'
 gem-stone-lore: '&8&l[&2&l*&8&l] 放置寶石以鑲嵌'
+gem-sockets:
+  empty: '&a◆ 空的 {name} 寶石插槽'
+  filled: '&a◆ {name}'
 #Soulbound
 soulbinding-chance: '&7■ &a{value}%&7 機率綁定物品'
 soulbound-break-chance: '&7■ &a{value}%&7 機率破壞綁定'
@@ -116,20 +142,23 @@ required-intelligence: '&e需要 &c{value} &eIntelligence'
 additional-dexterity: '&3 &7■ 魔力回復: &f<plus>{value}'
 additional-strength: '&3 &7■ 力量提升: &f<plus>{value}'
 additional-intelligence: '&3 &7■ 靈活度提升: &f<plus>{value}'
-#Professions
-profession-alchemy: '&e煉金術等級: &c{value}'
-profession-enchanting: '&e附魔師等級: &c{value}'
-profession-farming: '&e農業等級: &c{value}'
-profession-fishing: '&e漁夫等級: &c{value}'
-profession-mining: '&e礦工等級: &c{value}'
-profession-smelting: '&e冶煉等級: &c{value}'
-profession-smithing: '&e鍛造等級: &c{value}'
-profession-woodcutting: '&e木工等級: &c{value}'
-#Elemental Stat Format
-elemental-damage: '{color}{icon}&7 {value} {element} 攻擊力'
-elemental-damage-percent: '{color}{icon}&7 +{value}% {element} 攻擊力'
-elemental-defense: '{color}{icon}&7 {value} {element} 防禦值'
-elemental-defense-percent: '{color}{icon}&7 +{value}% {element} 防禦值'
-elemental-weakness: '{color}{icon}&7 {value}% {element} 虛弱值'
+#MMOCore Professions
+profession-alchemy: '&e需求釀造等級{value}'
+profession-enchanting: '&e需求附魔師等級{value}'
+profession-farming: '&e需求農耕等級{value}'
+profession-fishing: '&e需求釣魚等級{value}'
+profession-mining: '&e需求挖掘等級{value}'
+profession-smelting: '&e需求治煉等級{value}'
+profession-smithing: '&e需求鍛造等級{value}'
+profession-woodcutting: '&e需求伐木等級{value}'
+#Heroes stats
+required-secondary-hero-level: '&e需要第二英雄等級 {value}'
+#Elemental Stat Formats
+element:
+  damage: '{color}{icon}&7 {value} {element} 傷害'
+  damage-percent: '{color}{icon}&7 +{value}% {element} 傷害'
+  defense: '{color}{icon}&7 {value} {element} 防禦'
+  defense-percent: '{color}{icon}&7 +{value}% {element} 防禦'
+  weakness: '{color}{icon}&7 {value}% {element} 弱點'
 #Custom stats
 custom-myluck: '&3 &7■ 幸運: &f<plus>{value}'

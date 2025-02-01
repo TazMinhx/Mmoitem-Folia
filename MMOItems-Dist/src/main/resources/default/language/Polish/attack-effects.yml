@@ -1,11 +1,3 @@
-staff-spirit:
-  nether-spirit: '&7■ Duch Netheru'
-  void-spirit: '&7■ Duch Pustki'
-  mana-spirit: '&7■ Duch Many'
-  lightning-spirit: '&7■ Duch Błyskawicy'
-  xray-spirit: '&7■ Duch X-Ray'
-  thunder-spirit: '&7■ Duch Grzmotu'
-  sunfire-spirit: '&7■ Duch Słonecznego Ognia'
 lute-attack:
   wave: '&3 &7■ Melodia Fali'
   circular: '&3 &7■ Okrągła Melodia'

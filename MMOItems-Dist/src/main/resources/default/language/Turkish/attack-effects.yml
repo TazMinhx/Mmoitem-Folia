@@ -1,11 +1,3 @@
-staff-spirit:
-  nether-spirit: '&3 &7■ Nether Ruhu'
-  void-spirit: '&3 &7■ Hiçlik Ruhu'
-  mana-spirit: '&3 &7■ Mana Ruhu'
-  lightning-spirit: '&3 &7■ Yıldırım Ruhu'
-  xray-spirit: '&3 &7■ X-Ray Ruhu'
-  thunder-spirit: '&3 &7■ Tufan Ruhu'
-  sunfire-spirit: '&3 &7■ Günateşi Ruhu'
 lute-attack:
   wave: '&3 &7■ Dalgalı Melodi'
   circular: '&3 &7■ Dairesel Melodi'

@@ -1,0 +1,41 @@
+condition:
+  profession:
+    positive: '&a✔ Membutuhkan #level# di #profession#'
+    negative: '&c✖ Membutuhkan #level# di #profession#'
+  mana:
+    positive: '&a✔ Membutuhkan #mana# Mana'
+    negative: '&c✖ Membutuhkan #mana# Mana'
+  money:
+    positive: '&a✔ Membutuhkan $#money#'
+    negative: '&c✖ Membutuhkan $#money#'
+  level:
+    positive: '&a✔ Membutuhkan Level #level#'
+    negative: '&c✖ Membutuhkan Level #level#'
+  stellium:
+    positive: '&a✔ Membutuhkan #stellium# Stellium'
+    negative: '&c✖ Membutuhkan #stellium# Stellium'
+  stamina:
+    positive: '&a✔ Membutuhkan #stamina# Stamina'
+    negative: '&c✖ Membutuhkan #stamina# Stamina'
+  permission:
+    positive: '&a✔ #display#'
+    negative: '&c✖ #display#'
+  placeholder:
+    positive: '&a✔ #display#'
+    negative: '&c✖ #display#'
+  attribute:
+    positive: '&a✔ Membutuhkan #points# #attribute#'
+    negative: '&c✖ Membutuhkan #points# #attribute#'
+  class:
+    positive: '&a✔ Membutuhkan Kelas: #class#'
+    negative: '&c✖ Membutuhkan Kelas: #class#'
+  food:
+    positive: '&a✔ Membutuhkan #food# Makanan'
+    negative: '&c✖ Membutuhkan #food# Makanan'
+ingredient:
+  mmoitem:
+    positive: '&8✔ &7#amount# #level##item#'
+    negative: '&c✖ &7#amount# #level##item#'
+  vanilla:
+    positive: '&8✔ &7#amount# #item#'
+    negative: '&c✖ &7#amount# #item#'
