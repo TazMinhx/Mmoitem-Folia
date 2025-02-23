@@ -48,6 +48,4 @@ not-enough-materials: 'Kamu tidak memiliki cukup bahan untuk membuat barang ini.
 conditions-not-met: 'Kamu tidak bisa membuat barang ini.'
 crafting-canceled: 'Kamu membatalkan resep kerajinan.'
 crafting-queue-full: 'Antrean kerajinan saat ini sudah penuh.'
-station-big-stack: 'Amount Crafted: #size#'
-recipe-preview: 'Pratinjau Resep'
 unable-to-repair: 'This item can''t be repaired by this consumable!'
