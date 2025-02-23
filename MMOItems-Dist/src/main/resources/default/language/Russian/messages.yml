@@ -48,6 +48,4 @@ not-enough-materials: 'У вас недостаточно материалов, 
 conditions-not-met: 'Вы не можете создать этот предмет.'
 crafting-canceled: 'Вы отменили создание предмета.'
 crafting-queue-full: 'Очередь создания сейчас заполнена.'
-station-big-stack: 'Количество: #size#'
-recipe-preview: 'Предпросмотр рецепта'
 unable-to-repair: 'Этот предмет не может быть отремонтирован этим расходником!'
