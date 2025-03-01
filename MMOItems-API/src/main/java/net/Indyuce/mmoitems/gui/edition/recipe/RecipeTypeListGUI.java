@@ -2,6 +2,7 @@ package net.Indyuce.mmoitems.gui.edition.recipe;
 
 import io.lumine.mythic.lib.api.util.ItemFactory;
 import io.lumine.mythic.lib.api.util.ui.SilentNumbers;
+import io.lumine.mythic.lib.gui.Navigator;
 import io.lumine.mythic.lib.version.VersionUtils;
 import net.Indyuce.mmoitems.api.item.template.MMOItemTemplate;
 import net.Indyuce.mmoitems.api.util.message.FFPMMOItems;
@@ -43,6 +44,7 @@ public class RecipeTypeListGUI extends EditionInventory {
      * the same template. Lets just hope no two users decide to do crafting
      * stuff for the same item at the same time. Its untested.
      *
+     * @param navigator Current UI navigator
      * @param template Template being edited
      */
     public RecipeTypeListGUI(@NotNull Navigator navigator, @NotNull MMOItemTemplate template) {

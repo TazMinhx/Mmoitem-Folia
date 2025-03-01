@@ -1,6 +1,13 @@
 package net.Indyuce.mmoitems.stat;
 
 import io.lumine.mythic.lib.util.Lazy;
+import io.lumine.mythic.lib.UtilityMethods;
+import io.lumine.mythic.lib.api.item.ItemTag;
+import io.lumine.mythic.lib.api.util.AltChar;
+import io.lumine.mythic.lib.util.annotation.BackwardsCompatibility;
+import net.Indyuce.mmoitems.ItemStats;
+import net.Indyuce.mmoitems.MMOItems;
+import net.Indyuce.mmoitems.api.edition.StatEdition;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
@@ -17,11 +24,16 @@ import org.bukkit.Material;
 import org.bukkit.block.Banner;
 import org.bukkit.block.banner.Pattern;
 import org.bukkit.block.banner.PatternType;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.event.inventory.InventoryAction;
+import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.meta.BlockStateMeta;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
+import java.lang.reflect.Method;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -31,6 +43,10 @@ public class ShieldPatternStat extends ItemStat<ShieldStyleComponent> {
     private static final Lazy<List<HintedString>> PATTERN_TYPE_NAMES = Lazy.of(() -> Arrays.stream(PatternType.values())
             .map(t -> new HintedString(t.name()))
             .collect(Collectors.toList()));
+
+    // TODO fix usage of this method for backwards compatibility
+    @BackwardsCompatibility(version = "1.21.2")
+    private final Method PatternType__valueOf, PatternType__name;
 
     public ShieldPatternStat() {
         super("SHIELD_PATTERN", null);
@@ -68,6 +84,13 @@ public class ShieldPatternStat extends ItemStat<ShieldStyleComponent> {
         setItemMetaSaved(true);
 
         setCompatibleMaterials(Material.SHIELD);
+
+        try {
+            PatternType__valueOf = PatternType.class.getDeclaredMethod("valueOf", String.class);
+            PatternType__name = PatternType.class.getMethod("name");
+        } catch (Exception exception) {
+            throw new RuntimeException("Reflection error: " + exception.getMessage());
+        }
     }
 
     @Override

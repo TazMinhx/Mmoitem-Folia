@@ -1,5 +1,6 @@
 package net.Indyuce.mmoitems.gui.edition.recipe.gui;
 
+import io.lumine.mythic.lib.gui.Navigator;
 import net.Indyuce.mmoitems.api.item.template.MMOItemTemplate;
 import net.Indyuce.mmoitems.gui.edition.recipe.button.RBA_InputOutput;
 import net.Indyuce.mmoitems.gui.edition.recipe.interpreter.RMGRI_SuperShaped;
@@ -24,7 +25,8 @@ public class RMG_SuperShaped extends RecipeEditorGUI {
      * An editor for a Super Shaped Recipe. Because the recipe is loaded from the YML when this is created,
      * concurrent modifications of the same recipe are unsupported.
      *
-     * @param template Template of which a recipe is being edited
+     * @param navigator  Current UI navigator
+     * @param template   Template of which a recipe is being edited
      * @param recipeName Name of this recipe
      */
     public RMG_SuperShaped(@NotNull Navigator navigator, @NotNull MMOItemTemplate template, @NotNull String recipeName, @NotNull RecipeRegistry recipeRegistry) {
@@ -66,13 +68,18 @@ public class RMG_SuperShaped extends RecipeEditorGUI {
         inputLinks.put(51, 24);
     }
 
-    @Override public int getButtonsRow() { return 0; }
+    @Override
+    public int getButtonsRow() {
+        return 0;
+    }
 
     @Override
     public void putRecipe() {
 
         // Fill inputs
-        for (Integer s : inputLinks.keySet()) { inventory.setItem(s, getDisplay(isShowingInput(), inputLinks.get(s))); }
+        for (Integer s : inputLinks.keySet()) {
+            inventory.setItem(s, getDisplay(isShowingInput(), inputLinks.get(s)));
+        }
     }
 
     @Override
@@ -85,8 +92,12 @@ public class RMG_SuperShaped extends RecipeEditorGUI {
         return found != null ? found : -1;
     }
 
-    @NotNull final RMGRI_SuperShaped interpreter;
+    @NotNull
+    final RMGRI_SuperShaped interpreter;
+
     @NotNull
     @Override
-    public RMG_RecipeInterpreter getInterpreter() { return interpreter; }
+    public RMG_RecipeInterpreter getInterpreter() {
+        return interpreter;
+    }
 }

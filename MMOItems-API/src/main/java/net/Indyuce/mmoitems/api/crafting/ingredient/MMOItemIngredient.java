@@ -56,11 +56,6 @@ public class MMOItemIngredient extends Ingredient<MMOItemPlayerIngredient> {
 	}
 
 	@Override
-	public String getKey() {
-		return "mmoitem:" + template.getType().getId().toLowerCase() + (level.hasMax() || level.hasMax() ? "-" + level.toString() : "") + "_" + template.getId().toLowerCase();
-	}
-
-	@Override
 	public String formatDisplay(String s) {
 		return s.replace("#item#", display).replace("#level#", (level.hasMax() || level.hasMax()) ? "lvl." + level.toString() + " " : "").replace("#amount#", String.valueOf(getAmount()));
 	}
@@ -109,12 +104,16 @@ public class MMOItemIngredient extends Ingredient<MMOItemPlayerIngredient> {
 		return item;
 	}
 
-	@Override
-	public String toString() {
-		return getKey();
-	}
+    @Override
+    public String toString() {
+        return "MMOItemIngredient{" +
+                "type=" + template.getType().getName() +
+                ", id=" + template.getId()+
+                ", level=" + level +
+                '}';
+    }
 
-	private String findName() {
+    private String findName() {
 		String name;
 
 		// By default, take item display name

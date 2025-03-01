@@ -1,9 +1,10 @@
 package net.Indyuce.mmoitems.gui.edition.recipe.gui;
 
+import io.lumine.mythic.lib.gui.Navigator;
 import net.Indyuce.mmoitems.api.item.template.MMOItemTemplate;
+import net.Indyuce.mmoitems.gui.edition.recipe.button.RBA_InputOutput;
 import net.Indyuce.mmoitems.gui.edition.recipe.interpreter.RMGRI_MegaShaped;
 import net.Indyuce.mmoitems.gui.edition.recipe.interpreter.RMG_RecipeInterpreter;
-import net.Indyuce.mmoitems.gui.edition.recipe.button.RBA_InputOutput;
 import net.Indyuce.mmoitems.gui.edition.recipe.registry.RecipeRegistry;
 import net.Indyuce.mmoitems.gui.Navigator;
 import org.jetbrains.annotations.NotNull;
@@ -26,6 +27,8 @@ public class RMG_MegaShaped extends RecipeEditorGUI {
      * concurrent modifications of the same recipe are unsupported.
      *
      * @param template Template of which a recipe is being edited
+     * @param navigator  Current UI navigator
+     * @param template   Template of which a recipe is being edited
      * @param recipeName Name of this recipe
      */
     public RMG_MegaShaped(@NotNull Navigator navigator, @NotNull MMOItemTemplate template, @NotNull String recipeName, @NotNull RecipeRegistry recipeRegistry) {
@@ -79,13 +82,18 @@ public class RMG_MegaShaped extends RecipeEditorGUI {
         inputLinks.put(51, 35);
     }
 
-    @Override public int getButtonsRow() { return -1; }
+    @Override
+    public int getButtonsRow() {
+        return -1;
+    }
 
     @Override
     public void putRecipe() {
 
         // Fill inputs
-        for (Integer s : inputLinks.keySet()) { inventory.setItem(s, getDisplay(isShowingInput(), inputLinks.get(s))); }
+        for (Integer s : inputLinks.keySet()) {
+            inventory.setItem(s, getDisplay(isShowingInput(), inputLinks.get(s)));
+        }
     }
 
     @Override
@@ -98,8 +106,12 @@ public class RMG_MegaShaped extends RecipeEditorGUI {
         return found != null ? found : -1;
     }
 
-    @NotNull final RMGRI_MegaShaped interpreter;
+    @NotNull
+    final RMGRI_MegaShaped interpreter;
+
     @NotNull
     @Override
-    public RMG_RecipeInterpreter getInterpreter() { return interpreter; }
+    public RMG_RecipeInterpreter getInterpreter() {
+        return interpreter;
+    }
 }

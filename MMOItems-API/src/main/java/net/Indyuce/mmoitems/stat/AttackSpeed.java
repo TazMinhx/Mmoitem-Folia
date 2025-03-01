@@ -3,11 +3,11 @@ package net.Indyuce.mmoitems.stat;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.component.type.builtin.NumberComponentType;
 import net.Indyuce.mmoitems.stat.type.DoubleStat;
+import net.Indyuce.mmoitems.stat.type.WeaponBaseStat;
 import org.bukkit.Material;
-import org.bukkit.attribute.Attribute;
 
 @HasCategory(cat = "vanilla_attribute")
-public class AttackSpeed extends DoubleStat {
+public class AttackSpeed extends WeaponBaseStat {
     public AttackSpeed() {
         super("ATTACK_SPEED", null);
 

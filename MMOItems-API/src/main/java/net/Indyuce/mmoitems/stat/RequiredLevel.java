@@ -1,6 +1,7 @@
 package net.Indyuce.mmoitems.stat;
 
 import io.lumine.mythic.lib.api.item.NBTItem;
+import io.lumine.mythic.lib.version.Sounds;
 import net.Indyuce.mmoitems.api.player.RPGPlayer;
 import net.Indyuce.mmoitems.api.util.message.Message;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
@@ -8,6 +9,7 @@ import net.Indyuce.mmoitems.stat.type.RequirementStat;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.Sound;
+import org.jetbrains.annotations.NotNull;
 
 @HasCategory(cat = "requirement")
 public class RequiredLevel extends RequirementStat {
@@ -31,7 +33,7 @@ public class RequiredLevel extends RequirementStat {
 
         if (message) {
             Message.NOT_ENOUGH_LEVELS.format(ChatColor.RED).send(player.getPlayer());
-            player.getPlayer().playSound(player.getPlayer().getLocation(), Sound.ENTITY_VILLAGER_NO, 1, 1.5f);
+            player.getPlayer().playSound(player.getPlayer().getLocation(), Sounds.ENTITY_VILLAGER_NO, 1, 1.5f);
         }
         return false;
     }

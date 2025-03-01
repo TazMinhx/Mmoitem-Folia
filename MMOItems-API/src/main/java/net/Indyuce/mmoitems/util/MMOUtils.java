@@ -8,12 +8,13 @@ import io.lumine.mythic.lib.api.item.NBTItem;
 import io.lumine.mythic.lib.api.item.SupportedNBTTagValues;
 import io.lumine.mythic.lib.skill.trigger.TriggerType;
 import io.lumine.mythic.lib.util.annotation.BackwardsCompatibility;
+import io.lumine.mythic.lib.version.Attributes;
 import io.lumine.mythic.lib.version.VPotionEffectType;
+import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.Type;
 import org.apache.commons.lang.Validate;
 import org.bukkit.*;
-import org.bukkit.attribute.Attribute;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
@@ -21,6 +22,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityShootBowEvent;
+import org.bukkit.event.player.PlayerItemConsumeEvent;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.potion.PotionEffectType;
@@ -38,7 +41,53 @@ public class MMOUtils {
     }
 
     public static boolean isColorable(@NotNull Particle particle) {
-        return particle.getDataType() == Particle.DustOptions.class;
+        return particle.getDataType() == Particle.DustOptions.class || particle.getDataType() == Color.class;
+    }
+
+    /**
+     * Catch exception with a more friendly error message
+     */
+    @NotNull
+    public static <T> T friendlyValueOf(Function<String, T> valueOfFunction, String input, String messageFormat) {
+        input = UtilityMethods.enumName(input);
+        try {
+            return valueOfFunction.apply(input);
+        } catch (Exception exception) {
+            throw new RuntimeException(String.format(messageFormat, input));
+        }
+    }
+
+    public static <T> ListIterator<T> backwards(@NotNull List<T> list) {
+        return list.listIterator(list.size());
+    }
+
+    public static <T> void addAllBackwards(@NotNull List<T> base, List<T> arg) {
+        ListIterator<T> iterator = arg.listIterator(arg.size());
+        while (iterator.hasPrevious()) {
+            base.add(iterator.previous());
+        }
+    }
+
+    @NotNull
+    @BackwardsCompatibility(version = "v1_19_r2")
+    public static EquipmentSlot getHand(PlayerItemConsumeEvent event) {
+        try {
+            return event.getHand();
+        } catch (Throwable throwable) {
+            final ItemStack itemInMainHand = event.getPlayer().getInventory().getItemInMainHand();
+            return event.getItem().isSimilar(itemInMainHand) ? EquipmentSlot.HAND : EquipmentSlot.OFF_HAND;
+        }
+    }
+
+    @NotNull
+    @BackwardsCompatibility(version = "v1_15_r1")
+    public static EquipmentSlot getHand(@NotNull EntityShootBowEvent event, @NotNull Player player) {
+        try {
+            return event.getHand();
+        } catch (Exception exception) {
+            final ItemStack itemInMainHand = player.getInventory().getItemInMainHand();
+            return itemInMainHand.isSimilar(event.getBow()) ? EquipmentSlot.HAND : EquipmentSlot.OFF_HAND;
+        }
     }
 
     public static PotionEffectType potionEffectTypeValueOf(String input) {
@@ -203,26 +252,10 @@ public class MMOUtils {
         if (item == null || item.getType() == Material.AIR) return 0;
 
         final NBTItem nbt = NBTItem.get(item);
-        if (nbt.hasTag("MMOITEMS_PICKAXE_POWER")) return nbt.getInteger("MMOITEMS_PICKAXE_POWER");
+        int nbtPickaxePower = nbt.getInteger(ItemStats.PICKAXE_POWER.getNBTPath());
+        if (nbtPickaxePower > 0) return nbtPickaxePower;
 
-        switch (item.getType().name()) {
-            case "WOODEN_PICKAXE":
-            case "WOOD_PICKAXE":
-                return 5;
-            case "STONE_PICKAXE":
-                return 10;
-            case "GOLDEN_PICKAXE":
-            case "GOLD_PICKAXE":
-                return 15;
-            case "IRON_PICKAXE":
-                return 20;
-            case "DIAMOND_PICKAXE":
-                return 25;
-            case "NETHERITE_PICKAXE":
-                return 30;
-            default:
-                return 0;
-        }
+        return MMOItems.plugin.getLanguage().getDefaultPickaxePower(item);
     }
 
     /**
@@ -443,7 +476,7 @@ public class MMOUtils {
         if (entity.isDead() || entity.getHealth() <= 0) return;
         if (heal < 0 && !allowNegatives) return;
 
-        final double maxHealth = entity.getAttribute(Attribute.GENERIC_MAX_HEALTH).getValue();
+        final double maxHealth = entity.getAttribute(Attributes.MAX_HEALTH).getValue();
         entity.setHealth(Math.min(maxHealth, entity.getHealth() + heal));
     }
     //endregion

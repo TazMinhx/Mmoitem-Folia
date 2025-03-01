@@ -1,6 +1,7 @@
 package net.Indyuce.mmoitems.gui;
 
 import io.lumine.mythic.lib.MythicLib;
+import io.lumine.mythic.lib.gui.Navigator;
 import io.lumine.mythic.lib.util.AdventureUtils;
 import io.lumine.mythic.lib.version.VersionUtils;
 import net.Indyuce.mmoitems.MMOItems;
@@ -22,11 +23,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
-public class TypeBrowser extends PluginInventory {
+
+public class TypeBrowser extends MMOItemsInventory {
     private final List<Type> itemTypes;
 
     private static final int[] SLOTS = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34};
     private static final NamespacedKey TYPE_ID_KEY = new NamespacedKey(MMOItems.plugin, "type_id");
+    private static final String CUSTOM_RP_DOWNLOAD_LINK = "https://www.dropbox.com/s/90w9pvdbfeyxu94/MICustomBlockPack.zip?dl=1";
 
     public TypeBrowser(Navigator navigator) {
         super(navigator);
@@ -122,6 +125,10 @@ public class TypeBrowser extends PluginInventory {
             } else if (item.getItemMeta().getDisplayName().equals(ChatColor.GREEN + "Previous Page")) {
                 page--;
                 open();
+            } else if (item.getItemMeta().getDisplayName().equals(ChatColor.GREEN + "Download Default Resourcepack")) {
+                MythicLib.plugin.getVersion().getWrapper().sendJson(getPlayer(),
+                        "[{\"text\":\"Click to download!\",\"color\":\"green\",\"clickEvent\":{\"action\":\"open_url\",\"value\":\"" + CUSTOM_RP_DOWNLOAD_LINK + "\"},\"hoverEvent\":{\"action\":\"show_text\",\"value\":[\"\",{\"text\":\"Click to download via Dropbox\",\"italic\":true,\"color\":\"white\"}]}}]");
+                getPlayer().closeInventory();
             }
 
             final String typeId = item.getItemMeta().getPersistentDataContainer().get(TYPE_ID_KEY, PersistentDataType.STRING);

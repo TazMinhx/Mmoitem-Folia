@@ -20,6 +20,9 @@ public class ItemStats {
     public static final ItemStat<SkullTextureComponent> SKULL_TEXTURE = new SkullTextureStat();
     public static final ItemStat<IntegerComponent> ITEM_DAMAGE = new ItemDamage();
     public static final ItemStat<IntegerComponent> CUSTOM_MODEL_DATA = new CustomModelData();
+    public static final ItemStat<IntegerComponent> MODEL = new ItemModel();
+    public static final ItemStat<IntegerComponent> EQUIPPABLE_SLOT = new EquippableSlot();
+    public static final ItemStat<IntegerComponent> EQUIPPABLE_MODEL = new EquippableModel();
     public static final ItemStat<IntegerComponent> MAX_DURABILITY = new MaximumDurability();
     public static final ItemStat<IntegerComponent> MAX_ITEM_DAMAGE = new MaxItemDamage();
     public static final ItemStat<BooleanComponent> WILL_BREAK = new LostWhenBroken();
@@ -87,8 +90,8 @@ public class ItemStats {
     public static final ItemStat ARROW_POTION_EFFECTS = new ArrowPotionEffects();
     public static final ItemStat<DoubleComponent> PVE_DAMAGE = new DoubleStat("PVE_DAMAGE", Material.PORKCHOP, "PvE Damage", new String[]{"Additional damage against", "non human entities in %."}, new String[]{"equipment", "gem_stone"}).setCategory(StatCategories.OFFENSE);
     public static final ItemStat<DoubleComponent> PVP_DAMAGE = new DoubleStat("PVP_DAMAGE", Material.SKELETON_SKULL, "PvP Damage", new String[]{"Additional damage", "against players in %."}, new String[]{"equipment", "gem_stone"}).setCategory(StatCategories.OFFENSE);
-    public static final ItemStat<DoubleComponent> BLUNT_POWER = new DoubleStat("BLUNT_POWER", Material.IRON_AXE, "Blunt Power", new String[]{"The radius of the AoE attack.", "If set to 2.0, enemies within 2 blocks", "around your target will take damage.", "&9This stat only applies to Blunt weapons."}, new String[]{"weapon", "gem_stone"}).setCategory(StatCategories.DAMAGE_MITIGATION);
-    public static final ItemStat<DoubleComponent> BLUNT_RATING = new DoubleStat("BLUNT_RATING", Material.BRICK, "Blunt Rating", new String[]{"The force of the blunt attack.", "If set to 50%, enemies hit by the attack", "will take 50% of the initial damage.", "&9This stat only applies to Blunt weapons."}, new String[]{"weapon", "gem_stone"}).setCategory(StatCategories.DAMAGE_MITIGATION);
+    public static final ItemStat<DoubleComponent> BLUNT_POWER = new BluntPower().setCategory(StatCategories.DAMAGE_MITIGATION);
+    public static final ItemStat<DoubleComponent> BLUNT_RATING = new BluntRating().setCategory(StatCategories.DAMAGE_MITIGATION);
     public static final ItemStat<DoubleComponent> WEAPON_DAMAGE = new DoubleStat("WEAPON_DAMAGE", Material.IRON_SWORD, "Weapon Damage", new String[]{"Additional on-hit weapon damage in %."}).setCategory(StatCategories.DAMAGE_MITIGATION);
     public static final ItemStat<DoubleComponent> SKILL_DAMAGE = new DoubleStat("SKILL_DAMAGE", Material.BOOK, "Skill Damage", new String[]{"Additional ability damage in %."}).setCategory(StatCategories.DAMAGE_MITIGATION);
     public static final ItemStat<DoubleComponent> PROJECTILE_DAMAGE = new DoubleStat("PROJECTILE_DAMAGE", Material.ARROW, "Projectile Damage", new String[]{"Additional skill/weapon projectile damage."}).setCategory(StatCategories.DAMAGE_MITIGATION);

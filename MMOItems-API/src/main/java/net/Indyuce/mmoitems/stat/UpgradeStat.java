@@ -1,6 +1,11 @@
 package net.Indyuce.mmoitems.stat;
 
 import io.lumine.mythic.lib.api.item.NBTItem;
+import io.lumine.mythic.lib.api.item.SupportedNBTTagValues;
+import io.lumine.mythic.lib.api.util.AltChar;
+import io.lumine.mythic.lib.gson.JsonParser;
+import io.lumine.mythic.lib.gson.JsonSyntaxException;
+import io.lumine.mythic.lib.version.Sounds;
 import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.Type;
@@ -28,6 +33,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.Sound;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.jetbrains.annotations.NotNull;
@@ -180,7 +186,7 @@ public class UpgradeStat extends ItemStat<UpgradeComponent> implements Consumabl
         if (mmoitem.hasComponent(ItemStats.UPGRADE) && target.hasTag(ItemStats.UPGRADE.getNBTPath())) {
             if (target.getItem().getAmount() > 1) {
                 Message.CANT_UPGRADED_STACK.format(ChatColor.RED).send(player);
-                player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1, 2);
+                player.playSound(player.getLocation(), Sounds.ENTITY_VILLAGER_NO, 1, 2);
                 return false;
             }
 
@@ -191,14 +197,14 @@ public class UpgradeStat extends ItemStat<UpgradeComponent> implements Consumabl
 
             if (!targetSharpening.canLevelUp()) {
                 Message.MAX_UPGRADES_HIT.format(ChatColor.RED).send(player);
-                player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1, 2);
+                player.playSound(player.getLocation(), Sounds.ENTITY_VILLAGER_NO, 1, 2);
                 return false;
             }
 
             UpgradeComponent consumableSharpening = mmoitem.getComponent(ItemStats.UPGRADE);
             if (!MMOUtils.checkReference(consumableSharpening.getReference(), targetSharpening.getReference())) {
                 Message.WRONG_UPGRADE_REFERENCE.format(ChatColor.RED).send(player);
-                player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1, 2);
+                player.playSound(player.getLocation(), Sounds.ENTITY_VILLAGER_NO, 1, 2);
                 return false;
             }
 
@@ -217,7 +223,7 @@ public class UpgradeStat extends ItemStat<UpgradeComponent> implements Consumabl
              */
             if (MMOItems.plugin.getLanguage().upgradeRequirementsCheck && !playerData.getRPG().canUse(result, false)) {
                 Message.UPGRADE_REQUIREMENT_SAFE_CHECK.format(ChatColor.RED).send(player);
-                player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1, 2);
+                player.playSound(player.getLocation(), Sounds.ENTITY_VILLAGER_NO, 1, 2);
                 return false;
             }
 
@@ -225,13 +231,13 @@ public class UpgradeStat extends ItemStat<UpgradeComponent> implements Consumabl
                 Message.UPGRADE_FAIL.format(ChatColor.RED).send(player);
                 if (targetSharpening.destroysOnFail())
                     event.getCurrentItem().setAmount(0);
-                player.playSound(player.getLocation(), Sound.ENTITY_ITEM_BREAK, 1, 2);
+                player.playSound(player.getLocation(), Sounds.ENTITY_ITEM_BREAK, 1, 2);
                 return true;
             }
 
             Message.UPGRADE_SUCCESS.format(ChatColor.YELLOW, "#item#", MMOUtils.getDisplayName(event.getCurrentItem())).send(player);
             event.getCurrentItem().setItemMeta(result.toItem().getItemMeta());
-            player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1, 2);
+            player.playSound(player.getLocation(), Sounds.ENTITY_PLAYER_LEVELUP, 1, 2);
             return true;
         }
         return false;

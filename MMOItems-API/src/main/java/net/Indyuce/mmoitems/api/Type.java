@@ -94,7 +94,7 @@ public class Type implements CooldownObject, PreloadedObject {
 
         name = config.getString("name");
         item = MMOUtils.readIcon(config.getString("display", Material.STONE.toString()));
-        unidentifiedTemplate = new UnidentifiedItem(this);
+        unidentifiedTemplate = new UnidentifiedItem(config.getConfigurationSection("unident-item"));
         attackCooldownKey = config.getString("attack-cooldown-key", "default");
         meleeAttacks = !config.getBoolean("disable-melee-attacks");
         hideInGame = config.getBoolean("hide-in-game");
