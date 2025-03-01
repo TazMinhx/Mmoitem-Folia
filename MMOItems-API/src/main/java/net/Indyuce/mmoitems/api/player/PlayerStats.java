@@ -13,7 +13,6 @@ import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.player.inventory.EquippedItem;
 import net.Indyuce.mmoitems.stat.component.type.builtin.NumberComponentType;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
-import net.Indyuce.mmoitems.stat.type.WeaponBaseStat;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Optional;
@@ -81,8 +80,7 @@ public class PlayerStats {
                     final ModifierSource source = item.getCached().getType().getModifierSource();
 
                     // Apply hand weapon stat offset
-                    NumberComponentType dctype;
-                    if (source.isWeapon() && (dctype = (NumberComponentType) stat.getComponentType()).isAttackWeapon())
+                    if (source.isWeapon() && ((NumberComponentType) stat.getComponentType()).isBaseWeaponStat())
                         value -= fixWeaponBase(statInstance, stat, value);
 
                     packet.addModifier(new StatModifier("MMOItem-" + index++, stat.getId(), value, ModifierType.FLAT, item.getSlot(), source));
@@ -94,7 +92,7 @@ public class PlayerStats {
         }
     }
 
-    private double fixWeaponBase(StatInstance statInstance, ItemStat<?, ?> stat, double statValue) {
+    private double fixWeaponBase(StatInstance statInstance, ItemStat<?> stat, double statValue) {
         @NotNull Optional<StatHandler> opt = MythicLib.plugin.getStats().getHandler(stat.getId());
         return opt.map(statHandler -> statValue - statHandler.getBaseValue(statInstance)).orElse(statValue);
     }

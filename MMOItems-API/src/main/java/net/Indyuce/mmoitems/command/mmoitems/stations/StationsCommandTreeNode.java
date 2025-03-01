@@ -1,8 +1,7 @@
 package net.Indyuce.mmoitems.command.mmoitems.stations;
 
-import org.bukkit.command.CommandSender;
-
 import io.lumine.mythic.lib.command.api.CommandTreeNode;
+import org.bukkit.command.CommandSender;
 
 public class StationsCommandTreeNode extends CommandTreeNode {
 	public StationsCommandTreeNode(CommandTreeNode parent) {

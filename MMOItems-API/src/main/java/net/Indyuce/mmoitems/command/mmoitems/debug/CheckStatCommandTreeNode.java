@@ -1,13 +1,12 @@
 package net.Indyuce.mmoitems.command.mmoitems.debug;
 
-import org.bukkit.ChatColor;
-import org.bukkit.command.CommandSender;
-import org.bukkit.entity.Player;
-
+import io.lumine.mythic.lib.command.api.CommandTreeNode;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
-import io.lumine.mythic.lib.command.api.CommandTreeNode;
+import org.bukkit.ChatColor;
+import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
 
 public class CheckStatCommandTreeNode extends CommandTreeNode {
 	public CheckStatCommandTreeNode(CommandTreeNode parent) {

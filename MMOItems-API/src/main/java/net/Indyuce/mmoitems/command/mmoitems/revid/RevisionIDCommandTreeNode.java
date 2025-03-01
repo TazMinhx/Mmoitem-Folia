@@ -1,8 +1,8 @@
 package net.Indyuce.mmoitems.command.mmoitems.revid;
 
-import net.Indyuce.mmoitems.MMOItems;
 import io.lumine.mythic.lib.command.api.CommandTreeNode;
 import io.lumine.mythic.lib.command.api.Parameter;
+import net.Indyuce.mmoitems.MMOItems;
 import org.bukkit.command.CommandSender;
 
 public class RevisionIDCommandTreeNode extends CommandTreeNode {

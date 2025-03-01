@@ -1,7 +1,6 @@
 package net.Indyuce.mmoitems.api.interaction.util;
 
 import io.lumine.mythic.lib.MythicLib;
-import io.lumine.mythic.lib.api.item.ItemTag;
 import io.lumine.mythic.lib.api.item.NBTItem;
 import io.lumine.mythic.lib.gson.JsonSyntaxException;
 import io.lumine.mythic.lib.util.lang3.Validate;
@@ -10,10 +9,7 @@ import io.lumine.mythic.lib.version.VEnchantment;
 import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.api.item.mmoitem.LiveMMOItem;
 import net.Indyuce.mmoitems.api.item.mmoitem.VolatileMMOItem;
-import net.Indyuce.mmoitems.api.item.util.LoreUpdate;
 import net.Indyuce.mmoitems.api.player.PlayerData;
-import net.Indyuce.mmoitems.stat.data.UpgradeData;
-import net.Indyuce.mmoitems.stat.component.builtin.IntegerComponent;
 import net.Indyuce.mmoitems.stat.component.builtin.composite.UpgradeComponent;
 import net.Indyuce.mmoitems.util.MMOUtils;
 import org.bukkit.GameMode;
@@ -25,6 +21,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Objects;
 import java.util.Random;
 
 /**
@@ -126,13 +123,11 @@ public abstract class DurabilityItem {
 
                     // Downgrade and FULLY repair item
                     LiveMMOItem mmo = new LiveMMOItem(getNBTItem());
-                    mmo.setComponent(ItemStats.CUSTOM_DURABILITY, new IntegerComponent(maxDurability));
                     mmo.getUpgradeTemplate().upgradeTo(mmo, data.getLevel() - 1);
                     NBTItem nbtItem = mmo.newBuilder().buildNBT();
 
                     // Fully repair item
-                    DurabilityItem item = DurabilityItem.from(player, nbtItem);
-                    Validate.notNull(item, "Internal error");
+                    DurabilityItem item = Objects.requireNonNull(DurabilityItem.from(player, nbtItem), "Internal error");
                     item.addDurability(item.getMaxDurability());
 
                     // Return

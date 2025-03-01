@@ -2,9 +2,7 @@ package net.Indyuce.mmoitems.stat;
 
 import io.lumine.mythic.lib.api.item.NBTItem;
 import io.lumine.mythic.lib.gson.JsonParser;
-import io.lumine.mythic.lib.gson.JsonSyntaxException;
 import io.lumine.mythic.lib.version.Sounds;
-import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
 import net.Indyuce.mmoitems.api.item.mmoitem.ReadMMOItem;
@@ -12,7 +10,6 @@ import net.Indyuce.mmoitems.api.player.RPGPlayer;
 import net.Indyuce.mmoitems.api.util.message.Message;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.behaviour.ItemRestriction;
-import net.Indyuce.mmoitems.stat.component.builtin.ObjectComponent;
 import net.Indyuce.mmoitems.stat.component.builtin.composite.SoulboundComponent;
 import net.Indyuce.mmoitems.stat.component.type.builtin.NumberComponentType;
 import net.Indyuce.mmoitems.stat.component.type.builtin.ObjectComponentType;
@@ -20,9 +17,6 @@ import net.Indyuce.mmoitems.stat.component.type.builtin.StringComponentType;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
 import net.Indyuce.mmoitems.util.MMOUtils;
 import org.bukkit.ChatColor;
-import org.bukkit.Sound;
-import org.bukkit.Material;
-import org.bukkit.event.inventory.InventoryClickEvent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

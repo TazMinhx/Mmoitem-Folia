@@ -26,7 +26,7 @@ import net.Indyuce.mmoitems.api.event.PlayerUseCraftingStationEvent;
 import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.Indyuce.mmoitems.api.util.message.Message;
 import net.Indyuce.mmoitems.comp.eco.MoneyCondition;
-import net.Indyuce.mmoitems.listener.CustomSoundListener;
+import net.Indyuce.mmoitems.stat.SoundStat;
 import net.Indyuce.mmoitems.util.MMOUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
@@ -422,7 +422,7 @@ public class EditableCraftingStationView extends EditableInventory {
                 recipe.whenClaimed().forEach(trigger -> trigger.whenCrafting(inv.playerData));
 
                 // Play sounds
-                CustomSoundListener.playSound(result, CustomSound.ON_CRAFT, inv.getPlayer());
+                SoundStat.playSound(result, CustomSound.ON_CRAFT, inv.getPlayer());
                 if (queueClaimSound != null && !recipe.hasOption(Recipe.RecipeOption.SILENT_CRAFT)) {
                     inv.getPlayer().playSound(inv.getPlayer().getLocation(), queueClaimSound, 1, 1);
                 }

@@ -9,6 +9,7 @@ import io.lumine.mythic.lib.version.VersionUtils;
 import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.ItemTier;
+import net.Indyuce.mmoitems.api.Type;
 import net.Indyuce.mmoitems.api.item.mmoitem.MMOItem;
 import net.Indyuce.mmoitems.api.item.mmoitem.VolatileMMOItem;
 import net.Indyuce.mmoitems.stat.data.DoubleData;
@@ -47,6 +48,21 @@ public class UnidentifiedItem {
     @BackwardsCompatibility(version = "7.0")
     @Nullable
     private final Material material;
+
+    public UnidentifiedItem(@NotNull Type type) {
+        displayName = String.format("&f#prefix#Unidentified %s", type.getName());
+        lore = List.of("&7This item is unidentified. I must",
+                "&7find a way to identify it!",
+                "{tier}",
+                "{tier}&8Item Info:",
+                "{range}&8- &7Lvl Range: &e#range#",
+                "{tier}&8- &7Item Tier: #prefix##tier#"
+        );
+
+        customModelData = null;
+        itemModel = null;
+        material = null;
+    }
 
     public UnidentifiedItem(@NotNull ConfigurationSection config) {
         Validate.notNull(config, "Config cannot be null");

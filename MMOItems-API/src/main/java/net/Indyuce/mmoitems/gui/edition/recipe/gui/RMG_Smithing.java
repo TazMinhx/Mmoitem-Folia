@@ -9,7 +9,6 @@ import net.Indyuce.mmoitems.gui.edition.recipe.button.RBA_SmithingUpgrades;
 import net.Indyuce.mmoitems.gui.edition.recipe.interpreter.RMGRI_Smithing;
 import net.Indyuce.mmoitems.gui.edition.recipe.interpreter.RMG_RecipeInterpreter;
 import net.Indyuce.mmoitems.gui.edition.recipe.registry.RecipeRegistry;
-import net.Indyuce.mmoitems.gui.Navigator;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

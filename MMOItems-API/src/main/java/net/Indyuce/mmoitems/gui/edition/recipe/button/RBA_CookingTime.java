@@ -1,8 +1,8 @@
 package net.Indyuce.mmoitems.gui.edition.recipe.button;
 
+import io.lumine.mythic.lib.api.util.ItemFactory;
 import io.lumine.mythic.lib.api.util.ui.QuickNumberRange;
 import io.lumine.mythic.lib.api.util.ui.SilentNumbers;
-import io.lumine.mythic.lib.api.util.ItemFactory;
 import net.Indyuce.mmoitems.gui.edition.recipe.button.type.RBA_DoubleButton;
 import net.Indyuce.mmoitems.gui.edition.recipe.gui.RecipeEditorGUI;
 import org.bukkit.Material;

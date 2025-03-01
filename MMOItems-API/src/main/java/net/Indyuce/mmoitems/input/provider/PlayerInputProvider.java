@@ -1,6 +1,6 @@
 package net.Indyuce.mmoitems.input.provider;
 
-import net.Indyuce.mmoitems.gui.Navigator;
+import io.lumine.mythic.lib.gui.Navigator;
 import org.apache.commons.lang.Validate;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
@@ -13,6 +13,8 @@ import java.util.function.Function;
 public abstract class PlayerInputProvider {
     protected final Player player;
     protected final Function<String, Boolean> callback;
+
+    @Nullable
     protected final Navigator navigator;
 
     protected boolean openBack;
@@ -24,10 +26,7 @@ public abstract class PlayerInputProvider {
     }
 
     public void enable(String... messages) {
-        if (navigator != null) {
-            navigator.setOnHold();
-            player.closeInventory();
-        }
+        if (navigator != null) player.closeInventory();
 
         player.sendMessage(ChatColor.YELLOW + "" + ChatColor.STRIKETHROUGH + "-----------------------------------------------------");
         for (String message : messages) player.sendMessage(ChatColor.GRAY + message);
@@ -58,10 +57,7 @@ public abstract class PlayerInputProvider {
     public void close() {
         whenClosed();
 
-        if (openBack && navigator != null) {
-            navigator.resetOnHold();
-            navigator.openLast();
-        }
+        if (openBack && navigator != null) navigator.openLast();
     }
 
     public abstract void whenClosed();

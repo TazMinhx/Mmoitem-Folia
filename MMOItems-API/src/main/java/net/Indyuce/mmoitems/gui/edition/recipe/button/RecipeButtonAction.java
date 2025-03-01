@@ -1,9 +1,9 @@
 package net.Indyuce.mmoitems.gui.edition.recipe.button;
 
 import io.lumine.mythic.lib.version.Sounds;
-import net.Indyuce.mmoitems.input.LegacyItemInputHandler;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
 import net.Indyuce.mmoitems.gui.edition.recipe.gui.RecipeEditorGUI;
+import net.Indyuce.mmoitems.input.LegacyItemInputHandler;
 import net.Indyuce.mmoitems.stat.type.ItemStat;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;

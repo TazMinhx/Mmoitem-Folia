@@ -2,12 +2,12 @@ package net.Indyuce.mmoitems.gui.edition;
 
 import io.lumine.mythic.lib.MythicLib;
 import io.lumine.mythic.lib.api.util.AltChar;
+import io.lumine.mythic.lib.gui.Navigator;
 import io.lumine.mythic.lib.util.Lazy;
 import io.lumine.mythic.lib.version.VersionUtils;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.item.template.MMOItemTemplate;
 import net.Indyuce.mmoitems.gui.ItemBrowser;
-import net.Indyuce.mmoitems.gui.Navigator;
 import net.Indyuce.mmoitems.gui.edition.newedit.ItemFactory;
 import net.Indyuce.mmoitems.input.provider.PlayerInputProvider;
 import net.Indyuce.mmoitems.stat.annotation.TerminalComponentException;

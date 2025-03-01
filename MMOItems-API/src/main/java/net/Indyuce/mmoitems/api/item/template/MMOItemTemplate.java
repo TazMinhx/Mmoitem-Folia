@@ -100,6 +100,7 @@ public class MMOItemTemplate implements ItemReference, PreloadedObject, ModelCon
 
                 // TODO Remove Debug Code!!!
                 if (!exception.getMessage().startsWith("Could not find stat")) {
+                    MMOItems.plugin.getLogger().log(Level.INFO, "MI7 DEBUG CODE TO BE REMOVED AHEAD");
                     MMOItems.plugin.getLogger().log(Level.INFO, "Could not load base item data '" + key + "'");
                     exception.printStackTrace();
                 }

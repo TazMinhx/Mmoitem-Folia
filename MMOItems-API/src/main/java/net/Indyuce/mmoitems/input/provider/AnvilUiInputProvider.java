@@ -1,6 +1,6 @@
 package net.Indyuce.mmoitems.input.provider;
 
-import net.Indyuce.mmoitems.gui.Navigator;
+import io.lumine.mythic.lib.gui.Navigator;
 import org.apache.commons.lang.NotImplementedException;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;

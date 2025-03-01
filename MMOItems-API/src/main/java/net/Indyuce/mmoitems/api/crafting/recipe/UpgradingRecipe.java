@@ -15,10 +15,8 @@ import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.Indyuce.mmoitems.api.util.message.Message;
 import net.Indyuce.mmoitems.stat.component.builtin.composite.UpgradeComponent;
 import net.Indyuce.mmoitems.util.MMOUtils;
-import net.Indyuce.mmoitems.stat.data.UpgradeData;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
-import org.bukkit.Sound;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.inventory.ItemStack;
 
@@ -130,7 +128,7 @@ public class UpgradingRecipe extends Recipe {
 	 * Used to cache the LiveMMOItem instance and UpgradeData
 	 * which take a little performance to calculate.
 	 */
-	public static class CheckedUpgradingRecipe extends CheckedRecipe {
+	public class CheckedUpgradingRecipe extends CheckedRecipe {
 		private LiveMMOItem mmoitem;
 		private UpgradeComponent upgradeData;
 

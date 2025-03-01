@@ -18,10 +18,6 @@ import net.Indyuce.mmoitems.util.MMOUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
-import org.bukkit.Sound;
-import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
-import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -83,7 +79,7 @@ public class ItemBrowser extends MMOItemsInventory {
 
         ItemStack back = new ItemStack(Material.ARROW);
         ItemMeta backMeta = back.getItemMeta();
-        backMeta.setDisplayName(ChatColor.GREEN + "Back");
+        backMeta.setDisplayName(ChatColor.GREEN + AltChar.rightArrow + " Back");
         back.setItemMeta(backMeta);
 
         ItemStack create = new ItemStack(new ItemStack(Material.WRITABLE_BOOK));

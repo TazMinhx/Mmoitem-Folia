@@ -1,7 +1,6 @@
 package net.Indyuce.mmoitems.stat.data;
 
 import io.lumine.mythic.lib.gson.JsonObject;
-import io.lumine.mythic.lib.version.VParticle;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.item.build.MMOItemBuilder;
 import net.Indyuce.mmoitems.api.player.PlayerData;

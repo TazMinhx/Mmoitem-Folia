@@ -11,6 +11,7 @@ import java.util.Objects;
 /**
  * Data that stores what an item is originally named like and prefixes or whatever.
  */
+@Deprecated
 public class NameData extends StringData implements Mergeable<NameData> {
     public NameData(@Nullable String string) {
         super(string);

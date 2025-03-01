@@ -2,7 +2,6 @@ package net.Indyuce.mmoitems.stat;
 
 import net.Indyuce.mmoitems.ItemStats;
 import net.Indyuce.mmoitems.api.item.template.MMOItemTemplate;
-import net.Indyuce.mmoitems.api.util.NumericStatFormula;
 import net.Indyuce.mmoitems.stat.annotation.HasCategory;
 import net.Indyuce.mmoitems.stat.component.model.builtin.NumberModel;
 import net.Indyuce.mmoitems.stat.type.IntegerStat;

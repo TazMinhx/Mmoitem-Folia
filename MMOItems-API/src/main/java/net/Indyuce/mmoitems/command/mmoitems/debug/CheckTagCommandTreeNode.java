@@ -1,12 +1,11 @@
 package net.Indyuce.mmoitems.command.mmoitems.debug;
 
-import org.bukkit.ChatColor;
-import org.bukkit.command.CommandSender;
-import org.bukkit.entity.Player;
-
 import io.lumine.mythic.lib.MythicLib;
 import io.lumine.mythic.lib.api.item.NBTItem;
 import io.lumine.mythic.lib.command.api.CommandTreeNode;
+import org.bukkit.ChatColor;
+import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
 
 public class CheckTagCommandTreeNode extends CommandTreeNode {
 	public CheckTagCommandTreeNode(CommandTreeNode parent) {

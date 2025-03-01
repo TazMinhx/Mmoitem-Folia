@@ -12,10 +12,7 @@ import net.Indyuce.mmoitems.stat.component.builtin.NumberComponent;
 import net.Indyuce.mmoitems.stat.component.model.builtin.NumberModel;
 import net.Indyuce.mmoitems.stat.component.type.ComponentType;
 import org.apache.commons.lang.Validate;
-import org.bukkit.attribute.Attribute;
-import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.text.DecimalFormat;
 
@@ -67,7 +64,7 @@ public class NumberComponentType extends ComponentType<NumberModel, NumberCompon
 
     public MergeMethod mergeMethod = MergeMethod.SUM;
 
-    private Attribute attribute;
+    //private Attribute attribute;
 
     /**
      * Attack damage and attack speed must have offsets applied onto values
@@ -75,35 +72,13 @@ public class NumberComponentType extends ComponentType<NumberModel, NumberCompon
      * and base attack damage of 1, not indicated by vanilla tooltips,
      * most likely to avoid confusing the player.
      * <p>
-     * Only these two attributes have such behaviour, others are fine.
+     * Other stats include blunt power and blunt rating but it really depends
+     * on how these stats are defined.
      */
-    private boolean attackWeaponStat;
+    private boolean baseWeaponStat;
 
-    public boolean isAttackWeapon() {
-        return attackWeaponStat;
-    }
-
-    /**
-     * Since the default attack speed is 4, holding a 2 atk speed
-     * weapon actually LOWERS the player's attack speed. When a weapon
-     * has 2 atk speed, it actually applies a modifier with value -2.
-     * The difference between the 'apparent stat value' and the 'modifier
-     * value' is equal to the player's base attribute value.
-     * <p>
-     * This method used to return a constant but now requires a player
-     * as parameter because the offset depends on the player's base
-     * attribute value.
-     * <p>
-     * Before MI 6.7, MI used to consider that the base attribute value
-     * was equal to the DEFAULT attribute value which is not always the case.
-     * This generated issues when MMOCore changed the player's base attribute
-     * value to non default values.
-     *
-     * @return Offset that needs to be substract from the apparent stat value
-     */
-    public double getWeaponOffset(@NotNull Player player) {
-        Validate.isTrue(attackWeaponStat, "Not an attack-weapon stat");
-        return player.getAttribute(attribute).getBaseValue();
+    public boolean isBaseWeaponStat() {
+        return baseWeaponStat;
     }
 
     public boolean isInteger() {
@@ -225,10 +200,12 @@ public class NumberComponentType extends ComponentType<NumberModel, NumberCompon
             return this;
         }
 
+        /*
         public Builder attribute(@Nullable Attribute attribute) {
             NumberComponentType.this.attribute = attribute;
             return this;
         }
+        */
 
         public Builder moreIsBetter(boolean moreIsBetter) {
             NumberComponentType.this.moreIsBetter = moreIsBetter;
@@ -261,9 +238,9 @@ public class NumberComponentType extends ComponentType<NumberModel, NumberCompon
             return this;
         }
 
-        public Builder attackWeaponStat() {
-            Validate.notNull(attribute, "Attribute must be set for attack weapon stats");
-            NumberComponentType.this.attackWeaponStat = true;
+        public Builder weaponBaseStat() {
+            //Validate.notNull(attribute, "Attribute must be set for attack weapon stats");
+            NumberComponentType.this.baseWeaponStat = true;
             return this;
         }
 

@@ -38,7 +38,7 @@ import java.text.DecimalFormat;
 public class DoubleStat extends ItemStat<DoubleComponent> implements Upgradable, Previewable<NumericStatFormula, DoubleData> {
     private static final DecimalFormat DECIMAL_FORMAT = new DecimalFormat("0.####");
 
-    public DoubleStat(String id, String[] types) {
+    public DoubleStat(String id, @Nullable String[] types) {
         super(id, types);
     }
 
@@ -141,7 +141,7 @@ public class DoubleStat extends ItemStat<DoubleComponent> implements Upgradable,
 
                 // Get as if it had never been upgraded
                 //HSY//MMOItems.log(" \u00a73-\u00a7a- \u00a77Stat Change Display Recalculation \u00a73-\u00a7a-\u00a73-");
-                DoubleComponent uData =  hist.recalculateUnupgraded();
+                DoubleComponent uData = hist.recalculateUnupgraded();
 
                 // Calculate Difference
                 upgradeShift = value - uData.getValue();

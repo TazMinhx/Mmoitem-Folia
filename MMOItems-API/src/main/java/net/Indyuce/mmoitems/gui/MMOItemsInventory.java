@@ -39,7 +39,7 @@ public abstract class MMOItemsInventory extends PluginInventory {
 
                 // this refreshes the item if it's unstackable
                 if (NBTItem.get(event.getInventory().getItem(4)).getBoolean("MMOITEMS_UNSTACKABLE")) {
-                    ((EditionInventory) this).updateCachedItem();
+                    ((EditionInventory) this).flushItemCache();
                     event.getInventory().setItem(4, ((EditionInventory) this).getCachedItem());
                 }
             }
@@ -49,7 +49,7 @@ public abstract class MMOItemsInventory extends PluginInventory {
                 for (ItemStack drop : player.getInventory().addItem(event.getInventory().getItem(4)).values())
                     player.getWorld().dropItemNaturally(player.getLocation(), drop);
 
-                ((EditionInventory) this).updateCachedItem();
+                ((EditionInventory) this).flushItemCache();
                 event.getInventory().setItem(4, ((EditionInventory) this).getCachedItem());
             }
         }

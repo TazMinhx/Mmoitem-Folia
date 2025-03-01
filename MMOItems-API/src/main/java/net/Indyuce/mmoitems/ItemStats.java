@@ -20,9 +20,9 @@ public class ItemStats {
     public static final ItemStat<SkullTextureComponent> SKULL_TEXTURE = new SkullTextureStat();
     public static final ItemStat<IntegerComponent> ITEM_DAMAGE = new ItemDamage();
     public static final ItemStat<IntegerComponent> CUSTOM_MODEL_DATA = new CustomModelData();
-    public static final ItemStat<IntegerComponent> MODEL = new ItemModel();
-    public static final ItemStat<IntegerComponent> EQUIPPABLE_SLOT = new EquippableSlot();
-    public static final ItemStat<IntegerComponent> EQUIPPABLE_MODEL = new EquippableModel();
+    public static final ItemStat<StringComponent> MODEL = new ItemModel();
+    public static final ItemStat<StringComponent> EQUIPPABLE_SLOT = new EquippableSlot();
+    public static final ItemStat<StringComponent> EQUIPPABLE_MODEL = new EquippableModel();
     public static final ItemStat<IntegerComponent> MAX_DURABILITY = new MaximumDurability();
     public static final ItemStat<IntegerComponent> MAX_ITEM_DAMAGE = new MaxItemDamage();
     public static final ItemStat<BooleanComponent> WILL_BREAK = new LostWhenBroken();

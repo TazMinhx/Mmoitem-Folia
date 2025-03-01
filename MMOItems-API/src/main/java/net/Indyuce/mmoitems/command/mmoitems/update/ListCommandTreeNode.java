@@ -1,11 +1,10 @@
 package net.Indyuce.mmoitems.command.mmoitems.update;
 
-import org.bukkit.ChatColor;
-import org.bukkit.command.CommandSender;
-
+import io.lumine.mythic.lib.command.api.CommandTreeNode;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.PluginUpdate;
-import io.lumine.mythic.lib.command.api.CommandTreeNode;
+import org.bukkit.ChatColor;
+import org.bukkit.command.CommandSender;
 
 public class ListCommandTreeNode extends CommandTreeNode {
 	public ListCommandTreeNode(CommandTreeNode parent) {

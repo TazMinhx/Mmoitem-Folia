@@ -9,7 +9,6 @@ import net.Indyuce.mmoitems.api.util.message.FFPMMOItems;
 import net.Indyuce.mmoitems.gui.edition.EditionInventory;
 import net.Indyuce.mmoitems.gui.edition.recipe.registry.*;
 import net.Indyuce.mmoitems.gui.edition.recipe.registry.burninglegacy.CraftingType;
-import net.Indyuce.mmoitems.gui.Navigator;
 import org.bukkit.Material;
 import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;

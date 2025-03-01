@@ -1,10 +1,9 @@
 package net.Indyuce.mmoitems.particle;
 
-import org.bukkit.Location;
-
 import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.Indyuce.mmoitems.particle.api.ParticleRunnable;
 import net.Indyuce.mmoitems.stat.data.ParticleData;
+import org.bukkit.Location;
 
 public class HelixParticles extends ParticleRunnable {
 	private final float speed;

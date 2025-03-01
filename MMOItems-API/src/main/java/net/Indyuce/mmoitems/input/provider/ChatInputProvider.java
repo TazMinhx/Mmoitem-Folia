@@ -1,7 +1,7 @@
 package net.Indyuce.mmoitems.input.provider;
 
+import io.lumine.mythic.lib.gui.Navigator;
 import net.Indyuce.mmoitems.MMOItems;
-import net.Indyuce.mmoitems.gui.Navigator;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -16,7 +16,7 @@ import java.util.function.Function;
 
 public class ChatInputProvider extends PlayerInputProvider implements Listener {
     public ChatInputProvider(Navigator navigator, Function<String, Boolean> callback) {
-        super(navigator.getPlayerData().getPlayer(), navigator, callback);
+        super(navigator.getMMOPlayerData().getPlayer(), navigator, callback);
 
         Bukkit.getPluginManager().registerEvents(this, MMOItems.plugin);
     }

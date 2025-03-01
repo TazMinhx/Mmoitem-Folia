@@ -1,11 +1,10 @@
 package net.Indyuce.mmoitems.command.mmoitems.list;
 
+import io.lumine.mythic.lib.command.api.CommandTreeNode;
+import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.skill.RegisteredSkill;
 import org.bukkit.ChatColor;
 import org.bukkit.command.CommandSender;
-
-import net.Indyuce.mmoitems.MMOItems;
-import io.lumine.mythic.lib.command.api.CommandTreeNode;
 
 public class AbilityCommandTreeNode extends CommandTreeNode {
 	public AbilityCommandTreeNode(CommandTreeNode parent) {

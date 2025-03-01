@@ -1,9 +1,8 @@
 package net.Indyuce.mmoitems.particle.api;
 
-import org.bukkit.scheduler.BukkitRunnable;
-
 import net.Indyuce.mmoitems.api.player.PlayerData;
 import net.Indyuce.mmoitems.stat.data.ParticleData;
+import org.bukkit.scheduler.BukkitRunnable;
 
 public abstract class ParticleRunnable extends BukkitRunnable {
 	protected final ParticleData particle;

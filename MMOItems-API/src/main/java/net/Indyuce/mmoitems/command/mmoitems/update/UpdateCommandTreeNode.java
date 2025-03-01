@@ -1,8 +1,7 @@
 package net.Indyuce.mmoitems.command.mmoitems.update;
 
-import org.bukkit.command.CommandSender;
-
 import io.lumine.mythic.lib.command.api.CommandTreeNode;
+import org.bukkit.command.CommandSender;
 
 public class UpdateCommandTreeNode extends CommandTreeNode {
 	public UpdateCommandTreeNode(CommandTreeNode parent) {

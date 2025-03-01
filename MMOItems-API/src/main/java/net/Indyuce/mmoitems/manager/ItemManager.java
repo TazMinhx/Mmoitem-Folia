@@ -1,10 +1,9 @@
 package net.Indyuce.mmoitems.manager;
 
-import org.bukkit.inventory.ItemStack;
-
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.Type;
 import net.Indyuce.mmoitems.api.item.mmoitem.MMOItem;
+import org.bukkit.inventory.ItemStack;
 
 /**
  * ItemStack and MMOItem getters were moved over to MMOItems. There is no longer
