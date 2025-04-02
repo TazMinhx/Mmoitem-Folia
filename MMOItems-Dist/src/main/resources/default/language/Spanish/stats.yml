@@ -79,14 +79,14 @@ additional-experience-smithing: '&7■ Experiencia adicional en Herrería: &f<pl
 additional-experience-woodcutting: '&7■ Experiencia adicional en Leñador: &f<plus>{value}%'
 #1.20.2+ Attributes
 block-break-speed: '&3 &7► Velocidad de Minería: <plus>{value}'
-block-interaction-range: '&3 &7■ Range: &f<plus>{value}' #Range for interacting with blocks & mining.
-entity-interaction-range: '&3 &7■ Combat Range: &f<plus>{value}'
-fall-damage-multiplier: '&3 &7■ Fall Damage: &f<plus>{value}%'
-gravity: '&3 &7■ Force of Gravity: &f<plus>{value}%'
-jump-strength: '&3 &7■ Jump Strength: &f<plus>{value}'
+block-interaction-range: '&3 &7■ Rango: &f<plus>{value}' #Range for interacting with blocks & mining.
+entity-interaction-range: '&3 &7■ Rango de Combate: &f<plus>{value}'
+fall-damage-multiplier: '&3 &7■ Daño de Caida: &f<plus>{value}%'
+gravity: '&3 &7■ Fuerza de Gravedad: &f<plus>{value}%'
+jump-strength: '&3 &7■ Fuerza de Salto: &f<plus>{value}'
 max-absorption: '&3 &7■ Max Absorption: &f<plus>{value}'
 safe-fall-distance: '&3 &7■ Safe Fall Distance: &f<plus>{value}'
-scale: '&3 &7■ Size: &f<plus>{value}%'
+scale: '&3 &7■ Tamaño: &f<plus>{value}%'
 step-height: '&3 &7■ Smooth Walking: &f<plus>{value}'
 burning-time: '&3 &7■ Burning Time: &f<plus>{value}%'
 explosion-knockback-resistance: '&3 &7■ Explosion Knockback Resistance: &f<plus>{value}%'
