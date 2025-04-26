@@ -21,7 +21,7 @@ import java.util.*;
  * - Special placeholders are {placeholder-name}, they can be used inside
  * the item lore, the one you get with {@link net.Indyuce.mmoitems.stat.Lore}
  * - Dynamic placeholders are %placeholder-name%, they are used by custom durability, consumable uses left, etc.
-*
+ *
  * @author Jules
  */
 public class LoreBuilder extends Buildable<List<String>> {
