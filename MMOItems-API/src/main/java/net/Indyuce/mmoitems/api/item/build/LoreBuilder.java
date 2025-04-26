@@ -21,7 +21,7 @@ import java.util.*;
  * - Special placeholders are {placeholder-name}, they can be used inside
  * the item lore, the one you get with {@link net.Indyuce.mmoitems.stat.Lore}
  * - Dynamic placeholders are %placeholder-name%, they are used by custom durability, consumable uses left, etc.
- *
+*
  * @author Jules
  */
 public class LoreBuilder extends Buildable<List<String>> {
@@ -178,7 +178,8 @@ public class LoreBuilder extends Buildable<List<String>> {
             if (line.startsWith("#")) lore.remove(n);
 
                 // Remove empty stat categories
-            else if (line.startsWith("{bar}") && (j == 0 || getType(n + 1).isBar())) lore.remove(n);
+            else if ((line.startsWith("{bar}") || line.startsWith("{bar:"))
+                    && (j == 0 || getType(n + 1).isBar())) lore.remove(n);
 
             else j++;
         }
@@ -204,8 +205,61 @@ public class LoreBuilder extends Buildable<List<String>> {
 
             // Replace bar prefixes
             final LineType lineType = getType(j, currentLine);
-            if (lineType.isNormalBar()) currentLine = currentLine.substring(5);
-            if (lineType.isSuperBar()) currentLine = currentLine.substring(6);
+            if (lineType.isNormalBar()) {
+                if (currentLine.startsWith("{bar:")) {
+                    // Find the closing brace
+                    int closeBraceIndex = currentLine.indexOf('}');
+                    if (closeBraceIndex > 0) {
+                        String barParams = currentLine.substring(5, closeBraceIndex);
+                        currentLine = currentLine.substring(closeBraceIndex + 1);
+
+                        // Parse the parameters
+                        int topSpaces = 0;
+                        int bottomSpaces = 0;
+
+                        // Look for t parameter
+                        int tIndex = barParams.indexOf("t");
+                        if (tIndex >= 0) {
+                            int numStart = tIndex + 1;
+                            int numEnd = numStart;
+                            while (numEnd < barParams.length() && Character.isDigit(barParams.charAt(numEnd))) {
+                                numEnd++;
+                            }
+                            if (numEnd > numStart) {
+                                topSpaces = Integer.parseInt(barParams.substring(numStart, numEnd));
+                            }
+                        }
+
+                        // Look for b parameter
+                        int bIndex = barParams.indexOf("b");
+                        if (bIndex >= 0) {
+                            int numStart = bIndex + 1;
+                            int numEnd = numStart;
+                            while (numEnd < barParams.length() && Character.isDigit(barParams.charAt(numEnd))) {
+                                numEnd++;
+                            }
+                            if (numEnd > numStart) {
+                                bottomSpaces = Integer.parseInt(barParams.substring(numStart, numEnd));
+                            }
+                        }
+
+                        // Add top spaces
+                        for (int i = 0; i < topSpaces; i++) {
+                            lore.add(j, "");
+                            j++; // Increment j for each space added
+                        }
+
+                        // Add bottom spaces (after processing this line)
+                        for (int i = 0; i < bottomSpaces; i++) {
+                            lore.add(j + 1 + i, "");
+                        }
+                    }
+                } else if (currentLine.startsWith("{bar}")) {
+                    currentLine = currentLine.substring(5);
+                }
+            } else if (lineType.isSuperBar()) {
+                currentLine = currentLine.substring(6);
+            }
 
             currentLine = MythicLib.plugin.getPlaceholderParser().parse(null, currentLine); // Apply PAPI placeholders
             currentLine = applySpecialPlaceholders(currentLine); // Apply internal placeholders
@@ -255,17 +309,17 @@ public class LoreBuilder extends Buildable<List<String>> {
     @NotNull
     private LineType getType(int lineIndex, String lineContent) {
         if (lineIndex == lore.size() - 1) {
-            if (lineContent.startsWith("{bar}")) return LineType.BOTTOM_BAR;
+            if (lineContent.startsWith("{bar}") || lineContent.startsWith("{bar:")) return LineType.BOTTOM_BAR;
             if (lineContent.startsWith("{sbar}")) return LineType.BOTTOM_SUPERBAR;
             return LineType.BOTTOM;
         }
-        if (lineContent.startsWith("{bar}")) return LineType.BAR;
+        if (lineContent.startsWith("{bar}") || lineContent.startsWith("{bar:")) return LineType.BAR;
         if (lineContent.startsWith("{sbar}")) return LineType.SUPERBAR;
         return LineType.MIDDLE;
     }
 
     public static enum LineType {
-        MIDDLE, BAR, SUPERBAR, BOTTOM, BOTTOM_BAR, BOTTOM_SUPERBAR;
+        MIDDLE, BAR, SUPERBAR, BOTTOM_BAR, BOTTOM, BOTTOM_SUPERBAR;
 
         public boolean isBar() {
             return isNormalBar() || isSuperBar();
