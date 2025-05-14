@@ -34,7 +34,7 @@ condition:
     negative: '&c✖ #food# Yemeği Gerekli'
 ingredient:
   mmoitem:
-    positive: '&a✔ &7#amount# #level##item#'
+    positive: ''
     negative: '&c✖ &7#amount# #level##item#'
   vanilla:
     positive: '&a✔ &7#amount# #item#'
