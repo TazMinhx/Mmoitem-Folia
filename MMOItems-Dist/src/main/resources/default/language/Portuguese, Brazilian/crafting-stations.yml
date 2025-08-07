@@ -1,22 +1,22 @@
 condition:
   profession:
-    positive: '&a✔ Requires #level# in #profession#'
-    negative: '&c✖ Requires #level# in #profession#'
+    positive: '&a✔ Necessita #nivel# na #proficiência#'
+    negative: '&a✖ Necessita #nivel# na #proficiência#'
   mana:
-    positive: '&a✔ Requires #mana# Mana'
-    negative: '&c✖ Requires #mana# Mana'
+    positive: '&a✔ Necessita #mana# Mana'
+    negative: '&a✖ Necessita #mana# Mana'
   money:
-    positive: '&a✔ Requires $#money#'
-    negative: '&c✖ Requires $#money#'
+    positive: '&a✔ Necessita $#dinheiro#'
+    negative: '&a✖ Necessita $#dinheiro#'
   level:
-    positive: '&a✔ Requires Level #level#'
-    negative: '&c✖ Requires Level #level#'
+    positive: '&a✔ Necessita Nível #nivel#'
+    negative: '&c✖ Necessita Nível #nivel#'
   stellium:
-    positive: '&a✔ Requires #stellium# Stellium'
-    negative: '&c✖ Requires #stellium# Stellium'
+    positive: '&a✔ Necessita #stellium# Stellium'
+    negative: '&c✖ Necessita #stellium# Stellium'
   stamina:
-    positive: '&a✔ Requires #stamina# Stamina'
-    negative: '&c✖ Requires #stamina# Stamina'
+    positive: '&a✔ Necessita #stamina# Stamina'
+    negative: '&c✖ Necessita #resistencia# Resistência'
   permission:
     positive: '&a✔ #display#'
     negative: '&c✖ #display#'
@@ -24,21 +24,21 @@ condition:
     positive: '&a✔ #display#'
     negative: '&c✖ #display#'
   attribute:
-    positive: '&a✔ Requires #points# #attribute#'
-    negative: '&c✖ Requires #points# #attribute#'
+    positive: '&a✔ Necessita #pontos# #atributo#'
+    negative: '&c✖ Necessita #pontos# #atributo#'
   class:
-    positive: '&a✔ Required Class: #class#'
-    negative: '&c✖ Required Class: #class#'
+    positive: '&a✔ Necessita Classe: #classe#'
+    negative: '&c✖ Necessita Classe: #classe#'
   food:
-    positive: '&a✔ Requires #food# Food'
-    negative: '&c✖ Requires #food# Food'
+    positive: '&a✔ Necessita #comida# Comida'
+    negative: '&c✖ Necessita #comida# Comida'
 ingredient:
   mmoitem:
-    positive: '&a✔ &7#amount# #level##item#'
+    positive: '&a✔ &7#quantia# #nivel##item#'
     negative: '&c✖ &7#amount# #level##item#'
   vanilla:
-    positive: '&a✔ &7#amount# #item#'
+    positive: '&a✔ &7#quantia# #item#'
     negative: '&c✖ &7#amount# #item#'
   mythic:
-    positive: '&a✔ &7#amount# #item#'
-    negative: '&c✖ &7#amount# #item#'
+    positive: '&a✔ &7#quantia# #item#'
+    negative: '&c✖ &7#quantia# #item#'
