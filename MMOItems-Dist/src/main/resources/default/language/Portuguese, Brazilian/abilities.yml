@@ -4,20 +4,20 @@ cast-mode:
   shoot-trident: Tridente
   sneak: Furtividade
   shift-left-click: Shift - Clique Esquerdo
-  arrow-tick: Arrow Tick
-  timer: Timer
-  death: Death
-  trident-land: Trident Land
-  arrow-land: Arrow Land
-  trident-tick: Trident Tick
-  kill-entity: Kill Entity
-  right-click: Right Click
-  attack: Attack
-  arrow-hit: Arrow Hit
-  login: Login
+  arrow-tick: Ponta de Flecha
+  timer: Despertador
+  death: Morte
+  trident-land: Terra do Tridente
+  arrow-land: Terra da Flecha
+  trident-tick: Ponta do Tridente
+  kill-entity: Matar Entidade
+  right-click: Botão Direito
+  attack: Ataque
+  arrow-hit: Flechada
+  login: Entrar
   api: Api
-  damaged: Damaged
-  left-click: Left Click
-  trident-hit: Trident Hit
-  damaged-by-entity: Damaged By Entity
-  shift-right-click: Shift Right Click
+  damaged: Danificado
+  left-click: Botão Esquerdo
+  trident-hit: Espetada
+  damaged-by-entity: Danificado Por Entidade
+  shift-right-click: Shift + Botão Esquerdo
